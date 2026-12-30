@@ -1,0 +1,25 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+// Every area's rules, in the order of their names: rules of the same priority run in the order they were registered.
+require("./barbarians");
+require("./city");
+require("./city-happiness");
+require("./city-improvement");
+require("./civilization");
+require("./difficulty");
+require("./diplomacy");
+require("./game-end");
+require("./game-year");
+require("./goody-hut");
+require("./government");
+require("./player");
+require("./power");
+require("./science");
+require("./score");
+require("./spaceship");
+require("./trade-rate");
+require("./treasury");
+require("./unit");
+require("./wonder");
+require("./world");
+//# sourceMappingURL=index.js.map
