@@ -1,144 +1,38 @@
-import {
-  AdvancedFlight,
-  Alphabet,
-  Astronomy,
-  AtomicTheory,
-  Automobile,
-  Banking,
-  BridgeBuilding,
-  BronzeWorking,
-  CeremonialBurial,
-  Chemistry,
-  Chivalry,
-  CodeOfLaws,
-  Combustion,
-  Communism,
-  Computers,
-  Conscription,
-  Construction,
-  Corporation,
-  Currency,
-  Democracy,
-  Electricity,
-  Electronics,
-  Engineering,
-  Explosives,
-  Feudalism,
-  Flight,
-  FusionPower,
-  GeneticEngineering,
-  Gunpowder,
-  HorsebackRiding,
-  Industrialization,
-  Invention,
-  IronWorking,
-  LaborUnion,
-  Literacy,
-  Magnetism,
-  MapMaking,
-  Masonry,
-  MassProduction,
-  Mathematics,
-  Medicine,
-  Metallurgy,
-  Monarchy,
-  Mysticism,
-  Navigation,
-  NuclearFission,
-  NuclearPower,
-  Philosophy,
-  Physics,
-  Plastics,
-  Railroad,
-  Recycling,
-  Refining,
-  Religion,
-  Robotics,
-  Rocketry,
-  SpaceFlight,
-  SteamEngine,
-  Steel,
-  Superconductor,
-  TheRepublic,
-  TheWheel,
-  TheoryOfGravity,
-  Trade,
-  University,
-  Writing,
-} from './Advances';
 import { Requirement, table } from '@civ-clone/core-requirement/Requirement';
+import Advance from '@civ-clone/core-science/Advance';
+import { advanceTable } from './advanceTable';
+import { requiredToLeave } from './lib/era';
 
 /**
- * The advances each of Civilization's advances needs before a player can research it: one rule each, made by
- * `Rules/Research/requirements`. `registerRules` adds them to the game's `requirements` (civ-clone/web-renderer#37).
- * An advance not listed (Alphabet, Bronze Working, Ceremonial Burial, Horseback Riding, Masonry, Pottery, The Wheel)
- * needs none; Future Technology needs every other advance, which is a rule of its own rather than an entry.
+ * What a player needs to leave `era`, less what those advances need themselves: having these is having every required
+ *  one.
+ */
+const lastOf = (era: number): (typeof Advance)[] => {
+  const required = requiredToLeave(era);
+
+  return required.filter(
+    (advance) =>
+      !advanceTable.some(
+        (entry) =>
+          required.includes(entry.advance) && entry.needs.includes(advance)
+      )
+  );
+};
+
+/**
+ * The advances each advance needs before a player can research it: one rule each, made by
+ *  `Rules/Research/requirements`. The first advances of an era need everything required of the era before, which is what
+ *  opens it; the rest of the era follows from those.
  */
 export const requiresAdvances: Requirement[] = table(
   'civ3-science:research/requirements',
   'requires',
-  [
-    [AdvancedFlight, Flight, Electricity],
-    [Astronomy, Mathematics, Mysticism],
-    [AtomicTheory, TheoryOfGravity, Physics],
-    [Automobile, Combustion, Steel],
-    [Banking, TheRepublic, Trade],
-    [BridgeBuilding, Construction, IronWorking],
-    [Chemistry, University, Medicine],
-    [Chivalry, Feudalism, HorsebackRiding],
-    [CodeOfLaws, Alphabet],
-    [Combustion, Refining, Explosives],
-    [Communism, Philosophy, Industrialization],
-    [Computers, Electronics, Mathematics],
-    [Conscription, Explosives, TheRepublic],
-    [Construction, Currency, Masonry],
-    [Corporation, Banking, Industrialization],
-    [Currency, BronzeWorking],
-    [Democracy, Philosophy, Literacy],
-    [Electricity, Metallurgy, Magnetism],
-    [Electronics, Engineering, Electricity],
-    [Engineering, Construction, TheWheel],
-    [Explosives, Gunpowder, Chemistry],
-    [Feudalism, Masonry, Monarchy],
-    [Flight, Combustion, Physics],
-    [FusionPower, NuclearPower, Superconductor],
-    [GeneticEngineering, Corporation, Medicine],
-    [Gunpowder, Invention, IronWorking],
-    [Industrialization, Railroad, Banking],
-    [Invention, Engineering, Literacy],
-    [IronWorking, BronzeWorking],
-    [LaborUnion, MassProduction, Communism],
-    [Literacy, CodeOfLaws, Writing],
-    [Magnetism, Navigation, Physics],
-    [MapMaking, Alphabet],
-    [MassProduction, Corporation, Automobile],
-    [Mathematics, Alphabet, Masonry],
-    [Medicine, Philosophy, Trade],
-    [Metallurgy, Gunpowder, University],
-    [Monarchy, CeremonialBurial, CodeOfLaws],
-    [Mysticism, CeremonialBurial],
-    [Navigation, Astronomy, MapMaking],
-    [NuclearFission, MassProduction, AtomicTheory],
-    [NuclearPower, NuclearFission, Electronics],
-    [Philosophy, Mysticism, Literacy],
-    [Physics, Navigation, Mathematics],
-    [Plastics, Refining, SpaceFlight],
-    [Railroad, BridgeBuilding, SteamEngine],
-    [Recycling, Democracy, MassProduction],
-    [Refining, Corporation, Chemistry],
-    [Religion, Philosophy, Writing],
-    [Robotics, Computers, Plastics],
-    [Rocketry, Electronics, AdvancedFlight],
-    [SpaceFlight, Computers, Rocketry],
-    [SteamEngine, Invention, Physics],
-    [Steel, Metallurgy, Industrialization],
-    [Superconductor, MassProduction, Plastics],
-    [TheRepublic, CodeOfLaws, Literacy],
-    [TheoryOfGravity, Astronomy, University],
-    [Trade, CodeOfLaws, Currency],
-    [University, Philosophy, Mathematics],
-    [Writing, Alphabet],
-  ]
+  advanceTable
+    .map(({ advance, era, needs }): [typeof Advance, ...(typeof Advance)[]] => [
+      advance,
+      ...(needs.length === 0 && era > 0 ? lastOf(era - 1) : needs),
+    ])
+    .filter(({ length }) => length > 1)
 );
 
 export default requiresAdvances;

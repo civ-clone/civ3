@@ -1,10 +1,7 @@
 import action from './Rules/Player/action';
 import added from './Rules/Player/added';
-import advanceCount from './Rules/Research/advance-count';
-import captured from './Rules/City/captured';
 import complete from './Rules/Research/complete';
 import cost from './Rules/Research/cost';
-import offered from './Rules/Research/offered';
 import processYield from './Rules/City/process-yield';
 import {
   deriveRequirementsRules,
@@ -13,41 +10,27 @@ import {
 import requiresAdvances from './Requirements';
 import started from './Rules/Research/started';
 import turnStart from './Rules/Player/turn-start';
-import withheld from './Rules/Research/withheld';
 import { Game, defaultGame } from '@civ-clone/core-game';
 
 export const register = (game: Game): void => {
   game.rules.register(
     ...action(game.playerResearch),
-    // Not the random starting advances (`getStartingAdvancesRules`): a rule set registers those
-    //  (civ-clone/web-renderer#1646).
     ...added(game.advances, game.playerResearch, game.rules),
-    ...captured(game.playerResearch, game.rng, game.clients),
     ...complete(game.engine),
-    ...advanceCount(),
-    ...cost(
-      game.difficulty,
-      game.clients,
-      game.playerResearch,
-      game.turn,
-      game.year,
-      game.rules
-    ),
+    ...cost({
+      clientRegistry: game.clients,
+      gameDifficultyRegistry: game.difficulty,
+      interactionRegistry: game.interactions,
+      landMassRegistry: game.landMasses,
+      playerRegistry: game.players,
+      playerResearchRegistry: game.playerResearch,
+    }),
     ...processYield(
       game.playerResearch,
       game.rules,
       game.playerGovernments,
-      game.difficulty,
-      game.clients
-    ),
-    ...withheld(
-      game.difficulty,
-      game.clients,
-      game.playerResearch,
-      game.rng,
-      game.players
-    ),
-    ...offered(game.difficulty, game.clients, game.rules)
+      game.turn
+    )
   );
 
   // Which advances a player can research, from the entries in `Requirements`: their rules land where the research

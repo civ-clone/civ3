@@ -1,0 +1,159 @@
+import {
+  American,
+  Arabian,
+  Aztec,
+  Babylonian,
+  Byzantine,
+  Carthaginian,
+  Celtic,
+  Chinese,
+  Dutch,
+  Egyptian,
+  English,
+  French,
+  German,
+  Greek,
+  Hittite,
+  Inca,
+  Indian,
+  Iroquois,
+  Japanese,
+  Korean,
+  Mayan,
+  Mongol,
+  Ottoman,
+  Persian,
+  Portuguese,
+  Roman,
+  Russian,
+  Spanish,
+  Sumerian,
+  Viking,
+  Zulu,
+} from './Civilizations';
+import {
+  AbrahamLincoln,
+  AlexanderTheGreat,
+  Brennus,
+  CatherineTheGreat,
+  Cleopatra,
+  ElizabethI,
+  GenghisKhan,
+  Gilgamesh,
+  Hammurabi,
+  HannibalBarca,
+  HarunAlRashid,
+  HenryTheNavigator,
+  Hiawatha,
+  IsabellaI,
+  JoanOfArc,
+  JuliusCaesar,
+  MahatmaGandhi,
+  MaoZedong,
+  MoctezumaII,
+  MursiliI,
+  OsmanI,
+  OttoVonBismarck,
+  Pachacuti,
+  RagnarLodbrok,
+  Shaka,
+  SmokeJaguar,
+  TaejoWangGeon,
+  Theodora,
+  TokugawaIeyasu,
+  WilliamOfOrange,
+  XerxesI,
+} from './Leaders';
+import {
+  Alphabet,
+  BronzeWorking,
+  CeremonialBurial,
+  Masonry,
+  Pottery,
+  TheWheel,
+  WarriorCode,
+} from '../science/Advances';
+import {
+  Communism as CommunismGovernment,
+  Democracy as DemocracyGovernment,
+  Despotism as DespotismGovernment,
+  Fascism as FascismGovernment,
+  Feudalism as FeudalismGovernment,
+  Monarchy as MonarchyGovernment,
+  Republic as RepublicGovernment,
+} from '../government/Governments';
+import Advance from '@civ-clone/core-science/Advance';
+import Civilization from '@civ-clone/core-civilization/Civilization';
+import Government from '@civ-clone/core-government/Government';
+import Leader from '@civ-clone/core-civilization/Leader';
+
+/** What a civilization is good at: each has two. */
+export type CivilizationTrait =
+  | 'agricultural'
+  | 'commercial'
+  | 'expansionist'
+  | 'industrious'
+  | 'militaristic'
+  | 'religious'
+  | 'scientific'
+  | 'seafaring';
+
+/** A civilization as the rules list it. */
+export interface CivilizationEntry {
+  civilization: typeof Civilization;
+  leader: typeof Leader;
+  traits: [CivilizationTrait, CivilizationTrait];
+  /** The advances it starts with. */
+  advances: (typeof Advance)[];
+  /** The government its computer player prefers, and the one it never takes. */
+  favours: typeof Government;
+  shuns: typeof Government;
+  /** How ready its computer player is to fight, from -2 to 2. */
+  aggression: number;
+}
+
+/** Every civilization, in the order the game lists them. */
+export const civilizationTable: CivilizationEntry[] = [
+  { civilization: Roman, leader: JuliusCaesar, traits: ['militaristic', 'commercial'], advances: [WarriorCode, Alphabet], favours: RepublicGovernment, shuns: CommunismGovernment, aggression: 1 },
+  { civilization: Egyptian, leader: Cleopatra, traits: ['religious', 'industrious'], advances: [CeremonialBurial, Masonry], favours: DespotismGovernment, shuns: RepublicGovernment, aggression: 0 },
+  { civilization: Greek, leader: AlexanderTheGreat, traits: ['commercial', 'scientific'], advances: [Alphabet, BronzeWorking], favours: DemocracyGovernment, shuns: DespotismGovernment, aggression: 0 },
+  { civilization: Babylonian, leader: Hammurabi, traits: ['scientific', 'religious'], advances: [BronzeWorking, CeremonialBurial], favours: MonarchyGovernment, shuns: DespotismGovernment, aggression: 0 },
+  { civilization: German, leader: OttoVonBismarck, traits: ['militaristic', 'scientific'], advances: [WarriorCode, BronzeWorking], favours: RepublicGovernment, shuns: CommunismGovernment, aggression: 2 },
+  { civilization: Russian, leader: CatherineTheGreat, traits: ['expansionist', 'scientific'], advances: [Pottery, BronzeWorking], favours: CommunismGovernment, shuns: DemocracyGovernment, aggression: 1 },
+  { civilization: Chinese, leader: MaoZedong, traits: ['militaristic', 'industrious'], advances: [WarriorCode, Masonry], favours: CommunismGovernment, shuns: FeudalismGovernment, aggression: -1 },
+  { civilization: American, leader: AbrahamLincoln, traits: ['expansionist', 'industrious'], advances: [Pottery, Masonry], favours: DemocracyGovernment, shuns: CommunismGovernment, aggression: 0 },
+  { civilization: Japanese, leader: TokugawaIeyasu, traits: ['militaristic', 'religious'], advances: [TheWheel, CeremonialBurial], favours: FeudalismGovernment, shuns: RepublicGovernment, aggression: 1 },
+  { civilization: French, leader: JoanOfArc, traits: ['commercial', 'industrious'], advances: [Alphabet, Masonry], favours: RepublicGovernment, shuns: FascismGovernment, aggression: -2 },
+  { civilization: Indian, leader: MahatmaGandhi, traits: ['commercial', 'religious'], advances: [Alphabet, CeremonialBurial], favours: DemocracyGovernment, shuns: DespotismGovernment, aggression: -2 },
+  { civilization: Persian, leader: XerxesI, traits: ['scientific', 'industrious'], advances: [BronzeWorking, Masonry], favours: MonarchyGovernment, shuns: RepublicGovernment, aggression: 1 },
+  { civilization: Aztec, leader: MoctezumaII, traits: ['militaristic', 'agricultural'], advances: [WarriorCode, Pottery], favours: DespotismGovernment, shuns: MonarchyGovernment, aggression: 1 },
+  { civilization: Zulu, leader: Shaka, traits: ['militaristic', 'expansionist'], advances: [WarriorCode, Pottery], favours: DespotismGovernment, shuns: RepublicGovernment, aggression: 2 },
+  { civilization: Iroquois, leader: Hiawatha, traits: ['commercial', 'agricultural'], advances: [Pottery, Alphabet], favours: CommunismGovernment, shuns: MonarchyGovernment, aggression: -1 },
+  { civilization: English, leader: ElizabethI, traits: ['commercial', 'seafaring'], advances: [Alphabet, Pottery], favours: DemocracyGovernment, shuns: FascismGovernment, aggression: 0 },
+  { civilization: Mongol, leader: GenghisKhan, traits: ['militaristic', 'expansionist'], advances: [WarriorCode, Pottery], favours: DespotismGovernment, shuns: DemocracyGovernment, aggression: 2 },
+  { civilization: Spanish, leader: IsabellaI, traits: ['religious', 'seafaring'], advances: [Alphabet, CeremonialBurial], favours: MonarchyGovernment, shuns: DespotismGovernment, aggression: 0 },
+  { civilization: Viking, leader: RagnarLodbrok, traits: ['militaristic', 'seafaring'], advances: [WarriorCode, Alphabet], favours: MonarchyGovernment, shuns: RepublicGovernment, aggression: 1 },
+  { civilization: Ottoman, leader: OsmanI, traits: ['scientific', 'industrious'], advances: [BronzeWorking, Masonry], favours: RepublicGovernment, shuns: DespotismGovernment, aggression: 0 },
+  { civilization: Celtic, leader: Brennus, traits: ['religious', 'agricultural'], advances: [Pottery, CeremonialBurial], favours: DespotismGovernment, shuns: FeudalismGovernment, aggression: 1 },
+  { civilization: Arabian, leader: HarunAlRashid, traits: ['expansionist', 'religious'], advances: [Pottery, CeremonialBurial], favours: RepublicGovernment, shuns: DespotismGovernment, aggression: 1 },
+  { civilization: Carthaginian, leader: HannibalBarca, traits: ['industrious', 'seafaring'], advances: [Alphabet, Masonry], favours: RepublicGovernment, shuns: CommunismGovernment, aggression: -1 },
+  { civilization: Korean, leader: TaejoWangGeon, traits: ['commercial', 'scientific'], advances: [BronzeWorking, Alphabet], favours: MonarchyGovernment, shuns: RepublicGovernment, aggression: -1 },
+  { civilization: Sumerian, leader: Gilgamesh, traits: ['scientific', 'agricultural'], advances: [Pottery, BronzeWorking], favours: MonarchyGovernment, shuns: RepublicGovernment, aggression: -1 },
+  { civilization: Hittite, leader: MursiliI, traits: ['commercial', 'expansionist'], advances: [Pottery, Alphabet], favours: FascismGovernment, shuns: RepublicGovernment, aggression: 1 },
+  { civilization: Dutch, leader: WilliamOfOrange, traits: ['agricultural', 'seafaring'], advances: [Pottery, Alphabet], favours: MonarchyGovernment, shuns: DespotismGovernment, aggression: 0 },
+  { civilization: Portuguese, leader: HenryTheNavigator, traits: ['expansionist', 'seafaring'], advances: [Alphabet, Pottery], favours: DemocracyGovernment, shuns: FascismGovernment, aggression: 0 },
+  { civilization: Byzantine, leader: Theodora, traits: ['scientific', 'seafaring'], advances: [BronzeWorking, Alphabet], favours: RepublicGovernment, shuns: FeudalismGovernment, aggression: 0 },
+  { civilization: Inca, leader: Pachacuti, traits: ['expansionist', 'agricultural'], advances: [Pottery, Masonry], favours: CommunismGovernment, shuns: RepublicGovernment, aggression: 0 },
+  { civilization: Mayan, leader: SmokeJaguar, traits: ['industrious', 'agricultural'], advances: [Masonry, Pottery], favours: FeudalismGovernment, shuns: DemocracyGovernment, aggression: 0 },
+];
+
+const byCivilization = new Map<typeof Civilization, CivilizationEntry>(
+  civilizationTable.map((entry) => [entry.civilization, entry])
+);
+
+/** What the rules say of `civilization`, or `null` for one from another set. */
+export const civilizationEntry = (
+  civilization: typeof Civilization
+): CivilizationEntry | null => byCivilization.get(civilization) ?? null;
+
+export default civilizationTable;

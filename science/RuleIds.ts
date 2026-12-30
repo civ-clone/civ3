@@ -1,41 +1,12 @@
-// The ids of this package's rules that another package is expected to name (civ-clone/web-renderer#954): a set that
-//  supersedes one, or a host that switches or describes it. Imported, a rename breaks the other package's build.
+// The ids of these rules that another package is expected to name: a set that supersedes one, or a host that switches or
+//  describes it. Imported, a rename breaks the other package's build.
 
-/** An advance costs the advances known, plus one, times the rate: v474.05's research cost. */
-export const COST_RULE = 'civ3-science:research/cost/by-advances-known';
+/** What an advance costs, by the size of the world and how many of those met know it. */
+export const COST_RULE = 'civ3-science:research/cost';
 
-/** The rate of research cost doubles from AD (civ-clone/web-renderer#1077). */
-export const RATE_MULTIPLIER_RULE =
-  'civ3-science:research/rate-multiplier/doubled-from-ad';
-
-/** The rate rises when the leader is ahead of schedule, from AD (civ-clone/web-renderer#1077). */
-export const CATCH_UP_RULE = 'civ3-science:research/catch-up/from-ad';
-
-/**
- * A player is counted as knowing only the advances gained in play, not those it started with, as v474.05 counts
- *  `tech_count` for research costs and the power ranking (civ-clone/web-renderer#973).
- */
-export const ADVANCE_COUNT_RULE =
-  'civ3-science:research/advance-count/gained-in-play';
-
-/**
- * On Chieftain, a person's research counts double toward an advance another civilization already knows, as v474.05
- *  (civ-clone/web-renderer#174). It's part of the rule that adds a city's research to its player's.
- */
+/** A city's research goes to its player's, no more in a turn than would take four to finish. */
 export const ADD_RESEARCH_RULE = 'civ3-science:city/process-yield/add-research';
 
-/**
- * On Chieftain, half of a computer player's advances that a person doesn't have are withheld, as v474.05
- *  (civ-clone/web-renderer#174).
- */
-export const WITHHELD_RULE = 'civ3-science:research/withheld/chieftain';
-
-/** From Warlord up, a person is offered only some of the advances they could research, as v474.05 (civ-clone/web-renderer#174). */
-export const OFFERED_RULE = 'civ3-science:research/offered/from-warlord';
-
-/**
- * A new player is given up to three advances at random. Not registered by this package: a rule set registers it
- *  (`Rules/Player/added`'s `getStartingAdvancesRules`), as v474.05 gives none (civ-clone/web-renderer#1646).
- */
+/** A new player is given up to three advances at random. Not registered here: a civilization starts with its own two. */
 export const STARTING_ADVANCES_RULE =
   'civ3-science:player/added/starting-advances';
