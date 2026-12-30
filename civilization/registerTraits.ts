@@ -1,20 +1,4 @@
 import {
-  AbrahamLincoln,
-  AlexanderTheGreat,
-  ElizabethI,
-  FrederickTheGreat,
-  GenghisKhan,
-  Hammurabi,
-  JosephStalin,
-  JuliusCaesar,
-  MahatmaGandhi,
-  MaoZedong,
-  MoctezumaII,
-  NapoleonI,
-  RamessesII,
-  Shaka,
-} from './Leaders';
-import {
   Aggressive,
   Civilized,
   Expansionist,
@@ -25,49 +9,44 @@ import {
   NormalMilitarism,
   Perfectionist,
 } from './Traits';
+import { CivilizationEntry, civilizationTable } from './civilizationTable';
 import {
   TraitRegistry,
   instance as traitRegistryInstance,
 } from '@civ-clone/core-civilization/TraitRegistry';
 import Leader from '@civ-clone/core-civilization/Leader';
+import Trait from '@civ-clone/core-civilization/Trait';
 
-type LeaderTrait =
-  | typeof Friendly
-  | typeof NormalAggression
-  | typeof Aggressive
-  | typeof Perfectionist
-  | typeof NormalDevelopment
-  | typeof Expansionist
-  | typeof Civilized
-  | typeof NormalMilitarism
-  | typeof Militaristic;
+type LeaderTrait = new (LeaderType: typeof Leader) => Trait;
 
-export const registerTraits: (traitRegistry?: TraitRegistry) => void = (
+/**
+ * How a computer player's leader behaves, from what the rules say of its civilization. The rules give only how ready it
+ *  is to fight (`aggression`); how it settles and how it arms follow what the civilization is good at.
+ */
+export const leaderTraits = ({
+  aggression,
+  traits,
+}: CivilizationEntry): LeaderTrait[] => [
+  aggression > 0 ? Aggressive : aggression < 0 ? Friendly : NormalAggression,
+  traits.includes('expansionist') || traits.includes('seafaring')
+    ? Expansionist
+    : traits.includes('scientific') || traits.includes('religious')
+    ? Perfectionist
+    : NormalDevelopment,
+  traits.includes('militaristic')
+    ? Militaristic
+    : traits.includes('scientific') || traits.includes('commercial')
+    ? Civilized
+    : NormalMilitarism,
+];
+
+export const registerTraits = (
   traitRegistry: TraitRegistry = traitRegistryInstance
-): void => {
-  // @see https://www.civfanatics.com/civ1/cia/allcivs.htm
-  (
-    [
-      [AbrahamLincoln, Friendly, NormalDevelopment, Civilized],
-      [MoctezumaII, NormalAggression, Perfectionist, Civilized],
-      [Hammurabi, Friendly, Perfectionist, Civilized],
-      [MaoZedong, NormalAggression, NormalDevelopment, Civilized],
-      [RamessesII, NormalAggression, NormalDevelopment, Civilized],
-      [ElizabethI, NormalAggression, Expansionist, NormalMilitarism],
-      [NapoleonI, Aggressive, Expansionist, Civilized],
-      [FrederickTheGreat, Aggressive, Perfectionist, Civilized],
-      [AlexanderTheGreat, NormalAggression, Expansionist, Militaristic],
-      [MahatmaGandhi, Friendly, Perfectionist, NormalMilitarism],
-      [GenghisKhan, Aggressive, Expansionist, Militaristic],
-      [JuliusCaesar, NormalAggression, Expansionist, Civilized],
-      [JosephStalin, Aggressive, NormalDevelopment, Militaristic],
-      [Shaka, Aggressive, NormalDevelopment, NormalMilitarism],
-    ] as [typeof Leader, ...LeaderTrait[]][]
-  ).forEach(([LeaderType, ...traits]): void =>
-    traits.forEach((TraitType: LeaderTrait): void =>
-      traitRegistry.register(new TraitType(LeaderType))
+): void =>
+  civilizationTable.forEach((entry): void =>
+    leaderTraits(entry).forEach((TraitType): void =>
+      traitRegistry.register(new TraitType(entry.leader))
     )
   );
-};
 
 export default registerTraits;

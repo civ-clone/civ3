@@ -19,18 +19,8 @@ import {
   AggressionScale,
   MilitarismScale,
 } from '@civ-clone/core-civilization/LeaderScale';
-import { Civilized, Friendly, NormalMilitarism } from './Traits';
-import {
-  Computers,
-  FusionPower,
-  GeneticEngineering,
-  NuclearPower,
-  Plastics,
-  Recycling,
-  Robotics,
-  SpaceFlight,
-  Superconductor,
-} from '../science/Advances';
+import { FutureTechnology } from '../science/Advances';
+import { advanceTable } from '../science/advanceTable';
 import { Game } from '@civ-clone/core-game';
 import Advance from '@civ-clone/core-science/Advance';
 import AdvanceGrade from '@civ-clone/base-leader-personality/Rules/Player/AdvanceGrade';
@@ -105,8 +95,6 @@ const gradesByAdvance = new Map<typeof Advance, [number, number]>(
   ])
 );
 
-const productiveAndClean = [Recycling, NuclearPower] as (typeof Advance)[];
-
 /**
  * The rules for the leaders' traits in `traitRegistry`. `ruleRegistry`, the game's rules, says which build items are
  *  military units, by their unit traits; without it, by their classes.
@@ -152,38 +140,14 @@ export const personalityRules = (
       new Effect((player: Player): number => tolerance(player))
     ),
 
-    // When science stops. v474.05 stops every AI's science at Robotics. Here Robotics is only where the shortest list
-    //  ends (civ-clone/web-renderer#155):
-    //  - Militaristic leaders want nothing beyond it. Genghis Khan stops at Robotics, as in Civ1;
-    //  - normal militarism adds Recycling and Nuclear Power, which keep cities productive and clean. Gandhi carries on
-    //    until he has both;
-    //  - Civilized leaders add the advances behind the late Wonders and the spaceship;
-    //  - a Friendly mood adds Recycling and Nuclear Power, even to a Militaristic leader;
-    //  - an Aggressive mood, and a leader's policy, add nothing.
-    // Future Technology (civ-clone/web-renderer#128) is never wanted.
-    // Two lists can't be blended as two numbers can, so these go by the trait a player stands with: their leader's, or
-    //  for a player with a place of their own, the one nearest it (`standsWith`). They stay on militarism and
-    //  aggression, the scales those traits have places on, and don't follow `LearningScale`.
-    new WantedAdvances(new Effect(() => [Robotics] as (typeof Advance)[])),
+    // Every advance but the ones that only add to the score, as an era ends only once its advances are known.
     new WantedAdvances(
-      has(NormalMilitarism),
-      new Effect(() => productiveAndClean)
-    ),
-    new WantedAdvances(
-      has(Civilized),
-      new Effect(
-        () =>
-          [
-            Computers,
-            GeneticEngineering,
-            SpaceFlight,
-            Plastics,
-            Superconductor,
-            FusionPower,
-          ] as (typeof Advance)[]
+      new Effect(() =>
+        advanceTable
+          .map(({ advance }) => advance)
+          .filter((AdvanceType) => AdvanceType !== FutureTechnology)
       )
     ),
-    new WantedAdvances(has(Friendly), new Effect(() => productiveAndClean)),
 
     // Expansion. v474.05 keeps a settler looking for a city site while (Policy + 1) × the sites on its continent >
     //  the player's cities there × 16 (`AIEngine.cs` ~L1336), which a Perfectionist never passes. Continents aren't

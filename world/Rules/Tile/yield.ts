@@ -1,30 +1,6 @@
-import {
-  Coal,
-  Fish,
-  Game,
-  Gems,
-  Gold,
-  Horse,
-  Oasis,
-  Oil,
-  Seal,
-  Shield,
-} from '../../TerrainFeatures';
-import {
-  Desert,
-  Forest,
-  Grassland,
-  Hills,
-  Jungle,
-  Mountains,
-  Ocean,
-  Plains,
-  River,
-  Swamp,
-  Tundra,
-} from '../../Terrains';
 import { Food, Production, Trade } from '../../Yields';
-import { Irrigation, Mine, Road } from '../../TileImprovements';
+import { Irrigation, Mine, Railroad, Road } from '../../TileImprovements';
+import { River, Shield } from '../../TerrainFeatures';
 import {
   TerrainFeatureRegistry,
   instance as terrainFeatureRegistryInstance,
@@ -33,195 +9,194 @@ import {
   TileImprovementRegistry,
   instance as tileImprovementRegistryInstance,
 } from '@civ-clone/core-tile-improvement/TileImprovementRegistry';
+import { resourceEntry, resourceTable } from '../../../resources/resourceTable';
+import { terrainEntry, terrainTable } from '../../terrainTable';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Description from '@civ-clone/core-rule/Description';
 import Effect from '@civ-clone/core-rule/Effect';
-import Terrain from '@civ-clone/core-terrain/Terrain';
 import TerrainFeature from '@civ-clone/core-terrain-feature/TerrainFeature';
 import Tile from '@civ-clone/core-world/Tile';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
-import TileYield from '@civ-clone/core-world/Rules/Yield';
+import { Yield as TileYield } from '@civ-clone/core-world/Rules/Yield';
 import Yield from '@civ-clone/core-yield/Yield';
+import hasRiver from '../../lib/river';
 
-/** The trade each Ocean square gives. */
-export const OCEAN_TRADE: number = 2;
+/** What a river adds to a tile's commerce, a shield to a Grassland's production, and a railroad to a worked tile. */
+export const RIVER_COMMERCE = 1,
+  BONUS_GRASSLAND_SHIELDS = 1,
+  RAILROAD_BONUS = 1;
 
-/** The trade each River square gives. */
-export const RIVER_TRADE: number = 1;
+type YieldClass = new (value: number, provider?: string) => Yield;
 
-/** The trade a Road adds on the terrains in `roadTradeTerrains`. */
-export const ROAD_TRADE: number = 1;
-
-/** The terrains a Road adds `ROAD_TRADE` to. */
-export const roadTradeTerrains: (typeof Terrain)[] = [
-  Desert,
-  Grassland,
-  Plains,
+const kinds: [YieldClass, 'food' | 'shields' | 'commerce'][] = [
+  [Food, 'food'],
+  [Production, 'shields'],
+  [Trade, 'commerce'],
 ];
 
-export const getRules: (
-  tileImprovementRegistry?: TileImprovementRegistry,
-  terrainFeatureRegistry?: TerrainFeatureRegistry
-) => TileYield[] = (
+const improvements: [
+  typeof TileImprovement,
+  YieldClass,
+  'irrigation' | 'mine' | 'road'
+][] = [
+  [Irrigation, Food, 'irrigation'],
+  [Mine, Production, 'mine'],
+  [Road, Trade, 'road'],
+];
+
+/** The yields `amounts` gives, those of nothing left out. */
+const yieldsOf = (
+  amounts: Record<'food' | 'shields' | 'commerce', number>,
+  provider: string
+): Yield[] =>
+  kinds
+    .filter(([, name]) => amounts[name] !== 0)
+    .map(([YieldType, name]) => new YieldType(amounts[name], provider));
+
+export const getRules = (
   tileImprovementRegistry: TileImprovementRegistry = tileImprovementRegistryInstance,
   terrainFeatureRegistry: TerrainFeatureRegistry = terrainFeatureRegistryInstance
-) => [
-  ...(
-    [
-      [Food, Forest, 1],
-      [Food, Grassland, 2],
-      [Food, Hills, 1],
-      [Food, Jungle, 1],
-      [Food, Ocean, 1],
-      [Food, Plains, 1],
-      [Food, River, 2],
-      [Food, Swamp, 1],
-      [Food, Tundra, 1],
-      [Production, Desert, 1],
-      [Production, Forest, 2],
-      [Production, Mountains, 1],
-      [Production, Plains, 1],
-    ] as [typeof Yield, typeof Terrain, number][]
-  ).map(
-    ([YieldType, TerrainType, value]: [typeof Yield, typeof Terrain, number]) =>
-      new TileYield(
-        new Criterion(
-          (tile: Tile): boolean => tile.terrain() instanceof TerrainType
+): TileYield[] => {
+  const has = (tile: Tile, Improvement: typeof TileImprovement): boolean =>
+      tileImprovementRegistry
+        .getByTile(tile)
+        .some(
+          (improvement: TileImprovement): boolean =>
+            improvement instanceof Improvement
         ),
-        new Effect((): Yield => new YieldType(value, TerrainType.name)),
-        // What it gives, for the Civilopedia (civ-clone/web-renderer#620).
-        new Description({
-          type: 'terrain_yield',
-          subject: TerrainType,
-          yield: YieldType,
-          value,
+    featuresOf = (tile: Tile): TerrainFeature[] =>
+      terrainFeatureRegistry.getByTerrain(tile.terrain());
+
+  return [
+    new TileYield(
+      'civ3-world:tile/yield/terrain',
+      new Criterion(
+        (tile: Tile): boolean => terrainEntry(tile.terrain()) !== null
+      ),
+      new Effect((tile: Tile): Yield[] => {
+        const entry = terrainEntry(tile.terrain())!;
+
+        return yieldsOf(entry, entry.terrain.name);
+      }),
+      new Description(
+        ...terrainTable.flatMap((entry) =>
+          kinds
+            .filter(([, name]) => entry[name] !== 0)
+            .map(([YieldType, name]) => ({
+              type: 'terrain_yield',
+              subject: entry.terrain,
+              yield: YieldType,
+              value: entry[name],
+            }))
+        )
+      )
+    ),
+
+    // A resource adds to its terrain. Everyone's city has it, whether or not its player has learned to see it, as a
+    //  tile's yields are the same for every player here.
+    new TileYield(
+      'civ3-world:tile/yield/resource',
+      new Effect((tile: Tile): Yield[] =>
+        featuresOf(tile).flatMap((feature: TerrainFeature): Yield[] => {
+          const entry = resourceEntry(feature);
+
+          return entry === null ? [] : yieldsOf(entry, entry.resource.name);
         })
+      ),
+      new Description(
+        ...resourceTable.flatMap((entry) =>
+          kinds
+            .filter(([, name]) => entry[name] !== 0)
+            .map(([YieldType, name]) => ({
+              type: 'terrain_yield',
+              subject: entry.resource,
+              yield: YieldType,
+              value: entry[name],
+            }))
+        )
       )
-  ),
+    ),
 
-  // The special resources' yields, which replace the terrain's in v474.05's table (`GameData.cs` L322-333): Coal is
-  //  1/2/0 on Hills, Gold 0/1/6 on Mountains, and so on.
-  ...(
-    [
-      [Production, Coal, 2],
-      [Food, Fish, 2],
-      [Food, Game, 2],
-      [Trade, Gems, 4],
-      [Trade, Gold, 6],
-      [Production, Horse, 2],
-      [Food, Oasis, 3],
-      [Production, Oil, 4],
-      [Food, Seal, 2],
-      [Production, Shield, 1],
-    ] as [typeof Yield, typeof TerrainFeature, number][]
-  ).map(
-    ([YieldType, Feature, value]: [
-      typeof Yield,
-      typeof TerrainFeature,
-      number
-    ]): TileYield =>
-      new TileYield(
-        new Criterion((tile: Tile): boolean =>
-          terrainFeatureRegistry
-            .getByTerrain(tile.terrain())
-            .some(
-              (feature: TerrainFeature): boolean => feature instanceof Feature
-            )
-        ),
-        new Effect((): Yield => new YieldType(value, Feature.name))
+    new TileYield(
+      'civ3-world:tile/yield/bonus-grassland',
+      new Criterion((tile: Tile): boolean =>
+        featuresOf(tile).some((feature) => feature instanceof Shield)
+      ),
+      new Effect(
+        (): Yield => new Production(BONUS_GRASSLAND_SHIELDS, Shield.name)
       )
-  ),
+    ),
 
-  new TileYield(
-    new Criterion((tile: Tile): boolean => tile.terrain() instanceof Ocean),
-    new Effect((): Yield => new Trade(OCEAN_TRADE, Ocean.name)),
-    new Description({
-      type: 'terrain_yield',
-      subject: Ocean,
-      yield: Trade,
-      value: OCEAN_TRADE,
-    })
-  ),
+    new TileYield(
+      'civ3-world:tile/yield/river',
+      new Criterion((tile: Tile): boolean =>
+        hasRiver(tile, terrainFeatureRegistry)
+      ),
+      new Effect((): Yield => new Trade(RIVER_COMMERCE, River.name)),
+      new Description({
+        type: 'terrain_yield',
+        subject: River,
+        yield: Trade,
+        value: RIVER_COMMERCE,
+      })
+    ),
 
-  new TileYield(
-    new Criterion((tile: Tile): boolean => tile.terrain() instanceof River),
-    new Effect((): Yield => new Trade(RIVER_TRADE)),
-    new Description({
-      type: 'terrain_yield',
-      subject: River,
-      yield: Trade,
-      value: RIVER_TRADE,
-    })
-  ),
+    ...improvements.map(
+      ([Improvement, YieldType, name]): TileYield =>
+        new TileYield(
+          `civ3-world:tile/yield/${name}`,
+          new Criterion(
+            (tile: Tile): boolean =>
+              (terrainEntry(tile.terrain())?.[name] ?? 0) > 0 &&
+              has(tile, Improvement)
+          ),
+          new Effect(
+            (tile: Tile): Yield =>
+              new YieldType(
+                terrainEntry(tile.terrain())![name],
+                Improvement.name
+              )
+          ),
+          new Description(
+            ...terrainTable
+              .filter((entry) => entry[name] > 0)
+              .map((entry) => ({
+                type: 'improvement_yield',
+                subject: entry.terrain,
+                yield: YieldType,
+                value: entry[name],
+                improvement: Improvement,
+              }))
+          )
+        )
+    ),
 
-  // Irrigation and mines, as v474.05 applies them (`-1 - IrrigationEffect`, `-1 - MiningEffect` from `GameData.cs`
-  //  L295-306), whatever the government: what Anarchy and Despotism take off is the tile modifier's
-  //  (civ-clone/web-renderer#401).
-  ...(
-    [
-      [Desert, Food, Irrigation, 1],
-      [Desert, Production, Mine, 1],
-      [Grassland, Food, Irrigation, 1],
-      [Hills, Food, Irrigation, 1],
-      [Hills, Production, Mine, 3],
-      [Mountains, Production, Mine, 1],
-      [Plains, Food, Irrigation, 1],
-      [River, Food, Irrigation, 1],
-    ] as [typeof Terrain, typeof Yield, typeof TileImprovement, number][]
-  ).map(
-    ([ImprovedTerrain, YieldType, Improvement, value]: [
-      typeof Terrain,
-      typeof Yield,
-      typeof TileImprovement,
-      number
-    ]): TileYield =>
-      new TileYield(
-        new Criterion(
-          (tile: Tile): boolean => tile.terrain() instanceof ImprovedTerrain
-        ),
-        new Criterion((tile: Tile): boolean =>
-          tileImprovementRegistry
-            .getByTile(tile)
-            .some(
-              (improvement: TileImprovement): boolean =>
-                improvement instanceof Improvement
-            )
-        ),
-        new Effect((): Yield => new YieldType(value, Improvement.name)),
-        new Description({
-          type: 'improvement_yield',
-          subject: ImprovedTerrain,
-          yield: YieldType,
-          value,
-          improvement: Improvement,
-        })
-      )
-  ),
-
-  ...roadTradeTerrains.map(
-    (TerrainType: typeof Terrain): TileYield =>
-      new TileYield(
-        new Criterion(
-          (tile: Tile): boolean => tile.terrain() instanceof TerrainType
-        ),
-        new Criterion((tile: Tile): boolean =>
-          tileImprovementRegistry
-            .getByTile(tile)
-            .some(
-              (improvement: TileImprovement): boolean =>
-                improvement instanceof Road
-            )
-        ),
-        new Effect((): Yield => new Trade(ROAD_TRADE, Road.name)),
-        new Description({
-          type: 'improvement_yield',
-          subject: TerrainType,
-          yield: Trade,
-          value: ROAD_TRADE,
-          improvement: Road,
-        })
-      )
-  ),
-];
+    // A railroad adds to what irrigation or a mine already gives: nothing on a tile with neither.
+    ...improvements.slice(0, 2).map(
+      ([Improvement, YieldType, name]): TileYield =>
+        new TileYield(
+          `civ3-world:tile/yield/railroad/${name}`,
+          new Criterion(
+            (tile: Tile): boolean =>
+              has(tile, Railroad) &&
+              (terrainEntry(tile.terrain())?.[name] ?? 0) > 0 &&
+              has(tile, Improvement)
+          ),
+          new Effect((): Yield => new YieldType(RAILROAD_BONUS, Railroad.name)),
+          new Description(
+            ...terrainTable
+              .filter((entry) => entry[name] > 0)
+              .map((entry) => ({
+                type: 'improvement_yield',
+                subject: entry.terrain,
+                yield: YieldType,
+                value: RAILROAD_BONUS,
+                improvement: Railroad,
+              }))
+          )
+        )
+    ),
+  ];
+};
 
 export default getRules;

@@ -1,43 +1,13 @@
 import {
-  AbrahamLincoln,
-  MoctezumaII,
-  Hammurabi,
-  MaoZedong,
-  RamessesII,
-  ElizabethI,
-  NapoleonI,
-  FrederickTheGreat,
-  AlexanderTheGreat,
-  MahatmaGandhi,
-  GenghisKhan,
-  JuliusCaesar,
-  JosephStalin,
-  Shaka,
-} from './Leaders';
-import {
   LeaderRegistry,
   instance as leaderRegistryInstance,
 } from '@civ-clone/core-civilization/LeaderRegistry';
+import { civilizationTable } from './civilizationTable';
 
-export const registerLeaders: (leaderRegistry?: LeaderRegistry) => void = (
+/** One leader for each civilization. */
+export const registerLeaders = (
   leaderRegistry: LeaderRegistry = leaderRegistryInstance
-): void => {
-  leaderRegistry.register(
-    AbrahamLincoln,
-    MoctezumaII,
-    Hammurabi,
-    MaoZedong,
-    RamessesII,
-    ElizabethI,
-    NapoleonI,
-    FrederickTheGreat,
-    AlexanderTheGreat,
-    MahatmaGandhi,
-    GenghisKhan,
-    JuliusCaesar,
-    JosephStalin,
-    Shaka
-  );
-};
+): void =>
+  leaderRegistry.register(...civilizationTable.map(({ leader }) => leader));
 
 export default registerLeaders;

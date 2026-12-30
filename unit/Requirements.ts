@@ -1,44 +1,16 @@
 import {
-  Artillery,
-  Cannon,
-  Catapult,
-  Chariot,
-  Cruiser,
-  Frigate,
-  Horseman,
-  Ironclad,
-  Knight,
-  Musketman,
-  Rifleman,
-  Sail,
-  Spearman,
-  Swordman,
-  Tank,
-  Transport,
-  Trireme,
-  Warrior,
-} from './Units';
-import {
   Condition,
   Requirement,
   table,
 } from '@civ-clone/core-requirement/Requirement';
-import Automobile from '@civ-clone/base-science-advance-automobile/Automobile';
-import Chivalry from '@civ-clone/base-science-advance-chivalry/Chivalry';
-import Combustion from '@civ-clone/base-science-advance-combustion/Combustion';
-import Conscription from '@civ-clone/base-science-advance-conscription/Conscription';
-import Gunpowder from '@civ-clone/base-science-advance-gunpowder/Gunpowder';
-import Industrialization from '@civ-clone/base-science-advance-industrialization/Industrialization';
-import Magnetism from '@civ-clone/base-science-advance-magnetism/Magnetism';
-import Metallurgy from '@civ-clone/base-science-advance-metallurgy/Metallurgy';
-import { Naval } from './Types';
-import Navigation from '@civ-clone/base-science-advance-navigation/Navigation';
 import { Irrigation } from '../world/TileImprovements';
-import Robotics from '@civ-clone/base-science-advance-robotics/Robotics';
+import { Naval } from './Types';
+import TerrainFeature from '@civ-clone/core-terrain-feature/TerrainFeature';
+import Unit from '@civ-clone/core-unit/Unit';
 import requiredAdvances from './lib/requiredAdvances';
+import { unitTable } from './unitTable';
 
-// What Civilization's units need, what makes them obsolete and what replaces them, as the entries `Rules/City/build`
-//  makes its rules from (civ-clone/web-renderer#37). `registerRules` adds them to the game's `requirements`.
+// What Civilization III's units need and what replaces them, as the entries `Rules/City/build` makes its rules from.
 
 /** The advance a city's player needs before it can build each unit: one rule each. */
 export const requiresAdvance: Requirement[] = table(
@@ -47,49 +19,30 @@ export const requiresAdvance: Requirement[] = table(
   requiredAdvances
 );
 
-/** The advance that stops a city's player building each unit: one rule each. */
-export const obsoletedBy: Requirement[] = table(
-  'civ3-unit:city/build/obsolete',
-  'obsoletedBy',
-  [
-    [Cannon, Robotics],
-    [Catapult, Metallurgy],
-    [Chariot, Chivalry],
-    [Frigate, Industrialization],
-    [Horseman, Conscription],
-    [Ironclad, Combustion],
-    [Knight, Automobile],
-    [Musketman, Conscription],
-    [Sail, Magnetism],
-    [Spearman, Gunpowder],
-    [Swordman, Conscription],
-    [Trireme, Navigation],
-    [Warrior, Gunpowder],
-  ]
-);
+/** The resources a city must be joined to, all of them, before it can build each unit: one rule each. */
+export const requiresResources: Requirement[] = unitTable
+  .filter(({ resources }) => resources !== undefined)
+  .map(
+    ({ unit, resources }) =>
+      new Requirement({
+        id: `civ3-unit:city/build/requires-resources/${unit.name}`,
+        subject: unit,
+        relation: 'requires',
+        targets: resources as (typeof TerrainFeature)[],
+        range: 'city',
+      })
+  );
 
 /**
- * The unit each obsolete one gives way to: the one its obsoleting advance makes buildable. For the civilopedia; no rule
- * is made from these.
+ * The unit each upgrades to: what a city that can build the one no longer offers the other for. The Civilopedia reads
+ *  these. The rule is `Rules/City/build`'s, as it goes by the player's civilization.
  */
 export const replacedBy: Requirement[] = table(
   'civ3-unit:unit/replaced-by',
   'replacedBy',
-  [
-    [Cannon, Artillery],
-    [Catapult, Cannon],
-    [Chariot, Knight],
-    [Frigate, Transport],
-    [Horseman, Rifleman],
-    [Ironclad, Cruiser],
-    [Knight, Tank],
-    [Musketman, Rifleman],
-    [Sail, Frigate],
-    [Spearman, Musketman],
-    [Swordman, Rifleman],
-    [Trireme, Sail],
-    [Warrior, Musketman],
-  ]
+  unitTable.flatMap(({ unit, upgradesTo }): [typeof Unit, typeof Unit][] =>
+    upgradesTo === undefined ? [] : [[unit, upgradesTo]]
+  )
 );
 
 /** A city on the coast, which `Rules/City/build`'s own rule decides. */
@@ -107,7 +60,7 @@ export const navalNeedsCoast = new Requirement({
 /** The entries `Rules/City/build`'s deriver makes rules from, in the order the rules were always registered. */
 export const buildRequirements: Requirement[] = [
   ...requiresAdvance,
-  ...obsoletedBy,
+  ...requiresResources,
 ];
 
 /**

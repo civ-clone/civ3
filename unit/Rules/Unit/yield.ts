@@ -1,46 +1,9 @@
-import {
-  Artillery,
-  Battleship,
-  Bomber,
-  Cannon,
-  Caravan,
-  Carrier,
-  Catapult,
-  Chariot,
-  Cruiser,
-  Diplomat,
-  Fighter,
-  Frigate,
-  Horseman,
-  Ironclad,
-  Knight,
-  MechanizedInfantry,
-  Musketman,
-  Nuclear,
-  Rifleman,
-  Sail,
-  Settlers,
-  Spearman,
-  Submarine,
-  Swordman,
-  Tank,
-  Transport,
-  Trireme,
-  Warrior,
-} from '../../Units';
+import { UnitEntry, unitTable } from '../../unitTable';
 import { Capacity, CargoWeight } from '@civ-clone/core-unit-transport/Yields';
-import {
-  RuleRegistry,
-  instance as ruleRegistryInstance,
-} from '@civ-clone/core-rule/RuleRegistry';
 import {
   TransportRegistry,
   instance as transportRegistryInstance,
 } from '@civ-clone/core-unit-transport/TransportRegistry';
-import {
-  UnitImprovementRegistry,
-  instance as unitImprovementRegistryInstance,
-} from '@civ-clone/core-unit-improvement/UnitImprovementRegistry';
 import {
   Yield as UnitYield,
   unitYield,
@@ -51,46 +14,22 @@ import Effect from '@civ-clone/core-rule/Effect';
 import { ITransport } from '@civ-clone/core-unit-transport/Transport';
 import Unit from '@civ-clone/core-unit/Unit';
 import Yield from '@civ-clone/core-yield/Yield';
-import veteranRules from '@civ-clone/base-unit-improvement-veteran/veteranRules';
 
 /**
- * Each unit's attack, defence, movement and visibility before any modifier (a veteran's, a city's walls), as Civ1's
- *  unit table has them. Left out, a stat is 1.
+ * Each unit's attack, defence, movement and visibility before any modifier, as the unit table has them.
  */
-export const baseStats = [
-  [Artillery, 12, 2, 2],
-  [Battleship, 18, 12, 4, 2],
-  [Bomber, 12, 1, 8, 2],
-  [Cannon, 8],
-  [Caravan, 0],
-  [Carrier, 1, 12, 5, 2],
-  [Catapult, 6],
-  [Chariot, 4, 1, 2],
-  [Cruiser, 6, 6, 6, 2],
-  [Diplomat, 0, 0, 2],
-  [Fighter, 4, 2, 10, 2],
-  [Frigate, 2, 2, 3],
-  [Horseman, 2, 1, 2],
-  [Ironclad, 4, 4, 4],
-  [Knight, 4, 2, 2],
-  [MechanizedInfantry, 6, 6, 3],
-  [Musketman, 2, 3],
-  [Nuclear, 99, 0, 16],
-  [Rifleman, 3, 5],
-  [Sail, 1, 1, 3],
-  [Settlers, 0],
-  [Spearman, 1, 2],
-  [Submarine, 8, 2, 3, 2],
-  [Swordman, 3],
-  [Tank, 10, 5, 3],
-  [Transport, 0, 3, 4],
-  [Trireme, 1, 0, 3],
-  [Warrior],
-] as [typeof Unit, number?, number?, number?, number?][];
+export const baseStats = unitTable.map(
+  ({ unit, attack, defence, movement, abilities }) =>
+    [
+      unit,
+      attack,
+      defence,
+      movement,
+      abilities?.includes('radar') ? 2 : 1,
+    ] as [typeof Unit, number?, number?, number?, number?]
+);
 
 export const getRules = (
-  unitImprovementRegistry: UnitImprovementRegistry = unitImprovementRegistryInstance,
-  ruleRegistry: RuleRegistry = ruleRegistryInstance,
   transportRegistry: TransportRegistry = transportRegistryInstance
 ): (UnitYield | BaseYield)[] => [
   ...baseStats.flatMap(
@@ -104,22 +43,10 @@ export const getRules = (
       unitYield(UnitType, attack, defence, movement, visibility)
   ),
 
-  // A veteran attacks and defends at half as much again, as a promotion (base-unit-improvement-veteran's
-  //  `veteranRules`), under the ids these rules have always had.
-  ...veteranRules(
-    { share: 0.5, prefix: 'civ3-unit' },
-    { ruleRegistry, unitImprovementRegistry }
-  ),
-
-  ...(
-    [
-      [Trireme, 2],
-      [Sail, 3],
-      [Frigate, 4],
-      [Transport, 8],
-      [Carrier, 8],
-    ] as [typeof Unit, number][]
-  ).flatMap(([UnitType, capacity]) => [
+  ...unitTable
+    .filter(({ carries }) => carries !== undefined)
+    .map(({ unit, carries }: UnitEntry) => [unit, carries!] as [typeof Unit, number])
+    .flatMap(([UnitType, capacity]) => [
     new UnitYield(
       `civ3-unit:unit/yield/capacity/${UnitType.name}`,
       new Criterion(

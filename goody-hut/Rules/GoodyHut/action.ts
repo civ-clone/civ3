@@ -3,7 +3,7 @@ import {
   CityRegistry,
   instance as cityRegistryInstance,
 } from '@civ-clone/core-city/CityRegistry';
-import { Grassland, Plains, River } from '../../../world/Terrains';
+import { Grassland, Plains } from '../../../world/Terrains';
 import {
   PlayerResearchRegistry,
   instance as playerResearchRegistryInstance,
@@ -239,7 +239,7 @@ export const getAnyOutcomeRules: (
   new Action(
     ANY_OUTCOME_RULES.CITY,
     new Criterion(opensTo),
-    new Criterion(onTerrain([Grassland, Plains, River])),
+    new Criterion(onTerrain([Grassland, Plains])),
     new Criterion(
       scoresAtLeast(
         [

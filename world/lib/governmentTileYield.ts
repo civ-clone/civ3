@@ -1,11 +1,4 @@
-import {
-  Anarchy,
-  Communism,
-  Democracy,
-  Despotism,
-  Monarchy,
-  Republic,
-} from '@civ-clone/library-government/Governments';
+import governmentTable from '../../government/governmentTable';
 import { Food, Production, Trade } from '../Yields';
 import PlayerGovernment from '@civ-clone/core-government/PlayerGovernment';
 import Yield from '@civ-clone/core-yield/Yield';
@@ -27,24 +20,28 @@ export const governmentTileYieldTypes: (typeof Yield)[] = [
 ];
 
 /**
- * Step 1 of what the government does to one of a square's yields, after the railroad (v474.05 `CityWorker.cs`
- *  `F0_1d12_6abc_GetCityResourceCount`, L4102-4113, civ-clone/web-renderer#401): under Anarchy and Despotism, a yield
+ * Step 1 of what the government does to one of a square's yields, after the railroad : under Anarchy and Despotism, a yield
  *  of more than 2 loses 1, unless the city is celebrating.
  */
 export const despotismPenalty: TilePenalty = tilePenalty(
-  [Anarchy, Despotism],
+  governmentTable
+    .filter(({ tilePenalty }) => tilePenalty)
+    .map(({ government }) => government),
   2,
   1
 );
 
+const withCommerceBonus = governmentTable
+  .filter(({ commerceBonus }) => commerceBonus)
+  .map(({ government }) => government);
+
 /**
- * Step 2, on what step 1 left (L4115-4134): trade, if there is any, gains 1 under The Republic and Democracy, or, while
- *  the city celebrates, under Monarchy and Communism too.
+ * Step 2, on what step 1 left : trade, if there is any, gains 1 under The Republic and Democracy.
  */
 export const tradeBonus: TradeBonus = baseTradeBonus(
   Trade,
-  [Democracy, Republic],
-  [Communism, Democracy, Monarchy, Republic],
+  withCommerceBonus,
+  withCommerceBonus,
   0,
   1
 );

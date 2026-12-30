@@ -1,103 +1,94 @@
 import { Build, IBuildCriterion } from '@civ-clone/core-city-build/Rules/Build';
-import { Deriver } from '@civ-clone/core-requirement/RequirementRegistry';
-import {
-  PlayerResearchRegistry,
-  instance as playerResearchRegistryInstance,
-} from '@civ-clone/core-science/PlayerResearchRegistry';
-import {
-  Requirement,
-  Target,
-  met,
-} from '@civ-clone/core-requirement/Requirement';
-import Advance from '@civ-clone/core-science/Advance';
+import { buildableBy, upgradeFor } from '../../lib/civilizationUnits';
 import City from '@civ-clone/core-city/City';
+import Civilization from '@civ-clone/core-civilization/Civilization';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
+import { Game } from '@civ-clone/core-game';
 import { IConstructor } from '@civ-clone/core-registry/Registry';
 import { Naval } from '../../Types';
-import buildRequirements from '../../Requirements';
+import Player from '@civ-clone/core-player/Player';
+import Unit from '@civ-clone/core-unit/Unit';
+import { cityHas } from '../../../city/lib/deriveBuildRules';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
+import { navalNeedsCoastRule } from '@civ-clone/base-unit-build/lib/buildRules';
+import { unitEntry } from '../../unitTable';
 
-// A barbarian city's player has no advances: what it may build is a rule of its own (`civ1-barbarians`), and the
-//  advance a unit needs, or makes obsolete, says nothing there (civ-clone/web-renderer#169).
-const notBarbarian = new Criterion(
-  (city: City): boolean => !isBarbarian(city.player())
-);
-
-/** Ships are only built in a coastal city: a state of the map, so a rule written by hand. */
-export const navalNeedsCoastRule = (): Build =>
-  new Build(
-    'civ3-unit:city/build/naval-needs-coast',
-    Naval,
-    new Criterion((city: City, BuildItem: IConstructor): boolean =>
-      Object.prototype.isPrototypeOf.call(Naval, BuildItem)
-    ),
-    new Effect(
-      (city: City): IBuildCriterion =>
-        new Criterion((): boolean => city.tile().isCoast())
-    )
-  );
+const extendsType = (Type: Function, BuildItem: unknown): boolean =>
+    Object.prototype.isPrototypeOf.call(Type, BuildItem),
+  isUnit = new Criterion((city: City, BuildItem: IConstructor): boolean =>
+    extendsType(Unit, BuildItem)
+  ),
+  notBarbarian = new Criterion(
+    (city: City): boolean => !isBarbarian(city.player())
+  ),
+  civilizationOf = (player: Player): typeof Civilization =>
+    player.civilization().constructor as typeof Civilization;
 
 /**
- * The rule `entry` is played by: a city may build its subject only while its player has the advances it `requires`,
- * and only until its player has the ones it is `obsoletedBy`. A `replacedBy` entry only describes, so it makes none.
+ * Which units a city may build, besides what each needs (`Requirements`): ships only on the coast, its civilization's own
+ *  units in place of those they stand in for, and none that it could build the replacement for. That last goes all the
+ *  way up: Warriors go once either Swordsmen or what those become can be built, but stay for a city with no iron.
  */
-export const buildRulesFor = (
-  entry: Requirement,
-  playerResearchRegistry: PlayerResearchRegistry = playerResearchRegistryInstance
-): Build[] => {
-  if (entry.relation !== 'requires' && entry.relation !== 'obsoletedBy') {
-    return [];
-  }
+export const getRules = (game: Game): Build[] => {
+  const has = cityHas(game),
+    canBuild = (city: City, UnitType: typeof Unit): boolean => {
+      const { advance, resources = [] } = unitEntry(UnitType)!;
 
-  const obsolete = entry.relation === 'obsoletedBy';
+      return (
+        (advance === undefined || has(city, advance, 'player')) &&
+        resources.every((resource) => has(city, resource, 'city')) &&
+        (!extendsType(Naval, UnitType) || city.tile().isCoast())
+      );
+    };
 
   return [
-    new Build(
-      entry.id,
-      entry.subject,
-      notBarbarian,
-      new Criterion(
-        (city: City, BuildItem: IConstructor): boolean =>
-          BuildItem === entry.subject
-      ),
-      new Effect(
-        (city: City): IBuildCriterion =>
-          new Criterion((): boolean => {
-            const known = met(entry, (target: Target): boolean =>
-              playerResearchRegistry
-                .getByPlayer(city.player())
-                .completed(target as typeof Advance)
-            );
+    navalNeedsCoastRule('civ3-unit'),
 
-            return obsolete ? !known : known;
+    new Build(
+      'civ3-unit:city/build/own-units',
+      Unit,
+      notBarbarian,
+      isUnit,
+      new Effect(
+        (city: City, BuildItem: IConstructor): IBuildCriterion =>
+          new Criterion((): boolean =>
+            buildableBy(
+              BuildItem as unknown as typeof Unit,
+              civilizationOf(city.player())
+            )
+          )
+      )
+    ),
+
+    new Build(
+      'civ3-unit:city/build/not-replaced',
+      Unit,
+      notBarbarian,
+      isUnit,
+      new Effect(
+        (city: City, BuildItem: IConstructor): IBuildCriterion =>
+          new Criterion((): boolean => {
+            const civilization = civilizationOf(city.player());
+
+            for (
+              let next = upgradeFor(
+                BuildItem as unknown as typeof Unit,
+                civilization
+              );
+              next !== null;
+              next = upgradeFor(next, civilization)
+            ) {
+              if (canBuild(city, next)) {
+                return false;
+              }
+            }
+
+            return true;
           })
       )
     ),
   ];
 };
-
-/** What `registerRules` gives the game's `requirements` to make each entry's rules with. */
-export const deriveBuildRules =
-  (playerResearchRegistry: PlayerResearchRegistry): Deriver =>
-  (entry: Requirement): Build[] =>
-    buildRulesFor(entry, playerResearchRegistry);
-
-/**
- * Every rule about which units a city may build, as `registerRules` registers them: the coastal rule, then one for
- * each of `Requirements`' entries. For a rule registry without a game's `requirements` (tests, and rulesets that build
- * on these): a game's are registered through `game.requirements`, so a plugin can change an entry and its rule
- * together.
- */
-export const getRules: (
-  playerResearchRegistry?: PlayerResearchRegistry
-) => Build[] = (
-  playerResearchRegistry: PlayerResearchRegistry = playerResearchRegistryInstance
-): Build[] => [
-  navalNeedsCoastRule(),
-  ...buildRequirements.flatMap((entry: Requirement): Build[] =>
-    buildRulesFor(entry, playerResearchRegistry)
-  ),
-];
 
 export default getRules;

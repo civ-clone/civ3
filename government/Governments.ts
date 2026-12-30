@@ -6,3 +6,4 @@ export {
   Monarchy,
   Republic,
 } from '@civ-clone/library-government/Governments';
+export { Fascism, Feudalism } from './NewGovernments';

@@ -28,7 +28,9 @@ import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
 import { advanceTable } from '../advanceTable';
 import { costFactor } from '../../difficulty/level';
 import currentWorld from '../../world/lib/currentWorld';
-import { haveMet } from '@civ-clone/base-diplomacy/lib/standing';
+import Contact from '@civ-clone/base-interaction-contact/Contact';
+import Interaction from '@civ-clone/core-diplomacy/Interaction';
+import Negotiation from '@civ-clone/core-diplomacy/Negotiation';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isHuman from '../../difficulty/isHuman';
 import worldSizeOf from '../../world/lib/worldSize';
@@ -112,7 +114,13 @@ export const researchCost = (
           research.player() !== player &&
           civilizations.includes(research.player()) &&
           research.completed(advance) &&
-          haveMet(player, research.player(), context.interactionRegistry)
+          context.interactionRegistry
+            .getByPlayers(player, research.player())
+            .some(
+              (interaction: Interaction): boolean =>
+                interaction instanceof Contact ||
+                interaction instanceof Negotiation
+            )
       ).length;
 
   return priceOf({

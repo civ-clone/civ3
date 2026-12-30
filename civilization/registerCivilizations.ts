@@ -1,45 +1,14 @@
 import {
-  American,
-  Aztec,
-  Babylonian,
-  Chinese,
-  Egyptian,
-  English,
-  French,
-  German,
-  Greek,
-  Indian,
-  Mongol,
-  Roman,
-  Russian,
-  Zulu,
-} from './Civilizations';
-import {
   CivilizationRegistry,
   instance as civilizationRegistryInstance,
 } from '@civ-clone/core-civilization/CivilizationRegistry';
+import { civilizationTable } from './civilizationTable';
 
-export const registerCivilizations: (
-  civilizationRegistry?: CivilizationRegistry
-) => void = (
+export const registerCivilizations = (
   civilizationRegistry: CivilizationRegistry = civilizationRegistryInstance
-): void => {
+): void =>
   civilizationRegistry.register(
-    American,
-    Aztec,
-    Babylonian,
-    Chinese,
-    Egyptian,
-    English,
-    French,
-    German,
-    Greek,
-    Indian,
-    Mongol,
-    Roman,
-    Russian,
-    Zulu
+    ...civilizationTable.map(({ civilization }) => civilization)
   );
-};
 
 export default registerCivilizations;

@@ -14,7 +14,6 @@ import {
   Engine,
   instance as engineInstance,
 } from '@civ-clone/core-engine/Engine';
-import { Caravan, Diplomat, Settlers } from '../../Units';
 import { REPEAT_UNIT_RULE, SETTLERS_SHRINK_CITY_RULE } from '../../RuleIds';
 import FoundsCities from '@civ-clone/base-unit-trait-founds-cities/FoundsCities';
 import {
@@ -36,14 +35,6 @@ import { High } from '@civ-clone/core-rule/Priorities';
 import Unit from '@civ-clone/core-unit/Unit';
 import homeCity from '../../lib/homeCity';
 import isHuman from '../../../difficulty/isHuman';
-
-/**
- * The units a player who keeps building military units is still asked about (civ-clone/web-renderer#690).
- *
- * @deprecated No rule reads it: a person's city now repeats any unit, these as well (`REPEAT_UNIT_RULE`,
- *  civ-clone/web-renderer#1813). Kept for one release.
- */
-export const notRepeated = [Caravan, Diplomat, Settlers];
 
 // A unit made in a city that `FoundsCities` (Settlers): it costs the city a citizen.
 const foundsCities = (buildItem: BuildableInstance): boolean =>

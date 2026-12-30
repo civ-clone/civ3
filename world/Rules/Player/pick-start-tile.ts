@@ -6,7 +6,6 @@ import {
   GoodyHutRegistry,
   instance as goodyHutRegistryInstance,
 } from '@civ-clone/core-goody-hut/GoodyHutRegistry';
-import { Grassland, Plains, River } from '../../Terrains';
 import {
   RuleRegistry,
   instance as ruleRegistryInstance,
@@ -21,8 +20,9 @@ import Player from '@civ-clone/core-player/Player';
 import LandMass from '@civ-clone/core-world/LandMass';
 import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';
+import { worldSizeOf } from '../../lib/worldSize';
 import civ1Distance from '../../lib/civ1Distance';
-import siteValue from '../../lib/siteValue';
+import siteValue, { startTerrains } from '../../lib/siteValue';
 import { startTileAllowed } from '@civ-clone/core-world-generator/Rules/StartTileAllowed';
 import { instance as rngInstance } from '@civ-clone/core-random';
 
@@ -31,7 +31,7 @@ import { instance as rngInstance } from '@civ-clone/core-random';
 export const minimumBuildableTiles = 32;
 
 const isStartTerrain = (tile: Tile): boolean =>
-  [Grassland, Plains, River].some(
+  startTerrains.some(
     (TerrainType) => tile.terrain() instanceof TerrainType
   );
 
@@ -46,6 +46,8 @@ export type SiteOptions = {
   randomNumberGenerator: () => number;
   // The Grassland, Plains or River squares a continent needs to start with: `minimumBuildableTiles` unless given.
   room?: number;
+  /** How far from each of `away` a site is looked for first: 10 unless given. */
+  distance?: number;
   // Squares that are never taken, whatever else they have.
   excludes?: (tile: Tile, landMass: LandMass) => boolean;
   // Asked whether a square may be started on (core-world-generator's `StartTileAllowed`): the shared one unless given.
@@ -71,6 +73,7 @@ export const pickSite = ({
   terrainFeatureRegistry,
   randomNumberGenerator,
   room: roomAsked = minimumBuildableTiles,
+  distance = 10,
   excludes = (): boolean => false,
   ruleRegistry = ruleRegistryInstance,
 }: SiteOptions): Tile | undefined => {
@@ -138,7 +141,7 @@ export const pickSite = ({
 
   for (let tries = 0; tries <= 2000; tries += 32) {
     const minimumValue = 12 - Math.floor(tries / 32),
-      minimumDistance = 10 - Math.floor(tries / 64),
+      minimumDistance = distance - Math.floor((tries * distance) / 2000),
       minimumRoom = roomAsked - Math.floor(tries / 64),
       candidates = land
         .filter(
@@ -177,6 +180,7 @@ export const pickStartTile = (
     height: world.height(),
     landMasses: world.landMasses(),
     away: usedStartSquares,
+    distance: worldSizeOf(world).startDistance,
     goodyHutRegistry,
     terrainFeatureRegistry,
     randomNumberGenerator,

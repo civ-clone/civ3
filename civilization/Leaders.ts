@@ -2,32 +2,30 @@ export { AbrahamLincoln } from '@civ-clone/base-civilization-american/Leaders/Ab
 export { AlexanderTheGreat } from '@civ-clone/base-civilization-greek/Leaders/AlexanderTheGreat';
 export { Brennus } from '@civ-clone/base-civilization-celtic/Leaders/Brennus';
 export { CatherineTheGreat } from '@civ-clone/base-civilization-russian/Leaders/CatherineTheGreat';
+export { Cleopatra } from '@civ-clone/base-civilizations/ExtraLeaders/Egyptian/Cleopatra';
 export { ElizabethI } from '@civ-clone/base-civilization-english/Leaders/ElizabethI';
 export { GenghisKhan } from '@civ-clone/base-civilization-mongol/Leaders/GenghisKhan';
 export { Gilgamesh } from '@civ-clone/base-civilizations/Sumerian/Leaders/Gilgamesh';
 export { Hammurabi } from '@civ-clone/base-civilization-babylonian/Leaders/Hammurabi';
 export { HannibalBarca } from '@civ-clone/base-civilization-carthaginian/Leaders/HannibalBarca';
+export { HarunAlRashid } from '@civ-clone/base-civilizations/Arabian/Leaders/HarunAlRashid';
+export { HenryTheNavigator } from '@civ-clone/base-civilizations/ExtraLeaders/Portuguese/HenryTheNavigator';
+export { Hiawatha } from '@civ-clone/base-civilizations/Iroquois/Leaders/Hiawatha';
 export { IsabellaI } from '@civ-clone/base-civilization-spanish/Leaders/IsabellaI';
+export { JoanOfArc } from '@civ-clone/base-civilizations/ExtraLeaders/French/JoanOfArc';
 export { JuliusCaesar } from '@civ-clone/base-civilization-roman/Leaders/JuliusCaesar';
 export { MahatmaGandhi } from '@civ-clone/base-civilization-indian/Leaders/MahatmaGandhi';
 export { MaoZedong } from '@civ-clone/base-civilization-chinese/Leaders/MaoZedong';
 export { MoctezumaII } from '@civ-clone/base-civilization-aztec/Leaders/MoctezumaII';
+export { MursiliI } from '@civ-clone/base-civilizations/Hittite/Leaders/MursiliI';
+export { OsmanI } from '@civ-clone/base-civilizations/Ottoman/Leaders/OsmanI';
 export { OttoVonBismarck } from '@civ-clone/base-civilization-german/Leaders/OttoVonBismarck';
 export { Pachacuti } from '@civ-clone/base-civilization-inca/Leaders/Pachacuti';
 export { RagnarLodbrok } from '@civ-clone/base-civilization-viking/Leaders/RagnarLodbrok';
 export { Shaka } from '@civ-clone/base-civilization-zulu/Leaders/Shaka';
+export { SmokeJaguar } from '@civ-clone/base-civilizations/Mayan/Leaders/SmokeJaguar';
+export { TaejoWangGeon } from '@civ-clone/base-civilizations/Korean/Leaders/TaejoWangGeon';
+export { Theodora } from '@civ-clone/base-civilizations/Byzantine/Leaders/Theodora';
 export { TokugawaIeyasu } from '@civ-clone/base-civilization-japanese/Leaders/TokugawaIeyasu';
+export { WilliamOfOrange } from '@civ-clone/base-civilizations/Dutch/Leaders/WilliamOfOrange';
 export { XerxesI } from '@civ-clone/base-civilization-persian/Leaders/XerxesI';
-export {
-  Cleopatra,
-  HarunAlRashid,
-  HenryTheNavigator,
-  Hiawatha,
-  JoanOfArc,
-  MursiliI,
-  OsmanI,
-  SmokeJaguar,
-  TaejoWangGeon,
-  Theodora,
-  WilliamOfOrange,
-} from './NewCivilizations';

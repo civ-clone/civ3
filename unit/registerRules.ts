@@ -4,12 +4,10 @@ import battleStrength from './Rules/Unit/battleStrength';
 import {
   buildRequirements,
   describedRequirements,
-  obsoletedBy,
 } from './Requirements';
-import { OBSOLESCENCE } from './RuleSets';
 import { Requirement } from '@civ-clone/core-requirement/Requirement';
-import RuleSet from '@civ-clone/core-rule/RuleSet';
-import { deriveBuildRules, navalNeedsCoastRule } from './Rules/City/build';
+import build from './Rules/City/build';
+import deriveBuildRules from '../city/lib/deriveBuildRules';
 import buildCost from './Rules/City/buildCost';
 import buildingComplete from './Rules/City/buildingComplete';
 import canJoinCity from './Rules/Unit/canJoinCity';
@@ -75,25 +73,16 @@ export const register = (game: Game): void => {
       game.playerGovernments
     ),
     ...activate(game.unitImprovements),
-    navalNeedsCoastRule()
+    ...build(game)
   );
 
   // Which units a city may build, from the entries in `Requirements`: their rules land where the build rules always
   //  were, between the rules above and below, so nothing else moves in the order rules run (civ-clone/web-renderer#37).
   game.requirements.add(
-    deriveBuildRules(game.playerResearch),
+    deriveBuildRules(game),
     ...buildRequirements
   );
   game.requirements.add(null, ...describedRequirements);
-
-  // Units going obsolete, as a set a new game can switch off (civ-clone/web-renderer#158): with it off, a city can go
-  //  on building Phalanxes after Gunpowder. A set of its own for each game, as a game may add to its sets.
-  game.ruleSets.register(
-    new RuleSet(
-      OBSOLESCENCE,
-      ...obsoletedBy.map((entry: Requirement): string => entry.id)
-    )
-  );
 
   game.rules.register(
     ...buildCost(),
@@ -215,7 +204,7 @@ export const register = (game: Game): void => {
       game.unitImprovements,
       game.tileImprovements
     ),
-    ...unitYield(game.unitImprovements, game.rules, game.transports),
+    ...unitYield(game.transports),
     ...unsupported(game.engine),
     ...validateMove(game.rng)
   );

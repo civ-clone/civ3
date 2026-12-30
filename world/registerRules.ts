@@ -1,3 +1,4 @@
+import currentWorld from './lib/currentWorld';
 import availableRequirements from './Requirements';
 import { deriveAvailableRules } from './Rules/TileImprovement/available';
 import built from './Rules/TileImprovement/built';
@@ -43,25 +44,21 @@ export const register = (game: Game): void => {
       game.terrainFeatures,
       game.players,
       game.tileImprovements,
-      game.rules,
-      game.rng
+      game.rules
     ),
     ...tileYield(game.tileImprovements, game.terrainFeatures),
     ...turnGlobalWarming(
       game.engine,
-      game.goodyHuts,
       game.pendingEffects,
       game.rules,
       game.tileImprovements,
       game.turn,
       // The world a warming changes: there is one, and the land masses are of it.
-      () => game.landMasses.entries()[0]?.tiles()[0]?.map() ?? null
+      () => currentWorld(game.landMasses),
+      game.rng
     ),
     ...tileYieldModifier(game.tileImprovements, game.playerGovernments),
     ...worldGeneratorPickGenerator(game.generators, game.rng),
-    // v474.05 places special resources and Grassland's Shields by position (civ-clone/web-renderer#1307). The random
-    //  rolls (`Rules/Terrain/feature`, and `getRandomFeatureRules` in `Rules/Tile/terrain-changed`) are civ1-enhanced's
-    //  to register, as the "special resources at random" set in place of these.
     ...worldBuilt(game.terrainFeatures, game.rng)
   );
 };

@@ -1,68 +1,8 @@
-import {
-  Artillery,
-  Battleship,
-  Bomber,
-  Cannon,
-  Caravan,
-  Carrier,
-  Catapult,
-  Chariot,
-  Cruiser,
-  Diplomat,
-  Fighter,
-  Frigate,
-  Horseman,
-  Ironclad,
-  Knight,
-  MechanizedInfantry,
-  Musketman,
-  Nuclear,
-  Rifleman,
-  Sail,
-  Settlers,
-  Spearman,
-  Submarine,
-  Swordman,
-  Tank,
-  Transport,
-  Trireme,
-  Warrior,
-} from './Units';
+import { unitTable } from './unitTable';
 
-/**
- * Civilization's 28 units, in its unit table's order (civd `CIV.H` `UTYPE_*`, `ECONOMY.C` `find_slot`'s menu):
- * Settlers, Militia, Phalanx, Legion, Musketeers, Riflemen, Cavalry, Knights, Catapult, Cannon, Chariot, Armor, Mech.
- * Inf., Artillery, then the aircraft, the ships, Nuclear, Diplomat and Caravan. A city's build list keeps this order.
- */
-export const buildItems = [
-  Settlers,
-  Warrior,
-  Spearman,
-  Swordman,
-  Musketman,
-  Rifleman,
-  Horseman,
-  Knight,
-  Catapult,
-  Cannon,
-  Chariot,
-  Tank,
-  MechanizedInfantry,
-  Artillery,
-  Fighter,
-  Bomber,
-  Trireme,
-  Sail,
-  Frigate,
-  Ironclad,
-  Cruiser,
-  Battleship,
-  Submarine,
-  Carrier,
-  Transport,
-  Nuclear,
-  Diplomat,
-  Caravan,
-];
+/** Every unit a city can build, in the order a city's list has them: the rules' own. */
+export const buildItems = unitTable
+  .filter(({ madeByWonder }) => !madeByWonder)
+  .map(({ unit }) => unit);
 
 export default buildItems;

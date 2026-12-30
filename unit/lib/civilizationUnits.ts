@@ -1,0 +1,64 @@
+import { UnitEntry, unitEntry, unitTable } from '../unitTable';
+import Civilization from '@civ-clone/core-civilization/Civilization';
+import Unit from '@civ-clone/core-unit/Unit';
+
+/** Whether `civilization` may build `UnitType` at all: not another's own unit, nor one its own stands in for. */
+export const buildableBy = (
+  UnitType: typeof Unit,
+  civilization: typeof Civilization
+): boolean => {
+  const entry = unitEntry(UnitType);
+
+  if (entry === null) {
+    return true;
+  }
+
+  return (
+    !entry.madeByWonder &&
+    (entry.civilization === undefined ||
+      entry.civilization === civilization) &&
+    !unitTable.some(
+      (other: UnitEntry): boolean =>
+        other.civilization === civilization &&
+        (other.replaces?.includes(UnitType) ?? false)
+    )
+  );
+};
+
+/**
+ * What `civilization` upgrades `UnitType` to. The table's chain runs through every civilization's own units, so each step
+ *  that isn't this one's is passed over, and a unit its own stands in for is taken as that: Rome's Warriors become
+ *  Legionaries. `null` at the chain's end.
+ */
+export const upgradeFor = (
+  UnitType: typeof Unit,
+  civilization: typeof Civilization
+): typeof Unit | null => {
+  const passed = new Set<typeof Unit>([UnitType]);
+  let next = unitEntry(UnitType)?.upgradesTo;
+
+  while (next !== undefined && !passed.has(next)) {
+    const step = next;
+
+    passed.add(step);
+
+    if (buildableBy(step, civilization)) {
+      return step;
+    }
+
+    const own = unitTable.find(
+      (other: UnitEntry): boolean =>
+        other.civilization === civilization &&
+        !passed.has(other.unit) &&
+        (other.replaces?.includes(step) ?? false)
+    );
+
+    if (own !== undefined) {
+      return own.unit;
+    }
+
+    next = unitEntry(step)?.upgradesTo;
+  }
+
+  return null;
+};

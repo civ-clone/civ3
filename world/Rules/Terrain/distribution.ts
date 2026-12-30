@@ -1,5 +1,4 @@
 import {
-  Arctic,
   Desert,
   Forest,
   Grassland,
@@ -8,7 +7,6 @@ import {
   Mountains,
   Ocean,
   Plains,
-  River,
   Swamp,
   Tundra,
 } from '../../Terrains';
@@ -22,35 +20,6 @@ import Effect from '@civ-clone/core-rule/Effect';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 
 export const getRules: () => Distribution[] = (): Distribution[] => [
-  new Distribution(
-    new Criterion(
-      (TerrainType: typeof Terrain): boolean => TerrainType === Arctic
-    ),
-    new Criterion((TerrainType: typeof Terrain, mapData: Terrain[]): boolean =>
-      mapData.some((terrain: Terrain): boolean => terrain instanceof Land)
-    ),
-    new Effect((): IDistribution[] => [
-      {
-        from: 0,
-        to: 0.01,
-        fill: true,
-      },
-      {
-        from: 0.01,
-        to: 0.02,
-      },
-      {
-        from: 0.98,
-        to: 0.99,
-      },
-      {
-        from: 0.99,
-        to: 1,
-        fill: true,
-      },
-    ])
-  ),
-
   new Distribution(
     new Criterion(
       (TerrainType: typeof Terrain): boolean => TerrainType === Desert
@@ -252,24 +221,6 @@ export const getRules: () => Distribution[] = (): Distribution[] => [
         from: 0.8,
         to: 0.99,
         coverage: 0.3,
-      },
-    ])
-  ),
-
-  new Distribution(
-    new Criterion(
-      (TerrainType: typeof Terrain): boolean => TerrainType === River
-    ),
-    new Criterion((TerrainType: typeof Terrain, mapData: Terrain[]): boolean =>
-      mapData.some((terrain: Terrain): boolean => terrain instanceof Land)
-    ),
-    new Effect((): IDistribution[] => [
-      {
-        from: 0.1,
-        to: 0.9,
-        coverage: 0.1,
-        path: true,
-        pathChance: 0.5,
       },
     ])
   ),

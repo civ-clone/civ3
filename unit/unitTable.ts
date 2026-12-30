@@ -153,7 +153,7 @@ import {
   German,
   Greek,
   Hittite,
-  Incan,
+  Inca,
   Indian,
   Iroquois,
   Japanese,
@@ -316,11 +316,19 @@ export const unitTable: UnitEntry[] = [
   { unit: ThreeManChariot, cost: 30, attack: 2, defence: 2, movement: 2, advance: TheWheel, resources: [Horse], upgradesTo: Knight, civilization: Hittite, replaces: [Chariot], abilities: ['wheeled'] },
   { unit: Carrack, cost: 40, attack: 2, defence: 2, movement: 4, advance: Astronomy, upgradesTo: Galleon, civilization: Portuguese, replaces: [Caravel], carries: 3 },
   { unit: SwissMercenary, cost: 30, attack: 1, defence: 4, movement: 1, advance: Feudalism, resources: [Iron], upgradesTo: Musketeer, civilization: Dutch, replaces: [Pikeman], abilities: ['draftable'] },
-  { unit: ChasquiScout, cost: 20, attack: 1, defence: 1, movement: 2, upgradesTo: Conquistador, civilization: Incan, replaces: [Scout] },
+  { unit: ChasquiScout, cost: 20, attack: 1, defence: 1, movement: 2, upgradesTo: Conquistador, civilization: Inca, replaces: [Scout] },
   { unit: JavelinThrower, cost: 30, attack: 2, defence: 2, movement: 1, advance: WarriorCode, upgradesTo: Berserk, civilization: Mayan, replaces: [Archer], abilities: ['enslaves'] },
   { unit: Dromon, cost: 30, attack: 2, defence: 1, movement: 3, advance: MapMaking, upgradesTo: Caravel, civilization: Byzantine, replaces: [Galley], bombard: { strength: 2, range: 1, rate: 2 }, carries: 2, abilities: ['lethalToSea', 'sinksInSea', 'sinksInOcean'] },
   { unit: Crusader, cost: 70, attack: 5, defence: 3, movement: 1, madeByWonder: true },
   { unit: AncientCavalry, cost: 40, attack: 3, defence: 2, movement: 2, extraHitPoints: 1, madeByWonder: true },
 ];
+
+const byUnit = new Map<Function, UnitEntry>(
+  unitTable.map((entry) => [entry.unit, entry])
+);
+
+/** What the rules say of `unit`, or `null` for one from another set. */
+export const unitEntry = (unit: Unit | typeof Unit): UnitEntry | null =>
+  byUnit.get(typeof unit === 'function' ? unit : unit.constructor) ?? null;
 
 export default unitTable;

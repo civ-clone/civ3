@@ -1,5 +1,4 @@
 import {
-  Arctic,
   Desert,
   Forest,
   Grassland,
@@ -8,7 +7,6 @@ import {
   Mountains,
   Ocean,
   Plains,
-  River,
   Swamp,
   Tundra,
 } from '../../Terrains';
@@ -30,8 +28,6 @@ export const getRules: () => DistributionGroups[] =
         Desert,
         Plains,
         Tundra,
-        Arctic,
-        River,
       ])
     ),
   ];

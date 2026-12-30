@@ -1,26 +1,9 @@
-import {
-  Coal,
-  Fish,
-  Game,
-  Gems,
-  Gold,
-  Horse,
-  Oasis,
-  Oil,
-  Seal,
-  Shield,
-} from './TerrainFeatures';
+import { River, Shield } from './TerrainFeatures';
 import { instance as availableTerrainFeatureRegistryInstance } from '@civ-clone/core-terrain-feature/AvailableTerrainFeatureRegistry';
+import { resourceTable } from '../resources/resourceTable';
 
 availableTerrainFeatureRegistryInstance.register(
-  Coal,
-  Fish,
-  Game,
-  Gems,
-  Gold,
-  Horse,
-  Oasis,
-  Oil,
-  Seal,
+  ...resourceTable.map(({ resource }) => resource),
+  River,
   Shield
 );
