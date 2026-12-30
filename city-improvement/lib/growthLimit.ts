@@ -1,33 +1,57 @@
-import {
-  CityImprovementRegistry,
-  instance as cityImprovementRegistryInstance,
-} from '@civ-clone/core-city-improvement/CityImprovementRegistry';
-import {
-  GrowthLimit,
-  growthLimit as reachedGrowthLimit,
-} from '@civ-clone/base-city-growth-limit/lib/growthLimit';
-import { Aqueduct } from '../CityImprovements';
+import { CITY, TOWN } from '../../city/lib/size';
+import City from '@civ-clone/core-city/City';
 import CityGrowth from '@civ-clone/core-city-growth/CityGrowth';
+import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
+import { Game } from '@civ-clone/core-game';
+import { activeBuildings } from './buildings';
+import { buildingTable } from '../buildingTable';
+import { hasFreshWater } from '../../world/lib/freshWater';
 
-/** The largest a city grows without an Aqueduct, as v474.05. */
-export const aqueductSizeLimit: number = 10;
+export type GrowthGame = Pick<
+  Game,
+  'cityImprovements' | 'landMasses' | 'playerResearch' | 'terrainFeatures'
+>;
 
-/** Civ1's one size cap, as `base-city-growth-limit` reads it. */
-export const growthLimits: GrowthLimit<typeof Aqueduct>[] = [
-  [aqueductSizeLimit, Aqueduct],
-];
+export interface GrowthLimit {
+  /** The size it is held at, which it may be past already, and the building it needs. */
+  size: number;
+  needs: typeof CityImprovement;
+}
+
+/** The sizes a city is held at, and the building that lets it grow past each. */
+export const growthLimits: GrowthLimit[] = [TOWN, CITY].map((size) => ({
+  size,
+  needs: buildingTable.find(({ growsPast }) => growsPast === size)!.building,
+}));
 
 /**
- * What a city needs before it can grow any larger: `Aqueduct` once it has reached `aqueductSizeLimit` without one, or
- * `null` when nothing holds it back. The `Grow` rule that shrinks it back (`Rules/City/grow`) and the data a renderer
- * is sent (`AdditionalData/growthLimit`) both read `growthLimits`, so they can't disagree
- * (civ-clone/web-renderer#781).
+ * What keeps a city from growing: a town needs fresh water or an Aqueduct to become a city, and a city a Hospital (or
+ *  Shakespeare's Theatre) to become a metropolis. `null` while nothing does.
  */
 export const growthLimit = (
   cityGrowth: CityGrowth,
-  cityImprovementRegistry: CityImprovementRegistry = cityImprovementRegistryInstance
-): typeof Aqueduct | null =>
-  reachedGrowthLimit(cityGrowth, growthLimits, cityImprovementRegistry)?.[1] ??
-  null;
+  game: GrowthGame
+): GrowthLimit | null => {
+  const size = cityGrowth.size(),
+    reached = growthLimits.filter((limit) => size >= limit.size);
+
+  if (reached.length === 0) {
+    return null;
+  }
+
+  const city: City = cityGrowth.city(),
+    past = activeBuildings(city, game).map(({ entry }) => entry.growsPast);
+
+  return (
+    reached.find(
+      (limit) =>
+        !past.includes(limit.size) &&
+        !(
+          limit.size === TOWN &&
+          hasFreshWater(city.tile(), game.terrainFeatures)
+        )
+    ) ?? null
+  );
+};
 
 export default growthLimit;

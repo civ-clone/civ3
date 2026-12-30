@@ -1,168 +1,107 @@
-import {
-  Bank,
-  Factory,
-  HydroPlant,
-  Library,
-  ManufacturingPlant,
-  Marketplace,
-  NuclearPlant,
-  PowerPlant,
-  University,
-} from '../../CityImprovements';
-import {
-  CityImprovementRegistry,
-  instance as cityImprovementRegistryInstance,
-} from '@civ-clone/core-city-improvement/CityImprovementRegistry';
-import { Gold, Luxuries, Production, Research } from '../../Yields';
+import { ActiveBuilding, activeBuildings } from '../../lib/buildings';
+import { Gold, Production, Research } from '../../Yields';
+import BuildingEntry from '../../BuildingEntry';
 import City from '@civ-clone/core-city/City';
-import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Description from '@civ-clone/core-rule/Description';
 import Effect from '@civ-clone/core-rule/Effect';
-import Low from '@civ-clone/core-rule/Priorities/Low';
+import { Game } from '@civ-clone/core-game';
+import { Low } from '@civ-clone/core-rule/Priorities';
 import Yield from '@civ-clone/core-yield/Yield';
 import YieldModifier from '@civ-clone/core-city/Rules/YieldModifier';
 import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
 
-// As v474.05 (OpenCivOne's decompile, `CityWorker.cs`): a Factory adds 2/4 of the city's base shields and a Mfg. Plant
-//  4/4, in place of the Factory's. A plant adds another 2/4, but no more than the Factory or Mfg. Plant does, so it
-//  does nothing on its own, and one plant is all that counts. Each rule below, and what it says it does (its
-//  `Description`, for the Civilopedia, civ-clone/web-renderer#1196), reads these tables, so the two can't disagree.
-export const factories: [typeof CityImprovement, number][] = [
-    [ManufacturingPlant, 4],
-    [Factory, 2],
-  ],
-  plants: (typeof CityImprovement)[] = [PowerPlant, HydroPlant, NuclearPlant],
-  plantQuarters: number = 2;
+type Percent = 'taxPercent' | 'researchPercent' | 'shieldPercent';
 
-// As v474.05, each of these adds half of the running total, so a Bank adds half of what the Marketplace left. The
-//  Courthouse halves corruption before the trade is split (`Rules/City/yield`, civ-clone/web-renderer#1278).
-export const runningTotalModifiers: [
-  typeof CityImprovement,
-  typeof Yield,
-  number
-][] = [
-  [Marketplace, Gold, 0.5],
-  [Marketplace, Luxuries, 0.5],
-  [Bank, Gold, 0.5],
-  [Bank, Luxuries, 0.5],
+const kinds: [new (value: number, provider: string) => Yield, Percent][] = [
+  [Gold, 'taxPercent'],
+  [Research, 'researchPercent'],
+  [Production, 'shieldPercent'],
 ];
 
-// As v474.05, a Library and a University each add half of the city's base science, not of what the other added.
-export const scienceModifiers: [typeof CityImprovement, number][] = [
-  [Library, 0.5],
-  [University, 0.5],
-];
+/** The buildings that add `percent`: of the power plants, only the strongest. */
+const adding = (
+  active: ActiveBuilding[],
+  percent: Percent
+): ActiveBuilding[] => {
+  const all = active.filter(({ entry }) => (entry[percent] ?? 0) > 0),
+    plants = all
+      .filter(({ entry }) => entry.powerPlant)
+      .sort((a, b) => b.entry[percent]! - a.entry[percent]!);
 
-export const getRules: (
-  cityImprovementRegistry?: CityImprovementRegistry
-) => YieldModifier[] = (
-  cityImprovementRegistry: CityImprovementRegistry = cityImprovementRegistryInstance
+  return all.filter(({ entry }) => !entry.powerPlant).concat(plants.slice(0, 1));
+};
+
+/**
+ * What a city's buildings add to its taxes, research and shields: each its percentage of what the city made without
+ *  any of them, after corruption and waste. What each building is told to add is the total so far, rounded down, less
+ *  what those before it added, so three halves of 1 come to 1 rather than nothing.
+ */
+export const getRules = (
+  table: BuildingEntry[],
+  game: Pick<Game, 'cityImprovements' | 'landMasses' | 'playerResearch'>
 ): YieldModifier[] => {
-  const has = (city: City, Improvement: typeof CityImprovement): boolean =>
-      cityImprovementRegistry
-        .getByCity(city)
-        .some(
-          (improvement: CityImprovement): boolean =>
-            improvement instanceof Improvement
+  const active = new WeakMap<Yield[], ActiveBuilding[]>(),
+    activeFor = (city: City, base: Yield[]): ActiveBuilding[] => {
+      const known = active.get(base) ?? activeBuildings(city, game);
+
+      active.set(base, known);
+
+      return known;
+    };
+
+  return kinds.map(
+    ([YieldType, percent]) =>
+      new YieldModifier(
+        `civ3-city-improvement:city/yield-modifier/${YieldType.name}`,
+        new Low(),
+        new Criterion(
+          (city: City, yields: Yield[], base: Yield[]): boolean =>
+            adding(activeFor(city, base), percent).length > 0
         ),
-    factory = (city: City): [typeof CityImprovement, number] | undefined =>
-      factories.find(([Improvement]) => has(city, Improvement));
+        new Effect((city: City, yields: Yield[], base: Yield[]): Yield[] => {
+          const made = reduceYield(base, YieldType as typeof Yield);
 
-  return [
-    ...runningTotalModifiers.map(
-      ([Improvement, YieldType, multiplier]): YieldModifier =>
-        new YieldModifier(
-          new Low(),
-          new Criterion((city: City): boolean => has(city, Improvement)),
-          new Effect(
-            (city: City, yields: Yield[]): Yield =>
-              new YieldType(
-                Math.floor(reduceYield(yields, YieldType) * multiplier),
-                Improvement.name
-              )
-          ),
-          new Description({
-            type: 'yield_percent',
-            subject: Improvement,
-            yield: YieldType,
-            value: multiplier,
-            of: 'total',
-          })
+          let total = 0,
+            added = 0;
+
+          return adding(activeFor(city, base), percent).flatMap(
+            ({ entry, source }) => {
+              total += entry[percent]!;
+
+              const value = Math.floor((made * total) / 100) - added;
+
+              added += value;
+
+              return value === 0
+                ? []
+                : [new YieldType(value, source.constructor.name)];
+            }
+          );
+        }),
+        new Description(
+          ...table
+            .filter((entry) => (entry[percent] ?? 0) > 0)
+            .map((entry) => ({
+              type: 'yield_percent',
+              subject: entry.building,
+              yield: YieldType,
+              value: entry[percent]! / 100,
+              of: 'base',
+              ...(entry.powerPlant
+                ? {
+                    notWith: table
+                      .filter(
+                        (other) =>
+                          other.powerPlant && other.building !== entry.building
+                      )
+                      .map(({ building }) => building),
+                  }
+                : {}),
+            }))
         )
-    ),
-
-    ...scienceModifiers.map(
-      ([Improvement, multiplier]): YieldModifier =>
-        new YieldModifier(
-          new Low(),
-          new Criterion((city: City): boolean => has(city, Improvement)),
-          new Effect(
-            (city: City, yields: Yield[], base: Yield[]): Yield =>
-              new Research(
-                Math.floor(reduceYield(base, Research) * multiplier),
-                Improvement.name
-              )
-          ),
-          new Description({
-            type: 'yield_percent',
-            subject: Improvement,
-            yield: Research,
-            value: multiplier,
-            of: 'base',
-          })
-        )
-    ),
-
-    new YieldModifier(
-      new Low(),
-      new Criterion((city: City): boolean => factory(city) !== undefined),
-      new Effect((city: City, yields: Yield[], base: Yield[]): Yield => {
-        const [Improvement, quarters] = factory(city)!;
-
-        return new Production(
-          Math.floor((reduceYield(base, Production) * quarters) / 4),
-          Improvement.name
-        );
-      }),
-      new Description(
-        ...factories.map(([Improvement, quarters], index) => ({
-          type: 'yield_percent',
-          subject: Improvement,
-          yield: Production,
-          value: quarters / 4,
-          of: 'base',
-          replaces: factories.slice(index + 1).map(([Replaced]) => Replaced),
-        }))
       )
-    ),
-
-    new YieldModifier(
-      new Low(),
-      new Criterion((city: City): boolean => factory(city) !== undefined),
-      new Criterion((city: City): boolean =>
-        plants.some((Plant) => has(city, Plant))
-      ),
-      new Effect(
-        (city: City, yields: Yield[], base: Yield[]): Yield =>
-          new Production(
-            Math.floor((reduceYield(base, Production) * plantQuarters) / 4),
-            plants.find((Plant) => has(city, Plant))!.name
-          )
-      ),
-      new Description(
-        ...plants.map((Plant) => ({
-          type: 'yield_percent',
-          subject: Plant,
-          yield: Production,
-          value: plantQuarters / 4,
-          of: 'base',
-          needs: factories.map(([Improvement]) => Improvement),
-          notWith: plants.filter((Other) => Other !== Plant),
-        }))
-      )
-    ),
-  ];
+  );
 };
 
 export default getRules;

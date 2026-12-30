@@ -1,148 +1,111 @@
 import {
-  Aqueduct,
-  Bank,
-  Cathedral,
-  CityWalls,
-  Colosseum,
-  Courthouse,
-  Factory,
-  Granary,
-  HydroPlant,
-  Library,
-  ManufacturingPlant,
-  Marketplace,
-  MassTransit,
-  NuclearPlant,
-  Palace,
-  PowerPlant,
-  RecyclingCenter,
-  SdiDefence,
-  Temple,
-  University,
-} from './CityImprovements';
-import {
-  Banking,
-  CeremonialBurial,
-  CodeOfLaws,
-  Construction,
-  Currency,
-  Electronics,
-  Industrialization,
-  Masonry,
-  MassProduction,
-  NuclearPower,
-  Pottery,
-  Recycling,
-  Refining,
-  Religion,
-  Robotics,
-  Superconductor,
-  University as UniversityAdvance,
-  Writing,
-} from '../science/Advances';
-import {
   Condition,
   Requirement,
-  table,
+  Target,
 } from '@civ-clone/core-requirement/Requirement';
-import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
+import BuildingEntry from './BuildingEntry';
+import { buildingTable } from './buildingTable';
 
-// What Civilization's city improvements need, and what stops a city building them, as the entries `Rules/City/build`
-//  makes its rules from (civ-clone/web-renderer#37). `registerRules` adds them to the game's `requirements`.
-
-/** The advance a city's player needs before it can build each improvement: one rule each. */
-export const requiresAdvance: Requirement[] = table(
-  'civ3-city-improvement:city/build/requires-advance',
-  'requires',
-  [
-    [Aqueduct, Construction],
-    [CityWalls, Masonry],
-    [Colosseum, Construction],
-    [Courthouse, CodeOfLaws],
-    [Granary, Pottery],
-    [Library, Writing],
-    [Marketplace, Currency],
-    [Palace, Masonry],
-    [Temple, CeremonialBurial],
-    [Bank, Banking],
-    [Cathedral, Religion],
-    [Factory, Industrialization],
-    [HydroPlant, Electronics],
-    [MassTransit, MassProduction],
-    [ManufacturingPlant, Robotics],
-    [NuclearPlant, NuclearPower],
-    [PowerPlant, Refining],
-    [RecyclingCenter, Recycling],
-    [SdiDefence, Superconductor],
-    [University, UniversityAdvance],
-  ]
-);
-
-/** The improvements a city needs, any one of, before it can build each improvement: one rule each. */
-export const requiresImprovement: Requirement[] = table(
-  'civ3-city-improvement:city/build/requires-improvement',
-  'requires',
-  [
-    [Bank, Marketplace],
-    [University, Library],
-    // As v474.05's production menu, which asks for a Factory before a Power Plant, but not before a Hydro or Nuclear
-    //  Plant, and nothing before a Mfg. Plant (OpenCivOne's decompile, `Segment_1ade.cs` `F0_1ade_0421`).
-    [PowerPlant, Factory],
-  ],
-  { mode: 'any', range: 'city' }
-);
-
-/** The improvements, any one of, that stop a city building each improvement: one rule each. */
-export const excludedBy: Requirement[] = table(
-  'civ3-city-improvement:city/build/excluded-by',
-  'excludedBy',
-  [
-    [Courthouse, Palace],
-    [Factory, ManufacturingPlant],
-    [HydroPlant, NuclearPlant, PowerPlant],
-    [NuclearPlant, PowerPlant, HydroPlant],
-    [PowerPlant, HydroPlant, NuclearPlant],
-  ],
-  { mode: 'any', range: 'city' }
-);
-
-/** A city without one of the improvement already, which `Rules/City/build`'s own rule decides. */
-export const notInCity = new Condition('civ3-city-improvement:not-in-city');
-
-/** An improvement is built once in each city. The rule is written by hand; this entry names it for the civilopedia. */
-export const notBuilt = new Requirement({
-  id: 'civ3-city-improvement:city/build/not-built',
-  subject: CityImprovement,
-  relation: 'requires',
-  targets: [notInCity],
-  range: 'city',
-});
-
-/** Mountains or a River next to the city, which `Rules/City/build`'s own rule decides. */
-export const mountainsOrRiverNearby = new Condition(
-  'civ3-city-improvement:mountains-or-river-nearby'
-);
+/** Where a building's city must be, which `Rules/City/build`'s own rules decide. */
+export const sites = {
+  coast: new Condition('civ3-city-improvement:coastal-city'),
+  river: new Condition('civ3-city-improvement:river-city'),
+  water: new Condition('civ3-city-improvement:waterside-city'),
+};
 
 /**
- * A Hydro Plant is only built with Mountains or a River next to the city. The rule is written by hand; this entry
- * names it for the civilopedia.
+ * What the buildings in `table` need of the city that builds them, as the entries their build rules are made from
+ *  (`city/lib/deriveBuildRules`): an advance, buildings, and resources.
  */
-export const hydroPlantSite = new Requirement({
-  id: 'civ3-city-improvement:city/build/hydro-plant-site',
-  subject: HydroPlant,
-  relation: 'requires',
-  targets: [mountainsOrRiverNearby],
-  range: 'city',
-});
+export const requirementsOf = (
+  table: BuildingEntry[],
+  area: string
+): Requirement[] =>
+  table.flatMap(
+    ({ building, advance, needs = [], resources, resourcesInRadius }) => {
+      const requires = (
+        kind: string,
+        targets: Target[],
+        range: Requirement['range']
+      ): Requirement =>
+        new Requirement({
+          id: `${area}:city/build/requires-${kind}/${building.name}`,
+          subject: building,
+          relation: 'requires',
+          targets,
+          range,
+        });
 
-/** The entries `Rules/City/build`'s deriver makes rules from, in the order the rules were always registered. */
-export const buildRequirements: Requirement[] = [
-  ...requiresAdvance,
-  ...requiresImprovement,
-  ...excludedBy,
-];
+      return [
+        ...(advance === undefined
+          ? []
+          : [requires('advance', [advance], 'player')]),
+        ...needs
+          .filter(([, count]) => count === 1)
+          .map(([Needed]) => requires('building', [Needed], 'city')),
+        ...(resources === undefined
+          ? []
+          : [
+              requires(
+                'resources',
+                resources,
+                resourcesInRadius ? 'tile' : 'city'
+              ),
+            ]),
+      ];
+    }
+  );
 
-/** The entries that only describe: no rule is made from them. */
-export const describedRequirements: Requirement[] = [notBuilt, hydroPlantSite];
+/** What the Civilopedia is told of the rules in `Rules/City/build`, which are written by hand. */
+export const describedRequirementsOf = (
+  table: BuildingEntry[],
+  area: string
+): Requirement[] =>
+  table.flatMap(({ building, site, needs = [], obsoleteWith }) => [
+    ...(site === undefined
+      ? []
+      : [
+          new Requirement({
+            id: `${area}:city/build/site/${building.name}`,
+            subject: building,
+            relation: 'requires',
+            targets: [sites[site]],
+            range: 'city',
+          }),
+        ]),
+    ...needs
+      .filter(([, count]) => count > 1)
+      .map(
+        ([Needed]) =>
+          new Requirement({
+            id: `${area}:city/build/several/${building.name}`,
+            subject: building,
+            relation: 'requires',
+            targets: [Needed],
+            range: 'player',
+          })
+      ),
+    ...(obsoleteWith === undefined
+      ? []
+      : [
+          new Requirement({
+            id: `${area}:obsolete/${building.name}`,
+            subject: building,
+            relation: 'obsoletedBy',
+            targets: [obsoleteWith],
+            range: 'player',
+          }),
+        ]),
+  ]);
+
+export const buildRequirements = requirementsOf(
+  buildingTable,
+  'civ3-city-improvement'
+);
+
+export const describedRequirements = describedRequirementsOf(
+  buildingTable,
+  'civ3-city-improvement'
+);
 
 export default buildRequirements;
