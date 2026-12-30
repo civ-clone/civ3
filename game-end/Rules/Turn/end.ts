@@ -1,8 +1,4 @@
 import {
-  GameDifficultyRegistry,
-  instance as gameDifficultyRegistryInstance,
-} from '@civ-clone/core-difficulty/GameDifficultyRegistry';
-import {
   GameResultRegistry,
   instance as gameResultRegistryInstance,
 } from '@civ-clone/core-turn-based-game/GameResultRegistry';
@@ -25,23 +21,18 @@ import End from '@civ-clone/core-turn-based-game/Rules/End';
 import Turn from '@civ-clone/core-turn-based-game/Turn';
 import endGame from '@civ-clone/core-turn-based-game/lib/endGame';
 import { conqueror, isConquest } from '@civ-clone/base-game-end/lib/conquest';
-import { endYear } from '../../lib/scoring';
+import { END_YEAR } from '../../lib/scoring';
 import { yearReached } from '@civ-clone/base-game-end/lib/year';
-import { levelOf } from '../../../difficulty/level';
 
-// The endings v474.05 checks once every player has moved (`GameEngine.cs` L361-436). The first to apply ends the game,
-//  and none applies again after that.
+/** The endings looked for once every player has moved. The first to apply ends the game, and none applies after it. */
 export const getRules = (
   playerRegistry: PlayerRegistry = playerRegistryInstance,
   playerWorldRegistry: PlayerWorldRegistry = playerWorldRegistryInstance,
   gameResultRegistry: GameResultRegistry = gameResultRegistryInstance,
-  gameDifficultyRegistry: GameDifficultyRegistry = gameDifficultyRegistryInstance,
   ruleRegistry: RuleRegistry = ruleRegistryInstance,
   year: Year = yearInstance
 ): End[] => [
-  // One civilization is left, from a game that started with others (`StartGameMenu.cs` L557-570): it conquered the
-  //  world, whoever destroyed the rest. The barbarians are no civilization: they neither win nor stand in the way
-  //  (civ-clone/web-renderer#169).
+  // One civilization is left of several, whoever destroyed the rest. The barbarians don't count.
   new End(
     'civ3-game-end:turn/end/conquest',
     new Criterion((): boolean =>
@@ -62,7 +53,7 @@ export const getRules = (
   new End(
     'civ3-game-end:turn/end/date',
     new Criterion((turn: Turn): boolean =>
-      yearReached(year, turn.value(), endYear(levelOf(gameDifficultyRegistry)))
+      yearReached(year, turn.value(), END_YEAR)
     ),
     new Effect((turn: Turn): void => {
       endGame('date', null, gameResultRegistry, ruleRegistry, turn);

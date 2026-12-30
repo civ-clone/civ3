@@ -171,7 +171,13 @@ export const advanceTable: AdvanceEntry[] = [
   entry(MassProduction, 140, 2, [Combustion, ReplaceableParts]),
   entry(Electronics, 180, 2, [AtomicTheory]),
   entry(MotorizedTransportation, 140, 2, [MassProduction]),
-  entry(AdvancedFlight, 180, 2, [Flight, Electronics, MotorizedTransportation], true),
+  entry(
+    AdvancedFlight,
+    180,
+    2,
+    [Flight, Electronics, MotorizedTransportation],
+    true
+  ),
   entry(Rocketry, 240, 3),
   entry(Fission, 280, 3),
   entry(Computers, 260, 3),

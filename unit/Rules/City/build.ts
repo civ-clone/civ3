@@ -14,7 +14,7 @@ import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { navalNeedsCoastRule } from '@civ-clone/base-unit-build/lib/buildRules';
 import { unitEntry } from '../../unitTable';
 
-const extendsType = (Type: Function, BuildItem: unknown): boolean =>
+const extendsType = (Type: Function, BuildItem: object): boolean =>
     Object.prototype.isPrototypeOf.call(Type, BuildItem),
   isUnit = new Criterion((city: City, BuildItem: IConstructor): boolean =>
     extendsType(Unit, BuildItem)

@@ -29,7 +29,9 @@ const adding = (
       .filter(({ entry }) => entry.powerPlant)
       .sort((a, b) => b.entry[percent]! - a.entry[percent]!);
 
-  return all.filter(({ entry }) => !entry.powerPlant).concat(plants.slice(0, 1));
+  return all
+    .filter(({ entry }) => !entry.powerPlant)
+    .concat(plants.slice(0, 1));
 };
 
 /**

@@ -44,9 +44,7 @@ export const tileWorth = (
       (total: number, feature: TerrainFeature): number =>
         total +
         (feature instanceof Shield ? 2 : 0) +
-        worth(
-          resourceEntry(feature) ?? { food: 0, shields: 0, commerce: 0 }
-        ),
+        worth(resourceEntry(feature) ?? { food: 0, shields: 0, commerce: 0 }),
       worth(entry) + Math.max(entry.irrigation * 2, entry.mine)
     );
 };
@@ -84,9 +82,7 @@ export const siteValue = (
     );
 
   return (
-    Math.floor(
-      Math.min(Math.max(Math.trunc((total - 120) / 8), 1), 15) / 2
-    ) + 8
+    Math.floor(Math.min(Math.max(Math.trunc((total - 120) / 8), 1), 15) / 2) + 8
   );
 };
 

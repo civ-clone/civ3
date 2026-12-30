@@ -18,7 +18,11 @@ export const getRules = (
   table: BuildingEntry[],
   game: Pick<Game, 'cityImprovements' | 'landMasses' | 'playerResearch'>
 ): CityTileYield[] => {
-  const affecting = (city: City, tile: Tile, yields: Yield[]): ActiveBuilding[] =>
+  const affecting = (
+    city: City,
+    tile: Tile,
+    yields: Yield[]
+  ): ActiveBuilding[] =>
     activeBuildings(city, game).filter(
       ({ entry }) =>
         (entry.waterYield !== undefined && tile.isWater()) ||
@@ -28,9 +32,10 @@ export const getRules = (
   return [
     new CityTileYield(
       'civ3-city-improvement:city/tile-yield/buildings',
-      new Criterion((city: City, tile: Tile, yields: Yield[]): boolean =>
-        // Asked of every tile, so the cheap half first.
-        tile.isWater() || reduceYield(yields, Trade) > 0
+      new Criterion(
+        (city: City, tile: Tile, yields: Yield[]): boolean =>
+          // Asked of every tile, so the cheap half first.
+          tile.isWater() || reduceYield(yields, Trade) > 0
       ),
       new Effect((city: City, tile: Tile, yields: Yield[]): void =>
         affecting(city, tile, yields).forEach(({ entry, source }) => {

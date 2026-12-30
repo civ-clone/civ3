@@ -2,34 +2,33 @@ import {
   hasMovesFor,
   shortOfMovesFor,
   spendMoves,
-  spendShort,
 } from '@civ-clone/base-unit-lifecycle/lib/validateMove';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
+import Unit from '@civ-clone/core-unit/Unit';
 import ValidateMove from '@civ-clone/core-unit/Rules/ValidateMove';
-import { instance as rngInstance } from '@civ-clone/core-random';
 
-/**
- * A unit short of the moves a step costs gets there when its remaining moves
- * reach this fraction of the cost, scaled by a random draw: always with at
- * least half the cost left, otherwise with a chance of `remaining / (cost × this)`.
- * `expectedMovementCost` prices routes from the same number.
- */
-export const shortfallFactor = 0.5;
+/** What part of a step's cost a unit must have left to be sure of it: none, as any moves at all are enough. */
+export const shortfallFactor = 0;
 
-export const getRules: (
-  randomNumberGenerator?: () => number
-) => ValidateMove[] = (randomNumberGenerator: () => number = rngInstance) => [
+export const getRules = (): ValidateMove[] => [
   new ValidateMove(
     'civ3-unit:unit/validate-move/enough-moves',
     new Criterion(hasMovesFor),
     new Effect(spendMoves)
   ),
 
+  // The last of its moves takes a unit onto any tile, whatever it costs.
   new ValidateMove(
     'civ3-unit:unit/validate-move/not-enough-moves',
     new Criterion(shortOfMovesFor),
-    new Effect(spendShort(shortfallFactor, randomNumberGenerator))
+    new Effect((unit: Unit): boolean => {
+      const canMove = unit.moves().value() > 0;
+
+      unit.moves().set(0);
+
+      return canMove;
+    })
   ),
 ];
 

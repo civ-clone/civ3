@@ -22,10 +22,8 @@ export const getRules: (
   availableTradeRateRegistry: AvailableTradeRateRegistry = availableTradeRateRegistryInstance,
   playerTradeRatesRegistry: PlayerTradeRatesRegistry = playerTradeRatesRegistryInstance
 ): YieldRule[] => [
-  // v474.05's split (`CITYMGT.C` ~863-866, civ-clone/web-renderer#1617): the trade left after corruption is shared out
-  //  by the player's rates, each share but Research's rounded to the nearest (`(trade × rate + 5) / 10`) in the order
-  //  the rates are available and capped by what the earlier ones left, and Research takes what is left. One yield of
-  //  each rate, in that order, labelled with the rate's name. None when the trade is negative.
+  // The commerce left after corruption, shared out by the player's rates: each share but Research's is rounded to the
+  //  nearest, in the order the rates are available and capped by what the earlier ones left, and Research takes the rest.
   new YieldRule(
     new Effect((city: City, yields: Yield[]): Yield[] => {
       const playerRates = playerTradeRatesRegistry.getByPlayer(city.player()),

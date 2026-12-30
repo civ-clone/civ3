@@ -1,5 +1,4 @@
 import cityBuildOnce from './Rules/City/build-once';
-import cityBuildOverflow from './Rules/City/build-overflow';
 import cityBuildingCancelled from './Rules/City/building-cancelled';
 import cityBuildingComplete from './Rules/City/building-complete';
 import cityBuildingHeld from './Rules/City/building-held';
@@ -36,7 +35,6 @@ export const register = (game: Game): void => {
 
   game.rules.register(
     ...cityBuildOnce(),
-    ...cityBuildOverflow(game.clients),
     ...cityPlunder({
       cityGrowthRegistry: game.cityGrowth,
       cityRegistry: game.cities,
@@ -48,8 +46,6 @@ export const register = (game: Game): void => {
     ...cityBuildingHeld(game.engine),
     ...cityCanBeWorked(game.cities, game.units, game.workedTiles),
     ...cityCaptured(
-      game.cities,
-      game.units,
       game.cityGrowth,
       game.cityBuilds,
       game.engine,
@@ -59,7 +55,7 @@ export const register = (game: Game): void => {
       game.availableSpecialists,
       game.clients
     ),
-    ...cityCost(game.cityGrowth, game.playerGovernments, game.units),
+    ...cityCost(game),
     ...cityCreated(
       game.tileImprovements,
       game.cityBuilds,
@@ -85,14 +81,15 @@ export const register = (game: Game): void => {
       game.rules
     ),
     ...cityFoodExhausted(game.engine),
-    ...cityFoodStorage(game.rules),
+    ...cityFoodStorage(game),
     ...cityGrow(
       game.cityGrowth,
       game.playerWorlds,
       game.workedTiles,
       game.specialists,
       game.availableSpecialists,
-      game.engine
+      game.engine,
+      game
     ),
     ...cityGrowthCost(game.difficulty, game.clients),
     ...cityRenamed(game.cityNames),
@@ -119,12 +116,7 @@ export const register = (game: Game): void => {
     ),
     ...cityTileReleased(game.engine),
     ...cityTileWorked(game.engine),
-    ...cityYield(
-      game.cityImprovements,
-      game.playerGovernments,
-      game.specialists,
-      game.tradeRoutes
-    ),
+    ...cityYield(game),
     ...playerAction(game.cityBuilds, game.cities, game.specialists),
     ...playerTurnStart(
       game.cities,

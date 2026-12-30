@@ -1,33 +1,22 @@
-import {
-  CityGrowthRegistry,
-  instance as cityGrowthRegistryInstance,
-} from '@civ-clone/core-city-growth/CityGrowthRegistry';
 import CanJoinCity from '@civ-clone/base-unit-action-join-city/Rules/CanJoinCity';
 import City from '@civ-clone/core-city/City';
 import Effect from '@civ-clone/core-rule/Effect';
+import { Game } from '@civ-clone/core-game';
 import Unit from '@civ-clone/core-unit/Unit';
-import { tooLargeToJoin as sizeLimit } from '@civ-clone/base-unit-action-join-city/lib/sizeLimit';
+import growthLimit, {
+  GrowthGame,
+} from '../../../city-improvement/lib/growthLimit';
 
-// Settlers can join a city only while it is under size 10. In v474.05 a larger city shows the `*ADDCITY` warning
-// instead (OpenCivOne `PlayerTurn.cs`, `ActualSize < 10`).
-export const joinCitySizeLimit = 10;
+export type JoinCityGame = GrowthGame & Pick<Game, 'cityGrowth'>;
 
-const tooLargeAtLimit = sizeLimit(joinCitySizeLimit);
+/** Whether `city` is as large as it can be without the building it needs, so that nobody can join it. */
+export const tooLargeToJoin = (city: City, game: JoinCityGame): boolean =>
+  growthLimit(game.cityGrowth.getByCity(city), game) !== null;
 
-export const tooLargeToJoin = (
-  city: City,
-  cityGrowthRegistry: CityGrowthRegistry = cityGrowthRegistryInstance
-): boolean => tooLargeAtLimit(city, cityGrowthRegistry);
-
-export const getRules = (
-  cityGrowthRegistry: CityGrowthRegistry = cityGrowthRegistryInstance
-): CanJoinCity[] => [
+export const getRules = (game: JoinCityGame): CanJoinCity[] => [
   new CanJoinCity(
-    'civ3-unit:unit/can-join-city/size-limit',
-    new Effect(
-      (unit: Unit, city: City): boolean =>
-        !tooLargeToJoin(city, cityGrowthRegistry)
-    )
+    'civ3-unit:unit/can-join-city/growth-limit',
+    new Effect((unit: Unit, city: City): boolean => !tooLargeToJoin(city, game))
   ),
 ];
 

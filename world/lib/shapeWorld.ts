@@ -19,10 +19,7 @@ export const SEA_WIDTH = 2;
 /** The share of the world's Mountains that are Volcanoes. The rules file doesn't give one, so this is a guess. */
 export const VOLCANO_SHARE = 0.06;
 
-const change = (
-  tile: Tile,
-  TerrainType: new () => Terrain
-): void => {
+const change = (tile: Tile, TerrainType: new () => Terrain): void => {
   tile.setTerrain(new TerrainType());
   tile.clearYieldCache(null);
 };

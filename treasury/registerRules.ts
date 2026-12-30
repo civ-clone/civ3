@@ -2,6 +2,7 @@ import cityDestroyed from './Rules/City/destroyed';
 import citySpend from './Rules/City/spend';
 import cityImprovementSell from './Rules/CityImprovement/sell';
 import playerAction from './Rules/Player/action';
+import playerTurnStart from './Rules/Player/turn-start';
 import playerAdded from './Rules/Player/added';
 import processYields from './Rules/City/process-yield';
 import treasuryIncome from './Rules/Treasury/income';
@@ -11,16 +12,11 @@ import { Game, defaultGame } from '@civ-clone/core-game';
 export const register = (game: Game): void =>
   game.rules.register(
     ...cityDestroyed(game.pendingEffects),
-    ...citySpend(game.pendingEffects),
+    ...citySpend(game),
     ...cityImprovementSell(game.rules, game.turn, game.pendingEffects),
     ...playerAction(game.cities, game.cityBuilds),
-    ...playerAdded(
-      game.playerTreasuries,
-      game.cityBuilds,
-      game.rules,
-      game.difficulty,
-      game.clients
-    ),
+    ...playerAdded(game.playerTreasuries, game.cityBuilds, game.rules),
+    ...playerTurnStart(game),
     ...processYields(
       game.playerTreasuries,
       game.rules,
@@ -28,7 +24,7 @@ export const register = (game: Game): void =>
       game.engine,
       game.playerGovernments
     ),
-    ...treasuryIncome(game.cities, game.playerGovernments),
+    ...treasuryIncome(game),
     ...treasuryUpdated(game.engine)
   );
 

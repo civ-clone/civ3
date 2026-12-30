@@ -1,5 +1,9 @@
 import { Build, IBuildCriterion } from '@civ-clone/core-city-build/Rules/Build';
-import { Requirement, Target, met } from '@civ-clone/core-requirement/Requirement';
+import {
+  Requirement,
+  Target,
+  met,
+} from '@civ-clone/core-requirement/Requirement';
 import Advance from '@civ-clone/core-science/Advance';
 import City from '@civ-clone/core-city/City';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';

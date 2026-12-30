@@ -1,4 +1,8 @@
-import { PollutionGame, pollution, pollutionDescriptions } from '../../lib/pollution';
+import {
+  PollutionGame,
+  pollution,
+  pollutionDescriptions,
+} from '../../lib/pollution';
 import City from '@civ-clone/core-city/City';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Description from '@civ-clone/core-rule/Description';

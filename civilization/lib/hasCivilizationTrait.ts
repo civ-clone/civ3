@@ -8,9 +8,8 @@ export const hasCivilizationTrait = (
   trait: CivilizationTrait
 ): boolean =>
   (
-    civilizationEntry(
-      player.civilization()?.constructor as typeof Civilization
-    )?.traits ?? ([] as CivilizationTrait[])
+    civilizationEntry(player.civilization()?.constructor as typeof Civilization)
+      ?.traits ?? ([] as CivilizationTrait[])
   ).includes(trait);
 
 export default hasCivilizationTrait;

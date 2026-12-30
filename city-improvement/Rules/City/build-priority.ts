@@ -58,7 +58,11 @@ const nearing =
  */
 export const needs: Need[] = [
   // Culture holds a border, so a Temple comes early whatever the citizens think.
-  [Temple, ({ size, unhappy }) => (unhappy > 0 ? 2 + unhappy * 2 : size >= 2 ? 1.5 : 1)],
+  [
+    Temple,
+    ({ size, unhappy }) =>
+      unhappy > 0 ? 2 + unhappy * 2 : size >= 2 ? 1.5 : 1,
+  ],
   [Granary, ({ food, size }) => (size <= TOWN && food >= 2 ? 1.5 : 0)],
   [Library, ({ research }) => 0.6 + research * 0.5],
   [Aqueduct, nearing(TOWN)],
@@ -71,7 +75,10 @@ export const needs: Need[] = [
   [ResearchLab, ({ research }) => research * 0.25],
   [StockExchange, ({ gold }) => gold * 0.2],
   [Courthouse, ({ corruption }) => (corruption >= 3 ? corruption * 0.5 : 0)],
-  [PoliceStation, ({ corruption }) => (corruption >= 6 ? corruption * 0.25 : 0)],
+  [
+    PoliceStation,
+    ({ corruption }) => (corruption >= 6 ? corruption * 0.25 : 0),
+  ],
   [Harbour, ({ food, size }) => (food <= 2 && size >= 3 ? 2.5 : 1)],
   [CommercialDock, ({ size }) => (size > TOWN ? 0.8 : 0)],
   [OffshorePlatform, ({ size }) => (size > TOWN ? 0.5 : 0)],
@@ -97,7 +104,13 @@ export const getRules = (
     'civ3-city-improvement',
     {
       needs,
-      everydayImprovements: [Bank, Courthouse, Granary, Marketplace, University],
+      everydayImprovements: [
+        Bank,
+        Courthouse,
+        Granary,
+        Marketplace,
+        University,
+      ],
       everyday,
       withFactory: [
         [ManufacturingPlant, 0.2],

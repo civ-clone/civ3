@@ -1,150 +1,42 @@
-// Civ1: how keen a computer player is on each advance, by its leader's Ideology, from v474.05's research grading
-//  (OpenCivOne `Segment_1ade.cs` `F0_1ade_2317`). A grade is `base` + Ideology × `ideology`, where Ideology is −1 for a
-//  Militaristic leader, 0 for a normal one and 1 for a Civilized one. The pairs are the signed bytes of the 72-entry
-//  table at DS:0x0b0a, read from OpenCivOne's `BinaryResources.bin` in the order of its `TechnologyAdvanceEnum`. Future
-//  Technology entries are 0, so it's never chosen while anything else is available.
-import {
-  AdvancedFlight,
-  Alphabet,
-  Astronomy,
-  AtomicTheory,
-  Automobile,
-  Banking,
-  BridgeBuilding,
-  BronzeWorking,
-  CeremonialBurial,
-  Chemistry,
-  Chivalry,
-  CodeOfLaws,
-  Combustion,
-  Communism,
-  Computers,
-  Conscription,
-  Construction,
-  Corporation,
-  Currency,
-  Democracy,
-  Electricity,
-  Electronics,
-  Engineering,
-  Explosives,
-  Feudalism,
-  Flight,
-  FusionPower,
-  FutureTechnology,
-  GeneticEngineering,
-  Gunpowder,
-  HorsebackRiding,
-  Industrialization,
-  Invention,
-  IronWorking,
-  LaborUnion,
-  Literacy,
-  Magnetism,
-  MapMaking,
-  Masonry,
-  MassProduction,
-  Mathematics,
-  Medicine,
-  Metallurgy,
-  Monarchy,
-  Mysticism,
-  Navigation,
-  NuclearFission,
-  NuclearPower,
-  Philosophy,
-  Physics,
-  Plastics,
-  Pottery,
-  Railroad,
-  Recycling,
-  Refining,
-  Religion,
-  Robotics,
-  Rocketry,
-  SpaceFlight,
-  SteamEngine,
-  Steel,
-  Superconductor,
-  TheRepublic,
-  TheWheel,
-  TheoryOfGravity,
-  Trade,
-  University,
-  Writing,
-} from '../science/Advances';
+// How keen a computer player is on each advance, from what it brings: `base`, and `learning` more for a scholarly
+//  leader and as much less for a warlike one. This is ours, as nobody has published the original's.
 import Advance from '@civ-clone/core-science/Advance';
+import { FutureTechnology } from '../science/Advances';
+import { advanceTable } from '../science/advanceTable';
+import { buildingTable } from '../city-improvement/buildingTable';
+import { governmentTable } from '../government/governmentTable';
+import { unitTable } from '../unit/unitTable';
 
-// [advance, base, ideology]
-export const advanceGrades: [typeof Advance, number, number][] = [
-  [AdvancedFlight, 5, -1],
-  [Alphabet, 5, 0],
-  [Astronomy, 4, 0],
-  [AtomicTheory, 4, 0],
-  [Automobile, 8, -1],
-  [Banking, 4, 1],
-  [BridgeBuilding, 3, 0],
-  [BronzeWorking, 6, -1],
-  [CeremonialBurial, 5, 0],
-  [Chemistry, 5, -1],
-  [Chivalry, 5, -2],
-  [CodeOfLaws, 4, 1],
-  [Combustion, 6, -1],
-  [Communism, 2, 0],
-  [Computers, 3, 0],
-  [Conscription, 6, -1],
-  [Construction, 4, 0],
-  [Corporation, 4, 0],
-  [Currency, 4, 1],
-  [Democracy, 3, 2],
-  [Electricity, 3, 1],
-  [Electronics, 3, 0],
-  [Engineering, 4, 0],
-  [Explosives, 5, -1],
-  [Feudalism, 5, -1],
-  [Flight, 4, -1],
-  [FusionPower, 3, 0],
-  [FutureTechnology, 0, 0],
-  [GeneticEngineering, 2, 2],
-  [Gunpowder, 8, -2],
-  [HorsebackRiding, 4, -1],
-  [Industrialization, 5, -1],
-  [Invention, 4, 0],
-  [IronWorking, 5, -2],
-  [LaborUnion, 4, -1],
-  [Literacy, 3, 2],
-  [Magnetism, 3, -2],
-  [MapMaking, 6, -1],
-  [Masonry, 3, 1],
-  [MassProduction, 6, 0],
-  [Mathematics, 6, -1],
-  [Medicine, 4, 0],
-  [Metallurgy, 6, -2],
-  [Monarchy, 6, 1],
-  [Mysticism, 4, 0],
-  [Navigation, 6, -1],
-  [NuclearFission, 8, -2],
-  [NuclearPower, 3, 0],
-  [Philosophy, 3, 1],
-  [Physics, 3, 0],
-  [Plastics, 4, 1],
-  [Pottery, 6, 1],
-  [Railroad, 4, 0],
-  [Recycling, 2, 1],
-  [Refining, 4, 0],
-  [Religion, 3, 2],
-  [Robotics, 5, -1],
-  [Rocketry, 6, -2],
-  [SpaceFlight, 4, 1],
-  [SteamEngine, 4, -1],
-  [Steel, 4, -1],
-  [Superconductor, 2, 1],
-  [TheRepublic, 5, 1],
-  [TheWheel, 4, -2],
-  [TheoryOfGravity, 3, 1],
-  [Trade, 4, 1],
-  [University, 3, 1],
-  [Writing, 3, 1],
-];
+/** How many of `entries` need `advance`. */
+const brings = (
+  entries: { advance?: typeof Advance }[],
+  advance: typeof Advance
+): number => entries.filter((entry) => entry.advance === advance).length;
+
+export const advanceGrades: [
+  advance: typeof Advance,
+  base: number,
+  learning: number
+][] = advanceTable.map(({ advance, optional }) => {
+  if (advance === FutureTechnology) {
+    return [advance, 0, 0];
+  }
+
+  const units = brings(
+      unitTable.filter(({ civilization }) => civilization === undefined),
+      advance
+    ),
+    buildings = brings(buildingTable, advance);
+
+  return [
+    advance,
+    // An advance nobody needs to leave its era waits.
+    (optional ? 2 : 4) +
+      Math.min(units, 2) +
+      Math.min(buildings, 2) +
+      2 * Math.min(brings(governmentTable, advance), 1),
+    Math.sign(buildings - units),
+  ];
+});
 
 export default advanceGrades;

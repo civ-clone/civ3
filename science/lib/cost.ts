@@ -28,8 +28,7 @@ import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
 import { advanceTable } from '../advanceTable';
 import { costFactor } from '../../difficulty/level';
 import currentWorld from '../../world/lib/currentWorld';
-import Contact from '@civ-clone/base-interaction-contact/Contact';
-import Interaction from '@civ-clone/core-diplomacy/Interaction';
+import Contact from '@civ-clone/base-diplomacy-interaction-contact/Contact';
 import Negotiation from '@civ-clone/core-diplomacy/Negotiation';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isHuman from '../../difficulty/isHuman';
@@ -59,24 +58,22 @@ export type CostTerms = {
   knownBy: number;
 };
 
-/** The price in beakers: less the more of the civilizations a player has met know it already. */
+/**
+ * The price in beakers: less the more of the civilizations a player has met know it already. In whole numbers, as a share
+ *  such as 6/7 worked out first can come to a beaker less.
+ */
 export const priceOf = ({
   cost,
   techRate,
   factor,
   civilizations,
   knownBy,
-}: CostTerms): number =>
-  Math.max(
-    1,
-    Math.floor(
-      (techRate *
-        cost *
-        factor *
-        (1 - knownBy / (Math.max(civilizations, 1) * 1.75))) /
-        100
-    )
-  );
+}: CostTerms): number => {
+  const alive = 7 * Math.max(civilizations, 1),
+    scaled = Math.floor((10 * cost * (alive - 4 * knownBy)) / alive);
+
+  return Math.max(1, Math.floor((techRate * scaled * factor) / 1000));
+};
 
 /** What a price is read from: the players, whom each has met, what they know, the level and the world. */
 export type CostContext = {
@@ -117,7 +114,7 @@ export const researchCost = (
           context.interactionRegistry
             .getByPlayers(player, research.player())
             .some(
-              (interaction: Interaction): boolean =>
+              (interaction): boolean =>
                 interaction instanceof Contact ||
                 interaction instanceof Negotiation
             )

@@ -1,7 +1,4 @@
-import {
-  GovernmentEntry,
-  governmentTable,
-} from './governmentTable';
+import { GovernmentEntry, governmentTable } from './governmentTable';
 import { Anarchy } from './Governments';
 import { Requirement, table } from '@civ-clone/core-requirement/Requirement';
 

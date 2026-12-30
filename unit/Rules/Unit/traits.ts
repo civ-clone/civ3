@@ -62,11 +62,7 @@ export const traitsOf = (entry: UnitEntry): Traits => [
   ...(entry.abilities?.includes('sinksInSea') ? [CoastBound] : []),
   ...(entry.carries === undefined
     ? []
-    : [
-        new Carries(
-          carriesAir.includes(entry.unit) ? Air : Land
-        ),
-      ]),
+    : [new Carries(carriesAir.includes(entry.unit) ? Air : Land)]),
   ...(own.get(entry.unit) ?? []),
 ];
 

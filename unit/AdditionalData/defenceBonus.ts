@@ -1,68 +1,32 @@
-import {
-  CityImprovementRegistry,
-  instance as cityImprovementRegistryInstance,
-} from '@civ-clone/core-city-improvement/CityImprovementRegistry';
-import {
-  CityRegistry,
-  instance as cityRegistryInstance,
-} from '@civ-clone/core-city/CityRegistry';
-import {
-  TileImprovementRegistry,
-  instance as tileImprovementRegistryInstance,
-} from '@civ-clone/core-tile-improvement/TileImprovementRegistry';
-import {
-  UnitImprovementRegistry,
-  instance as unitImprovementRegistryInstance,
-} from '@civ-clone/core-unit-improvement/UnitImprovementRegistry';
+import { StrengthGame, defenceBonuses } from '../Rules/Unit/strength';
 import AdditionalData from '@civ-clone/core-data-object/AdditionalData';
 import Unit from '@civ-clone/core-unit/Unit';
-import { defenceMultipliers } from '../Rules/Unit/strength';
 
 export type DefenceBonus = {
-  // All of them together: 3 for a fortified unit on Hills (×2 × ×1.5).
+  /** All of them together. */
   multiplier: number;
-  // What gives each, in the order they apply: a terrain, `CityWalls`, `Fortress` or `Fortified`.
   sources: { name: string; multiplier: number }[];
 };
 
-/**
- * The defence bonus a unit has where it stands, from the same rule as battle (`Rules/Unit/strength.ts`), so a renderer
- * can show it without knowing the rule (civ-clone/web-renderer#743, #274). City Walls count, as they do against all but
- * Artillery and Bombers. `null` when it has none.
- */
-export const getAdditionalData = (
-  cityRegistry: CityRegistry = cityRegistryInstance,
-  cityImprovementRegistry: CityImprovementRegistry = cityImprovementRegistryInstance,
-  unitImprovementRegistry: UnitImprovementRegistry = unitImprovementRegistryInstance,
-  tileImprovementRegistry: TileImprovementRegistry = tileImprovementRegistryInstance
-): AdditionalData[] => [
+/** What the unit's defence is multiplied by where it stands, from the rule its battles use, or `null` for nothing. */
+export const getAdditionalData = (game: StrengthGame): AdditionalData[] => [
   new AdditionalData(
     Unit,
     'defenceBonus',
     (unit: Unit): DefenceBonus | null => {
-      const multipliers = defenceMultipliers(
-        unit,
-        null,
-        cityRegistry,
-        cityImprovementRegistry,
-        unitImprovementRegistry,
-        tileImprovementRegistry
-      );
+      const bonuses = defenceBonuses(unit, null, game);
 
-      if (multipliers.length === 0) {
-        return null;
-      }
-
-      return {
-        multiplier: multipliers.reduce(
-          (total, [, multiplier]): number => total * multiplier,
-          1
-        ),
-        sources: multipliers.map(([name, multiplier]) => ({
-          name,
-          multiplier,
-        })),
-      };
+      return bonuses.length === 0
+        ? null
+        : {
+            multiplier:
+              1 +
+              bonuses.reduce((total, [, percent]) => total + percent, 0) / 100,
+            sources: bonuses.map(([name, percent]) => ({
+              name,
+              multiplier: 1 + percent / 100,
+            })),
+          };
     }
   ),
 ];

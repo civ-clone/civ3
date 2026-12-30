@@ -31,9 +31,7 @@ import { instance as rngInstance } from '@civ-clone/core-random';
 export const minimumBuildableTiles = 32;
 
 const isStartTerrain = (tile: Tile): boolean =>
-  startTerrains.some(
-    (TerrainType) => tile.terrain() instanceof TerrainType
-  );
+  startTerrains.some((TerrainType) => tile.terrain() instanceof TerrainType);
 
 export type SiteOptions = {
   width: number;

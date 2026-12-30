@@ -72,10 +72,7 @@ export const placeResources = (
                 Math.round((civilizations * (perHundredPlayers ?? 100)) / 100)
               )
             : kind === 'luxury'
-            ? Math.max(
-                2,
-                Math.round(civilizations * LUXURIES_PER_CIVILIZATION)
-              )
+            ? Math.max(2, Math.round(civilizations * LUXURIES_PER_CIVILIZATION))
             : Math.round(sites.length / TILES_PER_BONUS);
       let left = count;
 

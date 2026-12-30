@@ -1,19 +1,7 @@
-// The ids of this package's rules that another package is expected to name (civ-clone/web-renderer#954), as a rule
-//  set that supersedes one does: imported, a rename breaks the other package's build rather than leaving both rules
-//  running.
+// The ids of this area's rules that another package may name. Imported, a rename breaks the other package's build.
 
-/** A barbarian leader who defends and loses pays the civilization that beat him his ransom, as v474.05. */
-export const RANSOM_RULE = 'civ3-barbarians:unit/defeated/ransom';
-
-/** A barbarian city builds a Warrior, a Swordman or a Knight, as v474.05 chooses. */
+/** A barbarian city builds raiders and nothing else. */
 export const RAIDERS_ONLY_RULE = 'civ3-barbarians:city/build/raiders-only';
 
-/** Each turn one of the human's cities may see an uprising of barbarians nearby, as v474.05. */
-export const LAND_UPRISING_RULE = 'civ3-barbarians:turn/start/land-uprising';
-
-/** A barbarian attacks at v474.05's strengths: by level against the human, halved against a computer player, and in a
- *  city not at all against a civilization's last, halved against a Palace. */
-export const STRENGTH_RULE = 'civ3-barbarians:unit/strength/barbarian-attack';
-
-/** A barbarian must win twice to beat a city's defender, as v474.05. */
-export const CITY_ATTACK_ROLLS_RULE = 'civ3-barbarians:unit/attack-rolls/city';
+/** A person's units are stronger against barbarians, by the level. */
+export const STRENGTH_RULE = 'civ3-barbarians:unit/strength/against-barbarians';

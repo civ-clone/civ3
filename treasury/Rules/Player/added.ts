@@ -1,12 +1,4 @@
 import {
-  ClientRegistry,
-  instance as clientRegistryInstance,
-} from '@civ-clone/core-client/ClientRegistry';
-import {
-  GameDifficultyRegistry,
-  instance as gameDifficultyRegistryInstance,
-} from '@civ-clone/core-difficulty/GameDifficultyRegistry';
-import {
   CityBuildRegistry,
   instance as cityBuildRegistryInstance,
 } from '@civ-clone/core-city-build/CityBuildRegistry';
@@ -23,25 +15,21 @@ import Effect from '@civ-clone/core-rule/Effect';
 import { Gold } from '../../Yields';
 import Player from '@civ-clone/core-player/Player';
 import { addPlayerTreasury } from '@civ-clone/base-treasury/lib/treasury';
-import isHuman from '../../../difficulty/isHuman';
-import { levelOf } from '../../../difficulty/level';
+
+/** The gold every player starts with. */
+export const STARTING_GOLD = 10;
 
 export const getRules = (
   playerTreasuryRegistry: PlayerTreasuryRegistry = playerTreasuryRegistryInstance,
   cityBuildRegistry: CityBuildRegistry = cityBuildRegistryInstance,
-  ruleRegistry: RuleRegistry = ruleRegistryInstance,
-  gameDifficultyRegistry: GameDifficultyRegistry = gameDifficultyRegistryInstance,
-  clientRegistry: ClientRegistry = clientRegistryInstance
+  ruleRegistry: RuleRegistry = ruleRegistryInstance
 ): Added[] => [
   new Added(
     new Effect((player: Player): void =>
       addPlayerTreasury(
         player,
         Gold,
-        // v474.05 (OpenCivOne `StartGameMenu.cs` L277-L280): on Chieftain, the human starts with 50 gold.
-        levelOf(gameDifficultyRegistry) === 0 && isHuman(player, clientRegistry)
-          ? 50
-          : 0,
+        STARTING_GOLD,
         playerTreasuryRegistry,
         cityBuildRegistry,
         ruleRegistry

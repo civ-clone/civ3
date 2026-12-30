@@ -47,7 +47,6 @@ import Plains from '@civ-clone/base-terrain-plains/Plains';
 import Player from '@civ-clone/core-player/Player';
 import PlayerWorld from '@civ-clone/core-player-world/PlayerWorld';
 import Production from '@civ-clone/base-terrain-yield-production/Production';
-import River from '@civ-clone/base-terrain-river/River';
 import Seated from '../Seated';
 import Trade from '@civ-clone/base-terrain-yield-trade/Trade';
 import World from '@civ-clone/core-world/World';
@@ -81,11 +80,10 @@ export const getRules = (
     new Effect((world: World): void => {
       engine.emit('world:generate-start-tiles');
 
-      // Where Civilization's players may start: grassland, plains or river, ranked by the area around each, with food
-      //  weighted 8, shields 3 and trade 1.
-      const startingSquares = rankStartTiles(
+      // The best of the open land, by what the tiles around it give.
+      const startingTiles = rankStartTiles(
         world,
-        [Grassland, Plains, River],
+        [Grassland, Plains],
         [
           [Food, 8],
           [Production, 3],
@@ -93,7 +91,7 @@ export const getRules = (
         ]
       );
 
-      engine.emit('world:start-tiles', startingSquares);
+      engine.emit('world:start-tiles', startingTiles);
 
       seatPlayers(
         world,
@@ -105,9 +103,7 @@ export const getRules = (
         traitRegistry,
         ruleRegistry
       ).then(() => {
-        // Everyone is seated: what a ruleset does for the start as a whole, such as v474.05's help for the poorer
-        //  starts (`Rules/Players/seated`, civ-clone/web-renderer#1646). `finally`, as nothing catches a throw here,
-        //  and the game would never start.
+        // `finally`, as nothing catches a throw here, and the game would never start.
         try {
           ruleRegistry.process(
             Seated,

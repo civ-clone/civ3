@@ -1,65 +1,47 @@
 import {
-  PendingEffectRegistry,
-  instance as pendingEffectRegistryInstance,
-} from '@civ-clone/core-pending-effect/PendingEffectRegistry';
-import {
-  BuyFormula,
   buyCost,
   isBuying,
   linearBuyCost,
-  squaredBuyCost,
 } from '@civ-clone/base-treasury/lib/buy';
 import CityBuild from '@civ-clone/core-city-build/CityBuild';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
+import { Game } from '@civ-clone/core-game';
 import { Gold } from '../../Yields';
-import Part from '@civ-clone/core-spaceship/Part';
+import { SmallWonder } from '../../../wonder/SmallWonders';
 import Spend from '@civ-clone/core-treasury/Rules/Spend';
-import SpendCost from '@civ-clone/core-treasury/SpendCost';
 import Unit from '@civ-clone/core-unit/Unit';
 import Wonder from '@civ-clone/core-wonder/Wonder';
 import { civilDisorder } from '../../../city-happiness/lib/cityStatus';
+import governmentOf from '../../../government/lib/governmentOf';
 
-// v474.05 (CityWorker.cs, the BUY branch) doubles every price while the city has no shields stored.
-const price = (formula: BuyFormula): ((cityBuild: CityBuild) => SpendCost) =>
-  buyCost(Gold, formula, 2);
+/** What each shield still missing costs, and how many times that while there are none in the box. */
+export const GOLD_A_SHIELD = 4;
+export const EMPTY_BOX = 2;
 
-// Nothing is offered when the shields stored already cover the cost (`isBuying`). v474.05 offers a $0 purchase then,
-// which cuts the stored shields back to the cost, so the surplus is lost; offering nothing keeps it.
-//
-// With `r` shields left, a unit costs r² / 20 + 2r, an improvement 2r, and a Wonder or a spaceship part 4r.
-// @see https://forums.civfanatics.com/threads/buy-unit-building-wonder-price.576026/
+/**
+ * Hurrying what a city builds with gold, under a government that does so: a unit or a building, never a Wonder of either
+ *  kind or a part of the spaceship, and never in a city in disorder.
+ */
 export const getRules = (
-  pendingEffects: PendingEffectRegistry = pendingEffectRegistryInstance
+  game: Pick<Game, 'pendingEffects' | 'playerGovernments'>
 ): Spend[] => [
   new Spend(
-    new Criterion((cityBuild: CityBuild): boolean => isBuying(cityBuild, Unit)),
-    // A city in civil disorder can't buy a unit, though it can still buy an improvement. v474.05 (CityWorker.cs, the
-    //  BUY branch) checks the disorder recorded when the turn was processed, not the city's happiness now, so the
-    //  city screen's "Civil disorder" and the refusal always agree, even after the player rearranges the citizens
-    //  (civ-clone/web-renderer#680).
+    'civ3-treasury:city/spend/hurry',
     new Criterion(
       (cityBuild: CityBuild): boolean =>
-        civilDisorder(cityBuild.city(), pendingEffects) === null
+        isBuying(cityBuild, Unit) ||
+        (isBuying(cityBuild, CityImprovement) &&
+          !isBuying(cityBuild, Wonder) &&
+          !isBuying(cityBuild, SmallWonder))
     ),
-    new Effect(price(squaredBuyCost(20, 2)))
-  ),
-
-  new Spend(
     new Criterion(
       (cityBuild: CityBuild): boolean =>
-        isBuying(cityBuild, CityImprovement) && !isBuying(cityBuild, Wonder)
+        governmentOf(cityBuild.city().player(), game).hurriesWith === 'gold' &&
+        civilDisorder(cityBuild.city(), game.pendingEffects) === null
     ),
-    new Effect(price(linearBuyCost(2)))
-  ),
-
-  new Spend(
-    new Criterion(
-      (cityBuild: CityBuild): boolean =>
-        isBuying(cityBuild, Wonder) || isBuying(cityBuild, Part)
-    ),
-    new Effect(price(linearBuyCost(4)))
+    new Effect(buyCost(Gold, linearBuyCost(GOLD_A_SHIELD), EMPTY_BOX))
   ),
 ];
 

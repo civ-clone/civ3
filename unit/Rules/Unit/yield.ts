@@ -20,13 +20,13 @@ import Yield from '@civ-clone/core-yield/Yield';
  */
 export const baseStats = unitTable.map(
   ({ unit, attack, defence, movement, abilities }) =>
-    [
-      unit,
-      attack,
-      defence,
-      movement,
-      abilities?.includes('radar') ? 2 : 1,
-    ] as [typeof Unit, number?, number?, number?, number?]
+    [unit, attack, defence, movement, abilities?.includes('radar') ? 2 : 1] as [
+      typeof Unit,
+      number?,
+      number?,
+      number?,
+      number?
+    ]
 );
 
 export const getRules = (
@@ -45,32 +45,35 @@ export const getRules = (
 
   ...unitTable
     .filter(({ carries }) => carries !== undefined)
-    .map(({ unit, carries }: UnitEntry) => [unit, carries!] as [typeof Unit, number])
+    .map(
+      ({ unit, carries }: UnitEntry) =>
+        [unit, carries!] as [typeof Unit, number]
+    )
     .flatMap(([UnitType, capacity]) => [
-    new UnitYield(
-      `civ3-unit:unit/yield/capacity/${UnitType.name}`,
-      new Criterion(
-        (unit: Unit, unitYield: Yield): unitYield is Capacity =>
-          unitYield instanceof Capacity
-      ),
-      new Criterion((unit: Unit): boolean => unit instanceof UnitType),
-      new Effect((unit: Unit, unitYield: Yield): void =>
-        unitYield.set(capacity)
-      )
-    ),
-    new UnitYield(
-      `civ3-unit:unit/yield/cargo-weight/${UnitType.name}`,
-      new Criterion(
-        (unit: Unit, unitYield: Yield): unitYield is CargoWeight =>
-          unitYield instanceof CargoWeight
-      ),
-      new Effect((unit: Unit | ITransport, unitYield: Yield): void =>
-        unitYield.set(
-          transportRegistry.getByTransport(unit as ITransport).length
+      new UnitYield(
+        `civ3-unit:unit/yield/capacity/${UnitType.name}`,
+        new Criterion(
+          (unit: Unit, unitYield: Yield): unitYield is Capacity =>
+            unitYield instanceof Capacity
+        ),
+        new Criterion((unit: Unit): boolean => unit instanceof UnitType),
+        new Effect((unit: Unit, unitYield: Yield): void =>
+          unitYield.set(capacity)
         )
-      )
-    ),
-  ]),
+      ),
+      new UnitYield(
+        `civ3-unit:unit/yield/cargo-weight/${UnitType.name}`,
+        new Criterion(
+          (unit: Unit, unitYield: Yield): unitYield is CargoWeight =>
+            unitYield instanceof CargoWeight
+        ),
+        new Effect((unit: Unit | ITransport, unitYield: Yield): void =>
+          unitYield.set(
+            transportRegistry.getByTransport(unit as ITransport).length
+          )
+        )
+      ),
+    ]),
 ];
 
 export default getRules;

@@ -1,19 +1,7 @@
-import {
-  Fortress,
-  Irrigation,
-  Mine,
-  Railroad,
-  Road,
-} from './TileImprovements';
+import { Fortress, Irrigation, Mine, Railroad, Road } from './TileImprovements';
 import { Coal, Iron } from './TerrainFeatures';
-import {
-  Construction,
-  SteamPower,
-} from '../science/Advances';
-import {
-  Requirement,
-  Target,
-} from '@civ-clone/core-requirement/Requirement';
+import { Construction, SteamPower } from '../science/Advances';
+import { Requirement, Target } from '@civ-clone/core-requirement/Requirement';
 import { Land } from '@civ-clone/core-terrain/Types';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
@@ -63,9 +51,8 @@ export const availableRequirements: Requirement[] = [
 ];
 
 /** The resources a player must be joined to before its workers can lay each tile improvement. */
-export const resourcesNeeded: [
-  typeof TileImprovement,
-  (typeof Coal)[]
-][] = [[Railroad, [Iron, Coal]]];
+export const resourcesNeeded: [typeof TileImprovement, (typeof Coal)[]][] = [
+  [Railroad, [Iron, Coal]],
+];
 
 export default availableRequirements;

@@ -1,93 +1,63 @@
-import { Cannon, Chariot, Horseman, Musketman } from '../../../unit/Units';
-import { Irrigation, Mine } from '../../../world/TileImprovements';
 import Action from '@civ-clone/core-unit/Action';
-import City from '@civ-clone/core-city/City';
+import BarbarianCamp from '../../BarbarianCamp';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
+import { Gold } from '@civ-clone/library-city/Yields';
+import { Land } from '../../../unit/Types';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
-import Pillaged from '@civ-clone/core-tile-improvement/Rules/Pillaged';
+import Removed from '@civ-clone/core-tile-improvement/Rules/Removed';
 import Tile from '@civ-clone/core-world/Tile';
-import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import Unit from '@civ-clone/core-unit/Unit';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 
-// The barbarians that wreck farms and mines on their way: not Swordmen or Knights, the raiders that come by sea.
-export const PILLAGERS: (typeof Unit)[] = [
-  Horseman,
-  Chariot,
-  Musketman,
-  Cannon,
-];
+/** What is found in a camp. */
+export const CAMP_GOLD = 25;
 
-type PillageGame = Pick<Game, 'cities' | 'rules' | 'tileImprovements'>;
+export type CampGame = Pick<
+  Game,
+  'engine' | 'playerTreasuries' | 'rules' | 'tileImprovements'
+>;
 
-// Where a move started: every move action has one, and an action that isn't a move has none.
-const from = (action: Action): Tile | null =>
-  typeof (action as unknown as { from?: () => Tile }).from === 'function'
-    ? (action as unknown as { from: () => Tile }).from()
-    : null;
-
-const wreckable = (tile: Tile, game: PillageGame): TileImprovement[] =>
-  game.tileImprovements
+export const campsOn = (
+  tile: Tile,
+  { tileImprovements }: Pick<Game, 'tileImprovements'>
+): BarbarianCamp[] =>
+  tileImprovements
     .getByTile(tile)
-    .filter(
-      (improvement: TileImprovement): boolean =>
-        improvement instanceof Irrigation || improvement instanceof Mine
-    );
+    .filter((improvement) => improvement instanceof BarbarianCamp);
 
-const nearestCity = (tile: Tile, game: PillageGame): City | null =>
-  game.cities
-    .entries()
-    .filter((city: City): boolean => !city.destroyed())
-    .reduce(
-      (nearest: City | null, city: City): City | null =>
-        nearest === null ||
-        tile.distanceFrom(city.tile()) < tile.distanceFrom(nearest.tile())
-          ? city
-          : nearest,
-      null
-    );
-
-/**
- * Pillage (civ-clone/web-renderer#171, v474.05 `PlayerTurn.cs` 1739–1760): a barbarian Horseman, Chariot, Musketman
- * or Cannon leaving a square outside a city that has irrigation or a mine, whose nearest city is a civilization's,
- * destroys both, and stops. Through the `Pillaged` rules, so the square's yields are refreshed.
- */
-export const getRules = (game: PillageGame): Moved[] => [
+/** A civilization's land unit that walks into a camp scatters it, and its player keeps the gold there. */
+export const getRules = (game: CampGame): Moved[] => [
   new Moved(
-    'civ3-barbarians:unit/moved/pillage',
-    new Criterion((unit: Unit): boolean => isBarbarian(unit.player())),
-    new Criterion((unit: Unit): boolean =>
-      PILLAGERS.some(
-        (UnitType: typeof Unit): boolean => unit instanceof UnitType
-      )
+    'civ3-barbarians:unit/moved/scatter-camp',
+    new Criterion(
+      (unit: Unit, action: Action): boolean =>
+        unit instanceof Land &&
+        !unit.destroyed() &&
+        action.to() === unit.tile() &&
+        !isBarbarian(unit.player())
     ),
-    new Criterion((unit: Unit, action: Action): boolean => {
-      const tile = from(action);
+    new Criterion(
+      (unit: Unit): boolean => campsOn(unit.tile(), game).length > 0
+    ),
+    new Effect((unit: Unit): void => {
+      const tile = unit.tile();
 
-      // Left it: an attack that didn't move the unit passes through here too.
-      return (
-        tile !== null &&
-        tile !== unit.tile() &&
-        game.cities.getByTile(tile) === null &&
-        wreckable(tile, game).length > 0
+      campsOn(tile, game).forEach((camp) =>
+        game.rules.process(Removed, tile, camp)
       );
-    }),
-    new Criterion((unit: Unit, action: Action): boolean => {
-      const city = nearestCity(from(action) as Tile, game);
 
-      return city !== null && !isBarbarian(city.player());
-    }),
-    new Effect((unit: Unit, action: Action): void => {
-      const tile = from(action) as Tile;
+      game.playerTreasuries
+        .getByPlayerAndType(unit.player(), Gold)
+        .add(CAMP_GOLD);
 
-      wreckable(tile, game).forEach((improvement: TileImprovement): void => {
-        game.rules.process(Pillaged, tile, improvement);
-      });
-
-      unit.moves().set(0);
-      unit.setActive(false);
+      game.engine.emit(
+        'barbarians:camp-scattered',
+        unit.player(),
+        tile,
+        CAMP_GOLD
+      );
     })
   ),
 ];

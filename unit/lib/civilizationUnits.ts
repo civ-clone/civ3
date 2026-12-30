@@ -15,8 +15,7 @@ export const buildableBy = (
 
   return (
     !entry.madeByWonder &&
-    (entry.civilization === undefined ||
-      entry.civilization === civilization) &&
+    (entry.civilization === undefined || entry.civilization === civilization) &&
     !unitTable.some(
       (other: UnitEntry): boolean =>
         other.civilization === civilization &&

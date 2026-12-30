@@ -31,10 +31,11 @@ import {
 import CityGrowth from '@civ-clone/core-city-growth/CityGrowth';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
+import { Game, defaultGame } from '@civ-clone/core-game';
+import { activeBuildings } from '../../../city-improvement/lib/buildings';
 import Grow from '@civ-clone/core-city-growth/Rules/Grow';
 
-// From a city's 21st citizen, new citizens are born as Entertainers: p240, Wilson, J.L & Emrich A. (1992). Sid Meier's
-// Civilization, or Rome on 640K a Day. Rocklin, CA: Prima Publishing
+// A city has 20 tiles around its own to work, so any citizen beyond those is born an Entertainer.
 const largestWorkingSize = 20;
 
 export const getRules: (
@@ -43,18 +44,37 @@ export const getRules: (
   workedTileRegistry?: WorkedTileRegistry,
   specialistRegistry?: SpecialistRegistry,
   availableSpecialistRegistry?: AvailableSpecialistRegistry,
-  engine?: Engine
+  engine?: Engine,
+  buildings?: Pick<Game, 'cityImprovements' | 'landMasses' | 'playerResearch'>
 ) => Grow[] = (
   cityGrowthRegistry: CityGrowthRegistry = cityGrowthRegistryInstance,
   playerWorldRegistry: PlayerWorldRegistry = playerWorldRegistryInstance,
   workedTileRegistry: WorkedTileRegistry = workedTileRegistryInstance,
   specialistRegistry: SpecialistRegistry = specialistRegistryInstance,
   availableSpecialistRegistry: AvailableSpecialistRegistry = availableSpecialistRegistryInstance,
-  engine: Engine = engineInstance
+  engine: Engine = engineInstance,
+  buildings: Pick<
+    Game,
+    'cityImprovements' | 'landMasses' | 'playerResearch'
+  > = defaultGame
 ): Grow[] => [
+  // A Granary keeps half of what the city had to store.
   new Grow(
     'civ3-city:city/grow/empty-food-store',
-    new Effect((cityGrowth: CityGrowth): void => cityGrowth.empty())
+    new Effect((cityGrowth: CityGrowth): void => {
+      const granary = activeBuildings(cityGrowth.city(), buildings).find(
+          ({ entry }) => entry.growthStore !== undefined
+        ),
+        kept = Math.floor(
+          (cityGrowth.cost().value() * (granary?.entry.growthStore ?? 0)) / 100
+        );
+
+      cityGrowth.empty();
+
+      if (granary !== undefined) {
+        cityGrowth.progress().set(kept, granary.source.constructor.name);
+      }
+    })
   ),
   // By the `Cost` rules, as a computer player's food box is smaller or larger than a person's (`growth-cost`).
   new Grow(

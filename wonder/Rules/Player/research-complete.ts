@@ -38,7 +38,9 @@ export const getRules = (
                 wonder instanceof building
             )
         )
-        .forEach((wonder) => game.rules.process(Obsolete, wonder, wonder.city()))
+        .forEach((wonder) =>
+          game.rules.process(Obsolete, wonder, wonder.city())
+        )
     )
   ),
 

@@ -10,7 +10,14 @@ import {
   CITY_SQUARE_WORK_RULE,
   FIRST_BUILD_DEFENDER_RULE,
 } from '../../RuleIds';
-import { Musketman, Rifleman, Warrior } from '../../Units';
+import {
+  Infantry,
+  Musketeer,
+  Pikeman,
+  Rifleman,
+  Spearman,
+  Warrior,
+} from '../../Units';
 import {
   Fortress,
   Irrigation,
@@ -46,23 +53,15 @@ import { Low } from '@civ-clone/core-rule/Priorities';
 import Unit from '@civ-clone/core-unit/Unit';
 import isHuman from '../../../difficulty/isHuman';
 
-// What a person's new city builds first, best first (civ-clone/web-renderer#691, #1813). v474.05 `CITY.C`, as the city
-//  is founded:
-//
-//  ```c
-//  townbuf[city].production = UTYPE_MILITIA;
-//  if (has_tech(player, 34)) {
-//      townbuf[city].production = UTYPE_MUSKETEERS;
-//  }
-//  if (has_tech(player, 64)) {
-//      townbuf[city].production = UTYPE_RIFLEMEN;
-//  }
-//  ```
-//
-//  Advance 34 is Gunpowder and 64 Conscription. Gunpowder makes the Warrior obsolete and Conscription the Musketman
-//  (`Requirements`), so while units go obsolete (`OBSOLESCENCE`) only one of these can be built at a time, as there.
-//  Without that, the best of them is taken, as v474.05's last assignment is.
-export const defenders: (typeof Unit)[] = [Rifleman, Musketman, Warrior];
+/** What a person's new city builds first, best first: the best of them it can. */
+export const defenders: (typeof Unit)[] = [
+  Infantry,
+  Rifleman,
+  Musketeer,
+  Pikeman,
+  Spearman,
+  Warrior,
+];
 
 export { CITY_SQUARE_WORK_RULE, FIRST_BUILD_DEFENDER_RULE };
 
@@ -88,12 +87,7 @@ export const getRules: (
   ruleRegistry: RuleRegistry = ruleRegistryInstance,
   tileImprovementRegistry: TileImprovementRegistry = tileImprovementRegistryInstance
 ): Created[] => [
-  // Settlers at work on the square a city is founded on stop what may no longer be built there, as they would have
-  //  been refused it on a city's square (civ-clone/web-renderer#1135): a Fortress never, and anything a
-  //  `BuildOnCitySquare` rule refuses (Civ1's Railroad, unless a rule set supersedes that). They stop too what the
-  //  square now has: civ1-city gives a new city a Road, and Irrigation where it can be irrigated, as v474.05 does
-  //  (`CITY.C` ~101). v474.05 checks each order every turn, so its work stops too. Anything else is finished. Low, after
-  //  the city's own improvements are laid.
+  // Workers on the tile a city is founded on stop what may not be built there, or already is.
   new Created(
     CITY_SQUARE_WORK_RULE,
     new Low(),
@@ -133,20 +127,14 @@ export const getRules: (
     )
   ),
   new Created(
-    // A person's new city starts on the defender it can build (`defenders`, above), even with a unit already in it, as
-    //  v474.05's first build is (civ-clone/web-renderer#691, #1813). A computer player's city has its own choice
-    //  instead: v474.05 replaces the defender with `find_slot` (`CITY.C`, `townbuf[city].production =
-    //  find_slot(player, city);`), which its own client makes here. Low, so after the ruleset has given the city its
-    //  build.
+    // Low, after the city has been given its build.
     FIRST_BUILD_DEFENDER_RULE,
     new Low(),
     new Criterion((city: City): boolean =>
       isHuman(city.player(), clientRegistry)
     ),
     new Effect((city: City): void => {
-      // Looked for here, not in a criterion: every `Created` rule's criteria are checked before any effect runs, so
-      //  the build the ruleset registers in its own `Created` rule (civ1-city's `register-city-build`) isn't there
-      //  yet when they are. A ruleset without one (a test's, say) gives the city nothing to choose.
+      // Looked for here, not in a criterion, as those are all checked before the build is registered.
       const [cityBuild] = cityBuildRegistry.filter(
         (cityBuild) => cityBuild.city() === city
       );

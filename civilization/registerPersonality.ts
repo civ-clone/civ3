@@ -46,7 +46,6 @@ import Rule from '@civ-clone/core-rule/Rule';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import ScienceBias from '@civ-clone/base-leader-personality/Rules/Player/ScienceBias';
 import Terraforms from '@civ-clone/base-unit-trait-terraforms/Terraforms';
-import Trait from '@civ-clone/core-civilization/Trait';
 import TraitRegistry from '@civ-clone/core-civilization/TraitRegistry';
 import WantedAdvances from '@civ-clone/base-leader-personality/Rules/Player/WantedAdvances';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -64,7 +63,6 @@ import {
   personalities,
 } from '@civ-clone/base-leader-personality/Personality';
 import registerPersonalities from '@civ-clone/base-leader-personality/registerPersonalities';
-import standsWith from '@civ-clone/base-leader-personality/lib/standsWith';
 
 // What a city builds for science.
 const forScience: object[] = [Library, University];
@@ -104,9 +102,7 @@ export const personalityRules = (
   ruleRegistry?: RuleRegistry,
   personalityRegistry?: PersonalityRegistry
 ): Rule[] => {
-  const has = <C extends [Player, ...any[]]>(TraitType: typeof Trait) =>
-      standsWith<C>(traitRegistry, TraitType, undefined, personalityRegistry),
-    place = placeReader(traitRegistry, undefined, personalityRegistry),
+  const place = placeReader(traitRegistry, undefined, personalityRegistry),
     // Each of v474.05's three numbers, from where the leader stands on its scale: −1, 0 or 1 for the original's
     //  leaders, and anywhere between for a leader who stands between two of them (civ-clone/web-renderer#2361).
     //  Ideology is the militarism scale turned round, 1 for a Civilized leader; `0 -` so that the middle is 0, not −0.

@@ -1,56 +1,37 @@
 import {
-  CityGrowthRegistry,
-  instance as cityGrowthRegistryInstance,
-} from '@civ-clone/core-city-growth/CityGrowthRegistry';
-import {
-  PlayerGovernmentRegistry,
-  instance as playerGovernmentRegistryInstance,
-} from '@civ-clone/core-government/PlayerGovernmentRegistry';
-import {
-  SpecialistRegistry,
-  instance as specialistRegistryInstance,
-} from '@civ-clone/core-city/SpecialistRegistry';
-import {
   calculateCitizenState,
   citizenSummary,
 } from '../../lib/calculateCitizenState';
-import { Anarchy } from '../../../government/Governments';
 import CelebrateLeader from '@civ-clone/core-city-happiness/Rules/CelebrateLeader';
 import City from '@civ-clone/core-city/City';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
+import { Food } from '../../../city/Yields';
+import { Game } from '@civ-clone/core-game';
 import Yield from '@civ-clone/core-yield/Yield';
+import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
 
-export const getRules: (
-  cityGrowthRegistry?: CityGrowthRegistry,
-  specialistRegistry?: SpecialistRegistry,
-  playerGovernmentRegistry?: PlayerGovernmentRegistry
-) => CelebrateLeader[] = (
-  cityGrowthRegistry: CityGrowthRegistry = cityGrowthRegistryInstance,
-  specialistRegistry: SpecialistRegistry = specialistRegistryInstance,
-  playerGovernmentRegistry: PlayerGovernmentRegistry = playerGovernmentRegistryInstance
-): CelebrateLeader[] => [
+/** The smallest city that celebrates. */
+export const CELEBRATING_SIZE = 6;
+
+/** "We Love the King Day": nobody unhappy, at least as many happy as content, and nobody going hungry. */
+export const getRules = ({
+  cityGrowth,
+  specialists,
+}: Pick<Game, 'cityGrowth' | 'specialists'>): CelebrateLeader[] => [
   new CelebrateLeader(
+    'civ3-city-happiness:city/celebrate-leader',
     new Criterion(
-      (city: City): boolean => cityGrowthRegistry.getByCity(city).size() > 2
+      (city: City): boolean =>
+        cityGrowth.getByCity(city).size() >= CELEBRATING_SIZE
     ),
     new Effect((city: City, yields: Yield[] = city.yields()): boolean => {
-      const cityGrowth = cityGrowthRegistry.getByCity(city),
-        citizenState = calculateCitizenState(
-          cityGrowth,
-          yields,
-          specialistRegistry
-        ),
-        [unhappiness, , happiness] = citizenSummary(citizenState);
+      const [unhappy, content, happy] = citizenSummary(
+        calculateCitizenState(cityGrowth.getByCity(city), yields, specialists)
+      );
 
-      // No celebration under Anarchy, the government asked for last: v474.05 (`CITYMGT.C` `city_process`):
-      //  `if (town_unhappy_counts == 0 && townbuf[city].size > 2 && (townbuf[city].size + 1) / 2 <=
-      //  town_happy_ones_num && civ_gov[selected_owner] != 0)`, where `civ_gov` 0 is Anarchy (`GAME.C`
-      //  `government_names`) (civ-clone/web-renderer#1010).
       return (
-        unhappiness === 0 &&
-        Math.floor(happiness) >= cityGrowth.size() / 2 &&
-        !playerGovernmentRegistry.getByPlayer(city.player()).is(Anarchy)
+        unhappy === 0 && happy >= content && reduceYield(yields, Food) >= 0
       );
     })
   ),

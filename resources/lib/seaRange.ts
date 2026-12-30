@@ -15,8 +15,7 @@ export const seaRange = (
   research: PlayerResearch
 ): City[][] => {
   const sea = research.completed(Astronomy),
-    ocean =
-      research.completed(Navigation) || research.completed(Magnetism),
+    ocean = research.completed(Navigation) || research.completed(Magnetism),
     sails = (tile: Tile): boolean => {
       const terrain = tile.terrain();
 
