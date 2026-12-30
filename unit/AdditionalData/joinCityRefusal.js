@@ -1,29 +1,21 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getAdditionalData = void 0;
-const CityGrowthRegistry_1 = require("@civ-clone/core-city-growth/CityGrowthRegistry");
-const CityRegistry_1 = require("@civ-clone/core-city/CityRegistry");
-const canJoinCity_1 = require("../Rules/Unit/canJoinCity");
 const AdditionalData_1 = require("@civ-clone/core-data-object/AdditionalData");
 const FoundsCities_1 = require("@civ-clone/base-unit-trait-founds-cities/FoundsCities");
 const Unit_1 = require("@civ-clone/core-unit/Unit");
-/**
- * Why a unit standing in one of its player's cities isn't offered `JoinCity`, so a renderer can say so (as v474.05's
- * `*ADDCITY` warning does) without knowing the rule (civ-clone/web-renderer#279). `null` when there is nothing to
- * explain: the unit can join, isn't a kind that joins, or isn't in one of its player's cities.
- */
-const getAdditionalData = (cityRegistry = CityRegistry_1.instance, cityGrowthRegistry = CityGrowthRegistry_1.instance) => [
+const growthLimit_1 = require("../../city-improvement/lib/growthLimit");
+/** Why a unit in one of its player's cities isn't offered to join it, or `null` when there is nothing to explain. */
+const getAdditionalData = (game) => [
     new AdditionalData_1.default(Unit_1.default, 'joinCityRefusal', (unit) => {
-        if (!unit.hasTrait(FoundsCities_1.default)) {
+        const city = game.cities.getByTile(unit.tile());
+        if (!unit.hasTrait(FoundsCities_1.default) ||
+            city === null ||
+            city.player() !== unit.player()) {
             return null;
         }
-        const city = cityRegistry.getByTile(unit.tile());
-        if (city === null ||
-            city.player() !== unit.player() ||
-            !(0, canJoinCity_1.tooLargeToJoin)(city, cityGrowthRegistry)) {
-            return null;
-        }
-        return { reason: 'too-large', size: canJoinCity_1.joinCitySizeLimit };
+        const limit = (0, growthLimit_1.default)(game.cityGrowth.getByCity(city), game);
+        return limit === null ? null : { reason: 'too-large', size: limit.size };
     }),
 ];
 exports.getAdditionalData = getAdditionalData;

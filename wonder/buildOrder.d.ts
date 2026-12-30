@@ -1,7 +1,3 @@
-import { ApolloProgram } from './Wonders';
-/**
- * Civilization's 21 Wonders of the World, in its improvement table's order (civd `GAME.C` `improvements` 25-45,
- * `ECONOMY.C` `find_slot`'s menu). A city's build list keeps this order.
- */
-export declare const buildItems: (typeof ApolloProgram)[];
+/** Every Great Wonder and then every small Wonder, in the rules' order, which a city's build list keeps. */
+export declare const buildItems: typeof import('@civ-clone/core-city-improvement/CityImprovement').CityImprovement[];
 export default buildItems;

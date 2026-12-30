@@ -1,24 +1,19 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = void 0;
-const CityGrowthRegistry_1 = require("@civ-clone/core-city-growth/CityGrowthRegistry");
-const PlayerGovernmentRegistry_1 = require("@civ-clone/core-government/PlayerGovernmentRegistry");
-const SpecialistRegistry_1 = require("@civ-clone/core-city/SpecialistRegistry");
+exports.getRules = exports.CELEBRATING_SIZE = void 0;
 const calculateCitizenState_1 = require("../../lib/calculateCitizenState");
-const Governments_1 = require("../../../government/Governments");
 const CelebrateLeader_1 = require("@civ-clone/core-city-happiness/Rules/CelebrateLeader");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
-const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, specialistRegistry = SpecialistRegistry_1.instance, playerGovernmentRegistry = PlayerGovernmentRegistry_1.instance) => [
-    new CelebrateLeader_1.default(new Criterion_1.default((city) => cityGrowthRegistry.getByCity(city).size() > 2), new Effect_1.default((city, yields = city.yields()) => {
-        const cityGrowth = cityGrowthRegistry.getByCity(city), citizenState = (0, calculateCitizenState_1.calculateCitizenState)(cityGrowth, yields, specialistRegistry), [unhappiness, , happiness] = (0, calculateCitizenState_1.citizenSummary)(citizenState);
-        // No celebration under Anarchy, the government asked for last: v474.05 (`CITYMGT.C` `city_process`):
-        //  `if (town_unhappy_counts == 0 && townbuf[city].size > 2 && (townbuf[city].size + 1) / 2 <=
-        //  town_happy_ones_num && civ_gov[selected_owner] != 0)`, where `civ_gov` 0 is Anarchy (`GAME.C`
-        //  `government_names`) (civ-clone/web-renderer#1010).
-        return (unhappiness === 0 &&
-            Math.floor(happiness) >= cityGrowth.size() / 2 &&
-            !playerGovernmentRegistry.getByPlayer(city.player()).is(Governments_1.Anarchy));
+const Yields_1 = require("../../../city/Yields");
+const reduceYields_1 = require("@civ-clone/core-yield/lib/reduceYields");
+/** The smallest city that celebrates. */
+exports.CELEBRATING_SIZE = 6;
+/** "We Love the King Day": nobody unhappy, at least as many happy as content, and nobody going hungry. */
+const getRules = ({ cityGrowth, specialists, }) => [
+    new CelebrateLeader_1.default('civ3-city-happiness:city/celebrate-leader', new Criterion_1.default((city) => cityGrowth.getByCity(city).size() >= exports.CELEBRATING_SIZE), new Effect_1.default((city, yields = city.yields()) => {
+        const [unhappy, content, happy] = (0, calculateCitizenState_1.citizenSummary)((0, calculateCitizenState_1.calculateCitizenState)(cityGrowth.getByCity(city), yields, specialists));
+        return (unhappy === 0 && happy >= content && (0, reduceYields_1.reduceYield)(yields, Yields_1.Food) >= 0);
     })),
 ];
 exports.getRules = getRules;

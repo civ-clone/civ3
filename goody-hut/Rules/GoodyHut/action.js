@@ -113,7 +113,7 @@ const getAnyOutcomeRules = (playerResearchRegistry = PlayerResearchRegistry_1.in
     // Never a repeatable advance (Future Technology): v474.05 only offers an advance whose prerequisites are known, and
     //  a Future Technology's never are (OpenCivOne `UnitManagement.cs` `F0_1866_1931_FoundAncientWisdom`).
     new Action_1.default(RuleIds_1.ANY_OUTCOME_RULES.ADVANCE, new Criterion_1.default(opensTo), new Criterion_1.default((0, outcomes_1.advanceToLearn)(playerResearchRegistry)), new Effect_1.default((goodyHut, unit) => new GoodyHuts_1.Advance(goodyHut, unit, playerResearchRegistry, randomNumberGenerator))),
-    new Action_1.default(RuleIds_1.ANY_OUTCOME_RULES.CITY, new Criterion_1.default(opensTo), new Criterion_1.default((0, outcomes_1.onTerrain)([Terrains_1.Grassland, Terrains_1.Plains, Terrains_1.River])), new Criterion_1.default((0, outcomes_1.scoresAtLeast)([
+    new Action_1.default(RuleIds_1.ANY_OUTCOME_RULES.CITY, new Criterion_1.default(opensTo), new Criterion_1.default((0, outcomes_1.onTerrain)([Terrains_1.Grassland, Terrains_1.Plains])), new Criterion_1.default((0, outcomes_1.scoresAtLeast)([
         [Food_1.default, 8],
         [Production_1.default, 3],
         [Trade_1.default, 1],

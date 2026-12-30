@@ -9,7 +9,7 @@ describe('civ3', () => {
     expect(
       rules
         .entries()
-        .map(({ id }) => id())
+        .map((rule) => rule.id())
         .filter((id: string) => /^civ[12]-/.test(id))
     ).to.deep.equal([]);
   });

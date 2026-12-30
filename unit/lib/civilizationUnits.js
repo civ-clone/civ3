@@ -1,0 +1,49 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.upgradeFor = exports.buildableBy = void 0;
+const unitTable_1 = require("../unitTable");
+/** Whether `civilization` may build `UnitType` at all: not another's own unit, nor one its own stands in for. */
+const buildableBy = (UnitType, civilization) => {
+    const entry = (0, unitTable_1.unitEntry)(UnitType);
+    if (entry === null) {
+        return true;
+    }
+    return (!entry.madeByWonder &&
+        (entry.civilization === undefined || entry.civilization === civilization) &&
+        !unitTable_1.unitTable.some((other) => {
+            var _a, _b;
+            return other.civilization === civilization &&
+                ((_b = (_a = other.replaces) === null || _a === void 0 ? void 0 : _a.includes(UnitType)) !== null && _b !== void 0 ? _b : false);
+        }));
+};
+exports.buildableBy = buildableBy;
+/**
+ * What `civilization` upgrades `UnitType` to. The table's chain runs through every civilization's own units, so each step
+ *  that isn't this one's is passed over, and a unit its own stands in for is taken as that: Rome's Warriors become
+ *  Legionaries. `null` at the chain's end.
+ */
+const upgradeFor = (UnitType, civilization) => {
+    var _a, _b;
+    const passed = new Set([UnitType]);
+    let next = (_a = (0, unitTable_1.unitEntry)(UnitType)) === null || _a === void 0 ? void 0 : _a.upgradesTo;
+    while (next !== undefined && !passed.has(next)) {
+        const step = next;
+        passed.add(step);
+        if ((0, exports.buildableBy)(step, civilization)) {
+            return step;
+        }
+        const own = unitTable_1.unitTable.find((other) => {
+            var _a, _b;
+            return other.civilization === civilization &&
+                !passed.has(other.unit) &&
+                ((_b = (_a = other.replaces) === null || _a === void 0 ? void 0 : _a.includes(step)) !== null && _b !== void 0 ? _b : false);
+        });
+        if (own !== undefined) {
+            return own.unit;
+        }
+        next = (_b = (0, unitTable_1.unitEntry)(step)) === null || _b === void 0 ? void 0 : _b.upgradesTo;
+    }
+    return null;
+};
+exports.upgradeFor = upgradeFor;
+//# sourceMappingURL=civilizationUnits.js.map

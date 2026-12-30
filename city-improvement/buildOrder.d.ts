@@ -1,7 +1,3 @@
-import { Aqueduct } from './CityImprovements';
-/**
- * Civilization's 21 city improvements, in its improvement table's order (civd `GAME.C` `improvements`, `ECONOMY.C`
- * `find_slot`'s menu). A city's build list keeps this order.
- */
-export declare const buildItems: (typeof Aqueduct)[];
+/** Every building but the Wonders, in the rules' order, which a city's build list keeps. */
+export declare const buildItems: typeof import('@civ-clone/core-city-improvement/CityImprovement').CityImprovement[];
 export default buildItems;

@@ -1,76 +1,67 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.scienceModifiers = exports.runningTotalModifiers = exports.plantQuarters = exports.plants = exports.factories = void 0;
-const CityImprovements_1 = require("../../CityImprovements");
-const CityImprovementRegistry_1 = require("@civ-clone/core-city-improvement/CityImprovementRegistry");
+exports.getRules = void 0;
+const buildings_1 = require("../../lib/buildings");
 const Yields_1 = require("../../Yields");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Description_1 = require("@civ-clone/core-rule/Description");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
-const Low_1 = require("@civ-clone/core-rule/Priorities/Low");
+const Priorities_1 = require("@civ-clone/core-rule/Priorities");
 const YieldModifier_1 = require("@civ-clone/core-city/Rules/YieldModifier");
 const reduceYields_1 = require("@civ-clone/core-yield/lib/reduceYields");
-// As v474.05 (OpenCivOne's decompile, `CityWorker.cs`): a Factory adds 2/4 of the city's base shields and a Mfg. Plant
-//  4/4, in place of the Factory's. A plant adds another 2/4, but no more than the Factory or Mfg. Plant does, so it
-//  does nothing on its own, and one plant is all that counts. Each rule below, and what it says it does (its
-//  `Description`, for the Civilopedia, civ-clone/web-renderer#1196), reads these tables, so the two can't disagree.
-exports.factories = [
-    [CityImprovements_1.ManufacturingPlant, 4],
-    [CityImprovements_1.Factory, 2],
-], exports.plants = [CityImprovements_1.PowerPlant, CityImprovements_1.HydroPlant, CityImprovements_1.NuclearPlant], exports.plantQuarters = 2;
-// As v474.05, each of these adds half of the running total, so a Bank adds half of what the Marketplace left. The
-//  Courthouse halves corruption before the trade is split (`Rules/City/yield`, civ-clone/web-renderer#1278).
-exports.runningTotalModifiers = [
-    [CityImprovements_1.Marketplace, Yields_1.Gold, 0.5],
-    [CityImprovements_1.Marketplace, Yields_1.Luxuries, 0.5],
-    [CityImprovements_1.Bank, Yields_1.Gold, 0.5],
-    [CityImprovements_1.Bank, Yields_1.Luxuries, 0.5],
+const kinds = [
+    [Yields_1.Gold, 'taxPercent'],
+    [Yields_1.Research, 'researchPercent'],
+    [Yields_1.Production, 'shieldPercent'],
 ];
-// As v474.05, a Library and a University each add half of the city's base science, not of what the other added.
-exports.scienceModifiers = [
-    [CityImprovements_1.Library, 0.5],
-    [CityImprovements_1.University, 0.5],
-];
-const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance) => {
-    const has = (city, Improvement) => cityImprovementRegistry
-        .getByCity(city)
-        .some((improvement) => improvement instanceof Improvement), factory = (city) => exports.factories.find(([Improvement]) => has(city, Improvement));
-    return [
-        ...exports.runningTotalModifiers.map(([Improvement, YieldType, multiplier]) => new YieldModifier_1.default(new Low_1.default(), new Criterion_1.default((city) => has(city, Improvement)), new Effect_1.default((city, yields) => new YieldType(Math.floor((0, reduceYields_1.reduceYield)(yields, YieldType) * multiplier), Improvement.name)), new Description_1.default({
-            type: 'yield_percent',
-            subject: Improvement,
-            yield: YieldType,
-            value: multiplier,
-            of: 'total',
-        }))),
-        ...exports.scienceModifiers.map(([Improvement, multiplier]) => new YieldModifier_1.default(new Low_1.default(), new Criterion_1.default((city) => has(city, Improvement)), new Effect_1.default((city, yields, base) => new Yields_1.Research(Math.floor((0, reduceYields_1.reduceYield)(base, Yields_1.Research) * multiplier), Improvement.name)), new Description_1.default({
-            type: 'yield_percent',
-            subject: Improvement,
-            yield: Yields_1.Research,
-            value: multiplier,
-            of: 'base',
-        }))),
-        new YieldModifier_1.default(new Low_1.default(), new Criterion_1.default((city) => factory(city) !== undefined), new Effect_1.default((city, yields, base) => {
-            const [Improvement, quarters] = factory(city);
-            return new Yields_1.Production(Math.floor(((0, reduceYields_1.reduceYield)(base, Yields_1.Production) * quarters) / 4), Improvement.name);
-        }), new Description_1.default(...exports.factories.map(([Improvement, quarters], index) => ({
-            type: 'yield_percent',
-            subject: Improvement,
-            yield: Yields_1.Production,
-            value: quarters / 4,
-            of: 'base',
-            replaces: exports.factories.slice(index + 1).map(([Replaced]) => Replaced),
-        })))),
-        new YieldModifier_1.default(new Low_1.default(), new Criterion_1.default((city) => factory(city) !== undefined), new Criterion_1.default((city) => exports.plants.some((Plant) => has(city, Plant))), new Effect_1.default((city, yields, base) => new Yields_1.Production(Math.floor(((0, reduceYields_1.reduceYield)(base, Yields_1.Production) * exports.plantQuarters) / 4), exports.plants.find((Plant) => has(city, Plant)).name)), new Description_1.default(...exports.plants.map((Plant) => ({
-            type: 'yield_percent',
-            subject: Plant,
-            yield: Yields_1.Production,
-            value: exports.plantQuarters / 4,
-            of: 'base',
-            needs: exports.factories.map(([Improvement]) => Improvement),
-            notWith: exports.plants.filter((Other) => Other !== Plant),
-        })))),
-    ];
+/** The buildings that add `percent`: of the power plants, only the strongest. */
+const adding = (active, percent) => {
+    const all = active.filter(({ entry }) => { var _a; return ((_a = entry[percent]) !== null && _a !== void 0 ? _a : 0) > 0; }), plants = all
+        .filter(({ entry }) => entry.powerPlant)
+        .sort((a, b) => b.entry[percent] - a.entry[percent]);
+    return all
+        .filter(({ entry }) => !entry.powerPlant)
+        .concat(plants.slice(0, 1));
+};
+/**
+ * What a city's buildings add to its taxes, research and shields: each its percentage of what the city made without
+ *  any of them, after corruption and waste. What each building is told to add is the total so far, rounded down, less
+ *  what those before it added, so three halves of 1 come to 1 rather than nothing.
+ */
+const getRules = (table, game) => {
+    const active = new WeakMap(), activeFor = (city, base) => {
+        var _a;
+        const known = (_a = active.get(base)) !== null && _a !== void 0 ? _a : (0, buildings_1.activeBuildings)(city, game);
+        active.set(base, known);
+        return known;
+    };
+    return kinds.map(([YieldType, percent]) => new YieldModifier_1.default(`civ3-city-improvement:city/yield-modifier/${YieldType.name}`, new Priorities_1.Low(), new Criterion_1.default((city, yields, base) => adding(activeFor(city, base), percent).length > 0), new Effect_1.default((city, yields, base) => {
+        const made = (0, reduceYields_1.reduceYield)(base, YieldType);
+        let total = 0, added = 0;
+        return adding(activeFor(city, base), percent).flatMap(({ entry, source }) => {
+            total += entry[percent];
+            const value = Math.floor((made * total) / 100) - added;
+            added += value;
+            return value === 0
+                ? []
+                : [new YieldType(value, source.constructor.name)];
+        });
+    }), new Description_1.default(...table
+        .filter((entry) => { var _a; return ((_a = entry[percent]) !== null && _a !== void 0 ? _a : 0) > 0; })
+        .map((entry) => ({
+        type: 'yield_percent',
+        subject: entry.building,
+        yield: YieldType,
+        value: entry[percent] / 100,
+        of: 'base',
+        ...(entry.powerPlant
+            ? {
+                notWith: table
+                    .filter((other) => other.powerPlant && other.building !== entry.building)
+                    .map(({ building }) => building),
+            }
+            : {}),
+    })))));
 };
 exports.getRules = getRules;
 exports.default = exports.getRules;

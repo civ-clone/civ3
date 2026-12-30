@@ -67,7 +67,7 @@ export const getRules = (game: ScoreGame): Score[] => {
     ),
 
     byLevel(
-      'futureTechnology',
+      'future-technology',
       (player) =>
         game.playerResearch
           .filter((research) => research.player() === player)

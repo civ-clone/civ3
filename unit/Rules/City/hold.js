@@ -1,30 +1,26 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = void 0;
-const CityGrowthRegistry_1 = require("@civ-clone/core-city-growth/CityGrowthRegistry");
-const GameDifficultyRegistry_1 = require("@civ-clone/core-difficulty/GameDifficultyRegistry");
-const RuleIds_1 = require("../../RuleIds");
+exports.getRules = exports.populationCost = void 0;
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Hold_1 = require("@civ-clone/core-city-build/Rules/Hold");
-const level_1 = require("../../../difficulty/level");
-const settlersInSizeOneCity_1 = require("../../lib/settlersInSizeOneCity");
-const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, gameDifficultyRegistry = GameDifficultyRegistry_1.instance, 
-// The game's rules, for which types `FoundsCities` (`lib/settlersInSizeOneCity`).
-ruleRegistry) => [
-    // On Chieftain, a size-1 city doesn't complete Settlers: the build stays, with its shields, which go on adding up,
-    //  until the city has grown (civ-clone/web-renderer#959). The level is the game's, so the computer players' cities
-    //  wait too. v474.05 `CITYMGT.C`, before the shields are spent and the unit made, below; it also empties any city's
-    //  shields once they pass 999 (`if (townbuf[city].shield_box > 999 || ...) townbuf[city].shield_box = 0;`, at the
-    //  start of `city_process`), which isn't modelled here (civ-clone/web-renderer#969):
-    //
-    //  ```c
-    //  townbuf[city].shield_box += scratch_i;
-    //  ...
-    //  if (utypes[townbuf[city].production].cost * cost_scale <= townbuf[city].shield_box) {
-    //      if (townbuf[city].production == UTYPE_SETTLERS && townbuf[city].size == 1 && cur_tier == 0)
-    //          goto label_ai_buy;
-    //  ```
-    new Hold_1.default(RuleIds_1.CHIEFTAIN_SETTLERS_RULE, new Criterion_1.default((0, settlersInSizeOneCity_1.default)(cityGrowthRegistry, ruleRegistry)), new Criterion_1.default(() => (0, level_1.levelOf)(gameDifficultyRegistry) === 0)),
+const RuleIds_1 = require("../../RuleIds");
+const Unit_1 = require("@civ-clone/core-unit/Unit");
+const unitTable_1 = require("../../unitTable");
+/** How many citizens `item` takes from the city that builds it. */
+const populationCost = (item) => {
+    var _a, _b;
+    return typeof item === 'function' && Object.prototype.isPrototypeOf.call(Unit_1.default, item)
+        ? (_b = (_a = (0, unitTable_1.unitEntry)(item)) === null || _a === void 0 ? void 0 : _a.population) !== null && _b !== void 0 ? _b : 0
+        : 0;
+};
+exports.populationCost = populationCost;
+/** A city waits to complete Settlers or Workers until it would have a citizen left. */
+const getRules = ({ cityGrowth }) => [
+    new Hold_1.default(RuleIds_1.POPULATION_HOLD_RULE, new Criterion_1.default((cityBuild, item) => {
+        const citizens = (0, exports.populationCost)(item);
+        return (citizens > 0 &&
+            cityGrowth.getByCity(cityBuild.city()).size() <= citizens);
+    })),
 ];
 exports.getRules = getRules;
 exports.default = exports.getRules;

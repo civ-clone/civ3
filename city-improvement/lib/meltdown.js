@@ -10,19 +10,11 @@ const TileImprovementRegistry_1 = require("@civ-clone/core-tile-improvement/Tile
 const CityImprovements_1 = require("../CityImprovements");
 const TileImprovements_1 = require("../../world/TileImprovements");
 const core_random_1 = require("@civ-clone/core-random");
-/** A Nuclear Plant melts down 1 time in 3 (civd `CITYMGT.C` ~1856, `rand_scaled(3) == 0`). */
-exports.MELTDOWN_ODDS = 1 / 3;
+/** How often, in each turn of disorder, a Nuclear Plant melts down: as often as a riot destroys any building. */
+exports.MELTDOWN_ODDS = 1 / 5;
 /**
- * A Nuclear Plant's meltdown in `city` (civd `CITYMGT.C` ~1855, civ-clone/web-renderer#1280). The client is told
- *  (`city:nuclear-meltdown`, with the city, as for Civilization II's), then `nuke_fallout` (`BATTLE.C` ~317) goes off
- *  over the city's square and the 8 around it, as after a nuclear attack but with no unit destroyed:
- *
- * - each city there loses half its size, rounded down (`townbuf[c].size -= townbuf[c].size / 2;`), as civ1-unit's
- *   `halveCity`;
- * - each land square without a city or pollution is polluted 2 times in 3 (`rand_scaled(3)`), as civ1-unit's
- *   `unit/detonated/fallout`.
- *
- * Then the plant is lost (`townbuf[city].buildings &= ~HAS_NUCLEAR_PLANT;`).
+ * A Nuclear Plant's meltdown in `city`: half the people of the city, and of any beside it, are lost, and each tile of land
+ *  there without a city is polluted 2 times in 3. Then the plant is gone.
  */
 const meltdown = (city, { cityGrowthRegistry = CityGrowthRegistry_1.instance, cityImprovementRegistry = CityImprovementRegistry_1.instance, cityRegistry = CityRegistry_1.instance, engine = Engine_1.instance, randomNumberGenerator = core_random_1.instance, ruleRegistry = RuleRegistry_1.instance, tileImprovementRegistry = TileImprovementRegistry_1.instance, } = {}) => {
     var _a;

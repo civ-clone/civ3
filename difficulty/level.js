@@ -13,6 +13,6 @@ exports.levelOf = levelOf;
 const levelNumbers = (gameDifficultyRegistry) => levels_1.levels[Math.min((0, exports.levelOf)(gameDifficultyRegistry), levels_1.levels.length - 1)];
 exports.levelNumbers = levelNumbers;
 /** What a player's builds, growth and research are measured against, in tenths. */
-const costFactor = (gameDifficultyRegistry, human) => human ? 10 : (0, exports.levelNumbers)(gameDifficultyRegistry).computerCost;
+const costFactor = (gameDifficultyRegistry, human) => (human ? 10 : (0, exports.levelNumbers)(gameDifficultyRegistry).computerCost);
 exports.costFactor = costFactor;
 //# sourceMappingURL=level.js.map

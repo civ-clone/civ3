@@ -1,56 +1,34 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.warmed = exports.droughtHash = exports.sunStage = exports.WARMING_LEVEL = exports.WARNING_SQUARES = exports.WARNING_LEVEL = exports.MAXIMUM_LEVEL = void 0;
+exports.sunStage = exports.warmingChance = exports.canWarm = exports.warmed = exports.warmedTo = exports.CHANCE = exports.TILES_PER_CHANCE = void 0;
 const Terrains_1 = require("../Terrains");
-// Global warming as v474.05 has it (civd `TURN.C:604-611`, `WORLDGEN.C:789-812`, civ-clone/web-renderer#365).
-/** The highest the level goes. */
-exports.MAXIMUM_LEVEL = 99;
-/** The level at which, with more than `WARNING_SQUARES` squares polluted, scientists warn. */
-exports.WARNING_LEVEL = 12;
-exports.WARNING_SQUARES = 6;
-/** The level above which the world warms. */
-exports.WARMING_LEVEL = 16;
-/** The sun in the status window: none at level 0, then one of four stages. */
-const sunStage = (level) => level <= 0 ? null : Math.min(Math.trunc(level / 4), 3);
-exports.sunStage = sunStage;
-/** v474.05's hash of a square, which picks the squares that dry out in each warming. */
-const droughtHash = (x, y) => (11 * x + 13 * y) & 7;
-exports.droughtHash = droughtHash;
-const untouched = { terrain: null, flooded: false, touched: false }, coastal = new Map([
-    [Terrains_1.Desert, Terrains_1.Swamp],
-    [Terrains_1.Plains, Terrains_1.Swamp],
-    [Terrains_1.Grassland, Terrains_1.Swamp],
-    [Terrains_1.Forest, Terrains_1.Jungle],
-]), drought = new Map([
-    [Terrains_1.Desert, null],
-    [Terrains_1.Plains, Terrains_1.Desert],
+// Nobody has found the program's own sum, so these numbers are a simple stand-in: the more of the world is polluted, the
+//  likelier each turn that one of its tiles drops a step.
+/** The polluted tiles it takes for each of a turn's chances, and what each chance is. */
+exports.TILES_PER_CHANCE = 10, exports.CHANCE = 0.1;
+/** What each terrain drops to. A Forest or Jungle leaves what lies under it, which is Grassland here. */
+exports.warmedTo = [
+    [Terrains_1.Forest, Terrains_1.Grassland],
+    [Terrains_1.Jungle, Terrains_1.Grassland],
     [Terrains_1.Grassland, Terrains_1.Plains],
-    [Terrains_1.Forest, Terrains_1.Plains],
-]);
-/**
- * What the warming numbered `warmings` (0 for the first) does to a square of `terrain` at (`x`, `y`) with
- *  `oceanNeighbours` of its `neighbours` squares Ocean. Only Desert, Plains, Grassland and Forest change. The coast
- *  comes first: with 7 less `warmings` of 8 neighbours Ocean it floods, to Swamp, or Jungle for a Forest. Otherwise a
- *  square whose hash is `warmings` dries out. On a grid with other than 8 neighbours the same share of them is asked
- *  for.
- */
-const warmed = (terrain, x, y, oceanNeighbours, warmings, neighbours = 8) => {
-    var _a;
-    const TerrainType = [...coastal.keys()].find((Type) => terrain instanceof Type);
-    if (TerrainType === undefined) {
-        return untouched;
-    }
-    if (oceanNeighbours * 8 >= (7 - warmings) * neighbours) {
-        return { terrain: coastal.get(TerrainType), flooded: true, touched: true };
-    }
-    if ((0, exports.droughtHash)(x, y) === warmings) {
-        return {
-            terrain: (_a = drought.get(TerrainType)) !== null && _a !== void 0 ? _a : null,
-            flooded: false,
-            touched: true,
-        };
-    }
-    return untouched;
-};
+    [Terrains_1.Plains, Terrains_1.Desert],
+    [Terrains_1.Swamp, Terrains_1.Coast],
+];
+/** What `terrain` drops to, or `null` where it stays as it is. */
+const warmed = (terrain) => { var _a, _b; return (_b = (_a = exports.warmedTo.find(([From]) => terrain instanceof From)) === null || _a === void 0 ? void 0 : _a[1]) !== null && _b !== void 0 ? _b : null; };
 exports.warmed = warmed;
+/** Whether one of `tile`'s neighbours is water: a Marsh only drops into the sea beside it. */
+const canWarm = (tile) => (0, exports.warmed)(tile.terrain()) !== null &&
+    (!(tile.terrain() instanceof Terrains_1.Swamp) ||
+        tile.getNeighbours().some((other) => other.isWater()));
+exports.canWarm = canWarm;
+/** The chance that the world warms this turn, with `polluted` tiles in it. */
+const warmingChance = (polluted) => 1 - (1 - exports.CHANCE) ** Math.floor(polluted / exports.TILES_PER_CHANCE);
+exports.warmingChance = warmingChance;
+/** The sun in the status window: none while the world can't warm, then one of four stages. */
+const sunStage = (polluted) => {
+    const chances = Math.floor(polluted / exports.TILES_PER_CHANCE);
+    return chances === 0 ? null : Math.min(chances, 4) - 1;
+};
+exports.sunStage = sunStage;
 //# sourceMappingURL=globalWarming.js.map

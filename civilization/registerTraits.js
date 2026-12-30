@@ -1,28 +1,28 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.registerTraits = void 0;
-const Leaders_1 = require("./Leaders");
+exports.registerTraits = exports.leaderTraits = void 0;
 const Traits_1 = require("./Traits");
+const civilizationTable_1 = require("./civilizationTable");
 const TraitRegistry_1 = require("@civ-clone/core-civilization/TraitRegistry");
-const registerTraits = (traitRegistry = TraitRegistry_1.instance) => {
-    // @see https://www.civfanatics.com/civ1/cia/allcivs.htm
-    [
-        [Leaders_1.AbrahamLincoln, Traits_1.Friendly, Traits_1.NormalDevelopment, Traits_1.Civilized],
-        [Leaders_1.MoctezumaII, Traits_1.NormalAggression, Traits_1.Perfectionist, Traits_1.Civilized],
-        [Leaders_1.Hammurabi, Traits_1.Friendly, Traits_1.Perfectionist, Traits_1.Civilized],
-        [Leaders_1.MaoZedong, Traits_1.NormalAggression, Traits_1.NormalDevelopment, Traits_1.Civilized],
-        [Leaders_1.RamessesII, Traits_1.NormalAggression, Traits_1.NormalDevelopment, Traits_1.Civilized],
-        [Leaders_1.ElizabethI, Traits_1.NormalAggression, Traits_1.Expansionist, Traits_1.NormalMilitarism],
-        [Leaders_1.NapoleonI, Traits_1.Aggressive, Traits_1.Expansionist, Traits_1.Civilized],
-        [Leaders_1.FrederickTheGreat, Traits_1.Aggressive, Traits_1.Perfectionist, Traits_1.Civilized],
-        [Leaders_1.AlexanderTheGreat, Traits_1.NormalAggression, Traits_1.Expansionist, Traits_1.Militaristic],
-        [Leaders_1.MahatmaGandhi, Traits_1.Friendly, Traits_1.Perfectionist, Traits_1.NormalMilitarism],
-        [Leaders_1.GenghisKhan, Traits_1.Aggressive, Traits_1.Expansionist, Traits_1.Militaristic],
-        [Leaders_1.JuliusCaesar, Traits_1.NormalAggression, Traits_1.Expansionist, Traits_1.Civilized],
-        [Leaders_1.JosephStalin, Traits_1.Aggressive, Traits_1.NormalDevelopment, Traits_1.Militaristic],
-        [Leaders_1.Shaka, Traits_1.Aggressive, Traits_1.NormalDevelopment, Traits_1.NormalMilitarism],
-    ].forEach(([LeaderType, ...traits]) => traits.forEach((TraitType) => traitRegistry.register(new TraitType(LeaderType))));
-};
+/**
+ * How a computer player's leader behaves, from what the rules say of its civilization. The rules give only how ready it
+ *  is to fight (`aggression`); how it settles and how it arms follow what the civilization is good at.
+ */
+const leaderTraits = ({ aggression, traits, }) => [
+    aggression > 0 ? Traits_1.Aggressive : aggression < 0 ? Traits_1.Friendly : Traits_1.NormalAggression,
+    traits.includes('expansionist') || traits.includes('seafaring')
+        ? Traits_1.Expansionist
+        : traits.includes('scientific') || traits.includes('religious')
+            ? Traits_1.Perfectionist
+            : Traits_1.NormalDevelopment,
+    traits.includes('militaristic')
+        ? Traits_1.Militaristic
+        : traits.includes('scientific') || traits.includes('commercial')
+            ? Traits_1.Civilized
+            : Traits_1.NormalMilitarism,
+];
+exports.leaderTraits = leaderTraits;
+const registerTraits = (traitRegistry = TraitRegistry_1.instance) => civilizationTable_1.civilizationTable.forEach((entry) => (0, exports.leaderTraits)(entry).forEach((TraitType) => traitRegistry.register(new TraitType(entry.leader))));
 exports.registerTraits = registerTraits;
 exports.default = exports.registerTraits;
 //# sourceMappingURL=registerTraits.js.map

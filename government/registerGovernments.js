@@ -1,9 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const Governments_1 = require("./Governments");
+const governmentTable_1 = require("./governmentTable");
 const AvailableGovernmentRegistry_1 = require("@civ-clone/core-government/AvailableGovernmentRegistry");
 // `Anarchy` is registered so a game saved during one can name it and be
 // loaded. No `Availability` rule matches it, so it's never offered as a
 // choice.
-AvailableGovernmentRegistry_1.instance.register(Governments_1.Anarchy, Governments_1.Communism, Governments_1.Democracy, Governments_1.Despotism, Governments_1.Monarchy, Governments_1.Republic);
+AvailableGovernmentRegistry_1.instance.register(...governmentTable_1.default.map(({ government }) => government));
 //# sourceMappingURL=registerGovernments.js.map

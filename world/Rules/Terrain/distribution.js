@@ -7,26 +7,6 @@ const Types_1 = require("@civ-clone/core-terrain/Types");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const getRules = () => [
-    new Distribution_1.Distribution(new Criterion_1.default((TerrainType) => TerrainType === Terrains_1.Arctic), new Criterion_1.default((TerrainType, mapData) => mapData.some((terrain) => terrain instanceof Types_1.Land)), new Effect_1.default(() => [
-        {
-            from: 0,
-            to: 0.01,
-            fill: true,
-        },
-        {
-            from: 0.01,
-            to: 0.02,
-        },
-        {
-            from: 0.98,
-            to: 0.99,
-        },
-        {
-            from: 0.99,
-            to: 1,
-            fill: true,
-        },
-    ])),
     new Distribution_1.Distribution(new Criterion_1.default((TerrainType) => TerrainType === Terrains_1.Desert), new Criterion_1.default((TerrainType, mapData) => mapData.some((terrain) => terrain instanceof Types_1.Land)), new Effect_1.default(() => [
         {
             from: 0.4,
@@ -158,15 +138,6 @@ const getRules = () => [
             from: 0.8,
             to: 0.99,
             coverage: 0.3,
-        },
-    ])),
-    new Distribution_1.Distribution(new Criterion_1.default((TerrainType) => TerrainType === Terrains_1.River), new Criterion_1.default((TerrainType, mapData) => mapData.some((terrain) => terrain instanceof Types_1.Land)), new Effect_1.default(() => [
-        {
-            from: 0.1,
-            to: 0.9,
-            coverage: 0.1,
-            path: true,
-            pathChance: 0.5,
         },
     ])),
     new Distribution_1.Distribution(new Criterion_1.default((TerrainType) => TerrainType === Terrains_1.Swamp), new Criterion_1.default((TerrainType, mapData) => mapData.some((terrain) => terrain instanceof Types_1.Land)), new Effect_1.default(() => [

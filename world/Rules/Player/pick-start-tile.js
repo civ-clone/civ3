@@ -3,11 +3,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = exports.pickStartTile = exports.pickSite = exports.minimumBuildableTiles = void 0;
 const Engine_1 = require("@civ-clone/core-engine/Engine");
 const GoodyHutRegistry_1 = require("@civ-clone/core-goody-hut/GoodyHutRegistry");
-const Terrains_1 = require("../../Terrains");
 const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
 const TerrainFeatureRegistry_1 = require("@civ-clone/core-terrain-feature/TerrainFeatureRegistry");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const PickStartTile_1 = require("@civ-clone/core-world-generator/Rules/PickStartTile");
+const worldSize_1 = require("../../lib/worldSize");
 const civ1Distance_1 = require("../../lib/civ1Distance");
 const siteValue_1 = require("../../lib/siteValue");
 const StartTileAllowed_1 = require("@civ-clone/core-world-generator/Rules/StartTileAllowed");
@@ -15,7 +15,7 @@ const core_random_1 = require("@civ-clone/core-random");
 // v474.05 only starts a civilization on a continent with at least this many
 // Grassland, Plains or River tiles.
 exports.minimumBuildableTiles = 32;
-const isStartTerrain = (tile) => [Terrains_1.Grassland, Terrains_1.Plains, Terrains_1.River].some((TerrainType) => tile.terrain() instanceof TerrainType);
+const isStartTerrain = (tile) => siteValue_1.startTerrains.some((TerrainType) => tile.terrain() instanceof TerrainType);
 /**
  * Where a civilization is put, as v474.05 looks for it (civd `NEWGAME.C` ~238, `init_civ`, the one loop for a start and
  * for a civilization coming back): a square of land with no hut, worth at least 12 as a city site (`lib/siteValue`), at
@@ -26,7 +26,7 @@ const isStartTerrain = (tile) => [Terrains_1.Grassland, Terrains_1.Plains, Terra
  * Here each step is tried in turn, choosing at random among the squares that pass (civ-clone/web-renderer#289).
  * `undefined` when no square passes even the last step.
  */
-const pickSite = ({ width, height, landMasses, away, goodyHutRegistry, terrainFeatureRegistry, randomNumberGenerator, room: roomAsked = exports.minimumBuildableTiles, excludes = () => false, ruleRegistry = RuleRegistry_1.instance, }) => {
+const pickSite = ({ width, height, landMasses, away, goodyHutRegistry, terrainFeatureRegistry, randomNumberGenerator, room: roomAsked = exports.minimumBuildableTiles, distance = 10, excludes = () => false, ruleRegistry = RuleRegistry_1.instance, }) => {
     // v474.05 tries x 8-71 of its 80 columns and y 8-41 of its 50 rows: never within 8 squares of an edge. Scaled to
     //  this map.
     const xMargin = Math.floor((width * 8) / 80), yMargin = Math.floor((height * 8) / 50), huts = new Set(goodyHutRegistry.entries().map((goodyHut) => goodyHut.tile())), 
@@ -62,7 +62,7 @@ const pickSite = ({ width, height, landMasses, away, goodyHutRegistry, terrainFe
         away.reduce((nearest, other) => Math.min(nearest, (0, civ1Distance_1.default)(tile, other)), Infinity),
     ]));
     for (let tries = 0; tries <= 2000; tries += 32) {
-        const minimumValue = 12 - Math.floor(tries / 32), minimumDistance = 10 - Math.floor(tries / 64), minimumRoom = roomAsked - Math.floor(tries / 64), candidates = land
+        const minimumValue = 12 - Math.floor(tries / 32), minimumDistance = distance - Math.floor((tries * distance) / 2000), minimumRoom = roomAsked - Math.floor(tries / 64), candidates = land
             .filter(([tile, landMass]) => {
             var _a;
             return ((_a = room.get(landMass)) !== null && _a !== void 0 ? _a : 0) >= minimumRoom &&
@@ -87,6 +87,7 @@ const pickStartTile = (world, usedStartSquares, goodyHutRegistry, terrainFeature
     height: world.height(),
     landMasses: world.landMasses(),
     away: usedStartSquares,
+    distance: (0, worldSize_1.worldSizeOf)(world).startDistance,
     goodyHutRegistry,
     terrainFeatureRegistry,
     randomNumberGenerator,

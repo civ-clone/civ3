@@ -18,8 +18,6 @@ const getRules = () => [
         Terrains_1.Desert,
         Terrains_1.Plains,
         Terrains_1.Tundra,
-        Terrains_1.Arctic,
-        Terrains_1.River,
     ])),
 ];
 exports.getRules = getRules;

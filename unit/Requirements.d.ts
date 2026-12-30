@@ -4,11 +4,11 @@ import {
 } from '@civ-clone/core-requirement/Requirement';
 /** The advance a city's player needs before it can build each unit: one rule each. */
 export declare const requiresAdvance: Requirement[];
-/** The advance that stops a city's player building each unit: one rule each. */
-export declare const obsoletedBy: Requirement[];
+/** The resources a city must be joined to, all of them, before it can build each unit: one rule each. */
+export declare const requiresResources: Requirement[];
 /**
- * The unit each obsolete one gives way to: the one its obsoleting advance makes buildable. For the civilopedia; no rule
- * is made from these.
+ * The unit each upgrades to: what a city that can build the one no longer offers the other for. The Civilopedia reads
+ *  these. The rule is `Rules/City/build`'s, as it goes by the player's civilization.
  */
 export declare const replacedBy: Requirement[];
 /** A city on the coast, which `Rules/City/build`'s own rule decides. */

@@ -1,28 +1,9 @@
 import { Build } from '@civ-clone/core-city-build/Rules/Build';
-import { Deriver } from '@civ-clone/core-requirement/RequirementRegistry';
-import { PlayerResearchRegistry } from '@civ-clone/core-science/PlayerResearchRegistry';
-import { Requirement } from '@civ-clone/core-requirement/Requirement';
-/** Ships are only built in a coastal city: a state of the map, so a rule written by hand. */
-export declare const navalNeedsCoastRule: () => Build;
+import { Game } from '@civ-clone/core-game';
 /**
- * The rule `entry` is played by: a city may build its subject only while its player has the advances it `requires`,
- * and only until its player has the ones it is `obsoletedBy`. A `replacedBy` entry only describes, so it makes none.
+ * Which units a city may build, besides what each needs (`Requirements`): ships only on the coast, its civilization's own
+ *  units in place of those they stand in for, and none that it could build the replacement for. That last goes all the
+ *  way up: Warriors go once either Swordsmen or what those become can be built, but stay for a city with no iron.
  */
-export declare const buildRulesFor: (
-  entry: Requirement,
-  playerResearchRegistry?: PlayerResearchRegistry
-) => Build[];
-/** What `registerRules` gives the game's `requirements` to make each entry's rules with. */
-export declare const deriveBuildRules: (
-  playerResearchRegistry: PlayerResearchRegistry
-) => Deriver;
-/**
- * Every rule about which units a city may build, as `registerRules` registers them: the coastal rule, then one for
- * each of `Requirements`' entries. For a rule registry without a game's `requirements` (tests, and rulesets that build
- * on these): a game's are registered through `game.requirements`, so a plugin can change an entry and its rule
- * together.
- */
-export declare const getRules: (
-  playerResearchRegistry?: PlayerResearchRegistry
-) => Build[];
+export declare const getRules: (game: Game) => Build[];
 export default getRules;

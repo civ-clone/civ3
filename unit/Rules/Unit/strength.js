@@ -1,122 +1,97 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.defenceMultipliers = exports.fortifiedMultiplier = exports.fortressMultiplier = exports.cityWallsMultiplier = exports.ignoreCityWalls = exports.terrainDefence = void 0;
+exports.getRules = exports.defenceBonuses = exports.terrainDefence = exports.METROPOLIS = exports.CITY = exports.CITY_SIZE = exports.TOWN_SIZE = exports.RIVER = exports.FORTRESS = exports.FORTIFIED = void 0;
 const Types_1 = require("../../Types");
-const Units = require("../../Units");
-const CityImprovementRegistry_1 = require("@civ-clone/core-city-improvement/CityImprovementRegistry");
-const CityRegistry_1 = require("@civ-clone/core-city/CityRegistry");
-const Terrains_1 = require("../../../world/Terrains");
-const TileImprovementRegistry_1 = require("@civ-clone/core-tile-improvement/TileImprovementRegistry");
-const UnitImprovementRegistry_1 = require("@civ-clone/core-unit-improvement/UnitImprovementRegistry");
-const CityImprovements_1 = require("@civ-clone/library-city/CityImprovements");
+const buildings_1 = require("../../../city-improvement/lib/buildings");
 const Description_1 = require("@civ-clone/core-rule/Description");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
-const IgnoresFortifications_1 = require("@civ-clone/base-unit-trait-ignores-fortifications/IgnoresFortifications");
-const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
-const traits_1 = require("@civ-clone/core-unit/traits");
-const traits_2 = require("./traits");
 const UnitImprovements_1 = require("../../UnitImprovements");
 const TileImprovements_1 = require("../../../world/TileImprovements");
 const Strength_1 = require("@civ-clone/core-unit/Rules/Strength");
-const terrainTable_1 = require("@civ-clone/base-terrain-properties/lib/terrainTable");
-// Civ1's defence multiplier for each terrain (v474.05's terrain table; Rome on 640K Table 7-2, p. 259). Every other
-//  terrain is ×1.
-exports.terrainDefence = [
-    [Terrains_1.Forest, 1.5],
-    [Terrains_1.Jungle, 1.5],
-    [Terrains_1.River, 1.5],
-    [Terrains_1.Swamp, 1.5],
-    [Terrains_1.Hills, 2],
-    [Terrains_1.Mountains, 3],
-];
+const river_1 = require("../../../world/lib/river");
+const terrainTable_1 = require("../../../world/terrainTable");
+/** What a fortified unit, one in a Fortress and one attacked over a river add to their defence, in percent. */
+exports.FORTIFIED = 25;
+exports.FORTRESS = 50;
+exports.RIVER = 25;
+/** The largest a town grows, and a city, before it is a city and a metropolis. */
+exports.TOWN_SIZE = 6;
+exports.CITY_SIZE = 12;
+/** What a city and a metropolis add to the defence of the land units in them, in percent. A town adds nothing. */
+exports.CITY = 50;
+exports.METROPOLIS = 100;
+/** Each terrain that helps its defender, with what the defence is multiplied by there. */
+exports.terrainDefence = terrainTable_1.terrainTable
+    .filter(({ defence }) => defence > 0)
+    .map(({ terrain, defence }) => [terrain, 1 + defence / 100]);
 /**
- * The units City Walls don't help against: v474.05 skips the walls for an attacker with an attack of 12.
- *
- * @deprecated The rules ask the attacker for `IgnoresFortifications` (`Rules/Unit/traits`), which a ruleset can change.
- *  This is what civ1-unit's own declarations give, in `Units` order, kept for one release.
+ * What adds to `defender`'s defence where it stands, each in percent under the name of what gives it. They are added
+ *  together, never multiplied. A river counts when the attack comes from a tile without one, as rivers here run over
+ *  tiles and not between them. With no `attacker`, for showing what the unit has, neither it nor what only stops ships
+ *  counts.
  */
-exports.ignoreCityWalls = (() => {
-    const declarations = new RuleRegistry_1.default();
-    declarations.register(...(0, traits_2.default)());
-    return Object.values(Units).filter((UnitType) => (0, traits_1.hasTrait)(UnitType, IgnoresFortifications_1.default, declarations));
-})();
-/** City Walls' multiplier, a Fortress's, and a fortified unit's, outside walls and off a Fortress. */
-exports.cityWallsMultiplier = 3, exports.fortressMultiplier = 2, exports.fortifiedMultiplier = 1.5;
-/**
- * Civ1's defence bonuses for `defender` (v474.05, `F0_29f3_000e`), as the multipliers that apply in order, each named
- * after what gives it. A defender gets its terrain's multiplier and then the first of City Walls (×3), a Fortress (×2,
- * against any attacker: `BATTLE.C`, map flag 0x20, civ-clone/web-renderer#388) or being fortified (×1.5); they don't
- * stack. A ship gets no terrain or fortification bonus, except in a city with City Walls,
- * where it defends like a land unit: v474.05's walls branch sets the defence to terrain × defence × 3 for any defender
- * but an aircraft, replacing the ship's flat value. An aircraft gets nothing. The defender's own defence already has
- * Veteran's ×1.5, which v474.05 applies last: the product is the same.
- *
- * With no `attacker` (a renderer asking what the unit has where it stands), City Walls count, as they do against any
- * attacker but one that `IgnoresFortifications` (Artillery, Bomber).
- */
-const defenceMultipliers = (defender, attacker, cityRegistry = CityRegistry_1.instance, cityImprovementRegistry = CityImprovementRegistry_1.instance, unitImprovementRegistry = UnitImprovementRegistry_1.instance, tileImprovementRegistry = TileImprovementRegistry_1.instance) => {
-    if (defender instanceof Types_1.Air) {
+const defenceBonuses = (defender, attacker, game) => {
+    var _a, _b;
+    if (defender instanceof Types_1.Air || defender instanceof Types_1.Naval) {
         return [];
     }
-    const tile = defender.tile(), city = cityRegistry.getByTile(tile), cityWalls = city !== null &&
-        !(attacker !== null && attacker.hasTrait(IgnoresFortifications_1.default)) &&
-        cityImprovementRegistry
-            .getByCity(city)
-            .some((cityImprovement) => cityImprovement instanceof CityImprovements_1.CityWalls);
-    // A ship outside a walled city fights at its own defence. Inside one, it falls through to terrain × walls.
-    if (defender instanceof Types_1.Naval && !cityWalls) {
-        return [];
+    const tile = defender.tile(), bonuses = [
+        [
+            tile.terrain().constructor.name,
+            (_b = (_a = (0, terrainTable_1.terrainEntry)(tile.terrain())) === null || _a === void 0 ? void 0 : _a.defence) !== null && _b !== void 0 ? _b : 0,
+        ],
+    ], city = game.cities.getByTile(tile);
+    if (city !== null) {
+        const size = game.cityGrowth.getByCity(city).size();
+        bonuses.push(size > exports.CITY_SIZE
+            ? ['Metropolis', exports.METROPOLIS]
+            : ['City', size > exports.TOWN_SIZE ? exports.CITY : 0], ...(0, buildings_1.activeBuildings)(city, game)
+            .filter(({ entry }) => (!entry.townOnly || size <= exports.TOWN_SIZE) &&
+            (!entry.againstShips || attacker instanceof Types_1.Naval))
+            .map(({ entry }) => {
+            var _a;
+            return [
+                entry.building.name,
+                (_a = entry.defencePercent) !== null && _a !== void 0 ? _a : 0,
+            ];
+        }));
     }
-    const multipliers = [], terrain = (0, terrainTable_1.terrainRow)(exports.terrainDefence, tile.terrain());
-    if (terrain) {
-        const [TerrainType, multiplier] = terrain;
-        multipliers.push([TerrainType.name, multiplier]);
-    }
-    if (cityWalls) {
-        multipliers.push([CityImprovements_1.CityWalls.name, exports.cityWallsMultiplier]);
-    }
-    else if (tileImprovementRegistry
+    else if (game.tileImprovements
         .getByTile(tile)
-        .some((tileImprovement) => tileImprovement instanceof TileImprovements_1.Fortress)) {
-        // A ship is never here: off a walled city it returned above. In place of being fortified.
-        multipliers.push([TileImprovements_1.Fortress.name, exports.fortressMultiplier]);
+        .some((improvement) => improvement instanceof TileImprovements_1.Fortress)) {
+        bonuses.push([TileImprovements_1.Fortress.name, exports.FORTRESS]);
     }
-    else if (unitImprovementRegistry
+    if (game.unitImprovements
         .getByUnit(defender)
-        .some((unitImprovement) => unitImprovement instanceof UnitImprovements_1.Fortified)) {
-        multipliers.push([UnitImprovements_1.Fortified.name, exports.fortifiedMultiplier]);
+        .some((improvement) => improvement instanceof UnitImprovements_1.Fortified)) {
+        bonuses.push([UnitImprovements_1.Fortified.name, exports.FORTIFIED]);
     }
-    return multipliers;
+    if (attacker !== null &&
+        (0, river_1.default)(tile, game.terrainFeatures) &&
+        !(0, river_1.default)(attacker.tile(), game.terrainFeatures)) {
+        bonuses.push(['River', exports.RIVER]);
+    }
+    return bonuses.filter(([, percent]) => percent > 0);
 };
-exports.defenceMultipliers = defenceMultipliers;
-/**
- * Civ1's defence bonuses in battle: `defenceMultipliers`, each added to the defence under its own name.
- */
-const getRules = (cityRegistry = CityRegistry_1.instance, cityImprovementRegistry = CityImprovementRegistry_1.instance, unitImprovementRegistry = UnitImprovementRegistry_1.instance, tileImprovementRegistry = TileImprovementRegistry_1.instance) => [
-    new Strength_1.default(new Effect_1.default((attacker, defender, attack, defence) => {
-        let current = defence.value();
-        (0, exports.defenceMultipliers)(defender, attacker, cityRegistry, cityImprovementRegistry, unitImprovementRegistry, tileImprovementRegistry).forEach(([name, multiplier]) => {
-            defence.add(current * (multiplier - 1), name);
-            current *= multiplier;
-        });
-    }), 
-    // What it does, for the Civilopedia (civ-clone/web-renderer#1196): City Walls' multiplier, and each terrain's
-    //  (civ-clone/web-renderer#620), which a land unit, or a ship in a walled city, gets.
-    new Description_1.default({
+exports.defenceBonuses = defenceBonuses;
+const getRules = (game) => [
+    new Strength_1.default('civ3-unit:unit/strength/defence-bonuses', new Effect_1.default((attacker, defender, attack, defence) => {
+        const own = defence.value();
+        (0, exports.defenceBonuses)(defender, attacker, game).forEach(([name, percent]) => defence.add((own * percent) / 100, name));
+    }), new Description_1.default(...buildings_1.allBuildings
+        .filter(({ defencePercent }) => defencePercent !== undefined)
+        .map(({ building, defencePercent }) => ({
         type: 'defence_multiplier',
-        subject: CityImprovements_1.CityWalls,
-        value: exports.cityWallsMultiplier,
-        except: IgnoresFortifications_1.default,
-    }, 
-    // What a Fortress does for a land unit (civ-clone/web-renderer#388), in place of being fortified.
-    {
+        subject: building,
+        value: 1 + defencePercent / 100,
+    })), {
         type: 'square_defence_multiplier',
         subject: TileImprovements_1.Fortress,
-        value: exports.fortressMultiplier,
+        value: 1 + exports.FORTRESS / 100,
         unit: Types_1.Land,
-    }, ...exports.terrainDefence.map(([TerrainType, value]) => ({
+    }, ...exports.terrainDefence.map(([subject, value]) => ({
         type: 'defence_bonus',
-        subject: TerrainType,
+        subject,
         value,
     })))),
 ];

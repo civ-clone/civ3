@@ -1,13 +1,8 @@
-import { ClientRegistry } from '@civ-clone/core-client/ClientRegistry';
-import { PendingEffectRegistry } from '@civ-clone/core-pending-effect';
-import { PlayerGovernmentRegistry } from '@civ-clone/core-government/PlayerGovernmentRegistry';
-import { Turn } from '@civ-clone/core-turn-based-game/Turn';
 import Captured from '@civ-clone/core-city/Rules/Captured';
+import { Game } from '@civ-clone/core-game';
 import Transferred from '@civ-clone/core-city/Rules/Transferred';
-export declare const getRules: (
-  pendingEffects?: PendingEffectRegistry,
-  clientRegistry?: ClientRegistry,
-  playerGovernmentRegistry?: PlayerGovernmentRegistry,
-  turn?: Turn
-) => (Captured | Transferred)[];
+/** A city that changes hands starts neither in disorder nor celebrating for its new owner, who is told of neither ending. */
+export declare const getRules: ({
+  pendingEffects,
+}: Pick<Game, 'pendingEffects'>) => (Captured | Transferred)[];
 export default getRules;

@@ -10,12 +10,21 @@ const WorkedTileRegistry_1 = require("@civ-clone/core-city/WorkedTileRegistry");
 const Engine_1 = require("@civ-clone/core-engine/Engine");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
+const core_game_1 = require("@civ-clone/core-game");
+const buildings_1 = require("../../../city-improvement/lib/buildings");
 const Grow_1 = require("@civ-clone/core-city-growth/Rules/Grow");
-// From a city's 21st citizen, new citizens are born as Entertainers: p240, Wilson, J.L & Emrich A. (1992). Sid Meier's
-// Civilization, or Rome on 640K a Day. Rocklin, CA: Prima Publishing
+// A city has 20 tiles around its own to work, so any citizen beyond those is born an Entertainer.
 const largestWorkingSize = 20;
-const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, playerWorldRegistry = PlayerWorldRegistry_1.instance, workedTileRegistry = WorkedTileRegistry_1.instance, specialistRegistry = SpecialistRegistry_1.instance, availableSpecialistRegistry = AvailableSpecialistRegistry_1.instance, engine = Engine_1.instance) => [
-    new Grow_1.default('civ3-city:city/grow/empty-food-store', new Effect_1.default((cityGrowth) => cityGrowth.empty())),
+const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, playerWorldRegistry = PlayerWorldRegistry_1.instance, workedTileRegistry = WorkedTileRegistry_1.instance, specialistRegistry = SpecialistRegistry_1.instance, availableSpecialistRegistry = AvailableSpecialistRegistry_1.instance, engine = Engine_1.instance, buildings = core_game_1.defaultGame) => [
+    // A Granary keeps half of what the city had to store.
+    new Grow_1.default('civ3-city:city/grow/empty-food-store', new Effect_1.default((cityGrowth) => {
+        var _a;
+        const granary = (0, buildings_1.activeBuildings)(cityGrowth.city(), buildings).find(({ entry }) => entry.growthStore !== undefined), kept = Math.floor((cityGrowth.cost().value() * ((_a = granary === null || granary === void 0 ? void 0 : granary.entry.growthStore) !== null && _a !== void 0 ? _a : 0)) / 100);
+        cityGrowth.empty();
+        if (granary !== undefined) {
+            cityGrowth.progress().set(kept, granary.source.constructor.name);
+        }
+    })),
     // By the `Cost` rules, as a computer player's food box is smaller or larger than a person's (`growth-cost`).
     new Grow_1.default('civ3-city:city/grow/set-growth-cost', new Effect_1.default((cityGrowth) => cityGrowth.setCost())),
     new Grow_1.default('civ3-city:city/grow/assign-worker', new Criterion_1.default((cityGrowth) => cityGrowth.size() <= largestWorkingSize), new Criterion_1.default((cityGrowth) => (0, assignWorkers_1.citizenCount)(cityGrowth.city(), workedTileRegistry, specialistRegistry) <

@@ -16,6 +16,8 @@ export type SiteOptions = {
   terrainFeatureRegistry: TerrainFeatureRegistry;
   randomNumberGenerator: () => number;
   room?: number;
+  /** How far from each of `away` a site is looked for first: 10 unless given. */
+  distance?: number;
   excludes?: (tile: Tile, landMass: LandMass) => boolean;
   ruleRegistry?: RuleRegistry;
 };
@@ -38,6 +40,7 @@ export declare const pickSite: ({
   terrainFeatureRegistry,
   randomNumberGenerator,
   room: roomAsked,
+  distance,
   excludes,
   ruleRegistry,
 }: SiteOptions) => Tile | undefined;

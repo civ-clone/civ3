@@ -13,3 +13,4 @@ export {
   UnitSupportProduction,
   Production,
 } from '@civ-clone/library-city/Yields';
+export { Waste } from './Waste';

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Production = exports.UnitSupportProduction = exports.UnitSupportFood = exports.Unhappiness = exports.Trade = exports.Research = exports.PopulationSupportFood = exports.Luxuries = exports.Happiness = exports.Gold = exports.FoodStorage = exports.Corruption = exports.Food = void 0;
+exports.Waste = exports.Production = exports.UnitSupportProduction = exports.UnitSupportFood = exports.Unhappiness = exports.Trade = exports.Research = exports.PopulationSupportFood = exports.Luxuries = exports.Happiness = exports.Gold = exports.FoodStorage = exports.Corruption = exports.Food = void 0;
 var Yields_1 = require("@civ-clone/library-city/Yields");
 Object.defineProperty(exports, "Food", { enumerable: true, get: function () { return Yields_1.Food; } });
 Object.defineProperty(exports, "Corruption", { enumerable: true, get: function () { return Yields_1.Corruption; } });
@@ -15,4 +15,6 @@ Object.defineProperty(exports, "Unhappiness", { enumerable: true, get: function 
 Object.defineProperty(exports, "UnitSupportFood", { enumerable: true, get: function () { return Yields_1.UnitSupportFood; } });
 Object.defineProperty(exports, "UnitSupportProduction", { enumerable: true, get: function () { return Yields_1.UnitSupportProduction; } });
 Object.defineProperty(exports, "Production", { enumerable: true, get: function () { return Yields_1.Production; } });
+var Waste_1 = require("./Waste");
+Object.defineProperty(exports, "Waste", { enumerable: true, get: function () { return Waste_1.Waste; } });
 //# sourceMappingURL=Yields.js.map

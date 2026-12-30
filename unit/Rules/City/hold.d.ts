@@ -1,10 +1,9 @@
-import { CityGrowthRegistry } from '@civ-clone/core-city-growth/CityGrowthRegistry';
-import { GameDifficultyRegistry } from '@civ-clone/core-difficulty/GameDifficultyRegistry';
+import { Game } from '@civ-clone/core-game';
 import Hold from '@civ-clone/core-city-build/Rules/Hold';
-import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
-export declare const getRules: (
-  cityGrowthRegistry?: CityGrowthRegistry,
-  gameDifficultyRegistry?: GameDifficultyRegistry,
-  ruleRegistry?: RuleRegistry
-) => Hold[];
+/** How many citizens `item` takes from the city that builds it. */
+export declare const populationCost: (item: unknown) => number;
+/** A city waits to complete Settlers or Workers until it would have a citizen left. */
+export declare const getRules: ({
+  cityGrowth,
+}: Pick<Game, 'cityGrowth'>) => Hold[];
 export default getRules;

@@ -10,8 +10,8 @@ exports.register = exports.personalityRules = exports.isMilitary = void 0;
 const Scales_1 = require("@civ-clone/base-leader-personality/Scales");
 const playerPlace_1 = require("@civ-clone/base-leader-personality/lib/playerPlace");
 const LeaderScale_1 = require("@civ-clone/core-civilization/LeaderScale");
-const Traits_1 = require("./Traits");
 const Advances_1 = require("../science/Advances");
+const advanceTable_1 = require("../science/advanceTable");
 const AdvanceGrade_1 = require("@civ-clone/base-leader-personality/Rules/Player/AdvanceGrade");
 const ArmySize_1 = require("@civ-clone/base-leader-personality/Rules/Player/ArmySize");
 const OverseasReach_1 = require("@civ-clone/base-leader-personality/Rules/Player/OverseasReach");
@@ -43,7 +43,6 @@ const traits_1 = require("@civ-clone/core-unit/traits");
 const byPlace_1 = require("@civ-clone/base-leader-personality/lib/byPlace");
 const Personality_1 = require("@civ-clone/base-leader-personality/Personality");
 const registerPersonalities_1 = require("@civ-clone/base-leader-personality/registerPersonalities");
-const standsWith_1 = require("@civ-clone/base-leader-personality/lib/standsWith");
 // What a city builds for science.
 const forScience = [Library_1.Library, University_1.University];
 const isImprovement = (item) => Object.prototype.isPrototypeOf.call(CityImprovement_1.default, item) &&
@@ -63,13 +62,12 @@ const gradesByAdvance = new Map(AdvanceGrades_1.default.map(([AdvanceType, base,
     AdvanceType,
     [base, ideology],
 ]));
-const productiveAndClean = [Advances_1.Recycling, Advances_1.NuclearPower];
 /**
  * The rules for the leaders' traits in `traitRegistry`. `ruleRegistry`, the game's rules, says which build items are
  *  military units, by their unit traits; without it, by their classes.
  */
 const personalityRules = (traitRegistry, ruleRegistry, personalityRegistry) => {
-    const has = (TraitType) => (0, standsWith_1.default)(traitRegistry, TraitType, undefined, personalityRegistry), place = (0, byPlace_1.placeReader)(traitRegistry, undefined, personalityRegistry), 
+    const place = (0, byPlace_1.placeReader)(traitRegistry, undefined, personalityRegistry), 
     // Each of v474.05's three numbers, from where the leader stands on its scale: −1, 0 or 1 for the original's
     //  leaders, and anywhere between for a leader who stands between two of them (civ-clone/web-renderer#2361).
     //  Ideology is the militarism scale turned round, 1 for a Civilized leader; `0 -` so that the middle is 0, not −0.
@@ -91,29 +89,10 @@ const personalityRules = (traitRegistry, ruleRegistry, personalityRegistry) => {
         // The Republic: each attacking unit away from its city counts 7 − Ideology against it, 5 − Ideology with a
         //  Marketplace (`CityWorker.cs` ~L1978).
         new MilitaryUnhappinessTolerance_1.default(new Effect_1.default((player) => tolerance(player))),
-        // When science stops. v474.05 stops every AI's science at Robotics. Here Robotics is only where the shortest list
-        //  ends (civ-clone/web-renderer#155):
-        //  - Militaristic leaders want nothing beyond it. Genghis Khan stops at Robotics, as in Civ1;
-        //  - normal militarism adds Recycling and Nuclear Power, which keep cities productive and clean. Gandhi carries on
-        //    until he has both;
-        //  - Civilized leaders add the advances behind the late Wonders and the spaceship;
-        //  - a Friendly mood adds Recycling and Nuclear Power, even to a Militaristic leader;
-        //  - an Aggressive mood, and a leader's policy, add nothing.
-        // Future Technology (civ-clone/web-renderer#128) is never wanted.
-        // Two lists can't be blended as two numbers can, so these go by the trait a player stands with: their leader's, or
-        //  for a player with a place of their own, the one nearest it (`standsWith`). They stay on militarism and
-        //  aggression, the scales those traits have places on, and don't follow `LearningScale`.
-        new WantedAdvances_1.default(new Effect_1.default(() => [Advances_1.Robotics])),
-        new WantedAdvances_1.default(has(Traits_1.NormalMilitarism), new Effect_1.default(() => productiveAndClean)),
-        new WantedAdvances_1.default(has(Traits_1.Civilized), new Effect_1.default(() => [
-            Advances_1.Computers,
-            Advances_1.GeneticEngineering,
-            Advances_1.SpaceFlight,
-            Advances_1.Plastics,
-            Advances_1.Superconductor,
-            Advances_1.FusionPower,
-        ])),
-        new WantedAdvances_1.default(has(Traits_1.Friendly), new Effect_1.default(() => productiveAndClean)),
+        // Every advance but the ones that only add to the score, as an era ends only once its advances are known.
+        new WantedAdvances_1.default(new Effect_1.default(() => advanceTable_1.advanceTable
+            .map(({ advance }) => advance)
+            .filter((AdvanceType) => AdvanceType !== Advances_1.FutureTechnology))),
         // Expansion. v474.05 keeps a settler looking for a city site while (Policy + 1) × the sites on its continent >
         //  the player's cities there × 16 (`AIEngine.cs` ~L1336), which a Perfectionist never passes. Continents aren't
         //  known here (civ-clone/web-renderer#35), so Policy scales how many Settlers a player keeps instead: a third as

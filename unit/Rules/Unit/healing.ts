@@ -37,8 +37,7 @@ export const getRules = (game: Game): (Moved | TurnStart)[] => {
     },
     {
       prefix: 'civ3-unit',
-      // More than any unit has, so that a step is a hit point.
-      stepsPerMaximum: 1,
+      hitPointsPerStep: 1,
       restSteps: (unit: Unit): number =>
         abroad(unit) &&
         !fieldMedicine.some(

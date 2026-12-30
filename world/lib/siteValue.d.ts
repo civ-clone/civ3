@@ -1,21 +1,18 @@
 import { TerrainFeatureRegistry } from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
+/** The terrains a civilization may start on. */
+export declare const startTerrains: (typeof Terrain)[];
+/** What one tile is worth to a city: what it makes, and what irrigation or a mine would add, whichever is better. */
+export declare const tileWorth: (
+  tile: Tile,
+  terrainFeatureRegistry?: TerrainFeatureRegistry
+) => number;
 /**
- * What one square is worth to a city working it, by its terrain, then with its special (civd `WORLDGEN.C` ~441
- * `score_sites`'s `weights`): food × 3 + trade, + shields × 2 except on Grassland and River, + a Mine's bonus, or else
- * twice an Irrigation's (`GAME.C` `terrains` and `work_rules`). River's Mine "bonus" of none wins over its
- * Irrigation's, as `work_rules` has it.
- */
-export declare const squareWeights: [typeof Terrain, number, number][];
-/**
- * What v474.05 thinks of a square as a city site (civd `WORLDGEN.C` ~438 `score_sites`), from 8 to 15 on Grassland,
- * Plains or River, and 0 anywhere else or on the two rows nearest either pole. The 21 squares a city there would work
- * are scored (`squareWeights`), the 9 nearest twice over and the square itself four times; a Grassland or River
- * centre with no shield loses 16; and the total is scaled to `clamp((total − 120) / 8, 1, 15) / 2 + 8`.
- *
- * It's what a civilization needs to start on a square (civ-clone/web-renderer#289), and what a hut's tribe needs to
- * settle as a city (above 12).
+ * What a tile is worth as a city's site, from 8 to 15 on a terrain a civilization may start on, and 0 elsewhere or on
+ *  the two rows nearest either pole. The tiles a city there would work are counted, the nearest twice over and its own
+ *  four times, with more for fresh water, without which a town stops growing at 6. The scale is the one the site search
+ *  (`Rules/Player/pick-start-tile`) already asks for; the program's own isn't known.
  */
 export declare const siteValue: (
   tile: Tile,

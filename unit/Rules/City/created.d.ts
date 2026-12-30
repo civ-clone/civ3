@@ -9,6 +9,7 @@ import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 import { TileImprovementRegistry } from '@civ-clone/core-tile-improvement/TileImprovementRegistry';
 import Created from '@civ-clone/core-city/Rules/Created';
 import Unit from '@civ-clone/core-unit/Unit';
+/** What a person's new city builds first, best first: the best of them it can. */
 export declare const defenders: (typeof Unit)[];
 export { CITY_SQUARE_WORK_RULE, FIRST_BUILD_DEFENDER_RULE };
 export declare const getRules: (

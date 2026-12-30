@@ -1,19 +1,23 @@
-import { CityImprovementRegistry } from '@civ-clone/core-city-improvement/CityImprovementRegistry';
-import { GrowthLimit } from '@civ-clone/base-city-growth-limit/lib/growthLimit';
-import { Aqueduct } from '../CityImprovements';
 import CityGrowth from '@civ-clone/core-city-growth/CityGrowth';
-/** The largest a city grows without an Aqueduct, as v474.05. */
-export declare const aqueductSizeLimit: number;
-/** Civ1's one size cap, as `base-city-growth-limit` reads it. */
-export declare const growthLimits: GrowthLimit<typeof Aqueduct>[];
+import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
+import { Game } from '@civ-clone/core-game';
+export type GrowthGame = Pick<
+  Game,
+  'cityImprovements' | 'landMasses' | 'playerResearch' | 'terrainFeatures'
+>;
+export interface GrowthLimit {
+  /** The size it is held at, which it may be past already, and the building it needs. */
+  size: number;
+  needs: typeof CityImprovement;
+}
+/** The sizes a city is held at, and the building that lets it grow past each. */
+export declare const growthLimits: GrowthLimit[];
 /**
- * What a city needs before it can grow any larger: `Aqueduct` once it has reached `aqueductSizeLimit` without one, or
- * `null` when nothing holds it back. The `Grow` rule that shrinks it back (`Rules/City/grow`) and the data a renderer
- * is sent (`AdditionalData/growthLimit`) both read `growthLimits`, so they can't disagree
- * (civ-clone/web-renderer#781).
+ * What keeps a city from growing: a town needs fresh water or an Aqueduct to become a city, and a city a Hospital (or
+ *  Shakespeare's Theatre) to become a metropolis. `null` while nothing does.
  */
 export declare const growthLimit: (
   cityGrowth: CityGrowth,
-  cityImprovementRegistry?: CityImprovementRegistry
-) => typeof Aqueduct | null;
+  game: GrowthGame
+) => GrowthLimit | null;
 export default growthLimit;

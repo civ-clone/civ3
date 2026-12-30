@@ -1,52 +1,43 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.deriveBuildRules = exports.buildRulesFor = exports.navalNeedsCoastRule = void 0;
+exports.getRules = void 0;
 const Build_1 = require("@civ-clone/core-city-build/Rules/Build");
-const PlayerResearchRegistry_1 = require("@civ-clone/core-science/PlayerResearchRegistry");
-const Requirement_1 = require("@civ-clone/core-requirement/Requirement");
+const civilizationUnits_1 = require("../../lib/civilizationUnits");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Types_1 = require("../../Types");
-const Requirements_1 = require("../../Requirements");
+const Unit_1 = require("@civ-clone/core-unit/Unit");
+const deriveBuildRules_1 = require("../../../city/lib/deriveBuildRules");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
-// A barbarian city's player has no advances: what it may build is a rule of its own (`civ1-barbarians`), and the
-//  advance a unit needs, or makes obsolete, says nothing there (civ-clone/web-renderer#169).
-const notBarbarian = new Criterion_1.default((city) => !(0, isBarbarian_1.default)(city.player()));
-/** Ships are only built in a coastal city: a state of the map, so a rule written by hand. */
-const navalNeedsCoastRule = () => new Build_1.Build('civ3-unit:city/build/naval-needs-coast', Types_1.Naval, new Criterion_1.default((city, BuildItem) => Object.prototype.isPrototypeOf.call(Types_1.Naval, BuildItem)), new Effect_1.default((city) => new Criterion_1.default(() => city.tile().isCoast())));
-exports.navalNeedsCoastRule = navalNeedsCoastRule;
+const buildRules_1 = require("@civ-clone/base-unit-build/lib/buildRules");
+const unitTable_1 = require("../../unitTable");
+const extendsType = (Type, BuildItem) => Object.prototype.isPrototypeOf.call(Type, BuildItem), isUnit = new Criterion_1.default((city, BuildItem) => extendsType(Unit_1.default, BuildItem)), notBarbarian = new Criterion_1.default((city) => !(0, isBarbarian_1.default)(city.player())), civilizationOf = (player) => player.civilization().constructor;
 /**
- * The rule `entry` is played by: a city may build its subject only while its player has the advances it `requires`,
- * and only until its player has the ones it is `obsoletedBy`. A `replacedBy` entry only describes, so it makes none.
+ * Which units a city may build, besides what each needs (`Requirements`): ships only on the coast, its civilization's own
+ *  units in place of those they stand in for, and none that it could build the replacement for. That last goes all the
+ *  way up: Warriors go once either Swordsmen or what those become can be built, but stay for a city with no iron.
  */
-const buildRulesFor = (entry, playerResearchRegistry = PlayerResearchRegistry_1.instance) => {
-    if (entry.relation !== 'requires' && entry.relation !== 'obsoletedBy') {
-        return [];
-    }
-    const obsolete = entry.relation === 'obsoletedBy';
+const getRules = (game) => {
+    const has = (0, deriveBuildRules_1.cityHas)(game), canBuild = (city, UnitType) => {
+        const { advance, resources = [] } = (0, unitTable_1.unitEntry)(UnitType);
+        return ((advance === undefined || has(city, advance, 'player')) &&
+            resources.every((resource) => has(city, resource, 'city')) &&
+            (!extendsType(Types_1.Naval, UnitType) || city.tile().isCoast()));
+    };
     return [
-        new Build_1.Build(entry.id, entry.subject, notBarbarian, new Criterion_1.default((city, BuildItem) => BuildItem === entry.subject), new Effect_1.default((city) => new Criterion_1.default(() => {
-            const known = (0, Requirement_1.met)(entry, (target) => playerResearchRegistry
-                .getByPlayer(city.player())
-                .completed(target));
-            return obsolete ? !known : known;
+        (0, buildRules_1.navalNeedsCoastRule)('civ3-unit'),
+        new Build_1.Build('civ3-unit:city/build/own-units', Unit_1.default, notBarbarian, isUnit, new Effect_1.default((city, BuildItem) => new Criterion_1.default(() => (0, civilizationUnits_1.buildableBy)(BuildItem, civilizationOf(city.player()))))),
+        new Build_1.Build('civ3-unit:city/build/not-replaced', Unit_1.default, notBarbarian, isUnit, new Effect_1.default((city, BuildItem) => new Criterion_1.default(() => {
+            const civilization = civilizationOf(city.player());
+            for (let next = (0, civilizationUnits_1.upgradeFor)(BuildItem, civilization); next !== null; next = (0, civilizationUnits_1.upgradeFor)(next, civilization)) {
+                if (canBuild(city, next)) {
+                    return false;
+                }
+            }
+            return true;
         }))),
     ];
 };
-exports.buildRulesFor = buildRulesFor;
-/** What `registerRules` gives the game's `requirements` to make each entry's rules with. */
-const deriveBuildRules = (playerResearchRegistry) => (entry) => (0, exports.buildRulesFor)(entry, playerResearchRegistry);
-exports.deriveBuildRules = deriveBuildRules;
-/**
- * Every rule about which units a city may build, as `registerRules` registers them: the coastal rule, then one for
- * each of `Requirements`' entries. For a rule registry without a game's `requirements` (tests, and rulesets that build
- * on these): a game's are registered through `game.requirements`, so a plugin can change an entry and its rule
- * together.
- */
-const getRules = (playerResearchRegistry = PlayerResearchRegistry_1.instance) => [
-    (0, exports.navalNeedsCoastRule)(),
-    ...Requirements_1.default.flatMap((entry) => (0, exports.buildRulesFor)(entry, playerResearchRegistry)),
-];
 exports.getRules = getRules;
 exports.default = exports.getRules;
 //# sourceMappingURL=build.js.map

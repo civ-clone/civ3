@@ -1,6 +1,10 @@
-export declare const endYear: (level: number) => number;
+/** The year the game ends in. */
+export declare const END_YEAR = 2050;
+/** The year the game ends in, at every level. */
+export declare const endYear: () => number;
+/** How many years before the end the leader is warned. */
 export declare const RETIREMENT_WARNING_YEARS = 20;
-export declare const conquestBonus: (turn: number, opponents: number) => number;
+/** What winning in `year` adds to a score at `level`: more the sooner it comes. */
+export declare const victoryBonus: (year: number, level: number) => number;
+/** A rating out of about 100 for a score, taking the level out of it again. */
 export declare const rating: (score: number, level: number) => number;
-export declare const FAMOUS_LEADERS: string[];
-export declare const famousLeader: (ratingValue: number) => number | null;

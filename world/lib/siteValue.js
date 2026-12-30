@@ -1,56 +1,42 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.siteValue = exports.squareWeights = void 0;
+exports.siteValue = exports.tileWorth = exports.startTerrains = void 0;
 const Terrains_1 = require("../Terrains");
 const TerrainFeatureRegistry_1 = require("@civ-clone/core-terrain-feature/TerrainFeatureRegistry");
 const TerrainFeatures_1 = require("../TerrainFeatures");
 const civ1Distance_1 = require("./civ1Distance");
-/**
- * What one square is worth to a city working it, by its terrain, then with its special (civd `WORLDGEN.C` ~441
- * `score_sites`'s `weights`): food × 3 + trade, + shields × 2 except on Grassland and River, + a Mine's bonus, or else
- * twice an Irrigation's (`GAME.C` `terrains` and `work_rules`). River's Mine "bonus" of none wins over its
- * Irrigation's, as `work_rules` has it.
- */
-exports.squareWeights = [
-    [Terrains_1.Desert, 3, 12],
-    [Terrains_1.Plains, 7, 11],
-    [Terrains_1.Grassland, 8, 8],
-    [Terrains_1.Forest, 7, 13],
-    [Terrains_1.Hills, 6, 10],
-    [Terrains_1.Mountains, 3, 9],
-    [Terrains_1.Tundra, 3, 9],
-    [Terrains_1.Arctic, 0, 6],
-    [Terrains_1.Swamp, 3, 11],
-    [Terrains_1.Jungle, 3, 7],
-    [Terrains_1.Ocean, 5, 11],
-    [Terrains_1.River, 7, 7],
+const river_1 = require("./river");
+const resourceTable_1 = require("../../resources/resourceTable");
+const terrainTable_1 = require("../terrainTable");
+/** The terrains a civilization may start on. */
+exports.startTerrains = [
+    Terrains_1.Grassland,
+    Terrains_1.Plains,
+    Terrains_1.FloodPlain,
 ];
-const isStartTerrain = (terrain) => terrain instanceof Terrains_1.Grassland ||
-    terrain instanceof Terrains_1.Plains ||
-    terrain instanceof Terrains_1.River;
-const featuresOf = (tile, terrainFeatureRegistry) => terrainFeatureRegistry.getByTerrain(tile.terrain());
-const hasShield = (tile, terrainFeatureRegistry) => featuresOf(tile, terrainFeatureRegistry).some((feature) => feature instanceof TerrainFeatures_1.Shield);
-const squareWeight = (tile, terrainFeatureRegistry) => {
-    const terrain = tile.terrain(), weights = exports.squareWeights.find(([TerrainType]) => terrain instanceof TerrainType);
-    if (!weights) {
+const isStartTerrain = (terrain) => exports.startTerrains.some((TerrainType) => terrain instanceof TerrainType);
+const worth = ({ food, shields, commerce }) => food * 3 + shields * 2 + commerce;
+/** What one tile is worth to a city: what it makes, and what irrigation or a mine would add, whichever is better. */
+const tileWorth = (tile, terrainFeatureRegistry = TerrainFeatureRegistry_1.instance) => {
+    const entry = (0, terrainTable_1.terrainEntry)(tile.terrain());
+    if (entry === null) {
         return 0;
     }
-    const [, plain, special] = weights, features = featuresOf(tile, terrainFeatureRegistry), hasSpecial = features.some((feature) => !(feature instanceof TerrainFeatures_1.Shield));
-    // Grassland and River with a shield score 2 more.
-    return ((hasSpecial ? special : plain) +
-        ((terrain instanceof Terrains_1.Grassland || terrain instanceof Terrains_1.River) &&
-            hasShield(tile, terrainFeatureRegistry)
-            ? 2
-            : 0));
+    return terrainFeatureRegistry
+        .getByTerrain(tile.terrain())
+        .reduce((total, feature) => {
+        var _a;
+        return total +
+            (feature instanceof TerrainFeatures_1.Shield ? 2 : 0) +
+            worth((_a = (0, resourceTable_1.resourceEntry)(feature)) !== null && _a !== void 0 ? _a : { food: 0, shields: 0, commerce: 0 });
+    }, worth(entry) + Math.max(entry.irrigation * 2, entry.mine));
 };
+exports.tileWorth = tileWorth;
 /**
- * What v474.05 thinks of a square as a city site (civd `WORLDGEN.C` ~438 `score_sites`), from 8 to 15 on Grassland,
- * Plains or River, and 0 anywhere else or on the two rows nearest either pole. The 21 squares a city there would work
- * are scored (`squareWeights`), the 9 nearest twice over and the square itself four times; a Grassland or River
- * centre with no shield loses 16; and the total is scaled to `clamp((total − 120) / 8, 1, 15) / 2 + 8`.
- *
- * It's what a civilization needs to start on a square (civ-clone/web-renderer#289), and what a hut's tribe needs to
- * settle as a city (above 12).
+ * What a tile is worth as a city's site, from 8 to 15 on a terrain a civilization may start on, and 0 elsewhere or on
+ *  the two rows nearest either pole. The tiles a city there would work are counted, the nearest twice over and its own
+ *  four times, with more for fresh water, without which a town stops growing at 6. The scale is the one the site search
+ *  (`Rules/Player/pick-start-tile`) already asks for; the program's own isn't known.
  */
 const siteValue = (tile, terrainFeatureRegistry = TerrainFeatureRegistry_1.instance) => {
     const height = tile.map().height();
@@ -62,20 +48,11 @@ const siteValue = (tile, terrainFeatureRegistry = TerrainFeatureRegistry_1.insta
     const total = tile
         .getSurroundingArea(2)
         .entries()
-        .filter((square) => (0, civ1Distance_1.default)(tile, square) <= 2)
-        .reduce((total, square) => {
-        const weight = squareWeight(square, terrainFeatureRegistry);
-        if (square === tile) {
-            return total + weight * 4;
-        }
-        return total + (tile.isNeighbourOf(square) ? weight * 2 : weight);
-    }, 0);
-    const centrePenalty = !(tile.terrain() instanceof Terrains_1.Plains) &&
-        !hasShield(tile, terrainFeatureRegistry)
-        ? 16
-        : 0;
-    return (Math.floor(Math.min(Math.max(Math.trunc((total - centrePenalty - 120) / 8), 1), 15) /
-        2) + 8);
+        .filter((other) => (0, civ1Distance_1.default)(tile, other) <= 2)
+        .reduce((total, other) => total +
+        (0, exports.tileWorth)(other, terrainFeatureRegistry) *
+            (other === tile ? 4 : tile.isNeighbourOf(other) ? 2 : 1), (0, river_1.default)(tile, terrainFeatureRegistry) ? 24 : 0);
+    return (Math.floor(Math.min(Math.max(Math.trunc((total - 120) / 8), 1), 15) / 2) + 8);
 };
 exports.siteValue = siteValue;
 exports.default = exports.siteValue;

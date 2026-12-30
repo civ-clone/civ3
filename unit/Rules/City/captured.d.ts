@@ -1,12 +1,8 @@
-import { CityGrowthRegistry } from '@civ-clone/core-city-growth/CityGrowthRegistry';
-import { CityRegistry } from '@civ-clone/core-city/CityRegistry';
-import { PlayerWorldRegistry } from '@civ-clone/core-player-world/PlayerWorldRegistry';
-import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 import Captured from '@civ-clone/core-city/Rules/Captured';
-export declare const getRules: (
-  cityRegistry?: CityRegistry,
-  unitRegistry?: UnitRegistry,
-  cityGrowthRegistry?: CityGrowthRegistry,
-  playerWorldRegistry?: PlayerWorldRegistry
-) => Captured[];
+import { Game } from '@civ-clone/core-game';
+/** A city that goes over to another civilization takes its garrison with it, and is known to its new owner. */
+export declare const getRules: ({
+  playerWorlds,
+  units,
+}: Pick<Game, 'playerWorlds' | 'units'>) => Captured[];
 export default getRules;

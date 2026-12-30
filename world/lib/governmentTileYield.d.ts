@@ -6,14 +6,12 @@ export declare const DESPOTISM_PENALTY = 'civ3-world:despotism-penalty';
 export declare const TRADE_BONUS = 'civ3-world:trade-bonus';
 export declare const governmentTileYieldTypes: (typeof Yield)[];
 /**
- * Step 1 of what the government does to one of a square's yields, after the railroad (v474.05 `CityWorker.cs`
- *  `F0_1d12_6abc_GetCityResourceCount`, L4102-4113, civ-clone/web-renderer#401): under Anarchy and Despotism, a yield
+ * Step 1 of what the government does to one of a square's yields, after the railroad : under Anarchy and Despotism, a yield
  *  of more than 2 loses 1, unless the city is celebrating.
  */
 export declare const despotismPenalty: TilePenalty;
 /**
- * Step 2, on what step 1 left (L4115-4134): trade, if there is any, gains 1 under The Republic and Democracy, or, while
- *  the city celebrates, under Monarchy and Communism too.
+ * Step 2, on what step 1 left : trade, if there is any, gains 1 under The Republic and Democracy.
  */
 export declare const tradeBonus: TradeBonus;
 /**

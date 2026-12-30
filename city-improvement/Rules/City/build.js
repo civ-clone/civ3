@@ -1,80 +1,48 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.deriveBuildRules = exports.buildRulesFor = exports.hydroPlantSiteRule = exports.notBuiltRule = void 0;
+exports.getRules = exports.siteRules = exports.notBuiltRule = void 0;
 const Build_1 = require("@civ-clone/core-city-build/Rules/Build");
-const CityImprovementRegistry_1 = require("@civ-clone/core-city-improvement/CityImprovementRegistry");
-const PlayerResearchRegistry_1 = require("@civ-clone/core-science/PlayerResearchRegistry");
-const Requirement_1 = require("@civ-clone/core-requirement/Requirement");
-const Terrains_1 = require("../../../world/Terrains");
+const buildings_1 = require("../../lib/buildings");
+const CityImprovements_1 = require("../../CityImprovements");
 const CityImprovement_1 = require("@civ-clone/core-city-improvement/CityImprovement");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
-const RuleIds_1 = require("../../RuleIds");
-const CityImprovements_1 = require("../../CityImprovements");
-const Requirements_1 = require("../../Requirements");
-/** An improvement is built once in each city: a state of the city, so a rule written by hand. */
-const notBuiltRule = (cityImprovementRegistry = CityImprovementRegistry_1.instance) => new Build_1.Build('civ3-city-improvement:city/build/not-built', CityImprovement_1.default, new Effect_1.default((city, BuildItem) => new Criterion_1.default(() => !cityImprovementRegistry
-    .getByCity(city)
-    .some((improvement) => improvement instanceof BuildItem))));
+const freshWater_1 = require("../../../world/lib/freshWater");
+const site_1 = require("../../lib/site");
+const build_1 = require("@civ-clone/base-city-improvement-rules/lib/build");
+/** A city has one of each building, whether it built it or a Wonder gives it. */
+const notBuiltRule = (game) => new Build_1.Build('civ3-city-improvement:city/build/not-built', CityImprovement_1.default, new Effect_1.default((city, BuildItem) => new Criterion_1.default(() => {
+    const Building = BuildItem;
+    return (!game.cityImprovements
+        .getByCity(city)
+        .some((building) => building instanceof Building) &&
+        !(0, buildings_1.hasActive)(city, Building, game));
+})));
 exports.notBuiltRule = notBuiltRule;
 /**
- * A Hydro Plant is only built with Mountains or a River next to the city: a state of the map, so a rule written by
- * hand.
+ * What the buildings in `table` need that no requirement says: where their city is, a government, and several of another
+ *  building across the player's cities.
  */
-const hydroPlantSiteRule = () => 
-// As v474.05, which checks the eight squares around the city, but not the city's own square (OpenCivOne's
-//  decompile, `Overlay_20.cs` `F20_0000_0000`). The book's "on or near" is looser.
-new Build_1.Build(RuleIds_1.HYDRO_PLANT_SITE_RULE, CityImprovements_1.HydroPlant, new Criterion_1.default((city, BuildItem) => BuildItem === CityImprovements_1.HydroPlant), new Effect_1.default((city) => new Criterion_1.default(() => city
-    .tile()
-    .getNeighbours()
-    .some((tile) => tile.terrain() instanceof Terrains_1.Mountains ||
-    tile.terrain() instanceof Terrains_1.River))));
-exports.hydroPlantSiteRule = hydroPlantSiteRule;
-const isImprovement = (target) => Object.prototype.isPrototypeOf.call(CityImprovement_1.default, target);
-/**
- * The rule `entry` is played by: a city may build its subject only while its targets are met (`requires`), or only
- * while they are not (`excludedBy`). A target that is an improvement is met by the city having one; any other is an
- * advance, met by the city's player having discovered it.
- */
-const buildRulesFor = (entry, cityImprovementRegistry = CityImprovementRegistry_1.instance, playerResearchRegistry = PlayerResearchRegistry_1.instance) => {
-    if (entry.relation !== 'requires' && entry.relation !== 'excludedBy') {
-        return [];
-    }
-    const excluded = entry.relation === 'excludedBy', 
-    // Worked out once here rather than each time the rule runs, as `available()` runs it for every item every turn.
-    improvementTargets = new Set(entry.targets.filter(isImprovement));
-    return [
-        new Build_1.Build(entry.id, entry.subject, new Criterion_1.default((city, BuildItem) => BuildItem === entry.subject), new Effect_1.default((city) => new Criterion_1.default(() => {
-            let improvements = null;
-            const targetsMet = (0, Requirement_1.met)(entry, (target) => {
-                if (!improvementTargets.has(target)) {
-                    return playerResearchRegistry
-                        .getByPlayer(city.player())
-                        .completed(target);
-                }
-                if (improvements === null) {
-                    improvements = cityImprovementRegistry.getByCity(city);
-                }
-                return improvements.some((improvement) => improvement instanceof target);
-            });
-            return excluded ? !targetsMet : targetsMet;
-        }))),
-    ];
-};
-exports.buildRulesFor = buildRulesFor;
-/** What `registerRules` gives the game's `requirements` to make each entry's rules with. */
-const deriveBuildRules = (cityImprovementRegistry, playerResearchRegistry) => (entry) => (0, exports.buildRulesFor)(entry, cityImprovementRegistry, playerResearchRegistry);
-exports.deriveBuildRules = deriveBuildRules;
-/**
- * Every rule about which improvements a city may build, as `registerRules` registers them: the not-built rule, one for
- * each of `Requirements`' entries, then the Hydro Plant's site rule. For a rule registry without a game's
- * `requirements` (tests, and rulesets that build on these): a game's are registered through `game.requirements`, so a
- * plugin can change an entry and its rule together.
- */
-const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, playerResearchRegistry = PlayerResearchRegistry_1.instance) => [
-    (0, exports.notBuiltRule)(cityImprovementRegistry),
-    ...Requirements_1.default.flatMap((entry) => (0, exports.buildRulesFor)(entry, cityImprovementRegistry, playerResearchRegistry)),
-    (0, exports.hydroPlantSiteRule)(),
+const siteRules = (table, area, game) => table.flatMap(({ building, site, government, needs = [] }) => [
+    ...(site === undefined
+        ? []
+        : [
+            (0, build_1.siteRule)(`${area}:city/build/site/${building.name}`, building, (city) => (0, site_1.isAtSite)(city, site, game.terrainFeatures)),
+        ]),
+    ...(government === undefined
+        ? []
+        : [
+            (0, build_1.siteRule)(`${area}:city/build/government/${building.name}`, building, (city) => game.playerGovernments.getByPlayer(city.player()).is(government)),
+        ]),
+    ...needs
+        .filter(([, count]) => count > 1)
+        .map(([Needed, count]) => (0, build_1.siteRule)(`${area}:city/build/several/${building.name}`, building, (city) => (0, buildings_1.playerBuildings)(city.player(), game).filter(({ entry }) => entry.building === Needed).length >= count)),
+]);
+exports.siteRules = siteRules;
+const getRules = (table, game) => [
+    // A city with fresh water has no use for an Aqueduct.
+    (0, build_1.siteRule)('civ3-city-improvement:city/build/aqueduct-needed', CityImprovements_1.Aqueduct, (city) => !(0, freshWater_1.hasFreshWater)(city.tile(), game.terrainFeatures)),
+    ...(0, exports.siteRules)(table, 'civ3-city-improvement', game),
 ];
 exports.getRules = getRules;
 exports.default = exports.getRules;

@@ -1,25 +1,24 @@
-import { CityGrowthRegistry } from '@civ-clone/core-city-growth/CityGrowthRegistry';
-import { CityRegistry } from '@civ-clone/core-city/CityRegistry';
-import { PlayerResearchRegistry } from '@civ-clone/core-science/PlayerResearchRegistry';
-import { PlayerTradeRatesRegistry } from '@civ-clone/core-trade-rate/PlayerTradeRatesRegistry';
-import { SpaceshipRegistry } from '@civ-clone/core-spaceship/SpaceshipRegistry';
-import { SpecialistRegistry } from '@civ-clone/core-city/SpecialistRegistry';
-import { TileImprovementRegistry } from '@civ-clone/core-tile-improvement/TileImprovementRegistry';
-import { WonderRegistry } from '@civ-clone/core-wonder/WonderRegistry';
-import { WorldPeaceRegistry } from '@civ-clone/core-score/WorldPeaceRegistry';
-import { Year } from '@civ-clone/core-game-year/Year';
+import { Game } from '@civ-clone/core-game';
+import Player from '@civ-clone/core-player/Player';
 import Score from '@civ-clone/core-score/Rules/Score';
-export declare const SCORE_LUXURY_RATE = 40;
-export declare const getRules: (
-  cityRegistry?: CityRegistry,
-  cityGrowthRegistry?: CityGrowthRegistry,
-  specialistRegistry?: SpecialistRegistry,
-  playerTradeRatesRegistry?: PlayerTradeRatesRegistry,
-  wonderRegistry?: WonderRegistry,
-  spaceshipRegistry?: SpaceshipRegistry,
-  tileImprovementRegistry?: TileImprovementRegistry,
-  worldPeaceRegistry?: WorldPeaceRegistry,
-  year?: Year,
-  playerResearchRegistry?: PlayerResearchRegistry
-) => Score[];
+export type ScoreGame = Pick<
+  Game,
+  | 'cities'
+  | 'cityGrowth'
+  | 'difficulty'
+  | 'gameResult'
+  | 'playerResearch'
+  | 'specialists'
+  | 'year'
+>;
+/** The land `player`'s cities hold: what their borders take in, or in a game with none, what they can work. */
+export declare const landHeld: (
+  player: Player,
+  { cities }: Pick<Game, 'cities'>
+) => number;
+/**
+ * A civilization's score: a point for each tile of land and each citizen, two for a happy one and none for an unhappy
+ *  one, and one for each Future Technology, all times the level. Winning adds more the sooner it comes.
+ */
+export declare const getRules: (game: ScoreGame) => Score[];
 export default getRules;
