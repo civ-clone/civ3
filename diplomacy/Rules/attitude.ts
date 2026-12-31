@@ -97,11 +97,16 @@ export const getRules = (
     ),
 
     // A right of passage broken off, by either side, is worse with an army let in by it. Each one broken counts.
+    //  Not one that ends as a payment for it was missed, which isn't the same as going back on it.
     new AgreementEnded(
       'civ3-diplomacy:agreement/ended/broke-passage',
       new Criterion(
-        (agreement: Agreement, { brokenBy }: AgreementEnding): boolean =>
+        (
+          agreement: Agreement,
+          { brokenBy, reason }: AgreementEnding
+        ): boolean =>
           brokenBy !== null &&
+          reason !== 'not-given' &&
           agreement.running().some((term) => term instanceof RightOfPassageTerm)
       ),
       new Effect(

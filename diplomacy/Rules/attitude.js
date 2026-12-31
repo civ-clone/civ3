@@ -47,7 +47,9 @@ const getRules = (game) => {
                 .forEach((other) => (0, attitude_1.remember)(game, other, by, 'broke-peace-with-another', signed ? 2 : 1));
         })),
         // A right of passage broken off, by either side, is worse with an army let in by it. Each one broken counts.
-        new AgreementEnded_1.default('civ3-diplomacy:agreement/ended/broke-passage', new Criterion_1.default((agreement, { brokenBy }) => brokenBy !== null &&
+        //  Not one that ends as a payment for it was missed, which isn't the same as going back on it.
+        new AgreementEnded_1.default('civ3-diplomacy:agreement/ended/broke-passage', new Criterion_1.default((agreement, { brokenBy, reason }) => brokenBy !== null &&
+            reason !== 'not-given' &&
             agreement.running().some((term) => term instanceof RightOfPassageTerm_1.default)), new Effect_1.default((agreement, { brokenBy }) => {
             const other = agreement
                 .players()
