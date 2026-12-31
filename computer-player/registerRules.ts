@@ -10,6 +10,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import Errands from './lib/Errands';
 import Leaders from './Strategies/Leaders';
 import bombardment from './Rules/Player/bombardment';
+import budget from './Rules/Player/budget';
 import emergency from './Rules/Player/emergency';
 import growth from './Rules/Player/growth';
 import patrols from './Rules/Player/patrols';
@@ -60,6 +61,7 @@ export const register = (game: Game): void => {
     ),
     ...playerSettling(game),
     ...bombardment(),
+    ...budget(game),
     ...emergency(game),
     ...growth(game),
     ...patrols(game),
