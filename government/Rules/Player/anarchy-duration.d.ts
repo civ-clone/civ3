@@ -7,6 +7,6 @@ export declare const CHANCE_TURNS = 4,
   CITY_TURNS = 3;
 /** The turns that `cities` cities add, where `optimal` are as many as a civilization of this world keeps in order. */
 export declare const cityTurns: (cities: number, optimal: number) => number;
-/** How long the Anarchy after a revolution lasts, whatever brought the revolution about. */
+/** How long the Anarchy after a revolution lasts, whatever brought it about: no longer than its level lets a computer player's. */
 export declare const getRules: (game: Game) => AnarchyDuration[];
 export default getRules;

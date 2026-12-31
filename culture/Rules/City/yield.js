@@ -7,6 +7,8 @@ const Culture_1 = require("@civ-clone/base-yield-culture/Culture");
 const Description_1 = require("@civ-clone/core-rule/Description");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const buildings_1 = require("../../../city-improvement/lib/buildings");
+const Foreigners_1 = require("../../Foreigners");
+const governmentOf_1 = require("../../../government/lib/governmentOf");
 const CityHeritage_1 = require("../../CityHeritage");
 /** How many years old a building is when it makes twice the culture. */
 exports.OLD = 1000;
@@ -29,8 +31,16 @@ const getRules = (game) => {
                 (0, exports.cultureMade)((_a = cultureByName.get(building)) !== null && _a !== void 0 ? _a : 0, builtIn, game.year.value());
         }, 0);
     };
+    // A government that has no time for other peoples makes no culture where most are of one.
+    const isWelcome = (city) => !(0, governmentOf_1.default)(city.player(), game).xenophobic ||
+        game
+            .extension(Foreigners_1.foreigners)
+            .getByCity(city)
+            .reduce((total, entry) => total + entry.citizens(), 0) *
+            2 <=
+            game.cityGrowth.getByCity(city).size();
     return [
-        new Yield_1.default('civ3-culture:city/yield/culture', new Criterion_1.default((city) => madeIn(city) > 0), new Effect_1.default((city) => new Culture_1.default(madeIn(city))), new Description_1.default(...makers.map(({ building, culture }) => ({
+        new Yield_1.default('civ3-culture:city/yield/culture', new Criterion_1.default((city) => madeIn(city) > 0), new Criterion_1.default(isWelcome), new Effect_1.default((city) => new Culture_1.default(madeIn(city))), new Description_1.default(...makers.map(({ building, culture }) => ({
             type: 'city_yield',
             subject: building,
             yield: Culture_1.default,

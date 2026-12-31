@@ -8,6 +8,7 @@ import { Gold } from '../../../city/Yields';
 import { PendingEffect } from '@civ-clone/core-pending-effect';
 import Player from '@civ-clone/core-player/Player';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
+import { cityHas } from '../../../city/lib/deriveBuildRules';
 import { playerHas } from '../../../city-improvement/lib/buildings';
 
 /** Kept in the save for each Wonder that makes units: the turn it last did. */
@@ -19,6 +20,8 @@ export const MOST_INTEREST = 50;
 /** What the Wonders in `table` do each turn: make units, and earn on the treasury. */
 export const getRules = (table: BuildingEntry[], game: Game): TurnStart[] => {
   game.pendingEffects.handler(MADE_UNIT, (): void => {});
+
+  const has = cityHas(game);
 
   const lastMade = (wonder: CityImprovement): PendingEffect => {
     const known = game.pendingEffects
@@ -63,6 +66,16 @@ export const getRules = (table: BuildingEntry[], game: Game): TurnStart[] => {
             const city: City = wonder.city();
 
             made.setData({ turn: String(turn) });
+
+            // What the Wonder needed to be built, it needs to make them: without it this one is missed.
+            if (
+              !(entry.resources ?? []).every((resource) =>
+                has(city, resource, 'city')
+              )
+            ) {
+              return;
+            }
+
             new UnitType(city, player, city.tile(), game.rules);
           }),
           new Description({

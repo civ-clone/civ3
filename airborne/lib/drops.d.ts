@@ -4,13 +4,16 @@ import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 /** How many units each Helicopter has flown out this turn. */
 export declare const lifts: {
-  add: (unit: Unit, game: import('../../unit/lib/battles').BattlesGame) => void;
+  add: (
+    unit: Unit | City,
+    game: import('../../unit/lib/battles').BattlesGame
+  ) => void;
   forget: (
-    unit: Unit,
+    unit: Unit | City,
     { strategyNotes }: import('../../unit/lib/battles').BattlesGame
   ) => void;
   of: (
-    unit: Unit,
+    unit: Unit | City,
     game: import('../../unit/lib/battles').BattlesGame
   ) => number;
 };

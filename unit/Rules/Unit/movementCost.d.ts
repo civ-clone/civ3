@@ -37,6 +37,7 @@ export declare const getRules: (
     | 'extension'
     | 'playerGovernments'
     | 'playerResearch'
+    | 'terrainFeatures'
     | 'tileImprovements'
     | 'transports'
   >

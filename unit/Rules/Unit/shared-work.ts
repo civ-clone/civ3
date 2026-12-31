@@ -16,7 +16,7 @@ import { Game } from '@civ-clone/core-game';
 import PlantingForest from '@civ-clone/base-unit-action-plant-forest/Rules/PlantingForest';
 import Unit from '@civ-clone/core-unit/Unit';
 import WorkRate from '@civ-clone/core-unit/Rules/WorkRate';
-import { Workers } from '../../Units';
+import { Crusader, Workers } from '../../Units';
 import { workerSpeed } from './movementCost';
 import SharedJob from '@civ-clone/core-unit/Rules/SharedJob';
 
@@ -54,7 +54,10 @@ export const getRules = (game: Game): (SharedJob | SharedWork | WorkRate)[] => [
   ),
   new WorkRate(
     'civ3-unit:unit/work-rate',
-    new Criterion((unit: Unit): boolean => unit instanceof Workers),
+    new Criterion(
+      (unit: Unit): boolean =>
+        unit instanceof Workers || unit instanceof Crusader
+    ),
     new Effect((unit: Unit): number => workerSpeed(unit, game))
   ),
 ];

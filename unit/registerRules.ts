@@ -35,6 +35,7 @@ import stowed from './Rules/Unit/stowed';
 import combat from './Rules/Unit/combat';
 import enslaved from './Rules/Unit/enslaved';
 import retreated from './Rules/Unit/retreated';
+import barricades from './Rules/Unit/barricades';
 import zoneShots from './Rules/Unit/zoneShots';
 import healing from './Rules/Unit/healing';
 import strength from './Rules/Unit/strength';
@@ -137,7 +138,9 @@ export const register = (game: Game): void => {
     ...strength(game),
     ...combat(game),
     ...retreated(game),
+    // After its last shots, as whoever stops at a Barricade has still passed somebody on the way.
     ...zoneShots(game),
+    ...barricades(game),
     ...enslaved(game),
     ...healing(game),
     ...unitYield(game.transports),

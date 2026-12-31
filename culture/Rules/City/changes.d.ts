@@ -9,7 +9,7 @@ import Shrink from '@civ-clone/core-city-growth/Rules/Shrink';
 import TerrainWorkSite from '@civ-clone/base-strategy-terrain-work/Rules/TerrainWorkSite';
 import Transferred from '@civ-clone/core-city/Rules/Transferred';
 export type ChangesGame = BordersGame &
-  Pick<Game, 'cityGrowth' | 'rng' | 'turn'>;
+  Pick<Game, 'cityGrowth' | 'playerGovernments' | 'rng' | 'turn'>;
 /** What becomes of a city's borders, culture and people as it is founded, taken or lost. */
 export declare const getRules: (
   game: ChangesGame

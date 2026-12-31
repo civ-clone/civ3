@@ -8,13 +8,16 @@ export declare const FLAK_UNITS = 4;
 export declare const FOUND: number, STEALTH_FOUND: number;
 /** The fighters that have met an aircraft this turn, which each does once. */
 export declare const interceptions: {
-  add: (unit: Unit, game: import('../../unit/lib/battles').BattlesGame) => void;
+  add: (
+    unit: Unit | import('@civ-clone/core-city/City').City,
+    game: import('../../unit/lib/battles').BattlesGame
+  ) => void;
   forget: (
-    unit: Unit,
+    unit: Unit | import('@civ-clone/core-city/City').City,
     { strategyNotes }: import('../../unit/lib/battles').BattlesGame
   ) => void;
   of: (
-    unit: Unit,
+    unit: Unit | import('@civ-clone/core-city/City').City,
     game: import('../../unit/lib/battles').BattlesGame
   ) => number;
 };

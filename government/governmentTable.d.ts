@@ -32,6 +32,10 @@ export interface GovernmentEntry {
   workRate: number;
   /** The chance, in percent, that each foreign citizen of a city takes its nationality in a turn. */
   assimilation: number;
+  /** Whether cities lose people as it begins. */
+  resettles?: boolean;
+  /** Whether only a city where its own nationality are half the people makes culture. */
+  xenophobic?: boolean;
   /** One more commerce on a tile that has any. */
   commerceBonus?: boolean;
   /** One less of anything a tile makes over 2 of. */

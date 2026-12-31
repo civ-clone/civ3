@@ -25,6 +25,7 @@ import playerResearchComplete, {
 import playerTurnStart from './Rules/Player/turn-start';
 import { siteRules } from '../city-improvement/Rules/City/build';
 import { smallWonderTable } from './smallWonderTable';
+import tourists from './Rules/City/tourists';
 import unitYield from './Rules/Unit/yield';
 import { wonderPriorityRules } from '@civ-clone/base-wonder/lib/buildPriority';
 import { wonderTable } from './wonderTable';
@@ -75,6 +76,7 @@ export const register = (game: Game): void => {
     ),
     ...playerResearchComplete(wonderTable, game),
     ...sharedAtTurnStart(wonderTable, game),
+    ...tourists(wonderTable, game),
     ...playerTurnStart(wonders, game),
     ...unitYield(wonderTable, game),
     ...wonderObsoleteRules(game.engine)

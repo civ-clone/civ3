@@ -35,7 +35,6 @@ const traits_1 = require("@civ-clone/core-unit/traits");
 const zoneOfControl_1 = require("@civ-clone/base-zone-of-control/lib/zoneOfControl");
 const attack_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/attack");
 const domain_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/domain");
-const pillage_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/pillage");
 const move_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/move");
 const CanEnter_1 = require("@civ-clone/core-unit/Rules/CanEnter");
 const landing_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/landing");
@@ -49,6 +48,12 @@ const Colony_1 = require("../../../colonies/Colony");
 const Structures_1 = require("../../../structures/Structures");
 const nationality_1 = require("../../lib/nationality");
 const Units_1 = require("../../Units");
+const enemies_1 = require("../../../bombard/lib/enemies");
+const mayPillage_1 = require("../../lib/mayPillage");
+const Advances_1 = require("../../../science/Advances");
+const Units_2 = require("../../Units");
+const Available_1 = require("@civ-clone/core-tile-improvement/Rules/Available");
+const CanImprove_1 = require("@civ-clone/base-unit-action-rules/lib/CanImprove");
 const ArmyPillage_1 = require("../../ArmyPillage");
 const structures_2 = require("../../../structures/lib/structures");
 const Description_1 = require("@civ-clone/core-rule/Description");
@@ -167,10 +172,22 @@ const getRules = (game) => {
             ? owner
             : null;
     }, { pillagingPartnersLand, notPillagingPartnersLand } = (0, partners_1.default)({ unitRegistry }, pillagedPartnerOf);
-    // Every land unit but a `NonCombatant` pillages.
-    const pillageCriteria = (0, pillage_1.pillageCriteria)({ tileImprovementRegistry }, 
-    // An add-on's improvements too (`Pillageable`).
-    (0, mayBePillaged_1.default)(ruleRegistry, exports.pillageable)), 
+    const isPillageable = (0, mayBePillaged_1.default)(ruleRegistry, exports.pillageable), pillageCriteria = [
+        Action_1.hasMovesLeft,
+        Action_1.isCurrentTile,
+        new Criterion_1.default((unit) => (0, mayPillage_1.default)(unit)),
+        // An add-on's improvements too (`Pillageable`).
+        new Criterion_1.default((unit, to) => tileImprovementRegistry.getByTile(to).some(isPillageable)),
+        // Whoever explores walks over a partner's land unasked, so has no treaty to break there: they leave it as it is.
+        new Criterion_1.default((unit, to) => {
+            var _a;
+            const holder = (_a = (0, TileOwner_1.holderOf)(to)) !== null && _a !== void 0 ? _a : (0, structures_2.builderOn)(to, { tileImprovements: tileImprovementRegistry });
+            return (!(0, mayPillage_1.isScout)(unit) ||
+                holder === null ||
+                holder === unit.player() ||
+                (0, enemies_1.default)(holder, unit.player(), game));
+        }),
+    ], 
     // Never on a city's tile.
     notInCity = new Criterion_1.default((unit, to) => cityRegistry.getByTile(to) === null), 
     // This is analogous to the original Civilization unit adjacency rules.
@@ -418,10 +435,35 @@ const getRules = (game) => {
             ],
             effect: (unit, to, from = unit.tile()) => new ActionType(from, to, unit, ruleRegistry, turn, game.pendingEffects),
         })),
+        // A Crusader builds Fortresses, and does no other work.
+        {
+            name: 'crusader-fortress',
+            criteria: [
+                new Criterion_1.default((unit) => unit instanceof Units_2.Crusader),
+                Action_1.hasMovesLeft,
+                Action_1.isCurrentTile,
+                new Criterion_1.default((unit, to) => ruleRegistry
+                    .get(Available_1.default)
+                    .some((rule) => rule.validate(to, TileImprovements_1.Fortress, unit.player()))),
+                (0, CanImprove_1.canImproveCriterion)(TileImprovements_1.Fortress, ruleRegistry),
+                new Criterion_1.default((unit, to) => !(0, domain_1.tileHasCity)(to, cityRegistry) &&
+                    (0, structures_1.standsBeside)(to, TileImprovements_1.Fortress, {
+                        tileImprovements: tileImprovementRegistry,
+                    })),
+            ],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.BuildFortress(from, to, unit, ruleRegistry, turn, game.pendingEffects),
+        },
         // The terrain each conversion changes.
         ...exports.terrainConversions.map(([ActionType, ...terrains]) => ({
             conversion: ActionType,
             terrains,
+            extra: ActionType === Actions_1.PlantForest
+                ? [
+                    new Criterion_1.default((unit) => playerResearchRegistry
+                        .getByPlayer(unit.player())
+                        .completed(Advances_1.Engineering)),
+                ]
+                : [],
             effect: (unit, to, from = unit.tile()) => new ActionType(from, to, unit, ruleRegistry, terrainFeatureRegistry, turn, game.pendingEffects),
         })),
         {

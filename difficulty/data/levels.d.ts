@@ -15,6 +15,8 @@ export type Level = {
   barbarianBonus: number;
   /** How many of the world size's optimal number of cities a player may have, in percent. */
   optimalCities: number;
+  /** The longest a computer player is in Anarchy, in turns: 0 for no limit. */
+  longestAnarchy: number;
   /** How readily computer players trade with each other, in percent. */
   computerTrade: number;
 };

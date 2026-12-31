@@ -180,6 +180,9 @@ describe('whoever an add-on keeps out of the contest for the world', function ()
     game.wonders.register(
       new GreatLibrary(addCity(player, 3, 3), game.rules) as any
     );
+    [third, fourth].forEach((other) =>
+      game.interactions.register(new Contact(player, other, game.rules))
+    );
     keepOut(setting, third);
     learn(third);
     learn(enemy);

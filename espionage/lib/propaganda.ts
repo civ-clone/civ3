@@ -1,13 +1,8 @@
+import { Democracy } from '../../government/Governments';
 import {
-  Anarchy,
-  Communism,
-  Democracy,
-  Despotism,
-  Fascism,
-  Feudalism,
-  Monarchy,
-  Republic,
-} from '../../government/Governments';
+  civilDisorder,
+  leaderCelebration,
+} from '../../city-happiness/lib/cityStatus';
 import { empireCulture, standingOf } from '../../culture/lib/standing';
 import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
@@ -15,37 +10,18 @@ import Player from '@civ-clone/core-player/Player';
 import { activeBuildings } from '../../city-improvement/lib/buildings';
 import { capitalOf, garrisonOf } from '../../culture/lib/flips';
 import { foreigners } from '../../culture/Foreigners';
+import { appealTo } from '../../government/lib/relations';
 import governmentOf from '../../government/lib/governmentOf';
 import { hasVeteranSpies } from './agents';
-
-const governments: unknown[] = [
-  Anarchy,
-  Despotism,
-  Monarchy,
-  Communism,
-  Republic,
-  Democracy,
-  Fascism,
-  Feudalism,
-];
-
-/** How well each government's propaganda goes down with the people of each (the rules file's), in the order above. */
-const appeal: readonly (readonly number[])[] = [
-  [0, 0, 0, 0, 0, 0, 0, 0],
-  [15, 0, -10, -15, -20, -30, 0, 0],
-  [20, 15, 0, -5, -10, -25, 0, 0],
-  [25, 20, 5, 0, -10, -20, 0, 0],
-  [30, 25, 10, 8, 0, -5, 0, 0],
-  [35, 30, 20, 10, 5, 0, 0, 0],
-  [0, 0, -5, -20, -10, -10, 0, 0],
-  [20, 15, 0, -10, -10, -20, -25, 0],
-];
 
 const VETERAN = 10,
   EACH_GUARD = 5,
   RESISTANT_BUILDING = 20,
   CAPITAL = 40,
   OWN_PEOPLE = 20,
+  // Ours: that they count is the original's, but not how much.
+  DISORDER = 20,
+  CELEBRATION = 20,
   /** The share of a city's people that has to be won over. */
   ENOUGH = 3 / 4;
 
@@ -58,13 +34,18 @@ export const isImmune = (
 /** The chance, in percent, that `player` wins over a citizen of `city`: one of the city's owner's people. */
 export const persuasion = (city: City, player: Player, game: Game): number => {
   const owner = city.player(),
-    [ours, theirs] = [player, owner].map((who) =>
-      governments.indexOf(governmentOf(who, game).government)
+    [ours, theirs] = [player, owner].map(
+      (who) => governmentOf(who, game).government
     );
 
   return (
     (hasVeteranSpies(player, game) ? VETERAN : 0) +
-    (appeal[ours]?.[theirs] ?? 0) +
+    appealTo(ours, theirs) +
+    (civilDisorder(city, game.pendingEffects) !== null
+      ? DISORDER
+      : leaderCelebration(city, game.pendingEffects) !== null
+      ? -CELEBRATION
+      : 0) +
     standingOf(empireCulture(player, game), empireCulture(owner, game))
       .propaganda -
     EACH_GUARD * garrisonOf(city, game).length -

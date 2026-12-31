@@ -98,6 +98,8 @@ exports.governmentTable = [
         draft: 2,
         workRate: 2,
         assimilation: 2,
+        resettles: true,
+        xenophobic: true,
     },
     {
         government: Governments_1.Feudalism,

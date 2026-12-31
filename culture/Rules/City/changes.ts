@@ -1,3 +1,5 @@
+import { resistanceTo } from '../../../government/lib/relations';
+import governmentOf from '../../../government/lib/governmentOf';
 import { cultureOf } from '../../lib/borders';
 import { BordersGame, drawBorders } from '../../lib/borders';
 import { tellOfTiles } from '@civ-clone/base-territory/territory';
@@ -26,7 +28,7 @@ import { isRevolt } from '../../../unit/lib/revolt';
 import { tileOwners } from '@civ-clone/core-territory/TileOwner';
 
 export type ChangesGame = BordersGame &
-  Pick<Game, 'cityGrowth' | 'rng' | 'turn'>;
+  Pick<Game, 'cityGrowth' | 'playerGovernments' | 'rng' | 'turn'>;
 
 /** What becomes of a city's borders, culture and people as it is founded, taken or lost. */
 export const getRules = (
@@ -129,7 +131,13 @@ export const getRules = (
             [first] = standingOf(
               empireCulture(player, game) - cultureOf(city, game),
               empireCulture(loser, game) + theirs.culture()
-            ).resistance;
+            ).resistance,
+            // The editor's help has this change only how long they go on, but the game's own makers have it count from
+            //  the first.
+            harder = resistanceTo(
+              governmentOf(player, game).government,
+              governmentOf(loser, game).government
+            );
 
           theirs.setCitizens(size(city) - others);
 
@@ -142,7 +150,7 @@ export const getRules = (
 
           theirs.setResisting(
             Array.from({ length: theirs.citizens() }).filter(
-              () => game.rng() * 100 < first
+              () => game.rng() * 100 < first + harder
             ).length
           );
 

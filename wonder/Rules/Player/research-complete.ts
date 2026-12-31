@@ -10,23 +10,30 @@ import { Game } from '@civ-clone/core-game';
 import Obsolete from '@civ-clone/core-wonder/Rules/Obsolete';
 import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
 import civilizations from '@civ-clone/base-game-end/lib/civilizations';
+import { Contact } from '../../../diplomacy/Interactions';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isStanding from '@civ-clone/base-wonder/lib/isStanding';
 
 type ResearchGame = Pick<
   Game,
-  'cityImprovements' | 'playerResearch' | 'rules' | 'wonders'
+  'cityImprovements' | 'interactions' | 'playerResearch' | 'rules' | 'wonders'
 >;
 
-/** How many civilizations know `AdvanceType`: not whoever an add-on keeps out of the contest, as its city states are. */
+/** How many civilizations that `player` has met know `AdvanceType`: not whoever an add-on keeps out of the contest, as its city states are. */
 const knownBy = (
   AdvanceType: typeof Advance,
-  { playerResearch, rules }: ResearchGame
+  player: Player,
+  { interactions, playerResearch, rules }: ResearchGame
 ): number =>
   civilizations(
     playerResearch
       .filter((research) => research.completed(AdvanceType))
-      .map((research) => research.player()),
+      .map((research) => research.player())
+      .filter((other) =>
+        interactions
+          .getByPlayers(player, other)
+          .some((interaction) => interaction instanceof Contact)
+      ),
     rules
   ).length;
 
@@ -53,7 +60,7 @@ const learnShared = (
     .filter(
       (advance) =>
         !research.completed(advance) &&
-        knownBy(advance, game) >= sharedAdvances!
+        knownBy(advance, player, game) >= sharedAdvances!
     )
     .forEach((advance) => research.addAdvance(advance));
 };
@@ -75,7 +82,7 @@ export const sharedAtTurnStart = (
 
 /**
  * What an advance does to the Wonders in `table`: it ends some for the player that learns it, who is told; and a player
- *  with the Great Library is given any that enough other civilizations know.
+ *  with the Great Library is given any that enough others it has met know.
  */
 export const getRules = (
   table: BuildingEntry[],
@@ -108,10 +115,6 @@ export const getRules = (
       ({ building, obsoleteWith, sharedAdvances }) =>
         new Complete(
           `civ3-wonder:player/research-complete/${building.name}`,
-          new Criterion(
-            (playerResearch: PlayerResearch, advance: Advance): boolean =>
-              knownBy(advance.sourceClass(), game) >= sharedAdvances!
-          ),
           new Effect((playerResearch: PlayerResearch, advance: Advance): void =>
             game.wonders
               .filter(
@@ -124,7 +127,9 @@ export const getRules = (
                 (research) =>
                   !isBarbarian(research.player()) &&
                   !research.completed(obsoleteWith!) &&
-                  !research.completed(advance.sourceClass())
+                  !research.completed(advance.sourceClass()) &&
+                  knownBy(advance.sourceClass(), research.player(), game) >=
+                    sharedAdvances!
               )
               .forEach((research) => research.addAdvance(advance.sourceClass()))
           ),

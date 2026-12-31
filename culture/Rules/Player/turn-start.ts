@@ -8,6 +8,7 @@ import { Low } from '@civ-clone/core-rule/Priorities';
 import Player from '@civ-clone/core-player/Player';
 import { Revolt } from '../../../unit/lib/revolt';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
+import { resistanceTo } from '../../../government/lib/relations';
 import governmentOf from '../../../government/lib/governmentOf';
 import { canGainCity } from '@civ-clone/core-city/lib/canGainCity';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
@@ -37,6 +38,10 @@ export const getRules = (game: TurnStartGame): TurnStart[] => {
             empireCulture(city.player(), game),
             empireCulture(entry.player(), game)
           ).resistance,
+          harder = resistanceTo(
+            governmentOf(city.player(), game).government,
+            governmentOf(entry.player(), game).government
+          ),
           tried = Math.min(tries, entry.resisting());
 
         tries -= tried;
@@ -44,7 +49,7 @@ export const getRules = (game: TurnStartGame): TurnStart[] => {
         entry.setResisting(
           entry.resisting() -
             Array.from({ length: tried }).filter(
-              () => game.rng() * 100 >= continued
+              () => game.rng() * 100 >= continued + harder
             ).length
         );
       });
