@@ -2,11 +2,14 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = void 0;
 const attitude_1 = require("../lib/attitude");
+const AgreementEnded_1 = require("@civ-clone/core-agreement/Rules/AgreementEnded");
 const Accept_1 = require("@civ-clone/core-diplomacy/Proposal/Accept");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Decline_1 = require("@civ-clone/core-diplomacy/Proposal/Decline");
 const Defeated_1 = require("@civ-clone/core-unit/Rules/Defeated");
 const DemandTribute_1 = require("@civ-clone/library-diplomacy/Proposals/DemandTribute");
+const RightOfPassageTerm_1 = require("@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm");
+const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Expired_1 = require("@civ-clone/core-diplomacy/Rules/Declaration/Expired");
 const Gift_1 = require("@civ-clone/library-diplomacy/Proposals/Gift");
@@ -42,6 +45,18 @@ const getRules = (game) => {
             (0, attitude_1.witnesses)(game, by, victim)
                 .filter((other) => !atWarWith(other, victim))
                 .forEach((other) => (0, attitude_1.remember)(game, other, by, 'broke-peace-with-another', signed ? 2 : 1));
+        })),
+        // A right of passage broken off, by either side, is worse with an army let in by it.
+        new AgreementEnded_1.default('civ3-diplomacy:agreement/ended/broke-passage', new Criterion_1.default((agreement, { brokenBy }) => brokenBy !== null &&
+            agreement.running().some((term) => term instanceof RightOfPassageTerm_1.default)), new Effect_1.default((agreement, { brokenBy }) => {
+            const other = agreement
+                .players()
+                .find((player) => player !== brokenBy);
+            (0, attitude_1.remember)(game, other, brokenBy, 'broke-passage', game.units
+                .getByPlayer(brokenBy)
+                .some((unit) => (0, TileOwner_1.holderOf)(unit.tile()) === other)
+                ? 6
+                : 4);
         })),
         new Lost_1.default('civ3-diplomacy:city/lost/razed', new Criterion_1.default((city, player, by, cause, destroyed) => destroyed && by !== null && by !== player), new Effect_1.default((city, player, by) => {
             (0, attitude_1.remember)(game, player, by, 'razed-our-city', 12);

@@ -2,6 +2,9 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.rememberStrike = exports.witnesses = exports.attitudeLevel = exports.attitudeOf = exports.attitudeReasons = exports.forget = exports.remembers = exports.remember = exports.attitudeLevels = void 0;
 const standing_1 = require("./standing");
+const Agreement_1 = require("@civ-clone/core-agreement/Agreement");
+const embassy_1 = require("@civ-clone/base-diplomacy/lib/embassy");
+const RightOfPassageTerm_1 = require("@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm");
 const AttitudeEntry_1 = require("../Records/AttitudeEntry");
 const civilizationTable_1 = require("../../civilization/civilizationTable");
 const standing_2 = require("../../culture/lib/standing");
@@ -21,6 +24,8 @@ const remembered = {
     'fought-our-enemy': { fades: 1, least: -13 },
     gifts: { fades: 1, least: -10 },
 };
+/** What each thing that runs between the two counts for, each for once however many of it there are. */
+const RIGHT_OF_PASSAGE = -5, TRADE = -1;
 /** How a leader's readiness to fight counts, the readiest first, by how hard the game is. */
 const aggressionAt = (level) => level < 2
     ? [2, 1, 0, -1, -1]
@@ -85,7 +90,10 @@ const governmentOf = (game, player) => {
 };
 /** What `holder` holds for and against `toward`, everything that counts. */
 const attitudeReasons = (game, holder, toward) => {
-    const dependencies = dependenciesFor(game), [ours, theirs] = [holder, toward].map((player) => { var _a; return (0, civilizationTable_1.civilizationEntry)((_a = player.civilization()) === null || _a === void 0 ? void 0 : _a.sourceClass()); }), [ourGovernment, theirGovernment] = [holder, toward].map((player) => governmentOf(game, player)), [ourCulture, theirCulture] = [holder, toward].map((player) => (0, standing_2.empireCulture)(player, game)), aggression = aggressionAt((0, isHuman_1.default)(toward, game.clients) ? (0, level_1.levelOf)(game.difficulty) : EVEN_LEVEL)[2 - (0, standing_1.leadership)(dependencies, holder)], enemyInCommon = game.players
+    const dependencies = dependenciesFor(game), [ours, theirs] = [holder, toward].map((player) => { var _a; return (0, civilizationTable_1.civilizationEntry)((_a = player.civilization()) === null || _a === void 0 ? void 0 : _a.sourceClass()); }), [ourGovernment, theirGovernment] = [holder, toward].map((player) => governmentOf(game, player)), [ourCulture, theirCulture] = [holder, toward].map((player) => (0, standing_2.empireCulture)(player, game)), aggression = aggressionAt((0, isHuman_1.default)(toward, game.clients) ? (0, level_1.levelOf)(game.difficulty) : EVEN_LEVEL)[2 - (0, standing_1.leadership)(dependencies, holder)], running = game
+        .extension(Agreement_1.agreements)
+        .getByPlayers(holder, toward)
+        .flatMap((agreement) => agreement.running()), enemyInCommon = game.players
         .entries()
         .some((third) => third !== holder &&
         third !== toward &&
@@ -115,6 +123,24 @@ const attitudeReasons = (game, holder, toward) => {
         },
         { cause: 'culture', value: Math.sign(ourCulture - theirCulture) },
         { cause: 'enemy-in-common', value: enemyInCommon ? -3 : 0 },
+        {
+            cause: 'embassy',
+            value: (0, embassy_1.hasEmbassy)({ interactionRegistry: game.interactions, ruleRegistry: game.rules }, toward, holder)
+                ? -2
+                : 0,
+        },
+        {
+            cause: 'right-of-passage',
+            value: running.some((term) => term instanceof RightOfPassageTerm_1.default)
+                ? RIGHT_OF_PASSAGE
+                : 0,
+        },
+        {
+            cause: 'trade',
+            value: running.some((term) => !(term instanceof RightOfPassageTerm_1.default))
+                ? TRADE
+                : 0,
+        },
         ...entriesOf(game, holder, toward).map((entry) => ({
             cause: entry.cause(),
             value: entry.value(),

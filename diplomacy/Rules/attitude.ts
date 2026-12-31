@@ -5,6 +5,9 @@ import {
   remembers,
   witnesses,
 } from '../lib/attitude';
+import Agreement from '@civ-clone/core-agreement/Agreement';
+import AgreementEnded from '@civ-clone/core-agreement/Rules/AgreementEnded';
+import { AgreementEnding } from '@civ-clone/core-agreement/agreeing';
 import Accept from '@civ-clone/core-diplomacy/Proposal/Accept';
 import City from '@civ-clone/core-city/City';
 import Criterion from '@civ-clone/core-rule/Criterion';
@@ -13,6 +16,9 @@ import Decline from '@civ-clone/core-diplomacy/Proposal/Decline';
 import Defeated from '@civ-clone/core-unit/Rules/Defeated';
 import DemandTribute from '@civ-clone/library-diplomacy/Proposals/DemandTribute';
 import Dependencies from '../lib/Dependencies';
+import Game from '@civ-clone/core-game/Game';
+import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
+import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import Effect from '@civ-clone/core-rule/Effect';
 import Expired from '@civ-clone/core-diplomacy/Rules/Declaration/Expired';
 import Gift from '@civ-clone/library-diplomacy/Proposals/Gift';
@@ -31,8 +37,8 @@ import { hidesNationality } from '../../unit/lib/nationality';
 
 // What computer players come to hold for or against each other, and against a person (`lib/attitude`).
 export const getRules = (
-  game: AttitudeGame
-): (Defeated | Expired | Lost | Resolved | TurnStart)[] => {
+  game: AttitudeGame & Pick<Game, 'units'>
+): (AgreementEnded | Defeated | Expired | Lost | Resolved | TurnStart)[] => {
   const atWarWith = (player: Player, other: Player): boolean =>
       atWar(
         { interactionRegistry: game.interactions } as Dependencies,
@@ -88,6 +94,35 @@ export const getRules = (
             )
           );
       })
+    ),
+
+    // A right of passage broken off, by either side, is worse with an army let in by it.
+    new AgreementEnded(
+      'civ3-diplomacy:agreement/ended/broke-passage',
+      new Criterion(
+        (agreement: Agreement, { brokenBy }: AgreementEnding): boolean =>
+          brokenBy !== null &&
+          agreement.running().some((term) => term instanceof RightOfPassageTerm)
+      ),
+      new Effect(
+        (agreement: Agreement, { brokenBy }: AgreementEnding): void => {
+          const other = agreement
+            .players()
+            .find((player) => player !== brokenBy)!;
+
+          remember(
+            game,
+            other,
+            brokenBy!,
+            'broke-passage',
+            game.units
+              .getByPlayer(brokenBy!)
+              .some((unit) => holderOf(unit.tile()) === other)
+              ? 6
+              : 4
+          );
+        }
+      )
     ),
 
     new Lost(
