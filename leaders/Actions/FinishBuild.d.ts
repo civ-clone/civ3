@@ -2,7 +2,7 @@ import { Game } from '@civ-clone/core-game';
 import Action from '@civ-clone/core-unit/Action';
 import CityBuild from '@civ-clone/core-city-build/CityBuild';
 import Unit from '@civ-clone/core-unit/Unit';
-type FinishGame = Pick<Game, 'rules' | 'strategyNotes' | 'turn'>;
+type FinishGame = Pick<Game, 'rules' | 'strategyNotes'>;
 /** A great leader sees to it that what the city they are in builds is finished by its next turn. */
 export declare class FinishBuild extends Action {
   private _cityBuild;

@@ -359,6 +359,21 @@ describe('leaders and armies', function (): void {
     expect(cityBuild.progress().value()).to.equal(7);
     cityBuild.build(Barracks as any);
     expect(cityBuild.remaining()).to.equal(0);
+
+    // However long it waits first, and no more than once.
+    game.turn.increment();
+    cityBuild.add(new Production(2));
+    cityBuild.build(Pyramids as any);
+    expect(cityBuild.progress().value()).to.equal(9);
+    game.rules.process(TurnStart, player);
+    cityBuild.add(new Production(20));
+
+    const own = cityBuild.progress().value();
+
+    cityBuild.build(Barracks as any);
+    cityBuild.add(new Production(1));
+    cityBuild.build(Pyramids as any);
+    expect(cityBuild.progress().value()).to.equal(own + 1);
   });
 
   it('should have a computer player bring in one from the next tile, and never repeat what does nothing', async (): Promise<void> => {

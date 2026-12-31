@@ -1,7 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = exports.jobTurns = exports.workerSpeed = exports.WITH_REPLACEABLE_PARTS = exports.INDUSTRIOUS = exports.WORKER_SPEED = exports.workerJobs = exports.ROAD_SQUARES_PER_MOVE = exports.terrainMovementCost = void 0;
-const Units_1 = require("../../Units");
 const Types_1 = require("../../Types");
 const Actions_1 = require("../../Actions");
 const Description_1 = require("@civ-clone/core-rule/Description");
@@ -12,7 +11,7 @@ const Effect_1 = require("@civ-clone/core-rule/Effect");
 const MovementCost_1 = require("@civ-clone/core-unit/Rules/MovementCost");
 const RuleIds_1 = require("../../RuleIds");
 const Advances_1 = require("../../../science/Advances");
-const Units_2 = require("../../Units");
+const Units_1 = require("../../Units");
 const governmentOf_1 = require("../../../government/lib/governmentOf");
 const hasCivilizationTrait_1 = require("../../../civilization/lib/hasCivilizationTrait");
 /** What it costs a land unit to enter `terrain`, or `null` for one the rules don't have. */
@@ -66,7 +65,7 @@ const jobDescriptions = (length, Improvement) => Improvement === null
         subject: terrain,
         improvement: Improvement,
         value: Math.ceil((length * moveCost) / exports.WORKER_SPEED),
-        unit: Units_2.Workers,
+        unit: Units_1.Workers,
     }));
 const getRules = (game) => {
     const hasRoute = (tile, ...Routes) => game.tileImprovements
@@ -99,9 +98,7 @@ const getRules = (game) => {
             [Actions_1.Fortify, 1],
             [Actions_1.Pillage, 1],
             [Actions_1.Sleep, 0],
-        ].map(([ActionType, moves]) => new MovementCost_1.default(`civ3-unit:unit/movement-cost/action/${ActionType.name}`, new Criterion_1.default((unit, action) => action instanceof ActionType), new Effect_1.default((unit) => 
-        // An army pillages for free.
-        ActionType === Actions_1.Pillage && unit instanceof Units_1.ArmyUnit ? 0 : moves))),
+        ].map(([ActionType, moves]) => new MovementCost_1.default(`civ3-unit:unit/movement-cost/action/${ActionType.name}`, new Criterion_1.default((unit, action) => action instanceof ActionType), new Effect_1.default(() => moves))),
         ...exports.workerJobs.map(([Job, length, Improvement]) => {
             const descriptions = jobDescriptions(length, Improvement);
             return new MovementCost_1.default(`civ3-unit:unit/movement-cost/action/${Job.name}`, new Criterion_1.default((unit, action) => action instanceof Job), new Effect_1.default((unit) => (0, exports.jobTurns)(length, unit.tile().terrain(), (0, exports.workerSpeed)(unit, game))), ...(descriptions.length > 0 ? [new Description_1.default(...descriptions)] : []));

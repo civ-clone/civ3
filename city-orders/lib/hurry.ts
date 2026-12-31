@@ -25,7 +25,6 @@ export type HurryGame = Pick<
   | 'pendingEffects'
   | 'playerGovernments'
   | 'strategyNotes'
-  | 'turn'
 >;
 
 /** What can be hurried at all: a unit or a building, never a Wonder of either kind or a part of the spaceship. */
