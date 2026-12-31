@@ -4,6 +4,8 @@ import Description from '@civ-clone/core-rule/Description';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
+import isHuman from '../../../difficulty/isHuman';
+import { levelNumbers } from '../../../difficulty/level';
 import { hasCivilizationTrait } from '../../../civilization/lib/hasCivilizationTrait';
 import { optimalCitiesFor } from '../../../city/lib/corruption';
 
@@ -18,24 +20,31 @@ export const CHANCE_TURNS = 4,
 export const cityTurns = (cities: number, optimal: number): number =>
   Math.min(CITY_TURNS, Math.floor((CITY_TURNS * cities) / optimal));
 
-/** How long the Anarchy after a revolution lasts, whatever brought the revolution about. */
+/** How long the Anarchy after a revolution lasts, whatever brought it about: no longer than its level lets a computer player's. */
 export const getRules = (game: Game): AnarchyDuration[] => [
   new AnarchyDuration(
     'civ3-government:player/anarchy-duration',
     new Effect((player: Player): number => {
+      const { longestAnarchy } = levelNumbers(game.difficulty),
+        longest =
+          longestAnarchy === 0 || isHuman(player, game.clients)
+            ? Infinity
+            : longestAnarchy;
+
       if (hasCivilizationTrait(player, 'religious')) {
-        return LEAST_TURNS;
+        return Math.min(longest, LEAST_TURNS);
       }
 
       const own = game.cities
         .getByPlayer(player)
         .filter((city) => !city.destroyed());
 
-      return (
+      return Math.min(
+        longest,
         LEAST_TURNS +
-        1 +
-        Math.floor(game.rng() * CHANCE_TURNS) +
-        cityTurns(own.length, optimalCitiesFor(player, game))
+          1 +
+          Math.floor(game.rng() * CHANCE_TURNS) +
+          cityTurns(own.length, optimalCitiesFor(player, game))
       );
     }),
     new Description({

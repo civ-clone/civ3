@@ -84,6 +84,9 @@ export interface BuildingEntry {
   navalDefence?: number;
   airDefence?: number;
 
+  /** Whether its player needs half as many cities as the world's size makes the best number to have. */
+  needsManyCities?: boolean;
+
   /** The building it gives every city of its player's on its continent. */
   grants?: typeof CityImprovement;
   /** Whether it draws visitors, who bring gold as it ages. */

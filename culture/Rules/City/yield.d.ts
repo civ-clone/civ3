@@ -9,6 +9,13 @@ export declare const cultureMade: (
 ) => number;
 /** What a city's owner has built there makes culture, twice as much once it is a thousand years old. */
 export declare const getRules: (
-  game: Pick<Game, 'cityImprovements' | 'extension' | 'year'>
+  game: Pick<
+    Game,
+    | 'cityGrowth'
+    | 'cityImprovements'
+    | 'extension'
+    | 'playerGovernments'
+    | 'year'
+  >
 ) => CityYield[];
 export default getRules;

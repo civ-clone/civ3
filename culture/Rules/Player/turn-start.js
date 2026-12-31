@@ -8,6 +8,7 @@ const Foreigners_1 = require("../../Foreigners");
 const Priorities_1 = require("@civ-clone/core-rule/Priorities");
 const revolt_1 = require("../../../unit/lib/revolt");
 const TurnStart_1 = require("@civ-clone/core-player/Rules/TurnStart");
+const relations_1 = require("../../../government/lib/relations");
 const governmentOf_1 = require("../../../government/lib/governmentOf");
 const canGainCity_1 = require("@civ-clone/core-city/lib/canGainCity");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
@@ -22,10 +23,10 @@ const getRules = (game) => {
         }
         let tries = (0, flips_1.garrisonOf)(city, game).length;
         resisting.forEach((entry) => {
-            const [, continued] = (0, standing_1.standingOf)((0, standing_1.empireCulture)(city.player(), game), (0, standing_1.empireCulture)(entry.player(), game)).resistance, tried = Math.min(tries, entry.resisting());
+            const [, continued] = (0, standing_1.standingOf)((0, standing_1.empireCulture)(city.player(), game), (0, standing_1.empireCulture)(entry.player(), game)).resistance, harder = (0, relations_1.resistanceTo)((0, governmentOf_1.default)(city.player(), game).government, (0, governmentOf_1.default)(entry.player(), game).government), tried = Math.min(tries, entry.resisting());
             tries -= tried;
             entry.setResisting(entry.resisting() -
-                Array.from({ length: tried }).filter(() => game.rng() * 100 >= continued).length);
+                Array.from({ length: tried }).filter(() => game.rng() * 100 >= continued + harder).length);
         });
         if (resisting.every((entry) => entry.resisting() === 0)) {
             game.engine.emit('city:resistance-ended', city);

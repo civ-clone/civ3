@@ -8,6 +8,8 @@ import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import Yield from '@civ-clone/core-yield/Yield';
 import { allBuildings } from '../../../city-improvement/lib/buildings';
+import { foreigners } from '../../Foreigners';
+import governmentOf from '../../../government/lib/governmentOf';
 import { cityHeritages } from '../../CityHeritage';
 
 /** How many years old a building is when it makes twice the culture. */
@@ -26,7 +28,14 @@ const makers = allBuildings.filter(({ culture }) => culture !== undefined),
 
 /** What a city's owner has built there makes culture, twice as much once it is a thousand years old. */
 export const getRules = (
-  game: Pick<Game, 'cityImprovements' | 'extension' | 'year'>
+  game: Pick<
+    Game,
+    | 'cityGrowth'
+    | 'cityImprovements'
+    | 'extension'
+    | 'playerGovernments'
+    | 'year'
+  >
 ): CityYield[] => {
   // Of what was built there, what still stands: a building sold or lost makes no more.
   const madeIn = (city: City): number => {
@@ -51,10 +60,21 @@ export const getRules = (
       );
   };
 
+  // A government that has no time for other peoples makes no culture where most are of one.
+  const isWelcome = (city: City): boolean =>
+    !governmentOf(city.player(), game).xenophobic ||
+    game
+      .extension(foreigners)
+      .getByCity(city)
+      .reduce((total, entry) => total + entry.citizens(), 0) *
+      2 <=
+      game.cityGrowth.getByCity(city).size();
+
   return [
     new CityYield(
       'civ3-culture:city/yield/culture',
       new Criterion((city: City): boolean => madeIn(city) > 0),
+      new Criterion(isWelcome),
       new Effect((city: City): Yield => new Culture(madeIn(city))),
       new Description(
         ...makers.map(

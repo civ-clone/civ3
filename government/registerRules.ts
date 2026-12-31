@@ -3,6 +3,7 @@ import added from './Rules/Player/added';
 import anarchyDuration from './Rules/Player/anarchy-duration';
 import availability from './Requirements';
 import { deriveAvailabilityRules } from './Rules/Governments/availability';
+import resettled from './Rules/Player/resettled';
 import governmentChanged from './Rules/Player/government-changed';
 import governmentTerms from './Rules/Government/terms';
 import revolutionTerms from './Rules/Player/revolution-terms';
@@ -24,6 +25,7 @@ export const register = (game: Game): void => {
   );
 
   game.rules.register(...governmentChanged(game.engine, game.playerWorlds));
+  game.rules.register(...resettled(game));
 
   game.rules.register(...revolutionTerms(), ...governmentTerms());
 };

@@ -4,7 +4,7 @@ import Complete from '@civ-clone/core-science/Rules/Complete';
 import { Game } from '@civ-clone/core-game';
 type ResearchGame = Pick<
   Game,
-  'cityImprovements' | 'playerResearch' | 'rules' | 'wonders'
+  'cityImprovements' | 'interactions' | 'playerResearch' | 'rules' | 'wonders'
 >;
 /** The same at the start of each of its owner's turns: for one just built, or just taken with its city. */
 export declare const sharedAtTurnStart: (
@@ -13,7 +13,7 @@ export declare const sharedAtTurnStart: (
 ) => TurnStart[];
 /**
  * What an advance does to the Wonders in `table`: it ends some for the player that learns it, who is told; and a player
- *  with the Great Library is given any that enough other civilizations know.
+ *  with the Great Library is given any that enough others it has met know.
  */
 export declare const getRules: (
   table: BuildingEntry[],

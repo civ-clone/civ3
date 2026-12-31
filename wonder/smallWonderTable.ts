@@ -49,6 +49,7 @@ export const smallWonderTable: BuildingEntry[] = [
     building: ForbiddenPalace,
     cost: 200,
     culture: 2,
+    needsManyCities: true,
     centre: true,
     traits: ['religious'],
   },
@@ -115,6 +116,7 @@ export const smallWonderTable: BuildingEntry[] = [
     cost: 200,
     advance: Espionage,
     government: Communism,
+    needsManyCities: true,
     centre: true,
   },
 ];

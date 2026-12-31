@@ -29,6 +29,7 @@ exports.smallWonderTable = [
         building: SmallWonders_1.ForbiddenPalace,
         cost: 200,
         culture: 2,
+        needsManyCities: true,
         centre: true,
         traits: ['religious'],
     },
@@ -95,6 +96,7 @@ exports.smallWonderTable = [
         cost: 200,
         advance: Advances_1.Espionage,
         government: Governments_1.Communism,
+        needsManyCities: true,
         centre: true,
     },
 ];

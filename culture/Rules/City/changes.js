@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = void 0;
+const relations_1 = require("../../../government/lib/relations");
+const governmentOf_1 = require("../../../government/lib/governmentOf");
 const borders_1 = require("../../lib/borders");
 const borders_2 = require("../../lib/borders");
 const territory_1 = require("@civ-clone/base-territory/territory");
@@ -73,14 +75,14 @@ const getRules = (game) => {
                 .filter((entry) => entry.player() !== loser)
                 .reduce((total, entry) => total + entry.citizens(), (_a = cameHome.get(city)) !== null && _a !== void 0 ? _a : 0), theirs = people.forPlayer(city, loser), 
             // As they stood while the city was still the loser's.
-            [first] = (0, standing_1.standingOf)((0, standing_1.empireCulture)(player, game) - (0, borders_1.cultureOf)(city, game), (0, standing_1.empireCulture)(loser, game) + theirs.culture()).resistance;
+            [first] = (0, standing_1.standingOf)((0, standing_1.empireCulture)(player, game) - (0, borders_1.cultureOf)(city, game), (0, standing_1.empireCulture)(loser, game) + theirs.culture()).resistance, harder = (0, relations_1.resistanceTo)((0, governmentOf_1.default)(player, game).government, (0, governmentOf_1.default)(loser, game).government);
             theirs.setCitizens(size(city) - others);
             // A city that came over of its own accord has nobody to resist, nor has one taken from or by barbarians.
             if ((0, revolt_1.isRevolt)(cause) || (0, isBarbarian_1.default)(player) || (0, isBarbarian_1.default)(loser)) {
                 theirs.setCitizens(0);
                 return;
             }
-            theirs.setResisting(Array.from({ length: theirs.citizens() }).filter(() => game.rng() * 100 < first).length);
+            theirs.setResisting(Array.from({ length: theirs.citizens() }).filter(() => game.rng() * 100 < first + harder).length);
             if (theirs.resisting() > 0) {
                 game.engine.emit('city:resistance', city, theirs.resisting());
             }

@@ -1,3 +1,4 @@
+import { Contact } from '../diplomacy/Interactions';
 import { Alphabet, Pottery } from '../science/Advances';
 import { Archer, Spearman, Warrior } from '../unit/Units';
 import { Unhappiness } from '../city-happiness/Yields';
@@ -136,6 +137,11 @@ describe('the Great Library', function (): void {
       game.wonders.register(library);
     }
 
+    turn();
+    // Those its owner has yet to meet don't count.
+    expect(research.completed(Pottery)).to.equal(false);
+
+    game.interactions.register(new Contact(player, third, game.rules));
     turn();
     expect(research.completed(Pottery)).to.equal(true);
     expect(research.completed(Alphabet)).to.equal(false);

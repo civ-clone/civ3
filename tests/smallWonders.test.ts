@@ -2,14 +2,26 @@ import { ForbiddenPalace } from '../wonder/SmallWonders';
 import ProcessYield from '@civ-clone/core-city/Rules/ProcessYield';
 import { Production } from '../city/Yields';
 import { expect } from 'chai';
-import { setUp } from './lib/game';
+import { Setting, setUp } from './lib/game';
+import Player from '@civ-clone/core-player/Player';
+import { citiesNeeded } from '../wonder/Rules/City/build';
+import { worldSizes } from '../world/lib/worldSize';
+
+/** Six more cities, as the Palace's helper needs seven in a world this small. */
+const sixMore = ({ addCity }: Setting, player: Player, y: number): void =>
+  [1, 3, 5, 7, 9, 11].forEach((x) => addCity(player, x, y));
 
 describe('small Wonders', function (): void {
   this.timeout(20000);
 
   it('should be one to a civilization, however many of its cities were building one', async (): Promise<void> => {
-    const { game, player, enemy, addCity } = await setUp(),
-      builds = [
+    const setting = await setUp(),
+      { game, player, enemy, addCity } = setting;
+
+    sixMore(setting, player, 1);
+    sixMore(setting, enemy, 18);
+
+    const builds = [
         addCity(player, 5, 5),
         addCity(player, 12, 5),
         addCity(enemy, 5, 12),
@@ -42,8 +54,13 @@ describe('small Wonders', function (): void {
   });
 
   it('should not be built again in a city that comes to its player with one under way', async (): Promise<void> => {
-    const { game, player, enemy, addCity } = await setUp(),
-      [ours, theirs] = [addCity(player, 5, 5), addCity(enemy, 12, 5, 3)],
+    const setting = await setUp(),
+      { game, player, enemy, addCity } = setting;
+
+    sixMore(setting, player, 1);
+    sixMore(setting, enemy, 18);
+
+    const [ours, theirs] = [addCity(player, 5, 5), addCity(enemy, 12, 5, 3)],
       built = new ForbiddenPalace(ours, game.rules),
       build = game.cityBuilds.getByCity(theirs);
 
@@ -60,5 +77,25 @@ describe('small Wonders', function (): void {
     expect(
       game.cityImprovements.getByType(ForbiddenPalace as any).length
     ).to.equal(1);
+  });
+
+  it('should need half the best number of cities for a second Palace', async (): Promise<void> => {
+    const setting = await setUp(),
+      { game, player, addCity } = setting,
+      city = addCity(player, 5, 5),
+      available = (): boolean =>
+        game.cityBuilds
+          .getByCity(city)
+          .available()
+          .some((item) => item.item() === (ForbiddenPalace as any));
+
+    expect(available()).to.equal(false);
+    sixMore(setting, player, 1);
+    expect(available()).to.equal(true);
+
+    expect(
+      worldSizes.map(({ optimalCities }) => Math.floor(optimalCities / 2))
+    ).to.eql([7, 8, 10, 14, 18]);
+    expect(citiesNeeded(null)).to.equal(10);
   });
 });
