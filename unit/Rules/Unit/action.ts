@@ -70,6 +70,8 @@ import { Electricity } from '../../../science/Advances';
 import { Game } from '@civ-clone/core-game';
 import hasFreshWater from '../../../world/lib/freshWater';
 import hasAbility from '../../lib/abilities';
+import RansackCity from '../../../barbarians/RansackCity';
+import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import DelayedAction from '@civ-clone/core-unit/DelayedAction';
 import { ITransport } from '@civ-clone/core-unit-transport/Transport';
@@ -614,6 +616,17 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
           from: Tile = unit.tile()
         ): UnitAction => {
           const city = cityRegistry.getByTile(to)!;
+
+          if (isBarbarian(unit.player())) {
+            return new RansackCity(
+              from,
+              to,
+              unit,
+              city,
+              ruleRegistry,
+              game
+            ) as UnitAction;
+          }
 
           return new CaptureCity(
             from,

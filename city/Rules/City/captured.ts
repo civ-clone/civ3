@@ -101,7 +101,12 @@ export const getRules: (
 
       // The previous owner's queue goes, as it does when the build is cleared.
       cityBuild.clearQueue();
-      cityBuild.reprice();
+      // What its new owner can't build, a small Wonder they have already say, is dropped.
+      cityBuild.revalidate();
+
+      if (cityBuild.building() !== null) {
+        cityBuild.reprice();
+      }
     })
   ),
   // A captured city loses a citizen, so one of size 1 is destroyed, unless it went over of its own accord.

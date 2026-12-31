@@ -2,7 +2,6 @@ import { Game, defaultGame } from '@civ-clone/core-game';
 import { BarbarianCamp } from './BarbarianCamp';
 import { Uprising } from './Uprising';
 import cityBuild from './Rules/City/build';
-import cityCaptured from './Rules/City/captured';
 import combat from './Rules/Unit/combat';
 import goodyHutBarbarians from './Rules/GoodyHut/barbarians';
 import turnStart from './Rules/Turn/start';
@@ -13,7 +12,6 @@ export const register = (game: Game): void => {
 
   game.rules.register(
     ...cityBuild(game.playerResearch),
-    ...cityCaptured(),
     ...combat(game),
     ...goodyHutBarbarians(game),
     ...turnStart(game),
