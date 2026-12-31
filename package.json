@@ -114,7 +114,7 @@
     "@civ-clone/base-government-tile-penalty": "^0.1.0",
     "@civ-clone/base-government-trade-bonus": "^0.1.0",
     "@civ-clone/base-leader-personality": "^0.1.8",
-    "@civ-clone/base-player": "^0.1.4",
+    "@civ-clone/base-player": "^0.1.5",
     "@civ-clone/base-player-action-adjust-trade-rates": "^0.1.1",
     "@civ-clone/base-player-action-choose-government": "^0.1.0",
     "@civ-clone/base-player-action-end-turn": "^0.1.0",

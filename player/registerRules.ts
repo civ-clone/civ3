@@ -1,50 +1,12 @@
-import cityLost from './Rules/City/lost';
-import playerAction from './Rules/Player/action';
-import playerAdded from './Rules/Player/added';
-import playerDefeated from './Rules/Player/defeated';
-import playerSpawn from './Rules/Player/spawn';
-import playerTurnStart from './Rules/Player/turn-start';
-import playerVisibilityChanged from './Rules/Player/visibility-changed';
-import tileImprovementBuilt from './Rules/TileImprovement/built';
-import tileImprovementPillaged from './Rules/TileImprovement/pillaged';
-import tileImprovementRemoved from './Rules/TileImprovement/removed';
-import unitDestroyed from './Rules/Unit/destroyed';
-import unitVisibility from './Rules/Unit/visibility';
-import worldBuilt from './Rules/World/built';
 import { Game, defaultGame } from '@civ-clone/core-game';
+import playerRules from '@civ-clone/base-player/lib/playerRules';
+import playerSpawn from './Rules/Player/spawn';
+import worldBuilt from './Rules/World/built';
 
 export const register = (game: Game): void =>
   game.rules.register(
-    ...cityLost(
-      game.cities,
-      game.rules,
-      game.units,
-      game.clients,
-      game.players
-    ),
-    ...playerAction(),
-    ...playerAdded(game.engine),
-    ...playerDefeated(
-      game.currentPlayers,
-      game.players,
-      game.rules,
-      game.units,
-      game.engine
-    ),
+    ...playerRules('civ3-player', game),
     ...playerSpawn(game),
-    ...playerTurnStart(game.rules, game.cities, game.units),
-    ...playerVisibilityChanged(game.engine),
-    ...tileImprovementBuilt(game.players, game.playerWorlds),
-    ...tileImprovementPillaged(game.players, game.playerWorlds),
-    ...tileImprovementRemoved(game.players, game.playerWorlds),
-    ...unitDestroyed(
-      game.cities,
-      game.rules,
-      game.units,
-      game.clients,
-      game.players
-    ),
-    ...unitVisibility(game.playerWorlds),
     ...worldBuilt(
       game.civilizations,
       game.clients,
