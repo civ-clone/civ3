@@ -1,6 +1,9 @@
 import { Granary, Marketplace } from '../city-improvement/CityImprovements';
 import Client from '@civ-clone/core-client/Client';
 import { Gold } from '../city/Yields';
+import { Defence } from '@civ-clone/core-unit/Yields';
+import { Land } from '../unit/Types';
+import NonCombatant from '@civ-clone/base-unit-trait-non-combatant/NonCombatant';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
 import {
@@ -19,7 +22,7 @@ import { expect } from 'chai';
 import { setUp } from './lib/game';
 import unitUpkeep from '../treasury/lib/unitUpkeep';
 
-class Pilgrim extends Unit {}
+class Pilgrim extends Land {}
 
 describe('what units cost to keep', function (): void {
   this.timeout(20000);
@@ -201,6 +204,31 @@ describe('what units cost to keep', function (): void {
       'Workers',
     ]);
     expect(ship!.destroyed()).to.equal(false);
+  });
+
+  it('should not leave a city to somebody who doesn’t fight', async (): Promise<void> => {
+    const told: Unit[] = [],
+      pay = await broke(
+        true,
+        told,
+        (index) => [
+          [Musketman, Pilgrim, Spearman][index] ?? Workers,
+          index < 2 ? 2 : 5,
+          5,
+        ],
+        // A traveller who can defend themself.
+        ([, pilgrim]) =>
+          Object.assign(pilgrim, {
+            defence: () => new Defence(1),
+            hasTrait: (Trait: unknown) => Trait === NonCombatant,
+          })
+      );
+
+    // The Musketman could be spared if the Pilgrim held the tile, and the Spearman, who cost less, holds the city.
+    Array.from({ length: 2 }, pay);
+    expect(told.map((unit) => unit.constructor.name)).to.deep.equal([
+      'Spearman',
+    ]);
   });
 
   it('should charge nothing for an add-on’s units, which the rules don’t list', async (): Promise<void> => {
