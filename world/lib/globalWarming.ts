@@ -17,7 +17,8 @@ import Tile from '@civ-clone/core-world/Tile';
 export const TILES_PER_CHANCE = 10,
   CHANCE = 0.1;
 
-/** What each terrain drops to. A Forest or Jungle leaves what lies under it, which is Grassland here. */
+/** What each terrain drops to. A Jungle leaves the Grassland under it, and a Forest what is under it
+ *  (`beneathForest`), whatever is said here. */
 export const warmedTo: [typeof Terrain, typeof Terrain][] = [
   [Forest, Grassland],
   [Jungle, Grassland],

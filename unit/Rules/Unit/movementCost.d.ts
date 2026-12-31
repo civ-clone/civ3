@@ -23,7 +23,9 @@ export declare const workerSpeed: (
   unit: Unit,
   game: Pick<Game, 'playerGovernments' | 'playerResearch'>
 ) => number;
-/** The turns a job of `length` takes on `terrain` at `speed`: longer where the going is harder. */
+/** The work a job of `length` is on `terrain`: more where the going is harder. */
+export declare const jobWork: (length: number, terrain: Terrain) => number;
+/** The turns a job of `length` takes on `terrain` at `speed`. */
 export declare const jobTurns: (
   length: number,
   terrain: Terrain,

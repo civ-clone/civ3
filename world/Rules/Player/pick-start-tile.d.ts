@@ -19,7 +19,10 @@ export type SiteOptions = {
   /** How far from each of `away` a site is looked for first: 10 unless given. */
   distance?: number;
   excludes?: (tile: Tile, landMass: LandMass) => boolean;
-  /** Whether only a site by the sea will do, for as long as there's one far enough from each of `away`. */
+  /**
+   * Whether only a site by the sea will do, for as long as there's one far enough from each of `away`. With none, they're
+   *  put closer together, by the sea where one is as good as another.
+   */
   bySea?: boolean;
   /** Where to be near: one of the nearest quarter of the sites is taken. */
   near?: Tile[];

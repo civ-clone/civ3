@@ -16,6 +16,7 @@ import civ1Distance from '../world/lib/civ1Distance';
 import { civilizationEntry } from '../civilization/civilizationTable';
 import { expect } from 'chai';
 import { worldSizeOf } from '../world/lib/worldSize';
+import { pickSite } from '../world/Rules/Player/pick-start-tile';
 import { setUp } from './lib/game';
 
 describe('where a civilization starts', function (): void {
@@ -95,6 +96,32 @@ describe('where a civilization starts', function (): void {
       .forEach(([one, other]) =>
         expect(civ1Distance(one, other)).to.be.at.least(startDistance)
       );
+  });
+
+  it('should be by the sea still where nobody can be as far apart as they should', async (): Promise<void> => {
+    const { game, at } = await setUp(),
+      world = at(0, 0).map() as World,
+      // As far as can be from somebody inland, by the sea or a tile or two from it.
+      chosen = (bySea: boolean): boolean[] =>
+        [0, 0.2, 0.4, 0.6, 0.8, 0.99].map((chance) =>
+          isCoastal(
+            pickSite({
+              width: world.width(),
+              height: world.height(),
+              landMasses: world.landMasses(),
+              away: [at(3, 10)],
+              distance: 100,
+              bySea,
+              goodyHutRegistry: game.goodyHuts,
+              terrainFeatureRegistry: game.terrainFeatures,
+              randomNumberGenerator: () => chance,
+              ruleRegistry: game.rules,
+            })!
+          )
+        );
+
+    expect(chosen(false)).to.include(false);
+    expect(chosen(true)).not.to.include(false);
   });
 
   it('should be nearer to one of its own culture than to another', async (): Promise<void> => {
