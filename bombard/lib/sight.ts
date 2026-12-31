@@ -4,16 +4,18 @@ import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { outpostSight, outpostsOf } from '../../structures/lib/structures';
+import { RECONNAISSANCE_SIGHT, reconnoitred } from './reconnaissance';
 import stepsBetween from '../../unit/lib/steps';
 
-/** The tiles `player` sees now: those in sight of its units and Outposts, and those next to its cities. */
+type SightGame = Pick<
+  Game,
+  'cities' | 'strategyNotes' | 'tileImprovements' | 'turn' | 'units'
+>;
+
+/** The tiles `player` sees now: those in sight of its units and Outposts, those its aircraft looked at this turn, and those next to its cities. */
 export const inSight = (
   player: Player,
-  {
-    cities,
-    tileImprovements,
-    units,
-  }: Pick<Game, 'cities' | 'tileImprovements' | 'units'>
+  { cities, strategyNotes, tileImprovements, turn, units }: SightGame
 ): Set<Tile> =>
   new Set<Tile>([
     ...units
@@ -24,6 +26,9 @@ export const inSight = (
       ),
     ...outpostsOf(player, { tileImprovements }).flatMap((tile): Tile[] =>
       tile.getSurroundingArea(outpostSight(tile)).entries()
+    ),
+    ...reconnoitred(player, { strategyNotes, turn }).flatMap((tile): Tile[] =>
+      tile.getSurroundingArea(RECONNAISSANCE_SIGHT).entries()
     ),
     ...cities
       .getByPlayer(player)
@@ -37,11 +42,7 @@ export const inSight = (
 export const canSee = (
   player: Player,
   tile: Tile,
-  {
-    cities,
-    tileImprovements,
-    units,
-  }: Pick<Game, 'cities' | 'tileImprovements' | 'units'>
+  { cities, strategyNotes, tileImprovements, turn, units }: SightGame
 ): boolean =>
   cities
     .getByPlayer(player)
@@ -57,6 +58,9 @@ export const canSee = (
     ) ||
   outpostsOf(player, { tileImprovements }).some(
     (outpost) => stepsBetween(outpost, tile) <= outpostSight(outpost)
+  ) ||
+  reconnoitred(player, { strategyNotes, turn }).some(
+    (looked) => stepsBetween(looked, tile) <= RECONNAISSANCE_SIGHT
   );
 
 export default inSight;

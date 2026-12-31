@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.bombardTargets = exports.inRange = exports.targetsOn = exports.defenceAgainst = exports.isLethal = exports.hitChance = exports.IMPROVEMENT = exports.BUILDING = exports.CITIZEN = void 0;
+exports.bombardTargets = exports.inRange = exports.targetsOn = exports.buildingsAndPeople = exports.defenceAgainst = exports.isLethal = exports.hitChance = exports.IMPROVEMENT = exports.BUILDING = exports.CITIZEN = void 0;
 const Types_1 = require("../../unit/Types");
 const aircraft_1 = require("./aircraft");
 const Palace_1 = require("@civ-clone/base-city-improvement-palace/Palace");
@@ -62,10 +62,26 @@ const defenceAgainst = (by, target, game) => {
 };
 exports.defenceAgainst = defenceAgainst;
 const plainBuildings = new Set(buildingTable_1.buildingTable.map(({ building }) => building));
+/** What a shot at `city` can hit, but for units: its buildings, and its people while it has more than one. */
+const buildingsAndPeople = (city, { cityGrowth, cityImprovements, }) => [
+    cityImprovements
+        .getByCity(city)
+        .filter((building) => !(building instanceof Palace_1.default) &&
+        plainBuildings.has(building.sourceClass()))
+        .map((building) => ({
+        kind: 'building',
+        building,
+        defence: exports.BUILDING,
+    })),
+    cityGrowth.getByCity(city).size() > 1
+        ? [{ kind: 'citizen', city, defence: exports.CITIZEN }]
+        : [],
+].filter((kind) => kind.length > 0);
+exports.buildingsAndPeople = buildingsAndPeople;
 /** The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left. */
 const targetsOn = (unit, tile, game) => {
     var _a;
-    const { cities, cityGrowth, cityImprovements, tileImprovements, units } = game, city = cities.getByTile(tile), hurt = units
+    const { cities, tileImprovements, units } = game, city = cities.getByTile(tile), hurt = units
         .getByTile(tile)
         .filter((other) => (0, enemies_1.default)(unit.player(), other.player(), game) &&
         canHurt(unit, other, city !== null))
@@ -83,21 +99,7 @@ const targetsOn = (unit, tile, game) => {
         if (!(0, enemies_1.default)(unit.player(), city.player(), game)) {
             return [];
         }
-        const buildings = cityImprovements
-            .getByCity(city)
-            .filter((building) => !(building instanceof Palace_1.default) &&
-            plainBuildings.has(building.sourceClass()))
-            .map((building) => ({
-            kind: 'building',
-            building,
-            defence: exports.BUILDING,
-        }));
-        return [
-            buildings,
-            cityGrowth.getByCity(city).size() > 1
-                ? [{ kind: 'citizen', city, defence: exports.CITIZEN }]
-                : [],
-        ].filter((kind) => kind.length > 0);
+        return (0, exports.buildingsAndPeople)(city, game);
     }
     // A colony and a structure can be in nobody's land, and whose they are counts.
     const holder = (_a = (0, TileOwner_1.holderOf)(tile)) !== null && _a !== void 0 ? _a : (0, structures_1.builderOn)(tile, game);

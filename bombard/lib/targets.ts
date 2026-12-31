@@ -95,10 +95,37 @@ const plainBuildings = new Set<Function>(
   buildingTable.map(({ building }) => building)
 );
 
+/** What a shot at `city` can hit, but for units: its buildings, and its people while it has more than one. */
+export const buildingsAndPeople = (
+  city: City,
+  {
+    cityGrowth,
+    cityImprovements,
+  }: Pick<Game, 'cityGrowth' | 'cityImprovements'>
+): Target[][] =>
+  [
+    cityImprovements
+      .getByCity(city)
+      .filter(
+        (building) =>
+          !(building instanceof Palace) &&
+          plainBuildings.has(building.sourceClass())
+      )
+      .map(
+        (building): Target => ({
+          kind: 'building',
+          building,
+          defence: BUILDING,
+        })
+      ),
+    cityGrowth.getByCity(city).size() > 1
+      ? [{ kind: 'citizen', city, defence: CITIZEN } as Target]
+      : [],
+  ].filter((kind) => kind.length > 0);
+
 /** The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left. */
 export const targetsOn = (unit: Unit, tile: Tile, game: Game): Target[][] => {
-  const { cities, cityGrowth, cityImprovements, tileImprovements, units } =
-      game,
+  const { cities, tileImprovements, units } = game,
     city = cities.getByTile(tile),
     hurt = units
       .getByTile(tile)
@@ -124,27 +151,7 @@ export const targetsOn = (unit: Unit, tile: Tile, game: Game): Target[][] => {
       return [];
     }
 
-    const buildings = cityImprovements
-      .getByCity(city)
-      .filter(
-        (building) =>
-          !(building instanceof Palace) &&
-          plainBuildings.has(building.sourceClass())
-      )
-      .map(
-        (building): Target => ({
-          kind: 'building',
-          building,
-          defence: BUILDING,
-        })
-      );
-
-    return [
-      buildings,
-      cityGrowth.getByCity(city).size() > 1
-        ? [{ kind: 'citizen', city, defence: CITIZEN } as Target]
-        : [],
-    ].filter((kind) => kind.length > 0);
+    return buildingsAndPeople(city, game);
   }
 
   // A colony and a structure can be in nobody's land, and whose they are counts.

@@ -24,6 +24,7 @@ import Tile from '@civ-clone/core-world/Tile';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import isEnemy from '../../../bombard/lib/enemies';
+import { hidesNationality } from '../../../unit/lib/nationality';
 import { warWeariness } from '../../WarWeariness';
 
 /** What happens in a war, counted. Only a person's people grow weary of one, and never of the barbarians. */
@@ -109,7 +110,10 @@ export const getRules = (
       'civ3-war-weariness:unit/defeated/points',
       new High(),
       new Criterion(
-        (loser: Unit, winner: Unit | null): boolean => winner instanceof Unit
+        (loser: Unit, winner: Unit | null): boolean =>
+          winner instanceof Unit &&
+          !hidesNationality(loser) &&
+          !hidesNationality(winner)
       ),
       new Effect((loser: Unit, winner: Unit, action?: Action): void => {
         const [losing, winning] = [loser.player(), winner.player()];

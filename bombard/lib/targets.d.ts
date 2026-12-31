@@ -43,6 +43,14 @@ export declare const defenceAgainst: (
   target: Unit,
   game: Game
 ) => number;
+/** What a shot at `city` can hit, but for units: its buildings, and its people while it has more than one. */
+export declare const buildingsAndPeople: (
+  city: City,
+  {
+    cityGrowth,
+    cityImprovements,
+  }: Pick<Game, 'cityGrowth' | 'cityImprovements'>
+) => Target[][];
 /** The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left. */
 export declare const targetsOn: (
   unit: Unit,

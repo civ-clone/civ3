@@ -121,6 +121,9 @@ import actionRules, {
 } from '@civ-clone/base-unit-action-rules/lib/actionRules';
 import Colony from '../../../colonies/Colony';
 import { Airfield, Outpost, RadarTower } from '../../../structures/Structures';
+import { attacksUnnoticed } from '../../lib/nationality';
+import { ArmyUnit } from '../../Units';
+import ArmyPillage from '../../ArmyPillage';
 import { builderOn } from '../../../structures/lib/structures';
 import Description from '@civ-clone/core-rule/Description';
 import describedRule from '../../lib/describedRule';
@@ -532,14 +535,29 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
 
       {
         name: 'attack',
-        criteria: [...attackCriteria, canAttackFromHere, allPeaceExpired],
+        criteria: [
+          ...attackCriteria,
+          canAttackFromHere,
+          new Criterion(
+            (unit: Unit, to: Tile, from: Tile = unit.tile()): boolean =>
+              attacksUnnoticed(unit, to, game) ||
+              allPeaceExpired.validate(unit, to, from)
+          ),
+        ],
         effect: (unit: Unit, to: Tile, from: Tile = unit.tile()): UnitAction =>
           new Attack(from, to, unit, ruleRegistry, unitRegistry, game.rng),
       },
 
       {
         name: 'sneak-attack',
-        criteria: [...attackCriteria, canAttackFromHere, allAtPeace],
+        criteria: [
+          ...attackCriteria,
+          canAttackFromHere,
+          allAtPeace,
+          new Criterion(
+            (unit: Unit, to: Tile): boolean => !attacksUnnoticed(unit, to, game)
+          ),
+        ],
         effect: (
           unit: Unit,
           to: Tile,
@@ -631,13 +649,14 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
         name: 'pillage',
         criteria: [...pillageCriteria, notInCity, notPillagingPartnersLand],
         effect: (unit: Unit, to: Tile, from: Tile = unit.tile()): UnitAction =>
-          new Pillage(
+          new (unit instanceof ArmyUnit ? ArmyPillage : Pillage)(
             from,
             to,
             unit,
             ruleRegistry,
             tileImprovementRegistry,
-            turn
+            turn,
+            game.pendingEffects
           ),
       },
 

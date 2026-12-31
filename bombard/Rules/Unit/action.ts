@@ -12,6 +12,10 @@ import carrierFor from '../../lib/carrier';
 import NuclearAttack from '@civ-clone/base-unit-action-nuclear-attack/NuclearAttack';
 import { isNuclearTarget } from '../../lib/nuclear';
 import Patrolling from '../../Patrolling';
+import PrecisionStrike from '../../PrecisionStrike';
+import { isPrecise, precisionTargetsOn } from '../../lib/precision';
+import { canReconnoitre } from '../../lib/reconnaissance';
+import Reconnaissance from '../../Reconnaissance';
 import Rebase from '../../Rebase';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -45,6 +49,35 @@ export const getRules = (game: Game): Action[] => {
       new Effect(
         (unit: Unit, to: Tile, from: Tile = unit.tile()) =>
           new Bombard(from, to, unit, game.rules)
+      )
+    ),
+    new Action(
+      'civ3-bombard:unit/action/precision-strike',
+      hasMovesLeft,
+      new Criterion((unit: Unit): boolean => isPrecise(unit, game)),
+      new Criterion((unit: Unit, to: Tile): boolean => inRange(unit, to)),
+      new Criterion((unit: Unit): boolean => mayAttackAgain(unit, game)),
+      new Criterion(
+        (unit: Unit, to: Tile): boolean =>
+          precisionTargetsOn(unit, to, game).length > 0
+      ),
+      new Criterion((unit: Unit, to: Tile): boolean =>
+        canSee(unit.player(), to, game)
+      ),
+      new Effect(
+        (unit: Unit, to: Tile, from: Tile = unit.tile()) =>
+          new PrecisionStrike(from, to, unit, game.rules)
+      )
+    ),
+    new Action(
+      'civ3-bombard:unit/action/reconnaissance',
+      hasMovesLeft,
+      new Criterion((unit: Unit, to: Tile): boolean =>
+        canReconnoitre(unit, to)
+      ),
+      new Effect(
+        (unit: Unit, to: Tile, from: Tile = unit.tile()) =>
+          new Reconnaissance(from, to, unit, game.rules)
       )
     ),
     new Action(

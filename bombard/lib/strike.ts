@@ -6,6 +6,8 @@ import Pillaged from '@civ-clone/core-tile-improvement/Rules/Pillaged';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { Target, hitChance, targetsOn } from './targets';
+import PrecisionStrike from '../PrecisionStrike';
+import { precisionTargetsOn } from './precision';
 import { unitEntry } from '../../unit/unitTable';
 
 /** What a hit on `target` by `unit` does. */
@@ -58,10 +60,11 @@ export const strike = (
 ): Target[] => {
   const { strength, rate } = unitEntry(unit)!.bombard!,
     struck: Target[] = [],
+    aim = action instanceof PrecisionStrike ? precisionTargetsOn : targetsOn,
     pick = <T>(from: T[]): T => from[Math.floor(game.rng() * from.length)];
 
   for (let shot = 0; shot < rate; shot++) {
-    const kinds = targetsOn(unit, tile, game);
+    const kinds = aim(unit, tile, game);
 
     if (kinds.length === 0) {
       break;

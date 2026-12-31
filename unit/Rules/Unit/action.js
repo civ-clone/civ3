@@ -45,6 +45,9 @@ const transport_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/tran
 const actionRules_1 = require("@civ-clone/base-unit-action-rules/lib/actionRules");
 const Colony_1 = require("../../../colonies/Colony");
 const Structures_1 = require("../../../structures/Structures");
+const nationality_1 = require("../../lib/nationality");
+const Units_1 = require("../../Units");
+const ArmyPillage_1 = require("../../ArmyPillage");
 const structures_1 = require("../../../structures/lib/structures");
 const Description_1 = require("@civ-clone/core-rule/Description");
 const describedRule_1 = require("../../lib/describedRule");
@@ -259,12 +262,22 @@ const getRules = (game) => {
         },
         {
             name: 'attack',
-            criteria: [...attackCriteria, canAttackFromHere, allPeaceExpired],
+            criteria: [
+                ...attackCriteria,
+                canAttackFromHere,
+                new Criterion_1.default((unit, to, from = unit.tile()) => (0, nationality_1.attacksUnnoticed)(unit, to, game) ||
+                    allPeaceExpired.validate(unit, to, from)),
+            ],
             effect: (unit, to, from = unit.tile()) => new Actions_1.Attack(from, to, unit, ruleRegistry, unitRegistry, game.rng),
         },
         {
             name: 'sneak-attack',
-            criteria: [...attackCriteria, canAttackFromHere, allAtPeace],
+            criteria: [
+                ...attackCriteria,
+                canAttackFromHere,
+                allAtPeace,
+                new Criterion_1.default((unit, to) => !(0, nationality_1.attacksUnnoticed)(unit, to, game)),
+            ],
             effect: (unit, to, from = unit.tile()) => {
                 const enemies = Array.from(new Set(unitRegistry
                     .getByTile(to)
@@ -304,7 +317,7 @@ const getRules = (game) => {
         {
             name: 'pillage',
             criteria: [...pillageCriteria, notInCity, notPillagingPartnersLand],
-            effect: (unit, to, from = unit.tile()) => new Actions_1.Pillage(from, to, unit, ruleRegistry, tileImprovementRegistry, turn),
+            effect: (unit, to, from = unit.tile()) => new (unit instanceof Units_1.ArmyUnit ? ArmyPillage_1.default : Actions_1.Pillage)(from, to, unit, ruleRegistry, tileImprovementRegistry, turn, game.pendingEffects),
         },
         // Pillaging a treaty partner's land breaks the treaty.
         {

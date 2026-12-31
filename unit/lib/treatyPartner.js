@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.treatyPartner = void 0;
+const nationality_1 = require("./nationality");
 const TileImprovements_1 = require("../../world/TileImprovements");
 const Types_1 = require("../Types");
 const NonCombatant_1 = require("@civ-clone/base-unit-trait-non-combatant/NonCombatant");
@@ -9,6 +10,10 @@ const traits_1 = require("@civ-clone/core-unit/traits");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const treatyPartner = (unit, tile, interactionRegistry, tileImprovementRegistry, workedTileRegistry, holderOf = TileOwner_1.holderOf) => {
     const onLand = (0, traits_1.isA)(unit, Types_1.Land);
+    // Nobody can say whose it is, to complain of it.
+    if ((0, nationality_1.hidesNationality)(unit)) {
+        return null;
+    }
     if ((!onLand && !(0, traits_1.isA)(unit, Types_1.Naval)) || unit.hasTrait(NonCombatant_1.default)) {
         return null;
     }

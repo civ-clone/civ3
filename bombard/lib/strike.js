@@ -5,6 +5,8 @@ const Defeated_1 = require("@civ-clone/core-unit/Rules/Defeated");
 const UnitImprovements_1 = require("../../unit/UnitImprovements");
 const Pillaged_1 = require("@civ-clone/core-tile-improvement/Rules/Pillaged");
 const targets_1 = require("./targets");
+const PrecisionStrike_1 = require("../PrecisionStrike");
+const precision_1 = require("./precision");
 const unitTable_1 = require("../../unit/unitTable");
 /** What a hit on `target` by `unit` does. */
 const hit = (unit, target, action, game) => {
@@ -36,9 +38,9 @@ const hit = (unit, target, action, game) => {
 };
 /** Fires each of `unit`'s shots at `tile`, and returns what was hit. */
 const strike = (unit, tile, action, game) => {
-    const { strength, rate } = (0, unitTable_1.unitEntry)(unit).bombard, struck = [], pick = (from) => from[Math.floor(game.rng() * from.length)];
+    const { strength, rate } = (0, unitTable_1.unitEntry)(unit).bombard, struck = [], aim = action instanceof PrecisionStrike_1.default ? precision_1.precisionTargetsOn : targets_1.targetsOn, pick = (from) => from[Math.floor(game.rng() * from.length)];
     for (let shot = 0; shot < rate; shot++) {
-        const kinds = (0, targets_1.targetsOn)(unit, tile, game);
+        const kinds = aim(unit, tile, game);
         if (kinds.length === 0) {
             break;
         }
