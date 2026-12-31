@@ -32,6 +32,12 @@ const getRules = (game) => {
             if ((0, breakPeace_1.hasEnemy)(action)) {
                 (0, breakPeace_1.default)(unit, action, game.interactions, game.rules);
             }
+            // Nor is it kept with anybody else who has somebody there.
+            game.units
+                .getByTile(action.to())
+                .map((other) => other.player())
+                .filter((other) => other !== unit.player())
+                .forEach((other) => (0, breakPeace_1.endPeace)(unit.player(), other, game.interactions));
             (0, capture_1.captureAll)(unit, action.to(), game);
             unit.action(new Actions_1.Move(action.from(), action.to(), unit, game.rules));
             return true;

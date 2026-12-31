@@ -1,6 +1,6 @@
 import { canCapture, captureAll, isUndefended } from '../../lib/capture';
 import { forgetNation, isForeign, nationOf } from '../../lib/nationOf';
-import breakPeace, { hasEnemy } from '../../lib/breakPeace';
+import breakPeace, { endPeace, hasEnemy } from '../../lib/breakPeace';
 import { JoinCity, Move } from '../../Actions';
 import Action from '@civ-clone/core-unit/Action';
 import Captured from '@civ-clone/core-city/Rules/Captured';
@@ -44,6 +44,15 @@ export const getRules = (
         if (hasEnemy(action)) {
           breakPeace(unit, action, game.interactions, game.rules);
         }
+
+        // Nor is it kept with anybody else who has somebody there.
+        game.units
+          .getByTile(action.to())
+          .map((other) => other.player())
+          .filter((other) => other !== unit.player())
+          .forEach((other) =>
+            endPeace(unit.player(), other, game.interactions)
+          );
 
         captureAll(unit, action.to(), game);
         unit.action(new Move(action.from(), action.to(), unit, game.rules));

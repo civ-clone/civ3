@@ -25,6 +25,7 @@ import Interaction from '@civ-clone/core-diplomacy/Interaction';
 import Peace from '@civ-clone/base-diplomacy-declaration-peace/Peace';
 import Player from '@civ-clone/core-player/Player';
 import Retreated from '@civ-clone/base-unit-action-attack/Rules/Retreated';
+import Taken from '../../unit/Rules/Unit/Taken';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { hidesNationality } from '../../unit/lib/nationality';
@@ -43,6 +44,7 @@ export const getRules = (
   | Lost
   | MayNegotiate
   | Retreated
+  | Taken
 )[] => {
   const attacked = (attacker: Player, victim: Player, tile: Tile): void => {
       if (callsForAid(victim, [tile])) {
@@ -68,6 +70,16 @@ export const getRules = (
       'civ3-diplomacy:unit/battle-fought/protection',
       new Effect((winner: Unit, loser: Unit, action: Action): void =>
         battle(winner, loser, action)
+      )
+    ),
+    // Nor is it one where nobody could defend themselves.
+    new Taken(
+      'civ3-diplomacy:unit/taken/protection',
+      new Criterion((unit: Unit, by: Unit): boolean =>
+        [unit, by].every((one) => !hidesNationality(one))
+      ),
+      new Effect((unit: Unit, by: Unit): void =>
+        attacked(by.player(), unit.player(), unit.tile())
       )
     ),
     // Which isn't a battle fought, as nobody won.

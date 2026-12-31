@@ -236,6 +236,26 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
       ownerPeaceExpired,
       peaceWithOwner,
     } = peaceCriteria({ cityRegistry, interactionRegistry, unitRegistry }),
+    canEnterCity = canEnterCriterion(ruleRegistry),
+    // Whether somebody `unit`'s player is at peace with, other than the owner of the city there, has a unit on `tile`.
+    hasGuests = (unit: Unit, tile: Tile): boolean => {
+      const owner = cityRegistry.getByTile(tile)?.player();
+
+      return unitRegistry
+        .getByTile(tile)
+        .map((other) => other.player())
+        .some(
+          (other) =>
+            other !== unit.player() &&
+            other !== owner &&
+            interactionRegistry
+              .getByPlayers(unit.player(), other)
+              .some(
+                (interaction) =>
+                  interaction instanceof Peace && interaction.active()
+              )
+        );
+    },
     // A `NonCombatant`, a unit with no attack and one that only bombards never attack.
     attackCriteria = [
       ...buildAttackCriteria({ cityRegistry, unitRegistry }),
@@ -247,7 +267,9 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
         (unit: Unit, to: Tile): boolean =>
           cityRegistry.getByTile(to) === null ||
           !canCapture(unit) ||
-          !isUndefended(to, unit.player(), game)
+          !isUndefended(to, unit.player(), game) ||
+          hasGuests(unit, to) ||
+          !canEnterCity.validate(unit, to, unit.tile())
       ),
     ],
     captureCityCriteria = buildCaptureCityCriteria({
@@ -259,6 +281,10 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
           unitRegistry.getByTile(tile).filter((unit) => !isDefenceless(unit)),
       } as UnitRegistry,
     });
+  // Nor is a city taken while anybody at peace with us has somebody there: they'd be captured without a word of war.
+  captureCityCriteria.push(
+    new Criterion((unit: Unit, to: Tile): boolean => !hasGuests(unit, to))
+  );
   // An army with nobody in it takes no city, and the barbarians have to beat even those who can't defend themselves.
   captureCityCriteria.push(
     new Criterion(

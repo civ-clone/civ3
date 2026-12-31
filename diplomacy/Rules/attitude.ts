@@ -38,6 +38,7 @@ import Peace from '@civ-clone/base-diplomacy-declaration-peace/Peace';
 import { haveSignedPeace } from '../lib/signedPeace';
 import Player from '@civ-clone/core-player/Player';
 import Resolved from '@civ-clone/core-diplomacy/Rules/Proposal/Resolved';
+import Taken from '../../unit/Rules/Unit/Taken';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
 import { atWar } from '../lib/standing';
@@ -46,7 +47,15 @@ import { hidesNationality } from '../../unit/lib/nationality';
 // What computer players come to hold for or against each other, and against a person (`lib/attitude`).
 export const getRules = (
   game: AttitudeGame & Pick<Game, 'units'>
-): (AgreementEnded | Defeated | Expired | Lost | Resolved | TurnStart)[] => {
+): (
+  | AgreementEnded
+  | Defeated
+  | Expired
+  | Lost
+  | Resolved
+  | Taken
+  | TurnStart
+)[] => {
   const atWarWith = (player: Player, other: Player): boolean =>
       atWar(
         { interactionRegistry: game.interactions } as Dependencies,
@@ -62,7 +71,19 @@ export const getRules = (
     strangersTo = (player: Player, other: Player): Player[] =>
       witnesses(game, player, other).filter(
         (witness) => !areAlliedAgainst(game, player, witness, other)
-      );
+      ),
+    beatenOpenly = new Criterion(
+      (loser: Unit, winner: Unit | null): boolean =>
+        winner !== null &&
+        winner.player() !== loser.player() &&
+        !hidesNationality(loser) &&
+        !hidesNationality(winner)
+    ),
+    beaten = new Effect((loser: Unit, winner: Unit): void =>
+      enemiesOf(loser.player(), winner.player()).forEach((other) =>
+        remember(game, other, winner.player(), 'fought-our-enemy', -1)
+      )
+    );
 
   return [
     new TurnStart(
@@ -203,18 +224,13 @@ export const getRules = (
 
     new Defeated(
       'civ3-diplomacy:unit/defeated/fought-our-enemy',
-      new Criterion(
-        (loser: Unit, winner: Unit | null): boolean =>
-          winner !== null &&
-          winner.player() !== loser.player() &&
-          !hidesNationality(loser) &&
-          !hidesNationality(winner)
-      ),
-      new Effect((loser: Unit, winner: Unit): void =>
-        enemiesOf(loser.player(), winner.player()).forEach((other) =>
-          remember(game, other, winner.player(), 'fought-our-enemy', -1)
-        )
-      )
+      beatenOpenly,
+      beaten
+    ),
+    new Taken(
+      'civ3-diplomacy:unit/taken/fought-our-enemy',
+      beatenOpenly,
+      beaten
     ),
 
     new Resolved(

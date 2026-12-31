@@ -103,9 +103,16 @@ const take = (unit: Unit, by: Unit, game: CaptureGame): Unit[] => {
 export const captureAll = (by: Unit, tile: Tile, game: CaptureGame): void => {
   const hauls = new Map<Player, Haul>();
 
-  foreignersOn(tile, by.player(), game)
-    .filter(isDefenceless)
-    .forEach((unit): void => {
+  const all = foreignersOn(tile, by.player(), game).filter(isDefenceless),
+    // Those who are kept first: with its last Settlers gone, a civilization can be gone, and all else it has with it.
+    kept = all.filter((unit) => canUse(unit, by.player(), game));
+
+  [...kept, ...all.filter((unit) => !kept.includes(unit))].forEach(
+    (unit): void => {
+      if (unit.destroyed()) {
+        return;
+      }
+
       const from = unit.player(),
         haul = hauls.get(from) ?? { from, captured: [], destroyed: [] },
         name = unit.sourceClass().name,
@@ -118,7 +125,8 @@ export const captureAll = (by: Unit, tile: Tile, game: CaptureGame): void => {
       }
 
       hauls.set(from, haul);
-    });
+    }
+  );
 
   hauls.forEach((haul): void => {
     game.engine.emit('units:captured', by, haul, tile);

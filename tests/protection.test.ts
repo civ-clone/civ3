@@ -7,6 +7,7 @@ import {
   Horseman,
   Privateer,
   Spearman,
+  Workers,
 } from '../unit/Units';
 import { atPeace, atWar, haveMet } from '../diplomacy/lib/standing';
 import { declareWar, makePeace } from '../diplomacy/lib/declareWar';
@@ -125,6 +126,18 @@ describe('a mutual protection pact', function (): void {
         'broke-peace-with-another'
       );
     }
+  });
+
+  it('should do so for those captured without a battle', async (): Promise<void> => {
+    const setting = await start(),
+      { game, player, enemy, friend, home, beside } = setting,
+      ours = new Archer(null, player, beside, game.rules);
+
+    new Workers(null, enemy, home, game.rules);
+    give(ours, home, Attack);
+
+    expect(ours.tile() === home).to.equal(true);
+    expect(fights(setting, friend, player)).to.equal(true);
   });
 
   it('should do so where somebody gets away from the battle', async (): Promise<void> => {

@@ -15,6 +15,7 @@ const Effect_1 = require("@civ-clone/core-rule/Effect");
 const High_1 = require("@civ-clone/core-rule/Priorities/High");
 const Peace_1 = require("@civ-clone/base-diplomacy-declaration-peace/Peace");
 const Retreated_1 = require("@civ-clone/base-unit-action-attack/Rules/Retreated");
+const Taken_1 = require("../../unit/Rules/Unit/Taken");
 const nationality_1 = require("../../unit/lib/nationality");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const revolt_1 = require("../../unit/lib/revolt");
@@ -35,6 +36,8 @@ const getRules = (game) => {
     };
     return [
         new BattleFought_1.default('civ3-diplomacy:unit/battle-fought/protection', new Effect_1.default((winner, loser, action) => battle(winner, loser, action))),
+        // Nor is it one where nobody could defend themselves.
+        new Taken_1.default('civ3-diplomacy:unit/taken/protection', new Criterion_1.default((unit, by) => [unit, by].every((one) => !(0, nationality_1.hidesNationality)(one))), new Effect_1.default((unit, by) => attacked(by.player(), unit.player(), unit.tile()))),
         // Which isn't a battle fought, as nobody won.
         new Retreated_1.default('civ3-diplomacy:unit/retreated/protection', new Effect_1.default((unit, from, to, action) => battle(unit, from, action))),
         // Whatever comes of it, and before anything on the tile is lost.

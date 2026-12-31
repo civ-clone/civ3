@@ -66,10 +66,14 @@ const take = (unit, by, game) => {
 /** Has `by`'s player take everybody else's units on `tile`, none of which can defend themselves. */
 const captureAll = (by, tile, game) => {
     const hauls = new Map();
-    foreignersOn(tile, by.player(), game)
-        .filter(exports.isDefenceless)
-        .forEach((unit) => {
+    const all = foreignersOn(tile, by.player(), game).filter(exports.isDefenceless), 
+    // Those who are kept first: with its last Settlers gone, a civilization can be gone, and all else it has with it.
+    kept = all.filter((unit) => canUse(unit, by.player(), game));
+    [...kept, ...all.filter((unit) => !kept.includes(unit))].forEach((unit) => {
         var _a;
+        if (unit.destroyed()) {
+            return;
+        }
         const from = unit.player(), haul = (_a = hauls.get(from)) !== null && _a !== void 0 ? _a : { from, captured: [], destroyed: [] }, name = unit.sourceClass().name, taken = take(unit, by, game);
         haul.captured.push(...taken.map((each) => each.sourceClass().name));
         if (taken.length === 0) {

@@ -107,7 +107,20 @@ const getRules = (game) => {
     });
     // An attack or a capture only once any peace has expired; the sneak forms of each (and every covert action) break an
     //  active one.
-    const { atPeace, allPeaceExpired, allAtPeace, ownerPeaceExpired, peaceWithOwner, } = (0, peace_1.default)({ cityRegistry, interactionRegistry, unitRegistry }), 
+    const { atPeace, allPeaceExpired, allAtPeace, ownerPeaceExpired, peaceWithOwner, } = (0, peace_1.default)({ cityRegistry, interactionRegistry, unitRegistry }), canEnterCity = (0, CanEnter_1.canEnterCriterion)(ruleRegistry), 
+    // Whether somebody `unit`'s player is at peace with, other than the owner of the city there, has a unit on `tile`.
+    hasGuests = (unit, tile) => {
+        var _a;
+        const owner = (_a = cityRegistry.getByTile(tile)) === null || _a === void 0 ? void 0 : _a.player();
+        return unitRegistry
+            .getByTile(tile)
+            .map((other) => other.player())
+            .some((other) => other !== unit.player() &&
+            other !== owner &&
+            interactionRegistry
+                .getByPlayers(unit.player(), other)
+                .some((interaction) => interaction instanceof Declarations_1.Peace && interaction.active()));
+    }, 
     // A `NonCombatant`, a unit with no attack and one that only bombards never attack.
     attackCriteria = [
         ...(0, attack_1.attackCriteria)({ cityRegistry, unitRegistry }),
@@ -117,7 +130,9 @@ const getRules = (game) => {
         // A city with nobody to defend it is taken, and those in it with it.
         new Criterion_1.default((unit, to) => cityRegistry.getByTile(to) === null ||
             !(0, capture_1.canCapture)(unit) ||
-            !(0, capture_1.isUndefended)(to, unit.player(), game)),
+            !(0, capture_1.isUndefended)(to, unit.player(), game) ||
+            hasGuests(unit, to) ||
+            !canEnterCity.validate(unit, to, unit.tile())),
     ], captureCityCriteria = (0, attack_1.captureCityCriteria)({
         cityRegistry,
         ruleRegistry,
@@ -126,6 +141,8 @@ const getRules = (game) => {
             getByTile: (tile) => unitRegistry.getByTile(tile).filter((unit) => !(0, capture_1.isDefenceless)(unit)),
         },
     });
+    // Nor is a city taken while anybody at peace with us has somebody there: they'd be captured without a word of war.
+    captureCityCriteria.push(new Criterion_1.default((unit, to) => !hasGuests(unit, to)));
     // An army with nobody in it takes no city, and the barbarians have to beat even those who can't defend themselves.
     captureCityCriteria.push(new Criterion_1.default((unit, to) => (0, capture_1.canCapture)(unit) || unitRegistry.getByTile(to).length === 0), new Criterion_1.default((unit) => unit.attack().value() > 0));
     // A treaty partner's land (`treatyPartner`).

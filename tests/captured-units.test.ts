@@ -1,4 +1,8 @@
+import { Client } from '@civ-clone/core-client/Client';
+import UnitNationality from '../unit/UnitNationality';
+import { warWeariness } from '../war-weariness/WarWeariness';
 import {
+  Horseman,
   Catapult,
   MilitaryLeader,
   Scout,
@@ -9,6 +13,8 @@ import {
 } from '../unit/Units';
 import { setUp } from './lib/game';
 import { isForeign, nationOf } from '../unit/lib/nationOf';
+import { Barricade } from '../world/TileImprovements';
+import { Contact } from '../diplomacy/Interactions';
 import City from '@civ-clone/core-city/City';
 import { JoinCity } from '../unit/Actions';
 import { Mathematics } from '../science/Advances';
@@ -20,9 +26,11 @@ import { atWar } from '../diplomacy/lib/standing';
 import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
 import { foreigners } from '../culture/Foreigners';
-import { makePeace } from '../diplomacy/lib/declareWar';
+import { declareWar, makePeace } from '../diplomacy/lib/declareWar';
 import { unitUpkeep } from '../treasury/lib/unitUpkeep';
 import { workerSpeed } from '../unit/Rules/Unit/movementCost';
+
+class Person extends Client {}
 
 describe('capturing units', function (): void {
   this.timeout(20000);
@@ -89,7 +97,7 @@ describe('capturing units', function (): void {
     expect(heard.length).to.equal(1);
     expect(heard[0][0] === enemy).to.equal(true);
     expect(heard[0].slice(1)).to.eql([
-      ['Workers', 'Workers', 'Workers', 'Scout'],
+      ['Workers', 'Scout', 'Workers', 'Workers'],
       ['Catapult', 'MilitaryLeader'],
     ]);
   });
@@ -189,5 +197,83 @@ describe('capturing units', function (): void {
     order(rescuer, 'Attack', away);
     expect(workers.player() === enemy).to.equal(true);
     expect(isForeign(workers, game)).to.equal(false);
+  });
+
+  it('should stop at a Barricade all the same', async (): Promise<void> => {
+    const { away, enemy, game, home, order, place, player } = await start(),
+      rider = place(Horseman, player, home);
+
+    game.tileImprovements.register(new Barricade(away, game.rules));
+    place(Workers, enemy, away);
+    order(rider, 'Attack', away);
+    expect(rider.tile() === away).to.equal(true);
+    expect(rider.moves().value()).to.equal(0);
+  });
+
+  it('should be at war with everybody who had somebody there', async (): Promise<void> => {
+    const { addPlayer, away, enemy, game, home, on, order, place, player } =
+        await start(),
+      third = addPlayer(),
+      dependencies = dependenciesOf(game),
+      soldier = place(Swordman, player, home);
+
+    game.interactions.register(new Contact(player, third, game.rules));
+    makePeace(dependencies, player, enemy);
+    makePeace(dependencies, player, third);
+    place(Workers, enemy, away);
+    place(Workers, third, away);
+    order(soldier, 'SneakAttack', away);
+    expect(on(away).length).to.equal(3);
+    expect(on(away).every(([, ours]) => ours)).to.equal(true);
+    expect(
+      [enemy, third].map((other) => atWar(dependencies, player, other))
+    ).to.eql([true, true]);
+  });
+
+  it('should not have a city taken with somebody there we’re at peace with', async (): Promise<void> => {
+    const { addCity, addPlayer, at, enemy, game, home, names, place, player } =
+        await start(),
+      third = addPlayer(),
+      soldier = place(Swordman, player, home);
+
+    game.interactions.register(new Contact(player, third, game.rules));
+    makePeace(dependenciesOf(game), player, third);
+    addCity(enemy, 6, 6, 3);
+
+    const guest = place(Workers, third, at(6, 6));
+
+    expect(names(soldier, at(6, 6))).not.to.include('CaptureCity');
+    guest.destroy();
+    expect(names(soldier, at(6, 6))).to.include('CaptureCity');
+  });
+
+  it('should count nobody lost with their civilization among those captured', async (): Promise<void> => {
+    const { addPlayer, away, game, heard, home, on, order, place, player } =
+        await start(),
+      third = addPlayer(),
+      soldier = place(Swordman, player, home);
+
+    game.interactions.register(new Contact(player, third, game.rules));
+    declareWar(dependenciesOf(game), player, third);
+    [Settlers, Workers, Scout].forEach((Type) => place(Type, third, away));
+    order(soldier, 'Attack', away);
+    expect(heard[0][1]).to.eql(['Workers', 'Scout', 'Workers', 'Workers']);
+    expect(on(away).length).to.equal(5);
+    expect(
+      game.units.getByPlayer(player).filter((unit) => unit.destroyed()).length
+    ).to.equal(0);
+  });
+
+  it('should weary the people they were taken from, and be known to a saved game', async (): Promise<void> => {
+    const { away, enemy, game, home, order, place, player } = await start(),
+      soldier = place(Swordman, player, home);
+
+    game.clients.register(new Person(enemy));
+    place(Workers, enemy, away);
+    order(soldier, 'Attack', away);
+    expect(
+      game.extension(warWeariness).between(enemy, player).points()
+    ).to.equal(1);
+    expect(game.classes.get('UnitNationality')).to.equal(UnitNationality);
   });
 });
