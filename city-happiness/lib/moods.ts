@@ -2,6 +2,8 @@ import { CitizenState, calculateCitizenState } from './calculateCitizenState';
 import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
 import Yield from '@civ-clone/core-yield/Yield';
+import { Happiness, Unhappiness } from '../Yields';
+import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
 import resisting from '../../culture/lib/resisting';
 
 export type MoodsGame = Pick<Game, 'cityGrowth' | 'extension' | 'specialists'>;
@@ -12,11 +14,14 @@ export const moodsOf = (
   yields: Yield[],
   game: MoodsGame
 ): CitizenState[] => {
-  const moods = calculateCitizenState(
-    game.cityGrowth.getByCity(city),
-    yields,
-    game.specialists
-  );
+  const cityGrowth = game.cityGrowth.getByCity(city),
+    // Unhappiness that finds nobody left to make unhappy is still to be made up for before anybody is happy.
+    beyond = reduceYield(yields, Unhappiness) - cityGrowth.size(),
+    moods = calculateCitizenState(
+      cityGrowth,
+      beyond > 0 ? [...yields, new Happiness(-beyond)] : yields,
+      game.specialists
+    );
   let left = resisting(city, game);
 
   [CitizenState.Content, CitizenState.Unhappy, CitizenState.Happy].forEach(

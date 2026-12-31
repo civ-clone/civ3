@@ -44,6 +44,7 @@ import unitYield from './Rules/Unit/yield';
 import upgrade from './Rules/Unit/upgrade';
 import { registerUpgradedEmit } from '@civ-clone/base-unit-upgrade/lib/upgradedRules';
 import unsupported from './Rules/Unit/unsupported';
+import knowWork from './lib/ownWork';
 import { unitTable } from './unitTable';
 import validateMove from './Rules/Unit/validateMove';
 import { Game, defaultGame } from '@civ-clone/core-game';
@@ -55,6 +56,7 @@ export const register = (game: Game): void => {
   );
 
   game.classes.register(ArmyMembers);
+  knowWork(game);
 
   // First, so that no rule below can be asked about a unit before its traits are declared.
   game.rules.register(...traits());

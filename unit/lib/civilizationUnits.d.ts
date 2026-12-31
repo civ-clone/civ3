@@ -1,8 +1,5 @@
-import { UnitEntry } from '../unitTable';
 import Civilization from '@civ-clone/core-civilization/Civilization';
 import Unit from '@civ-clone/core-unit/Unit';
-/** Whether what `entry`'s unit is for isn't made yet: the Helicopter, which carries troops. Nobody builds one until it is. */
-export declare const isWaiting: ({ unit }: UnitEntry) => boolean;
 /** Whether `civilization` may build `UnitType` at all: not another's own unit, nor one its own stands in for, nor
  *  a Scout, but for an Expansionist one. */
 export declare const buildableBy: (

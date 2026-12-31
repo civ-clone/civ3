@@ -10,7 +10,7 @@ import Unit from '@civ-clone/core-unit/Unit';
 import { buildingTable } from '../../city-improvement/buildingTable';
 import { activeBuildings } from '../../city-improvement/lib/buildings';
 import { defenceBonuses } from '../../unit/Rules/Unit/strength';
-import { colonyOn } from '../../colonies/lib/colonies';
+import { builderOn } from '../../structures/lib/structures';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import isEnemy from './enemies';
 import { pillageOrder } from '../../unit/Rules/Unit/action';
@@ -95,10 +95,37 @@ const plainBuildings = new Set<Function>(
   buildingTable.map(({ building }) => building)
 );
 
+/** What a shot at `city` can hit, but for units: its buildings, and its people while it has more than one. */
+export const buildingsAndPeople = (
+  city: City,
+  {
+    cityGrowth,
+    cityImprovements,
+  }: Pick<Game, 'cityGrowth' | 'cityImprovements'>
+): Target[][] =>
+  [
+    cityImprovements
+      .getByCity(city)
+      .filter(
+        (building) =>
+          !(building instanceof Palace) &&
+          plainBuildings.has(building.sourceClass())
+      )
+      .map(
+        (building): Target => ({
+          kind: 'building',
+          building,
+          defence: BUILDING,
+        })
+      ),
+    cityGrowth.getByCity(city).size() > 1
+      ? [{ kind: 'citizen', city, defence: CITIZEN } as Target]
+      : [],
+  ].filter((kind) => kind.length > 0);
+
 /** The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left. */
 export const targetsOn = (unit: Unit, tile: Tile, game: Game): Target[][] => {
-  const { cities, cityGrowth, cityImprovements, tileImprovements, units } =
-      game,
+  const { cities, tileImprovements, units } = game,
     city = cities.getByTile(tile),
     hurt = units
       .getByTile(tile)
@@ -124,31 +151,11 @@ export const targetsOn = (unit: Unit, tile: Tile, game: Game): Target[][] => {
       return [];
     }
 
-    const buildings = cityImprovements
-      .getByCity(city)
-      .filter(
-        (building) =>
-          !(building instanceof Palace) &&
-          plainBuildings.has(building.sourceClass())
-      )
-      .map(
-        (building): Target => ({
-          kind: 'building',
-          building,
-          defence: BUILDING,
-        })
-      );
-
-    return [
-      buildings,
-      cityGrowth.getByCity(city).size() > 1
-        ? [{ kind: 'citizen', city, defence: CITIZEN } as Target]
-        : [],
-    ].filter((kind) => kind.length > 0);
+    return buildingsAndPeople(city, game);
   }
 
-  // A colony is in nobody's land, and whose it is counts.
-  const holder = holderOf(tile) ?? colonyOn(tile, game)?.player() ?? null;
+  // A colony and a structure can be in nobody's land, and whose they are counts.
+  const holder = holderOf(tile) ?? builderOn(tile, game);
 
   // A unit still on the tile that no shot can hurt more doesn't save what it stands on.
   if (holder === null || !isEnemy(unit.player(), holder, game)) {

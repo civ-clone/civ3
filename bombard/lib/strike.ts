@@ -4,9 +4,18 @@ import { Fortified } from '../../unit/UnitImprovements';
 import { Game } from '@civ-clone/core-game';
 import Pillaged from '@civ-clone/core-tile-improvement/Rules/Pillaged';
 import Tile from '@civ-clone/core-world/Tile';
+import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import Unit from '@civ-clone/core-unit/Unit';
 import { Target, hitChance, targetsOn } from './targets';
+import PrecisionStrike from '../PrecisionStrike';
+import { precisionTargetsOn } from './precision';
 import { unitEntry } from '../../unit/unitTable';
+
+/** The improvements that were lost to a shot, and not to anybody standing there. */
+const shotAt = new WeakSet<TileImprovement>();
+
+export const wasShotAt = (improvement: TileImprovement): boolean =>
+  shotAt.has(improvement);
 
 /** What a hit on `target` by `unit` does. */
 const hit = (unit: Unit, target: Target, action: Action, game: Game): void => {
@@ -46,6 +55,7 @@ const hit = (unit: Unit, target: Target, action: Action, game: Game): void => {
     return;
   }
 
+  shotAt.add(target.improvement);
   game.rules.process(Pillaged, target.improvement.tile(), target.improvement);
 };
 
@@ -58,10 +68,11 @@ export const strike = (
 ): Target[] => {
   const { strength, rate } = unitEntry(unit)!.bombard!,
     struck: Target[] = [],
+    aim = action instanceof PrecisionStrike ? precisionTargetsOn : targetsOn,
     pick = <T>(from: T[]): T => from[Math.floor(game.rng() * from.length)];
 
   for (let shot = 0; shot < rate; shot++) {
-    const kinds = targetsOn(unit, tile, game);
+    const kinds = aim(unit, tile, game);
 
     if (kinds.length === 0) {
       break;

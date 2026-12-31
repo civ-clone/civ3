@@ -27,6 +27,7 @@ const mayEnterLand_1 = require("@civ-clone/base-diplomacy/lib/mayEnterLand");
 const treatyPartner_1 = require("../../lib/treatyPartner");
 const joinableCity_1 = require("@civ-clone/base-unit-action-join-city/joinableCity");
 const Declarations_1 = require("@civ-clone/library-diplomacy/Declarations");
+const structures_1 = require("../../../structures/lib/structures");
 const mayBePillaged_1 = require("@civ-clone/base-unit-action-pillage/lib/mayBePillaged");
 const IgnoresZoneOfControl_1 = require("@civ-clone/base-unit-trait-ignores-zone-of-control/IgnoresZoneOfControl");
 const traits_1 = require("@civ-clone/core-unit/traits");
@@ -44,7 +45,11 @@ const orders_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/orders"
 const transport_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/transport");
 const actionRules_1 = require("@civ-clone/base-unit-action-rules/lib/actionRules");
 const Colony_1 = require("../../../colonies/Colony");
-const colonies_1 = require("../../../colonies/lib/colonies");
+const Structures_1 = require("../../../structures/Structures");
+const nationality_1 = require("../../lib/nationality");
+const Units_1 = require("../../Units");
+const ArmyPillage_1 = require("../../ArmyPillage");
+const structures_2 = require("../../../structures/lib/structures");
 const Description_1 = require("@civ-clone/core-rule/Description");
 const describedRule_1 = require("../../lib/describedRule");
 /** The terrain each conversion changes, in the order its action rules are offered. */
@@ -64,6 +69,10 @@ exports.terrainConversionDescription = terrainConversionDescription;
 /** What a pillage takes, and in what order: nothing else on a tile, such as pollution, is pillaged. */
 exports.pillageOrder = [
     Colony_1.default,
+    Structures_1.Airfield,
+    Structures_1.Outpost,
+    Structures_1.RadarTower,
+    TileImprovements_1.Barricade,
     TileImprovements_1.Fortress,
     TileImprovements_1.Irrigation,
     TileImprovements_1.Mine,
@@ -127,13 +136,10 @@ const getRules = (game) => {
     //  was let in (`MayEnterLand`), its peace unbroken, would pillage it as nobody's: it's still the land of whoever
     //  let it in, where one of their cities could work it and no one else's could.
     pillagedPartnerOf = (unit, tile) => {
-        var _a, _b;
         const partner = partnerOf(unit, tile), colonist = partner === null
-            ? (_b = (_a = (0, colonies_1.colonyOn)(tile, {
-                tileImprovements: tileImprovementRegistry,
-            })) === null || _a === void 0 ? void 0 : _a.player()) !== null && _b !== void 0 ? _b : null
+            ? (0, structures_2.builderOn)(tile, { tileImprovements: tileImprovementRegistry })
             : null;
-        // A colony is a partner's own, though the land round it is nobody's.
+        // A colony or a structure is a partner's own, though the land round it is nobody's.
         if (colonist !== null &&
             colonist !== unit.player() &&
             !unit.hasTrait(NonCombatant_1.default) &&
@@ -257,12 +263,22 @@ const getRules = (game) => {
         },
         {
             name: 'attack',
-            criteria: [...attackCriteria, canAttackFromHere, allPeaceExpired],
+            criteria: [
+                ...attackCriteria,
+                canAttackFromHere,
+                new Criterion_1.default((unit, to, from = unit.tile()) => (0, nationality_1.attacksUnnoticed)(unit, to, game) ||
+                    allPeaceExpired.validate(unit, to, from)),
+            ],
             effect: (unit, to, from = unit.tile()) => new Actions_1.Attack(from, to, unit, ruleRegistry, unitRegistry, game.rng),
         },
         {
             name: 'sneak-attack',
-            criteria: [...attackCriteria, canAttackFromHere, allAtPeace],
+            criteria: [
+                ...attackCriteria,
+                canAttackFromHere,
+                allAtPeace,
+                new Criterion_1.default((unit, to) => !(0, nationality_1.attacksUnnoticed)(unit, to, game)),
+            ],
             effect: (unit, to, from = unit.tile()) => {
                 const enemies = Array.from(new Set(unitRegistry
                     .getByTile(to)
@@ -302,7 +318,7 @@ const getRules = (game) => {
         {
             name: 'pillage',
             criteria: [...pillageCriteria, notInCity, notPillagingPartnersLand],
-            effect: (unit, to, from = unit.tile()) => new Actions_1.Pillage(from, to, unit, ruleRegistry, tileImprovementRegistry, turn),
+            effect: (unit, to, from = unit.tile()) => new (unit instanceof Units_1.ArmyUnit ? ArmyPillage_1.default : Actions_1.Pillage)(from, to, unit, ruleRegistry, tileImprovementRegistry, turn, game.pendingEffects),
         },
         // Pillaging a treaty partner's land breaks the treaty.
         {
@@ -387,6 +403,11 @@ const getRules = (game) => {
                 Actions_1.BuildFortress,
                 new Criterion_1.default((unit, to) => !(0, domain_1.tileHasCity)(to, cityRegistry)),
             ],
+            [
+                TileImprovements_1.Barricade,
+                Actions_1.BuildBarricade,
+                (0, worker_1.requiresImprovement)({ tileImprovementRegistry }, TileImprovements_1.Fortress),
+            ],
         ].map(([Improvement, ActionType, ...extra]) => ({
             improvement: Improvement,
             // On a city's tile, only if no `BuildOnCitySquare` rule refuses it.
@@ -396,8 +417,12 @@ const getRules = (game) => {
                     ruleRegistry
                         .process(BuildOnCitySquare_1.default, to, Improvement, unit.player())
                         .every((allowed) => allowed)),
+                // Nothing is built beside a structure that couldn't have been put up beside it.
+                new Criterion_1.default((unit, to) => (0, structures_1.standsBeside)(to, Improvement, {
+                    tileImprovements: tileImprovementRegistry,
+                })),
             ],
-            effect: (unit, to, from = unit.tile()) => new ActionType(from, to, unit, ruleRegistry, turn),
+            effect: (unit, to, from = unit.tile()) => new ActionType(from, to, unit, ruleRegistry, turn, game.pendingEffects),
         })),
         // The terrain each conversion changes.
         ...exports.terrainConversions.map(([ActionType, ...terrains]) => ({

@@ -22,11 +22,14 @@ const TileReassigned_1 = require("@civ-clone/core-city/Rules/TileReassigned");
 const WorkedTile_1 = require("@civ-clone/core-city/WorkedTile");
 const assignWorkers_1 = require("../../lib/assignWorkers");
 const AvailableSpecialistRegistry_1 = require("@civ-clone/core-city/AvailableSpecialistRegistry");
+const Structure_1 = require("../../../structures/Structure");
 const SpecialistRegistry_1 = require("@civ-clone/core-city/SpecialistRegistry");
 const getRules = (tileImprovementRegistry = TileImprovementRegistry_1.instance, cityBuildRegistry = CityBuildRegistry_1.instance, cityGrowthRegistry = CityGrowthRegistry_1.instance, cityRegistry = CityRegistry_1.instance, playerWorldRegistry = PlayerWorldRegistry_1.instance, ruleRegistry = RuleRegistry_1.instance, availableBuildItemsRegistry = AvailableCityBuildItemsRegistry_1.instance, engine = Engine_1.instance, workedTileRegistry = WorkedTileRegistry_1.instance, specialistRegistry = SpecialistRegistry_1.instance, availableSpecialistRegistry = AvailableSpecialistRegistry_1.instance) => [
     new Created_1.default('civ3-city:city/created/remove-fortress-and-mine', new Effect_1.default((city) => tileImprovementRegistry
         .getByTile(city.tile())
-        .filter((tileImprovement) => tileImprovement instanceof TileImprovements_1.Fortress ||
+        .filter((tileImprovement) => tileImprovement instanceof TileImprovements_1.Barricade ||
+        tileImprovement instanceof Structure_1.default ||
+        tileImprovement instanceof TileImprovements_1.Fortress ||
         tileImprovement instanceof TileImprovements_1.Mine)
         .forEach((tileImprovement) => {
         ruleRegistry.process(Removed_1.default, city.tile(), tileImprovement);

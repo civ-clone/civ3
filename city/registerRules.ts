@@ -16,6 +16,7 @@ import cityPlunder from './Rules/City/plunder';
 import cityProcessYield from './Rules/City/process-yield';
 import cityRenamed from './Rules/City/renamed';
 import cityShrink from './Rules/City/shrink';
+import citySpecialistAvailable from './Rules/City/specialist-available';
 import cityTileReassigned from './Rules/City/tile-reassigned';
 import cityTileReleased from './Rules/City/tile-released';
 import cityTileWorked from './Rules/City/tile-worked';
@@ -28,10 +29,13 @@ import unitMoved from './Rules/Unit/moved';
 import unitUnsupported from './Rules/Unit/unsupported';
 import tileImprovementBuilt from './Rules/TileImprovement/built';
 import { Game, defaultGame } from '@civ-clone/core-game';
+import { CivilEngineer, Policeman } from './Specialists';
 import registerAvailableSpecialists from './registerAvailableSpecialists';
 
 export const register = (game: Game): void => {
   registerAvailableSpecialists(game.availableSpecialists);
+
+  game.classes.register(CivilEngineer, Policeman);
 
   game.rules.register(
     ...cityBuildOnce(),
@@ -106,6 +110,7 @@ export const register = (game: Game): void => {
       game.specialists,
       game.engine
     ),
+    ...citySpecialistAvailable(game),
     ...cityTiles(),
     ...cityTileReassigned(
       game.playerWorlds,

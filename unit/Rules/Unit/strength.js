@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.defenceBonuses = exports.terrainDefence = exports.METROPOLIS = exports.CITY = exports.CITY_SIZE = exports.TOWN_SIZE = exports.RIVER = exports.FORTRESS = exports.FORTIFIED = void 0;
+exports.getRules = exports.defenceBonuses = exports.terrainDefence = exports.METROPOLIS = exports.CITY = exports.CITY_SIZE = exports.TOWN_SIZE = exports.RIVER = exports.BARRICADE = exports.FORTRESS = exports.FORTIFIED = void 0;
 const Types_1 = require("../../Types");
 const resisting_1 = require("../../../culture/lib/resisting");
 const buildings_1 = require("../../../city-improvement/lib/buildings");
@@ -9,6 +9,8 @@ const Description_1 = require("@civ-clone/core-rule/Description");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const UnitImprovements_1 = require("../../UnitImprovements");
 const TileImprovements_1 = require("../../../world/TileImprovements");
+const structures_1 = require("../../../structures/lib/structures");
+const Structures_1 = require("../../../structures/Structures");
 const Strength_1 = require("@civ-clone/core-unit/Rules/Strength");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const river_1 = require("../../../world/lib/river");
@@ -16,6 +18,8 @@ const terrainTable_1 = require("../../../world/terrainTable");
 /** What a fortified unit, one in a Fortress and one attacked over a river add to their defence, in percent. */
 exports.FORTIFIED = 25;
 exports.FORTRESS = 50;
+/** What a Barricade adds instead of its Fortress. */
+exports.BARRICADE = 100;
 exports.RIVER = 25;
 /** The largest a town grows, and a city, before it is a city and a metropolis. */
 exports.TOWN_SIZE = 6;
@@ -39,14 +43,18 @@ const defenceBonuses = (defender, attacker, game) => {
     if (defender instanceof Types_1.Air) {
         return [];
     }
+    const radar = (0, structures_1.hasRadar)(defender.player(), tile, game)
+        ? [[Structures_1.RadarTower.name, structures_1.RADAR]]
+        : [];
     if (defender instanceof Types_1.Naval) {
         // At sea, what its terrain gives; in port, nothing.
         const percent = (_b = (_a = (0, terrainTable_1.terrainEntry)(tile.terrain())) === null || _a === void 0 ? void 0 : _a.defence) !== null && _b !== void 0 ? _b : 0;
         return tile.isWater() && percent > 0
-            ? [[tile.terrain().constructor.name, percent]]
-            : [];
+            ? [[tile.terrain().constructor.name, percent], ...radar]
+            : radar;
     }
     const bonuses = [
+        ...radar,
         [
             tile.terrain().constructor.name,
             (_d = (_c = (0, terrainTable_1.terrainEntry)(tile.terrain())) === null || _c === void 0 ? void 0 : _c.defence) !== null && _d !== void 0 ? _d : 0,
@@ -71,10 +79,14 @@ const defenceBonuses = (defender, attacker, game) => {
             ];
         }));
     }
-    else if (game.tileImprovements
-        .getByTile(tile)
-        .some((improvement) => improvement instanceof TileImprovements_1.Fortress)) {
-        bonuses.push([TileImprovements_1.Fortress.name, exports.FORTRESS]);
+    else {
+        const works = game.tileImprovements.getByTile(tile);
+        if (works.some((improvement) => improvement instanceof TileImprovements_1.Barricade)) {
+            bonuses.push([TileImprovements_1.Barricade.name, exports.BARRICADE]);
+        }
+        else if (works.some((improvement) => improvement instanceof TileImprovements_1.Fortress)) {
+            bonuses.push([TileImprovements_1.Fortress.name, exports.FORTRESS]);
+        }
     }
     if (game.unitImprovements
         .getByUnit(defender)
@@ -101,6 +113,7 @@ const getRules = (game) => [
             .slice(0, 1)
             .forEach(({ entry }) => strength.add(own.value(), entry.building.name));
     })),
+    new Strength_1.default('civ3-unit:unit/strength/radar', new Criterion_1.default((attacker) => (0, structures_1.hasRadar)(attacker.player(), attacker.tile(), game)), new Effect_1.default((attacker, defender, attack) => attack.add((attacker.attack().value() * structures_1.RADAR) / 100, Structures_1.RadarTower.name))),
     new Strength_1.default('civ3-unit:unit/strength/defence-bonuses', new Effect_1.default((attacker, defender, attack, defence) => {
         const own = defender.defence().value();
         (0, exports.defenceBonuses)(defender, attacker, game).forEach(([name, percent]) => defence.add((own * percent) / 100, name));
@@ -114,6 +127,11 @@ const getRules = (game) => [
         type: 'square_defence_multiplier',
         subject: TileImprovements_1.Fortress,
         value: 1 + exports.FORTRESS / 100,
+        unit: Types_1.Land,
+    }, {
+        type: 'square_defence_multiplier',
+        subject: TileImprovements_1.Barricade,
+        value: 1 + exports.BARRICADE / 100,
         unit: Types_1.Land,
     }, ...exports.terrainDefence.map(([subject, value]) => ({
         type: 'defence_bonus',

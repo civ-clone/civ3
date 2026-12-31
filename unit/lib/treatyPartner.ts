@@ -1,3 +1,4 @@
+import { hidesNationality } from './nationality';
 import { Irrigation, Mine, Railroad, Road } from '../../world/TileImprovements';
 import { Land as LandUnit, Naval } from '../Types';
 import NonCombatant from '@civ-clone/base-unit-trait-non-combatant/NonCombatant';
@@ -24,6 +25,11 @@ export const treatyPartner = (
   holderOf: (tile: Tile) => Player | null = territoryHolderOf
 ): Player | null => {
   const onLand = isA(unit, LandUnit);
+
+  // Nobody can say whose it is, to complain of it.
+  if (hidesNationality(unit)) {
+    return null;
+  }
 
   if ((!onLand && !isA(unit, Naval)) || unit.hasTrait(NonCombatant)) {
     return null;

@@ -1,13 +1,13 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.bombardTargets = exports.inRange = exports.targetsOn = exports.defenceAgainst = exports.isLethal = exports.hitChance = exports.IMPROVEMENT = exports.BUILDING = exports.CITIZEN = void 0;
+exports.bombardTargets = exports.inRange = exports.targetsOn = exports.buildingsAndPeople = exports.defenceAgainst = exports.isLethal = exports.hitChance = exports.IMPROVEMENT = exports.BUILDING = exports.CITIZEN = void 0;
 const Types_1 = require("../../unit/Types");
 const aircraft_1 = require("./aircraft");
 const Palace_1 = require("@civ-clone/base-city-improvement-palace/Palace");
 const buildingTable_1 = require("../../city-improvement/buildingTable");
 const buildings_1 = require("../../city-improvement/lib/buildings");
 const strength_1 = require("../../unit/Rules/Unit/strength");
-const colonies_1 = require("../../colonies/lib/colonies");
+const structures_1 = require("../../structures/lib/structures");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const enemies_1 = require("./enemies");
 const action_1 = require("../../unit/Rules/Unit/action");
@@ -62,10 +62,26 @@ const defenceAgainst = (by, target, game) => {
 };
 exports.defenceAgainst = defenceAgainst;
 const plainBuildings = new Set(buildingTable_1.buildingTable.map(({ building }) => building));
+/** What a shot at `city` can hit, but for units: its buildings, and its people while it has more than one. */
+const buildingsAndPeople = (city, { cityGrowth, cityImprovements, }) => [
+    cityImprovements
+        .getByCity(city)
+        .filter((building) => !(building instanceof Palace_1.default) &&
+        plainBuildings.has(building.sourceClass()))
+        .map((building) => ({
+        kind: 'building',
+        building,
+        defence: exports.BUILDING,
+    })),
+    cityGrowth.getByCity(city).size() > 1
+        ? [{ kind: 'citizen', city, defence: exports.CITIZEN }]
+        : [],
+].filter((kind) => kind.length > 0);
+exports.buildingsAndPeople = buildingsAndPeople;
 /** The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left. */
 const targetsOn = (unit, tile, game) => {
-    var _a, _b, _c;
-    const { cities, cityGrowth, cityImprovements, tileImprovements, units } = game, city = cities.getByTile(tile), hurt = units
+    var _a;
+    const { cities, tileImprovements, units } = game, city = cities.getByTile(tile), hurt = units
         .getByTile(tile)
         .filter((other) => (0, enemies_1.default)(unit.player(), other.player(), game) &&
         canHurt(unit, other, city !== null))
@@ -83,24 +99,10 @@ const targetsOn = (unit, tile, game) => {
         if (!(0, enemies_1.default)(unit.player(), city.player(), game)) {
             return [];
         }
-        const buildings = cityImprovements
-            .getByCity(city)
-            .filter((building) => !(building instanceof Palace_1.default) &&
-            plainBuildings.has(building.sourceClass()))
-            .map((building) => ({
-            kind: 'building',
-            building,
-            defence: exports.BUILDING,
-        }));
-        return [
-            buildings,
-            cityGrowth.getByCity(city).size() > 1
-                ? [{ kind: 'citizen', city, defence: exports.CITIZEN }]
-                : [],
-        ].filter((kind) => kind.length > 0);
+        return (0, exports.buildingsAndPeople)(city, game);
     }
-    // A colony is in nobody's land, and whose it is counts.
-    const holder = (_c = (_a = (0, TileOwner_1.holderOf)(tile)) !== null && _a !== void 0 ? _a : (_b = (0, colonies_1.colonyOn)(tile, game)) === null || _b === void 0 ? void 0 : _b.player()) !== null && _c !== void 0 ? _c : null;
+    // A colony and a structure can be in nobody's land, and whose they are counts.
+    const holder = (_a = (0, TileOwner_1.holderOf)(tile)) !== null && _a !== void 0 ? _a : (0, structures_1.builderOn)(tile, game);
     // A unit still on the tile that no shot can hurt more doesn't save what it stands on.
     if (holder === null || !(0, enemies_1.default)(unit.player(), holder, game)) {
         return [];

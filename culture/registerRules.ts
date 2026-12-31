@@ -1,3 +1,4 @@
+import cityHomeland from './Rules/City/homeland';
 import { Game, defaultGame } from '@civ-clone/core-game';
 import CityHeritage from './CityHeritage';
 import Foreigners from './Foreigners';
@@ -14,6 +15,7 @@ export const register = (game: Game): void => {
   game.rules.register(
     ...cityBuildings(game),
     ...cityChanges(game),
+    ...cityHomeland(game),
     ...cityYield(game),
     ...cityResistance(game),
     ...playerTurnStart(game),

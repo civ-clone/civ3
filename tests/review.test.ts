@@ -6,7 +6,7 @@ import ScoreHistory from '../score/ScoreHistory';
 import { advanceTable } from '../science/advanceTable';
 import { cityTurns } from '../government/Rules/Player/anarchy-duration';
 import { civilizationTable } from '../civilization/civilizationTable';
-import { buildableBy, isWaiting } from '../unit/lib/civilizationUnits';
+import { buildableBy } from '../unit/lib/civilizationUnits';
 import { eraWith, requiredToLeave } from '../science/lib/era';
 import { expect } from 'chai';
 import { mightSink } from '../unit/Rules/Player/turnEnd';
@@ -32,13 +32,6 @@ describe('units', (): void => {
   it('should never have artillery take a city', (): void => {
     expect(traitsOf(unitEntry(Units.Catapult)!)).to.include(NonCombatant);
     expect(traitsOf(unitEntry(Units.Archer)!)).not.to.include(NonCombatant);
-  });
-
-  it('should have nobody build what does nothing yet', (): void => {
-    expect(isWaiting(unitEntry(Units.Helicopter)!)).to.equal(true);
-    [Units.Archer, Units.Bomber, Units.CruiseMissile, Units.Nuclear].forEach(
-      (UnitType) => expect(isWaiting(unitEntry(UnitType)!)).to.equal(false)
-    );
   });
 
   it('should have Scouts built only by the Expansionist', (): void => {

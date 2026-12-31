@@ -1,5 +1,6 @@
 import { Air, Land, Naval, NavalTransport } from '../../Types';
 import {
+  BuildBarricade,
   BuildFortress,
   BuildIrrigation,
   BuildMine,
@@ -19,6 +20,7 @@ import Description, {
   EffectDescription,
 } from '@civ-clone/core-rule/Description';
 import {
+  Barricade,
   Fortress,
   Irrigation,
   Mine,
@@ -58,6 +60,7 @@ export const workerJobs: [
   [BuildMine, 12, Mine],
   [BuildIrrigation, 8, Irrigation],
   [BuildFortress, 16, Fortress],
+  [BuildBarricade, 16, Barricade],
   [BuildRoad, 6, Road],
   [BuildRailroad, 12, Railroad],
   [PlantForest, 18, null],

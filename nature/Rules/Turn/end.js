@@ -28,6 +28,12 @@ const getRules = (game) => [
             game.engine.emit('city:disease', city, lost);
         }
     }))),
+    new End_1.End('civ3-nature:turn/end/units-ill', new Effect_1.default(() => (0, disease_1.restingUnwell)(game).forEach((unit) => {
+        if (game.rng() < disease_1.UNIT_DISEASE_CHANCE) {
+            game.engine.emit('unit:disease', unit, unit.tile());
+            unit.destroy();
+        }
+    }))),
     new End_1.End('civ3-nature:turn/end/volcanoes', new Effect_1.default(() => {
         const world = (0, currentWorld_1.default)(game.landMasses);
         if (world === null) {

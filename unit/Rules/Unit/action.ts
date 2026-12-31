@@ -10,6 +10,7 @@ import {
   Activate,
   Attack,
   Automate,
+  BuildBarricade,
   BuildFortress,
   BuildIrrigation,
   BuildMine,
@@ -54,6 +55,7 @@ import {
   Tundra,
 } from '../../../world/Terrains';
 import {
+  Barricade,
   Fortress,
   Irrigation,
   Mine,
@@ -87,6 +89,7 @@ import mayEnterLand from '@civ-clone/base-diplomacy/lib/mayEnterLand';
 import treatyPartner from '../../lib/treatyPartner';
 import { joinableCity } from '@civ-clone/base-unit-action-join-city/joinableCity';
 import { Peace } from '@civ-clone/library-diplomacy/Declarations';
+import { standsBeside } from '../../../structures/lib/structures';
 import mayBePillaged from '@civ-clone/base-unit-action-pillage/lib/mayBePillaged';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
@@ -118,7 +121,11 @@ import actionRules, {
   actionId,
 } from '@civ-clone/base-unit-action-rules/lib/actionRules';
 import Colony from '../../../colonies/Colony';
-import { colonyOn } from '../../../colonies/lib/colonies';
+import { Airfield, Outpost, RadarTower } from '../../../structures/Structures';
+import { attacksUnnoticed } from '../../lib/nationality';
+import { ArmyUnit } from '../../Units';
+import ArmyPillage from '../../ArmyPillage';
+import { builderOn } from '../../../structures/lib/structures';
 import Description from '@civ-clone/core-rule/Description';
 import describedRule from '../../lib/describedRule';
 
@@ -157,6 +164,10 @@ export const terrainConversionDescription = ([
 /** What a pillage takes, and in what order: nothing else on a tile, such as pollution, is pillaged. */
 export const pillageOrder: (typeof TileImprovement)[] = [
   Colony as unknown as typeof TileImprovement,
+  Airfield as unknown as typeof TileImprovement,
+  Outpost as unknown as typeof TileImprovement,
+  RadarTower as unknown as typeof TileImprovement,
+  Barricade,
   Fortress,
   Irrigation,
   Mine,
@@ -273,12 +284,10 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
       const partner = partnerOf(unit, tile),
         colonist =
           partner === null
-            ? colonyOn(tile, {
-                tileImprovements: tileImprovementRegistry,
-              })?.player() ?? null
+            ? builderOn(tile, { tileImprovements: tileImprovementRegistry })
             : null;
 
-      // A colony is a partner's own, though the land round it is nobody's.
+      // A colony or a structure is a partner's own, though the land round it is nobody's.
       if (
         colonist !== null &&
         colonist !== unit.player() &&
@@ -527,14 +536,29 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
 
       {
         name: 'attack',
-        criteria: [...attackCriteria, canAttackFromHere, allPeaceExpired],
+        criteria: [
+          ...attackCriteria,
+          canAttackFromHere,
+          new Criterion(
+            (unit: Unit, to: Tile, from: Tile = unit.tile()): boolean =>
+              attacksUnnoticed(unit, to, game) ||
+              allPeaceExpired.validate(unit, to, from)
+          ),
+        ],
         effect: (unit: Unit, to: Tile, from: Tile = unit.tile()): UnitAction =>
           new Attack(from, to, unit, ruleRegistry, unitRegistry, game.rng),
       },
 
       {
         name: 'sneak-attack',
-        criteria: [...attackCriteria, canAttackFromHere, allAtPeace],
+        criteria: [
+          ...attackCriteria,
+          canAttackFromHere,
+          allAtPeace,
+          new Criterion(
+            (unit: Unit, to: Tile): boolean => !attacksUnnoticed(unit, to, game)
+          ),
+        ],
         effect: (
           unit: Unit,
           to: Tile,
@@ -626,13 +650,14 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
         name: 'pillage',
         criteria: [...pillageCriteria, notInCity, notPillagingPartnersLand],
         effect: (unit: Unit, to: Tile, from: Tile = unit.tile()): UnitAction =>
-          new Pillage(
+          new (unit instanceof ArmyUnit ? ArmyPillage : Pillage)(
             from,
             to,
             unit,
             ruleRegistry,
             tileImprovementRegistry,
-            turn
+            turn,
+            game.pendingEffects
           ),
       },
 
@@ -784,6 +809,11 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
               (unit: Unit, to: Tile): boolean => !tileHasCity(to, cityRegistry)
             ),
           ],
+          [
+            Barricade,
+            BuildBarricade,
+            requiresImprovement({ tileImprovementRegistry }, Fortress),
+          ],
         ] as [typeof TileImprovement, typeof DelayedAction, ...Criterion[]][]
       ).map(
         ([Improvement, ActionType, ...extra]: [
@@ -802,12 +832,26 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
                   .process(BuildOnCitySquare, to, Improvement, unit.player())
                   .every((allowed: boolean): boolean => allowed)
             ),
+            // Nothing is built beside a structure that couldn't have been put up beside it.
+            new Criterion((unit: Unit, to: Tile): boolean =>
+              standsBeside(to, Improvement, {
+                tileImprovements: tileImprovementRegistry,
+              })
+            ),
           ],
           effect: (
             unit: Unit,
             to: Tile,
             from: Tile = unit.tile()
-          ): UnitAction => new ActionType(from, to, unit, ruleRegistry, turn),
+          ): UnitAction =>
+            new ActionType(
+              from,
+              to,
+              unit,
+              ruleRegistry,
+              turn,
+              game.pendingEffects
+            ),
         })
       ),
 

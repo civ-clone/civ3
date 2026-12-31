@@ -26,6 +26,7 @@ exports.availableRequirements = [
     tileImprovement('Road', TileImprovements_1.Road, [], withRoads),
     tileImprovement('Railroad', TileImprovements_1.Railroad, [Advances_1.SteamPower, TileImprovements_1.Road], withRoads),
     tileImprovement('Fortress', TileImprovements_1.Fortress, [Advances_1.Construction], land),
+    tileImprovement('Barricade', TileImprovements_1.Barricade, [Advances_1.Construction, TileImprovements_1.Fortress], land),
 ];
 /** The resources a player must be joined to before its workers can lay each tile improvement. */
 exports.resourcesNeeded = [

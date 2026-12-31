@@ -1,11 +1,17 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.strike = void 0;
+exports.strike = exports.wasShotAt = void 0;
 const Defeated_1 = require("@civ-clone/core-unit/Rules/Defeated");
 const UnitImprovements_1 = require("../../unit/UnitImprovements");
 const Pillaged_1 = require("@civ-clone/core-tile-improvement/Rules/Pillaged");
 const targets_1 = require("./targets");
+const PrecisionStrike_1 = require("../PrecisionStrike");
+const precision_1 = require("./precision");
 const unitTable_1 = require("../../unit/unitTable");
+/** The improvements that were lost to a shot, and not to anybody standing there. */
+const shotAt = new WeakSet();
+const wasShotAt = (improvement) => shotAt.has(improvement);
+exports.wasShotAt = wasShotAt;
 /** What a hit on `target` by `unit` does. */
 const hit = (unit, target, action, game) => {
     if (target.kind === 'unit') {
@@ -32,13 +38,14 @@ const hit = (unit, target, action, game) => {
         target.building.destroy();
         return;
     }
+    shotAt.add(target.improvement);
     game.rules.process(Pillaged_1.default, target.improvement.tile(), target.improvement);
 };
 /** Fires each of `unit`'s shots at `tile`, and returns what was hit. */
 const strike = (unit, tile, action, game) => {
-    const { strength, rate } = (0, unitTable_1.unitEntry)(unit).bombard, struck = [], pick = (from) => from[Math.floor(game.rng() * from.length)];
+    const { strength, rate } = (0, unitTable_1.unitEntry)(unit).bombard, struck = [], aim = action instanceof PrecisionStrike_1.default ? precision_1.precisionTargetsOn : targets_1.targetsOn, pick = (from) => from[Math.floor(game.rng() * from.length)];
     for (let shot = 0; shot < rate; shot++) {
-        const kinds = (0, targets_1.targetsOn)(unit, tile, game);
+        const kinds = aim(unit, tile, game);
         if (kinds.length === 0) {
             break;
         }

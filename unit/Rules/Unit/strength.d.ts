@@ -15,6 +15,8 @@ export type StrengthGame = BuildingsGame &
 /** What a fortified unit, one in a Fortress and one attacked over a river add to their defence, in percent. */
 export declare const FORTIFIED = 25;
 export declare const FORTRESS = 50;
+/** What a Barricade adds instead of its Fortress. */
+export declare const BARRICADE = 100;
 export declare const RIVER = 25;
 /** The largest a town grows, and a city, before it is a city and a metropolis. */
 export declare const TOWN_SIZE = 6;

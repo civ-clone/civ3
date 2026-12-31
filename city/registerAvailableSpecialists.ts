@@ -1,12 +1,8 @@
-import {
-  Entertainer,
-  Scientist,
-  TaxCollector,
-} from '@civ-clone/library-city/Specialists';
 import AvailableSpecialistRegistry from '@civ-clone/core-city/AvailableSpecialistRegistry';
+import { specialistTable } from './lib/specialists';
 
 /**
- * Offers the Civ1 specialists in `availableSpecialistRegistry`, in the order a player cycles through them, starting with
+ * Offers Civilization III's specialists in `availableSpecialistRegistry`, in the order a player cycles through them, starting with
  * the kind a citizen becomes when taken off a tile. Kinds already there are left alone, so registering a game twice
  * doesn't add them twice.
  */
@@ -14,9 +10,12 @@ export const registerAvailableSpecialists = (
   availableSpecialistRegistry: AvailableSpecialistRegistry
 ): void =>
   availableSpecialistRegistry.register(
-    ...[Entertainer, TaxCollector, Scientist].filter(
-      (SpecialistType) => !availableSpecialistRegistry.includes(SpecialistType)
-    )
+    ...specialistTable
+      .map(({ specialist }) => specialist)
+      .filter(
+        (SpecialistType) =>
+          !availableSpecialistRegistry.includes(SpecialistType)
+      )
   );
 
 export default registerAvailableSpecialists;
