@@ -24,6 +24,8 @@ export interface GovernmentEntry {
     draft: number;
     /** How fast its workers work, against the usual. */
     workRate: number;
+    /** The chance, in percent, that each foreign citizen of a city takes its nationality in a turn. */
+    assimilation: number;
     /** One more commerce on a tile that has any. */
     commerceBonus?: boolean;
     /** One less of anything a tile makes over 2 of. */

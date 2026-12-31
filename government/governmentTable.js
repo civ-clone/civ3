@@ -16,6 +16,7 @@ exports.governmentTable = [
         militaryPolice: 0,
         draft: 0,
         workRate: 0.5,
+        assimilation: 1,
         tilePenalty: true,
     },
     {
@@ -28,6 +29,7 @@ exports.governmentTable = [
         militaryPolice: 2,
         draft: 2,
         workRate: 1,
+        assimilation: 1,
         tilePenalty: true,
     },
     {
@@ -41,6 +43,7 @@ exports.governmentTable = [
         militaryPolice: 3,
         draft: 2,
         workRate: 1,
+        assimilation: 2,
     },
     {
         government: Governments_1.Communism,
@@ -53,6 +56,7 @@ exports.governmentTable = [
         militaryPolice: 4,
         draft: 2,
         workRate: 1,
+        assimilation: 4,
     },
     {
         government: Governments_1.Republic,
@@ -65,6 +69,7 @@ exports.governmentTable = [
         militaryPolice: 0,
         draft: 1,
         workRate: 1,
+        assimilation: 2,
         commerceBonus: true,
     },
     {
@@ -78,6 +83,7 @@ exports.governmentTable = [
         militaryPolice: 0,
         draft: 1,
         workRate: 1.5,
+        assimilation: 4,
         commerceBonus: true,
     },
     {
@@ -91,6 +97,7 @@ exports.governmentTable = [
         militaryPolice: 4,
         draft: 2,
         workRate: 2,
+        assimilation: 2,
     },
     {
         government: Governments_1.Feudalism,
@@ -103,6 +110,7 @@ exports.governmentTable = [
         militaryPolice: 3,
         draft: 2,
         workRate: 1,
+        assimilation: 3,
     },
 ];
 const byGovernment = new Map(exports.governmentTable.map((entry) => [entry.government, entry]));

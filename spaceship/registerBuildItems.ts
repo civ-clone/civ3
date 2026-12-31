@@ -1,4 +1,6 @@
-import buildItems from './buildOrder';
-import { instance as availableBuildItemsRegistryInstance } from '@civ-clone/core-city-build/AvailableCityBuildItemsRegistry';
+import { instance as availableCityBuildItemsRegistryInstance } from '@civ-clone/core-city-build/AvailableCityBuildItemsRegistry';
+import partTable from './partTable';
 
-availableBuildItemsRegistryInstance.register(...buildItems);
+availableCityBuildItemsRegistryInstance.register(
+  ...partTable.map(({ part }) => part)
+);

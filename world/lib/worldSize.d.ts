@@ -11,6 +11,8 @@ export type WorldSize = {
     techRate: number;
     /** How far apart, in tiles, civilizations start. */
     startDistance: number;
+    /** The culture that wins the game for a civilization. */
+    cultureToWin: number;
 };
 /** Tiny, Small, Standard, Large and Huge. */
 export declare const worldSizes: WorldSize[];

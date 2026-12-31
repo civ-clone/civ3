@@ -1,4 +1,4 @@
-import { SpaceshipRegistry } from '@civ-clone/core-spaceship/SpaceshipRegistry';
 import Defeated from '@civ-clone/core-player/Rules/Defeated';
-export declare const getRules: (spaceshipRegistry?: SpaceshipRegistry) => Defeated[];
+import { Game } from '@civ-clone/core-game';
+export declare const getRules: (game: Pick<Game, "spaceships">) => Defeated[];
 export default getRules;

@@ -1,30 +1,17 @@
 import {
   BuildCost,
-  buildCost,
+  buildCosts,
 } from '@civ-clone/core-city-build/Rules/BuildCost';
-import {
-  Fuel,
-  Habitation,
-  LifeSupport,
-  Power,
-  Propulsion,
-  Structural,
-} from '../../Parts';
-import Part from '@civ-clone/core-spaceship/Part';
+import Buildable from '@civ-clone/core-city-build/Buildable';
+import partTable from '../../partTable';
 
-export const getRules = (): BuildCost[] => [
-  ...(
-    [
-      [Fuel, 160],
-      [Habitation, 320],
-      [LifeSupport, 320],
-      [Power, 320],
-      [Propulsion, 160],
-      [Structural, 80],
-    ] as [typeof Part, number][]
-  ).flatMap(([PartType, cost]: [typeof Part, number]): BuildCost[] =>
-    buildCost(PartType, cost)
-  ),
-];
+export const getRules = (): BuildCost[] =>
+  buildCosts(
+    partTable.map(({ part, cost }): [typeof Buildable, number] => [
+      part as unknown as typeof Buildable,
+      cost,
+    ]),
+    'civ3-spaceship:city/build-cost'
+  );
 
 export default getRules;

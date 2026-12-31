@@ -18,13 +18,7 @@ export const register = (game: Game): void =>
       game.players
     ),
     ...spaceshipLanded(game.gameResult, game.rules, game.turn),
-    ...turnEnd(
-      game.players,
-      game.playerWorlds,
-      game.gameResult,
-      game.rules,
-      game.year
-    ),
+    ...turnEnd(game),
     ...turnStart(game.gameResult, game.year, game.engine)
   );
 

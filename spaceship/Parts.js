@@ -1,16 +1,35 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Structural = exports.Propulsion = exports.Power = exports.LifeSupport = exports.Habitation = exports.Fuel = void 0;
-var Fuel_1 = require("@civ-clone/base-spaceship-fuel/Fuel");
-Object.defineProperty(exports, "Fuel", { enumerable: true, get: function () { return Fuel_1.Fuel; } });
-var Habitation_1 = require("@civ-clone/base-spaceship-habitation/Habitation");
-Object.defineProperty(exports, "Habitation", { enumerable: true, get: function () { return Habitation_1.Habitation; } });
-var LifeSupport_1 = require("@civ-clone/base-spaceship-life-support/LifeSupport");
-Object.defineProperty(exports, "LifeSupport", { enumerable: true, get: function () { return LifeSupport_1.LifeSupport; } });
-var Power_1 = require("@civ-clone/base-spaceship-power/Power");
-Object.defineProperty(exports, "Power", { enumerable: true, get: function () { return Power_1.Power; } });
-var Propulsion_1 = require("@civ-clone/base-spaceship-propulsion/Propulsion");
-Object.defineProperty(exports, "Propulsion", { enumerable: true, get: function () { return Propulsion_1.Propulsion; } });
-var Structural_1 = require("@civ-clone/base-spaceship-structural/Structural");
-Object.defineProperty(exports, "Structural", { enumerable: true, get: function () { return Structural_1.Structural; } });
+exports.SpaceshipThrusters = exports.SpaceshipStorage = exports.SpaceshipStasisChamber = exports.SpaceshipPartyLounge = exports.SpaceshipLifeSupport = exports.SpaceshipFuelCells = exports.SpaceshipEngine = exports.SpaceshipDockingBay = exports.SpaceshipCockpit = exports.SpaceshipCasing = void 0;
+const Part_1 = require("@civ-clone/core-spaceship/Part");
+class SpaceshipCasing extends Part_1.default {
+}
+exports.SpaceshipCasing = SpaceshipCasing;
+class SpaceshipCockpit extends Part_1.default {
+}
+exports.SpaceshipCockpit = SpaceshipCockpit;
+class SpaceshipDockingBay extends Part_1.default {
+}
+exports.SpaceshipDockingBay = SpaceshipDockingBay;
+class SpaceshipEngine extends Part_1.default {
+}
+exports.SpaceshipEngine = SpaceshipEngine;
+class SpaceshipFuelCells extends Part_1.default {
+}
+exports.SpaceshipFuelCells = SpaceshipFuelCells;
+class SpaceshipLifeSupport extends Part_1.default {
+}
+exports.SpaceshipLifeSupport = SpaceshipLifeSupport;
+class SpaceshipPartyLounge extends Part_1.default {
+}
+exports.SpaceshipPartyLounge = SpaceshipPartyLounge;
+class SpaceshipStasisChamber extends Part_1.default {
+}
+exports.SpaceshipStasisChamber = SpaceshipStasisChamber;
+class SpaceshipStorage extends Part_1.default {
+}
+exports.SpaceshipStorage = SpaceshipStorage;
+class SpaceshipThrusters extends Part_1.default {
+}
+exports.SpaceshipThrusters = SpaceshipThrusters;
 //# sourceMappingURL=Parts.js.map

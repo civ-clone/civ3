@@ -1,29 +1,16 @@
-import {
-  PlayerRegistry,
-  instance as playerRegistryInstance,
-} from '@civ-clone/core-player/PlayerRegistry';
-import {
-  SpaceshipRegistry,
-  instance as spaceshipRegistryInstance,
-} from '@civ-clone/core-spaceship/SpaceshipRegistry';
 import Effect from '@civ-clone/core-rule/Effect';
 import End from '@civ-clone/core-turn-based-game/Rules/End';
-import High from '@civ-clone/core-rule/Priorities/High';
+import { Game } from '@civ-clone/core-game';
+import { High } from '@civ-clone/core-rule/Priorities';
 import landFirstArrival from '@civ-clone/base-spaceship/lib/landFirstArrival';
 
-export const getRules = (
-  spaceshipRegistry: SpaceshipRegistry = spaceshipRegistryInstance,
-  playerRegistry: PlayerRegistry = playerRegistryInstance
-): End[] => [
-  // Once every player has moved, the first ship whose arrival turn has come lands (v474.05 `GameEngine.cs` L364-375).
-  //  In player order, so the first player's ship wins a tie, and one landing is the turn's arrival: any other ship due
-  //  lands on a later turn. `High`, so a landing comes before any other ending checked at the end of the same turn,
-  //  as v474.05 checks the spaceship first.
+/** The ship launched this turn arrives, before any other way the game could end. */
+export const getRules = (game: Pick<Game, 'players' | 'spaceships'>): End[] => [
   new End(
     'civ3-spaceship:turn/end/arrival',
     new High(),
     new Effect((): void => {
-      landFirstArrival(playerRegistry, spaceshipRegistry);
+      landFirstArrival(game.players, game.spaceships);
     })
   ),
 ];

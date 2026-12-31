@@ -1,6 +1,21 @@
-export { Fuel } from '@civ-clone/base-spaceship-fuel/Fuel';
-export { Habitation } from '@civ-clone/base-spaceship-habitation/Habitation';
-export { LifeSupport } from '@civ-clone/base-spaceship-life-support/LifeSupport';
-export { Power } from '@civ-clone/base-spaceship-power/Power';
-export { Propulsion } from '@civ-clone/base-spaceship-propulsion/Propulsion';
-export { Structural } from '@civ-clone/base-spaceship-structural/Structural';
+import Part from '@civ-clone/core-spaceship/Part';
+
+export class SpaceshipCasing extends Part {}
+
+export class SpaceshipCockpit extends Part {}
+
+export class SpaceshipDockingBay extends Part {}
+
+export class SpaceshipEngine extends Part {}
+
+export class SpaceshipFuelCells extends Part {}
+
+export class SpaceshipLifeSupport extends Part {}
+
+export class SpaceshipPartyLounge extends Part {}
+
+export class SpaceshipStasisChamber extends Part {}
+
+export class SpaceshipStorage extends Part {}
+
+export class SpaceshipThrusters extends Part {}

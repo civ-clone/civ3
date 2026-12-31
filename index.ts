@@ -10,6 +10,7 @@ import './difficulty';
 import './diplomacy';
 import './game-end';
 import './game-year';
+import './golden-age';
 import './goody-hut';
 import './government';
 import './player';

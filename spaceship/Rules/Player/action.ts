@@ -1,23 +1,24 @@
-import {
-  SpaceshipRegistry,
-  instance as spaceshipRegistryInstance,
-} from '@civ-clone/core-spaceship/SpaceshipRegistry';
 import Action from '@civ-clone/core-player/Rules/Action';
-import Player from '@civ-clone/core-player/Player';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
-import LaunchSpaceship from '@civ-clone/base-player-action-launch-spaceship/LaunchSpaceship';
+import { Game } from '@civ-clone/core-game';
+import { LaunchSpaceship } from '../../PlayerActions';
+import Player from '@civ-clone/core-player/Player';
 
-export const getRules = (
-  spaceshipRegistry: SpaceshipRegistry = spaceshipRegistryInstance
-): Action[] => [
+export const getRules = (game: Pick<Game, 'spaceships'>): Action[] => [
   new Action(
-    new Criterion(
-      (player: Player): boolean =>
-        spaceshipRegistry.getActiveByPlayer(player) !== null
-    ),
+    'civ3-spaceship:player/action/launch',
+    new Criterion((player: Player): boolean => {
+      const spaceship = game.spaceships.getActiveByPlayer(player);
+
+      return (
+        spaceship !== null &&
+        spaceship.launched() === false &&
+        spaceship.launchable()
+      );
+    }),
     new Effect((player: Player): LaunchSpaceship[] => [
-      new LaunchSpaceship(player, spaceshipRegistry.getActiveByPlayer(player)!),
+      new LaunchSpaceship(player, game.spaceships.getActiveByPlayer(player)!),
     ])
   ),
 ];

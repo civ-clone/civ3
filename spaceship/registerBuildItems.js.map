@@ -1,1 +1,1 @@
-{"version":3,"file":"registerBuildItems.js","sourceRoot":"","sources":["registerBuildItems.ts"],"names":[],"mappings":";;AAAA,6CAAsC;AACtC,gHAA6H;AAE7H,0CAAmC,CAAC,QAAQ,CAAC,GAAG,oBAAU,CAAC,CAAC"}
+{"version":3,"file":"registerBuildItems.js","sourceRoot":"","sources":["registerBuildItems.ts"],"names":[],"mappings":";;AAAA,gHAAiI;AACjI,2CAAoC;AAEpC,0CAAuC,CAAC,QAAQ,CAC9C,GAAG,mBAAS,CAAC,GAAG,CAAC,CAAC,EAAE,IAAI,EAAE,EAAE,EAAE,CAAC,IAAI,CAAC,CACrC,CAAC"}

@@ -1,64 +1,77 @@
 import {
-  GameResultRegistry,
-  instance as gameResultRegistryInstance,
-} from '@civ-clone/core-turn-based-game/GameResultRegistry';
-import {
-  PlayerRegistry,
-  instance as playerRegistryInstance,
-} from '@civ-clone/core-player/PlayerRegistry';
-import {
-  PlayerWorldRegistry,
-  instance as playerWorldRegistryInstance,
-} from '@civ-clone/core-player-world/PlayerWorldRegistry';
-import {
-  RuleRegistry,
-  instance as ruleRegistryInstance,
-} from '@civ-clone/core-rule/RuleRegistry';
-import { Year, instance as yearInstance } from '@civ-clone/core-game-year/Year';
+  VictoryGame,
+  contenders,
+  dominates,
+  elected,
+  winsByCulture,
+} from '../../lib/victory';
+import { conqueror, isConquest } from '@civ-clone/base-game-end/lib/conquest';
 import Criterion from '@civ-clone/core-rule/Criterion';
+import { END_YEAR } from '../../lib/scoring';
 import Effect from '@civ-clone/core-rule/Effect';
 import End from '@civ-clone/core-turn-based-game/Rules/End';
+import { Game } from '@civ-clone/core-game';
+import Player from '@civ-clone/core-player/Player';
 import Turn from '@civ-clone/core-turn-based-game/Turn';
 import endGame from '@civ-clone/core-turn-based-game/lib/endGame';
-import { conqueror, isConquest } from '@civ-clone/base-game-end/lib/conquest';
-import { END_YEAR } from '../../lib/scoring';
+import { rankings } from '@civ-clone/core-power/lib/rank';
 import { yearReached } from '@civ-clone/base-game-end/lib/year';
 
 /** The endings looked for once every player has moved. The first to apply ends the game, and none applies after it. */
 export const getRules = (
-  playerRegistry: PlayerRegistry = playerRegistryInstance,
-  playerWorldRegistry: PlayerWorldRegistry = playerWorldRegistryInstance,
-  gameResultRegistry: GameResultRegistry = gameResultRegistryInstance,
-  ruleRegistry: RuleRegistry = ruleRegistryInstance,
-  year: Year = yearInstance
-): End[] => [
-  // One civilization is left of several, whoever destroyed the rest. The barbarians don't count.
-  new End(
-    'civ3-game-end:turn/end/conquest',
-    new Criterion((): boolean =>
-      isConquest(playerRegistry, playerWorldRegistry, ruleRegistry)
-    ),
-    new Effect((turn: Turn): void => {
-      endGame(
-        'conquest',
-        conqueror(playerRegistry, ruleRegistry),
-        gameResultRegistry,
-        ruleRegistry,
-        turn
-      );
-    })
-  ),
+  game: Pick<Game, 'gameResult' | 'rules' | 'year'> & VictoryGame
+): End[] => {
+  const end = (reason: string, winner: Player | null, turn: Turn): void => {
+      endGame(reason, winner, game.gameResult, game.rules, turn);
+    },
+    // Whoever `wins`, if anybody does.
+    wonBy = (
+      reason: string,
+      winner: (turn: Turn) => Player | null | undefined
+    ): End =>
+      new End(
+        `civ3-game-end:turn/end/${reason}`,
+        new Criterion((): boolean => game.gameResult.get() === null),
+        new Effect((turn: Turn): void => {
+          const player = winner(turn) ?? null;
 
-  // The final year has come: the dynasty ends, and no one wins.
-  new End(
-    'civ3-game-end:turn/end/date',
-    new Criterion((turn: Turn): boolean =>
-      yearReached(year, turn.value(), END_YEAR)
+          if (player !== null) {
+            end(reason, player, turn);
+          }
+        })
+      );
+
+  return [
+    // One civilization is left of several, whoever destroyed the rest. The barbarians don't count.
+    new End(
+      'civ3-game-end:turn/end/conquest',
+      new Criterion((): boolean =>
+        isConquest(game.players, game.playerWorlds, game.rules)
+      ),
+      new Effect((turn: Turn): void =>
+        end('conquest', conqueror(game.players, game.rules), turn)
+      )
     ),
-    new Effect((turn: Turn): void => {
-      endGame('date', null, gameResultRegistry, ruleRegistry, turn);
-    })
-  ),
-];
+
+    wonBy('domination', () =>
+      contenders(game).find((player) => dominates(player, game))
+    ),
+    wonBy('culture', () =>
+      contenders(game).find((player) => winsByCulture(player, game))
+    ),
+    wonBy('diplomacy', (turn) => elected(turn.value(), game)),
+
+    // The final year has come, and the highest score wins.
+    new End(
+      'civ3-game-end:turn/end/date',
+      new Criterion((turn: Turn): boolean =>
+        yearReached(game.year, turn.value(), END_YEAR)
+      ),
+      new Effect((turn: Turn): void =>
+        end('date', rankings(contenders(game), game.rules)[0] ?? null, turn)
+      )
+    ),
+  ];
+};
 
 export default getRules;
