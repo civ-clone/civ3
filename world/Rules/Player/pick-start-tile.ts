@@ -32,6 +32,12 @@ import { instance as rngInstance } from '@civ-clone/core-random';
 
 export const minimumBuildableTiles = 32;
 
+/** Whether `tile` is next to the sea, and not only a lake. */
+const isBySea = (tile: Tile): boolean =>
+  tile
+    .getNeighbours()
+    .some((neighbour) => neighbour.isWater() && !isLake(neighbour));
+
 const isStartTerrain = (tile: Tile): boolean =>
   startTerrains.some((TerrainType) => tile.terrain() instanceof TerrainType);
 
@@ -50,7 +56,10 @@ export type SiteOptions = {
   distance?: number;
   // Squares that are never taken, whatever else they have.
   excludes?: (tile: Tile, landMass: LandMass) => boolean;
-  /** Whether only a site by the sea will do, for as long as there's one far enough from each of `away`. */
+  /**
+   * Whether only a site by the sea will do, for as long as there's one far enough from each of `away`. With none, they're
+   *  put closer together, by the sea where one is as good as another.
+   */
   bySea?: boolean;
   /** Where to be near: one of the nearest quarter of the sites is taken. */
   near?: Tile[];
@@ -156,7 +165,9 @@ export const pickSite = ({
             .map(([tile]): Tile => tile);
 
         if (candidates.length > 0) {
-          return oneOf(candidates);
+          const coastal = bySea ? candidates.filter(isBySea) : [];
+
+          return oneOf(coastal.length > 0 ? coastal : candidates);
         }
       }
 
@@ -166,11 +177,7 @@ export const pickSite = ({
   return (
     (bySea
       ? search(
-          land.filter(([tile]) =>
-            tile
-              .getNeighbours()
-              .some((neighbour) => neighbour.isWater() && !isLake(neighbour))
-          ),
+          land.filter(([tile]) => isBySea(tile)),
           true
         )
       : undefined) ?? search(land, false)

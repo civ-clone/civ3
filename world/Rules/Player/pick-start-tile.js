@@ -16,6 +16,10 @@ const siteValue_1 = require("../../lib/siteValue");
 const StartTileAllowed_1 = require("@civ-clone/core-world-generator/Rules/StartTileAllowed");
 const core_random_1 = require("@civ-clone/core-random");
 exports.minimumBuildableTiles = 32;
+/** Whether `tile` is next to the sea, and not only a lake. */
+const isBySea = (tile) => tile
+    .getNeighbours()
+    .some((neighbour) => neighbour.isWater() && !(0, freshWater_1.isLake)(neighbour));
 const isStartTerrain = (tile) => siteValue_1.startTerrains.some((TerrainType) => tile.terrain() instanceof TerrainType);
 const pickSite = ({ width, height, landMasses, away, goodyHutRegistry, terrainFeatureRegistry, randomNumberGenerator, room: roomAsked = exports.minimumBuildableTiles, distance = 10, excludes = () => false, bySea = false, near = [], ruleRegistry = RuleRegistry_1.instance, }) => {
     var _a;
@@ -65,15 +69,14 @@ const pickSite = ({ width, height, landMasses, away, goodyHutRegistry, terrainFe
             })
                 .map(([tile]) => tile);
             if (candidates.length > 0) {
-                return oneOf(candidates);
+                const coastal = bySea ? candidates.filter(isBySea) : [];
+                return oneOf(coastal.length > 0 ? coastal : candidates);
             }
         }
         return undefined;
     };
     return ((_a = (bySea
-        ? search(land.filter(([tile]) => tile
-            .getNeighbours()
-            .some((neighbour) => neighbour.isWater() && !(0, freshWater_1.isLake)(neighbour))), true)
+        ? search(land.filter(([tile]) => isBySea(tile)), true)
         : undefined)) !== null && _a !== void 0 ? _a : search(land, false));
 };
 exports.pickSite = pickSite;
