@@ -9,6 +9,7 @@ const Types_1 = require("../../Types");
 const Moved_1 = require("@civ-clone/core-unit/Rules/Moved");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const structures_1 = require("../../../structures/lib/structures");
+const nationOf_1 = require("../../lib/nationOf");
 const routes_1 = require("../../lib/routes");
 const stepOf_1 = require("@civ-clone/base-unit-action-rules/lib/stepOf");
 /**
@@ -29,9 +30,10 @@ const getRules = (game) => [
         const builder = (0, structures_1.builderOn)(unit.tile(), game);
         return builder !== null
             ? builder !== unit.player()
-            : !game.units
-                .getByTile(unit.tile())
-                .some((other) => other !== unit && other.player() === unit.player());
+            : !game.units.getByTile(unit.tile()).some((other) => other !== unit &&
+                other.player() === unit.player() &&
+                // Nor those it has just captured there.
+                !(0, nationOf_1.isForeign)(other, game));
     }), new Effect_1.default((unit) => {
         unit.moves().set(0);
         unit.setActive(false);

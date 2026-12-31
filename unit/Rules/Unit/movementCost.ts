@@ -1,3 +1,4 @@
+import { isForeign } from '../../lib/nationOf';
 import { Air, Land, Naval, NavalTransport } from '../../Types';
 import {
   BuildBarricade,
@@ -79,12 +80,16 @@ export const WORKER_SPEED = 2;
 export const INDUSTRIOUS = 1.5;
 export const WITH_REPLACEABLE_PARTS = 2;
 
+/** One that was captured works half as fast. */
+export const CAPTURED = 1 / 2;
+
 /** How fast `unit` works: what a job's length is divided by. */
 export const workerSpeed = (
   unit: Unit,
-  game: Pick<Game, 'playerGovernments' | 'playerResearch'>
+  game: Pick<Game, 'extension' | 'playerGovernments' | 'playerResearch'>
 ): number =>
   WORKER_SPEED *
+  (isForeign(unit, game) ? CAPTURED : 1) *
   governmentOf(unit.player(), game).workRate *
   (hasCivilizationTrait(unit.player(), 'industrious') ? INDUSTRIOUS : 1) *
   (game.playerResearch.getByPlayer(unit.player()).completed(ReplaceableParts)

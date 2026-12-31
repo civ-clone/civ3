@@ -9,6 +9,7 @@ import Moved from '@civ-clone/core-unit/Rules/Moved';
 import Unit from '@civ-clone/core-unit/Unit';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import { builderOn } from '../../../structures/lib/structures';
+import { isForeign } from '../../lib/nationOf';
 import mayUseRoutesOn from '../../lib/routes';
 import stepOf from '@civ-clone/base-unit-action-rules/lib/stepOf';
 
@@ -43,11 +44,13 @@ export const getRules = (
 
       return builder !== null
         ? builder !== unit.player()
-        : !game.units
-            .getByTile(unit.tile())
-            .some(
-              (other) => other !== unit && other.player() === unit.player()
-            );
+        : !game.units.getByTile(unit.tile()).some(
+            (other) =>
+              other !== unit &&
+              other.player() === unit.player() &&
+              // Nor those it has just captured there.
+              !isForeign(other, game)
+          );
     }),
     new Effect((unit: Unit): void => {
       unit.moves().set(0);

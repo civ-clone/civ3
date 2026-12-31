@@ -6,6 +6,7 @@ import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isHuman from '../../difficulty/isHuman';
 import { levelNumbers } from '../../difficulty/level';
 import { sizeClass } from '../../city/lib/size';
+import { NationGame, isForeign } from '../../unit/lib/nationOf';
 import { unitEntry } from '../../unit/unitTable';
 
 export type UnitUpkeepGame = Pick<
@@ -14,6 +15,7 @@ export type UnitUpkeepGame = Pick<
   | 'cityGrowth'
   | 'clients'
   | 'difficulty'
+  | 'extension'
   | 'playerGovernments'
   | 'units'
 >;
@@ -25,11 +27,11 @@ export interface UnitUpkeep {
   paidFor: Unit[];
 }
 
-/** Whether a unit is ever paid for: not one a Wonder made, nor a great leader, nor an add-on's, which the rules don't list. */
-const isKept = (unit: Unit): boolean => {
+/** Whether a unit is ever paid for: not one captured, nor one a Wonder made, nor a great leader, nor an add-on's, which the rules don't list. */
+const isKept = (unit: Unit, game: NationGame): boolean => {
   const entry = unitEntry(unit);
 
-  return entry !== null && !entry.neverBuilt;
+  return entry !== null && !entry.neverBuilt && !isForeign(unit, game);
 };
 
 /**
@@ -38,16 +40,11 @@ const isKept = (unit: Unit): boolean => {
  */
 export const unitUpkeep = (
   player: Player,
-  {
-    cities,
-    cityGrowth,
-    clients,
-    difficulty,
-    playerGovernments,
-    units,
-  }: UnitUpkeepGame
+  game: UnitUpkeepGame
 ): UnitUpkeep => {
-  const { allUnitsFree, freeUnits, unitCost } = governmentOf(player, {
+  const { cities, cityGrowth, clients, difficulty, playerGovernments, units } =
+      game,
+    { allUnitsFree, freeUnits, unitCost } = governmentOf(player, {
       playerGovernments,
     }),
     own = cities.getByPlayer(player).filter((city) => !city.destroyed());
@@ -67,7 +64,7 @@ export const unitUpkeep = (
         0
       ) +
       (isHuman(player, clients) ? 0 : extra + freeUnitsPerCity * own.length),
-    paidFor: units.getByPlayer(player).filter(isKept),
+    paidFor: units.getByPlayer(player).filter((unit) => isKept(unit, game)),
   };
 };
 

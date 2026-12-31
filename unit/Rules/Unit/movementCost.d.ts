@@ -18,10 +18,12 @@ export declare const workerJobs: [
 export declare const WORKER_SPEED = 2;
 export declare const INDUSTRIOUS = 1.5;
 export declare const WITH_REPLACEABLE_PARTS = 2;
+/** One that was captured works half as fast. */
+export declare const CAPTURED: number;
 /** How fast `unit` works: what a job's length is divided by. */
 export declare const workerSpeed: (
   unit: Unit,
-  game: Pick<Game, 'playerGovernments' | 'playerResearch'>
+  game: Pick<Game, 'extension' | 'playerGovernments' | 'playerResearch'>
 ) => number;
 /** The work a job of `length` is on `terrain`: more where the going is harder. */
 export declare const jobWork: (length: number, terrain: Terrain) => number;

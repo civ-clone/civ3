@@ -126,6 +126,7 @@ import { Airfield, Outpost, RadarTower } from '../../../structures/Structures';
 import { attacksUnnoticed } from '../../lib/nationality';
 import { ArmyUnit } from '../../Units';
 import isEnemy from '../../../bombard/lib/enemies';
+import { canCapture, isDefenceless, isUndefended } from '../../lib/capture';
 import mayPillage, { isScout } from '../../lib/mayPillage';
 import { Engineering } from '../../../science/Advances';
 import { Crusader } from '../../Units';
@@ -235,20 +236,61 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
       ownerPeaceExpired,
       peaceWithOwner,
     } = peaceCriteria({ cityRegistry, interactionRegistry, unitRegistry }),
+    canEnterCity = canEnterCriterion(ruleRegistry),
+    // Whether somebody `unit`'s player is at peace with, other than the owner of the city there, has a unit on `tile`.
+    hasGuests = (unit: Unit, tile: Tile): boolean => {
+      const owner = cityRegistry.getByTile(tile)?.player();
+
+      return unitRegistry
+        .getByTile(tile)
+        .map((other) => other.player())
+        .some(
+          (other) =>
+            other !== unit.player() &&
+            other !== owner &&
+            interactionRegistry
+              .getByPlayers(unit.player(), other)
+              .some(
+                (interaction) =>
+                  interaction instanceof Peace && interaction.active()
+              )
+        );
+    },
     // A `NonCombatant`, a unit with no attack and one that only bombards never attack.
     attackCriteria = [
       ...buildAttackCriteria({ cityRegistry, unitRegistry }),
       new Criterion((unit: Unit): boolean => mayAttackAgain(unit, game)),
       // Aircraft only bomb, and fight what comes to bomb.
       new Criterion((unit: Unit): boolean => !(unit instanceof Air)),
+      // A city with nobody to defend it is taken, and those in it with it.
+      new Criterion(
+        (unit: Unit, to: Tile): boolean =>
+          cityRegistry.getByTile(to) === null ||
+          !canCapture(unit) ||
+          !isUndefended(to, unit.player(), game) ||
+          hasGuests(unit, to) ||
+          !canEnterCity.validate(unit, to, unit.tile())
+      ),
     ],
     captureCityCriteria = buildCaptureCityCriteria({
       cityRegistry,
       ruleRegistry,
-      unitRegistry,
+      // Those who can't defend themselves don't defend a city either.
+      unitRegistry: {
+        getByTile: (tile: Tile): Unit[] =>
+          unitRegistry.getByTile(tile).filter((unit) => !isDefenceless(unit)),
+      } as UnitRegistry,
     });
-  // An army with nobody in it takes no city.
+  // Nor is a city taken while anybody at peace with us has somebody there: they'd be captured without a word of war.
   captureCityCriteria.push(
+    new Criterion((unit: Unit, to: Tile): boolean => !hasGuests(unit, to))
+  );
+  // An army with nobody in it takes no city, and the barbarians have to beat even those who can't defend themselves.
+  captureCityCriteria.push(
+    new Criterion(
+      (unit: Unit, to: Tile): boolean =>
+        canCapture(unit) || unitRegistry.getByTile(to).length === 0
+    ),
     new Criterion((unit: Unit): boolean => unit.attack().value() > 0)
   );
 

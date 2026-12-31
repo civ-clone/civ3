@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.jobTurns = exports.jobWork = exports.workerSpeed = exports.WITH_REPLACEABLE_PARTS = exports.INDUSTRIOUS = exports.WORKER_SPEED = exports.workerJobs = exports.ROAD_SQUARES_PER_MOVE = exports.terrainMovementCost = void 0;
+exports.getRules = exports.jobTurns = exports.jobWork = exports.workerSpeed = exports.CAPTURED = exports.WITH_REPLACEABLE_PARTS = exports.INDUSTRIOUS = exports.WORKER_SPEED = exports.workerJobs = exports.ROAD_SQUARES_PER_MOVE = exports.terrainMovementCost = void 0;
+const nationOf_1 = require("../../lib/nationOf");
 const Types_1 = require("../../Types");
 const Actions_1 = require("../../Actions");
 const Description_1 = require("@civ-clone/core-rule/Description");
@@ -41,8 +42,11 @@ exports.workerJobs = [
 exports.WORKER_SPEED = 2;
 exports.INDUSTRIOUS = 1.5;
 exports.WITH_REPLACEABLE_PARTS = 2;
+/** One that was captured works half as fast. */
+exports.CAPTURED = 1 / 2;
 /** How fast `unit` works: what a job's length is divided by. */
 const workerSpeed = (unit, game) => exports.WORKER_SPEED *
+    ((0, nationOf_1.isForeign)(unit, game) ? exports.CAPTURED : 1) *
     (0, governmentOf_1.default)(unit.player(), game).workRate *
     ((0, hasCivilizationTrait_1.default)(unit.player(), 'industrious') ? exports.INDUSTRIOUS : 1) *
     (game.playerResearch.getByPlayer(unit.player()).completed(Advances_1.ReplaceableParts)

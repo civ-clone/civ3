@@ -7,6 +7,7 @@ export type UnitUpkeepGame = Pick<
   | 'cityGrowth'
   | 'clients'
   | 'difficulty'
+  | 'extension'
   | 'playerGovernments'
   | 'units'
 >;
@@ -22,14 +23,7 @@ export interface UnitUpkeep {
  */
 export declare const unitUpkeep: (
   player: Player,
-  {
-    cities,
-    cityGrowth,
-    clients,
-    difficulty,
-    playerGovernments,
-    units,
-  }: UnitUpkeepGame
+  game: UnitUpkeepGame
 ) => UnitUpkeep;
 /** The gold that comes to. */
 export declare const unitGold: ({ each, free, paidFor }: UnitUpkeep) => number;

@@ -22,6 +22,7 @@ const OfferPeaceWithGift_1 = require("@civ-clone/library-diplomacy/Proposals/Off
 const Peace_1 = require("@civ-clone/base-diplomacy-declaration-peace/Peace");
 const signedPeace_1 = require("../lib/signedPeace");
 const Resolved_1 = require("@civ-clone/core-diplomacy/Rules/Proposal/Resolved");
+const Taken_1 = require("../../unit/Rules/Unit/Taken");
 const TurnStart_1 = require("@civ-clone/core-player/Rules/TurnStart");
 const standing_1 = require("../lib/standing");
 const nationality_1 = require("../../unit/lib/nationality");
@@ -31,7 +32,10 @@ const getRules = (game) => {
     // Whoever is at war with `victim` thinks the better of `player` for hurting them.
     enemiesOf = (victim, player) => (0, attitude_1.witnesses)(game, player, victim).filter((other) => atWarWith(other, victim)), 
     // Everybody `player` going back on `other` is a warning to: not whoever they do it for, by an alliance against them.
-    strangersTo = (player, other) => (0, attitude_1.witnesses)(game, player, other).filter((witness) => !(0, allies_1.areAlliedAgainst)(game, player, witness, other));
+    strangersTo = (player, other) => (0, attitude_1.witnesses)(game, player, other).filter((witness) => !(0, allies_1.areAlliedAgainst)(game, player, witness, other)), beatenOpenly = new Criterion_1.default((loser, winner) => winner !== null &&
+        winner.player() !== loser.player() &&
+        !(0, nationality_1.hidesNationality)(loser) &&
+        !(0, nationality_1.hidesNationality)(winner)), beaten = new Effect_1.default((loser, winner) => enemiesOf(loser.player(), winner.player()).forEach((other) => (0, attitude_1.remember)(game, other, winner.player(), 'fought-our-enemy', -1)));
     return [
         new TurnStart_1.default('civ3-diplomacy:player/turn-start/attitude-fades', new Effect_1.default((player) => (0, attitude_1.forget)(game, player))),
         // The peace two civilizations meet in counts for half what one they signed after a war does.
@@ -84,10 +88,8 @@ const getRules = (game) => {
             (0, attitude_1.witnesses)(game, by, player).forEach((other) => (0, attitude_1.remember)(game, other, by, 'razed-a-city', 1));
             enemiesOf(player, by).forEach((other) => (0, attitude_1.remember)(game, other, by, 'fought-our-enemy', -7));
         })),
-        new Defeated_1.default('civ3-diplomacy:unit/defeated/fought-our-enemy', new Criterion_1.default((loser, winner) => winner !== null &&
-            winner.player() !== loser.player() &&
-            !(0, nationality_1.hidesNationality)(loser) &&
-            !(0, nationality_1.hidesNationality)(winner)), new Effect_1.default((loser, winner) => enemiesOf(loser.player(), winner.player()).forEach((other) => (0, attitude_1.remember)(game, other, winner.player(), 'fought-our-enemy', -1)))),
+        new Defeated_1.default('civ3-diplomacy:unit/defeated/fought-our-enemy', beatenOpenly, beaten),
+        new Taken_1.default('civ3-diplomacy:unit/taken/fought-our-enemy', beatenOpenly, beaten),
         new Resolved_1.default('civ3-diplomacy:proposal/resolved/tribute-remembered', new Criterion_1.default((resolution, proposal) => proposal instanceof DemandTribute_1.default &&
             (resolution instanceof Accept_1.default || resolution instanceof Decline_1.default)), new Effect_1.default(async (resolution, proposal) => {
             const [demanding, asked] = [proposal.by(), resolution.by()];

@@ -35,6 +35,8 @@ const movementCost_1 = require("./Rules/Unit/movementCost");
 const action_2 = require("./Rules/Player/action");
 const stowed_1 = require("./Rules/Unit/stowed");
 const combat_1 = require("./Rules/Unit/combat");
+const capture_1 = require("./Rules/Unit/capture");
+const UnitNationality_1 = require("./UnitNationality");
 const enslaved_1 = require("./Rules/Unit/enslaved");
 const retreated_1 = require("./Rules/Unit/retreated");
 const barricades_1 = require("./Rules/Unit/barricades");
@@ -56,7 +58,7 @@ const core_game_1 = require("@civ-clone/core-game");
 const register = (game) => {
     // No city builds these, so they are nowhere else a loaded game could find them.
     game.classes.register(...unitTable_1.unitTable.filter(({ neverBuilt }) => neverBuilt).map(({ unit }) => unit));
-    game.classes.register(ArmyMembers_1.default);
+    game.classes.register(ArmyMembers_1.default, UnitNationality_1.default);
     (0, ownWork_1.default)(game);
     // First, so that no rule below can be asked about a unit before its traits are declared.
     game.rules.register(...(0, traits_1.default)());
@@ -69,7 +71,7 @@ const register = (game) => {
     // Submarines, and the missiles they carry.
     ...(0, submerged_1.submergedRules)('civ3-unit', game), ...(0, transferred_1.default)(game.unitImprovements, game.engine, game.rules), ...(0, turnEnd_1.default)(game), ...(0, attacks_1.default)(game), ...(0, wheels_1.default)(game), ...(0, strength_1.default)(game), ...(0, combat_1.default)(game), ...(0, retreated_1.default)(game), 
     // After its last shots, as whoever stops at a Barricade has still passed somebody on the way.
-    ...(0, zoneShots_1.default)(game), ...(0, barricades_1.default)(game), ...(0, enslaved_1.default)(game), ...(0, healing_1.default)(game), ...(0, yield_1.default)(game.transports), ...(0, army_1.default)(game), ...(0, unsupported_1.default)(game.engine), ...(0, upgrade_1.default)(game), ...(0, validateMove_1.default)());
+    ...(0, zoneShots_1.default)(game), ...(0, barricades_1.default)(game), ...(0, capture_1.default)(game), ...(0, enslaved_1.default)(game), ...(0, healing_1.default)(game), ...(0, yield_1.default)(game.transports), ...(0, army_1.default)(game), ...(0, unsupported_1.default)(game.engine), ...(0, upgrade_1.default)(game), ...(0, validateMove_1.default)());
     (0, upgradedRules_1.registerUpgradedEmit)(game.rules, game.engine, 'civ3-unit:unit/upgraded/emit');
 };
 exports.register = register;

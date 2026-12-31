@@ -18,6 +18,7 @@ const Colony_1 = require("../../../colonies/Colony");
 const Pillaged_1 = require("@civ-clone/core-tile-improvement/Rules/Pillaged");
 const Struck_1 = require("../../../bombard/Rules/Struck");
 const Structure_1 = require("../../../structures/Structure");
+const Taken_1 = require("../../../unit/Rules/Unit/Taken");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const enemies_1 = require("../../../bombard/lib/enemies");
 const nationality_1 = require("../../../unit/lib/nationality");
@@ -84,6 +85,7 @@ const getRules = (game) => {
                 count(winning, losing, points_1.POINTS.defended);
             }
         })),
+        new Taken_1.default('civ3-war-weariness:unit/taken/points', new Effect_1.default((unit, by) => count(unit.player(), by.player(), points_1.POINTS.helpless))),
         new Captured_1.default('civ3-war-weariness:city/captured/points', new Priorities_1.High(), new Criterion_1.default((city, player, loser, cause) => !(0, revolt_1.isRevolt)(cause)), new Effect_1.default((city, player, loser) => count(loser, player, game.cityGrowth.getByCity(city).size() > 1
             ? points_1.POINTS.cityLost
             : points_1.POINTS.townLost))),

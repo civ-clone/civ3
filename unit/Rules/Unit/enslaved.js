@@ -9,6 +9,7 @@ const Types_1 = require("../../Types");
 const Unit_1 = require("@civ-clone/core-unit/Unit");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const veteranPromotionRules_1 = require("@civ-clone/base-unit-veteran-promotion/lib/veteranPromotionRules");
+const nationOf_1 = require("../../lib/nationOf");
 const abilities_1 = require("../../lib/abilities");
 /** How often one that enslaves takes who it beat: ours, as no source gives the chance as more than "a third". */
 exports.ENSLAVES = 1 / 3;
@@ -25,6 +26,7 @@ const getRules = (game) => [
         }
         const UnitType = winner instanceof Types_1.Naval ? Units_1.Privateer : Units_1.Workers, unit = new UnitType(null, winner.player(), winner.tile(), game.rules);
         unit.moves().set(0);
+        (0, nationOf_1.setNation)(unit, (0, nationOf_1.nationOf)(loser, game), game);
         game.engine.emit('unit:enslaved', winner, unit, loser);
     })),
 ];
