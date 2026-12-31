@@ -8,6 +8,7 @@ import { Naval } from '../../Types';
 import Unit from '@civ-clone/core-unit/Unit';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { isBattle } from '@civ-clone/base-unit-veteran-promotion/lib/veteranPromotionRules';
+import { nationOf, setNation } from '../../lib/nationOf';
 import hasAbility from '../../lib/abilities';
 
 /** How often one that enslaves takes who it beat: ours, as no source gives the chance as more than "a third". */
@@ -35,6 +36,7 @@ export const getRules = (game: Game): Defeated[] => [
         unit = new UnitType(null, winner.player(), winner.tile(), game.rules);
 
       unit.moves().set(0);
+      setNation(unit, nationOf(loser, game), game);
       game.engine.emit('unit:enslaved', winner, unit, loser);
     })
   ),

@@ -49,6 +49,7 @@ const Structures_1 = require("../../../structures/Structures");
 const nationality_1 = require("../../lib/nationality");
 const Units_1 = require("../../Units");
 const enemies_1 = require("../../../bombard/lib/enemies");
+const capture_1 = require("../../lib/capture");
 const mayPillage_1 = require("../../lib/mayPillage");
 const Advances_1 = require("../../../science/Advances");
 const Units_2 = require("../../Units");
@@ -113,13 +114,20 @@ const getRules = (game) => {
         new Criterion_1.default((unit) => (0, attacks_1.mayAttackAgain)(unit, game)),
         // Aircraft only bomb, and fight what comes to bomb.
         new Criterion_1.default((unit) => !(unit instanceof Types_1.Air)),
+        // A city with nobody to defend it is taken, and those in it with it.
+        new Criterion_1.default((unit, to) => cityRegistry.getByTile(to) === null ||
+            !(0, capture_1.canCapture)(unit) ||
+            !(0, capture_1.isUndefended)(to, unit.player(), game)),
     ], captureCityCriteria = (0, attack_1.captureCityCriteria)({
         cityRegistry,
         ruleRegistry,
-        unitRegistry,
+        // Those who can't defend themselves don't defend a city either.
+        unitRegistry: {
+            getByTile: (tile) => unitRegistry.getByTile(tile).filter((unit) => !(0, capture_1.isDefenceless)(unit)),
+        },
     });
-    // An army with nobody in it takes no city.
-    captureCityCriteria.push(new Criterion_1.default((unit) => unit.attack().value() > 0));
+    // An army with nobody in it takes no city, and the barbarians have to beat even those who can't defend themselves.
+    captureCityCriteria.push(new Criterion_1.default((unit, to) => (0, capture_1.canCapture)(unit) || unitRegistry.getByTile(to).length === 0), new Criterion_1.default((unit) => unit.attack().value() > 0));
     // A treaty partner's land (`treatyPartner`).
     const partnerOf = (unit, tile) => (0, treatyPartner_1.default)(unit, tile, interactionRegistry, tileImprovementRegistry, workedTileRegistry), 
     // Whether `tile` is a partner's land that a rule lets `unit` onto (`MayEnterLand`).

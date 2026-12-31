@@ -34,6 +34,7 @@ export const overBudget = (
     | 'cityGrowth'
     | 'clients'
     | 'difficulty'
+    | 'extension'
     | 'interactions'
     | 'playerGovernments'
     | 'players'

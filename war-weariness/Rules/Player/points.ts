@@ -20,6 +20,7 @@ import Pillaged from '@civ-clone/core-tile-improvement/Rules/Pillaged';
 import Struck from '../../../bombard/Rules/Struck';
 import Structure from '../../../structures/Structure';
 import { Target } from '../../../bombard/lib/targets';
+import Taken from '../../../unit/Rules/Unit/Taken';
 import Tile from '@civ-clone/core-world/Tile';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
@@ -38,6 +39,7 @@ export const getRules = (
   | Pillaged
   | PlayerDefeated
   | Struck
+  | Taken
 )[] => {
   const count = (player: Player, rival: Player, points: number): void => {
     if (
@@ -140,6 +142,12 @@ export const getRules = (
           count(winning, losing, POINTS.defended);
         }
       })
+    ),
+    new Taken(
+      'civ3-war-weariness:unit/taken/points',
+      new Effect((unit: Unit, by: Unit): void =>
+        count(unit.player(), by.player(), POINTS.helpless)
+      )
     ),
     new Captured(
       'civ3-war-weariness:city/captured/points',

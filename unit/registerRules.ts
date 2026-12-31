@@ -33,6 +33,8 @@ import movementCost from './Rules/Unit/movementCost';
 import playerAction from './Rules/Player/action';
 import stowed from './Rules/Unit/stowed';
 import combat from './Rules/Unit/combat';
+import capture from './Rules/Unit/capture';
+import UnitNationality from './UnitNationality';
 import enslaved from './Rules/Unit/enslaved';
 import retreated from './Rules/Unit/retreated';
 import barricades from './Rules/Unit/barricades';
@@ -58,7 +60,7 @@ export const register = (game: Game): void => {
     ...unitTable.filter(({ neverBuilt }) => neverBuilt).map(({ unit }) => unit)
   );
 
-  game.classes.register(ArmyMembers);
+  game.classes.register(ArmyMembers, UnitNationality);
   knowWork(game);
 
   // First, so that no rule below can be asked about a unit before its traits are declared.
@@ -141,6 +143,7 @@ export const register = (game: Game): void => {
     // After its last shots, as whoever stops at a Barricade has still passed somebody on the way.
     ...zoneShots(game),
     ...barricades(game),
+    ...capture(game),
     ...enslaved(game),
     ...healing(game),
     ...unitYield(game.transports),
