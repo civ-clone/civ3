@@ -14,6 +14,7 @@ require("./computer-player");
 require("./culture");
 require("./difficulty");
 require("./diplomacy");
+require("./espionage");
 require("./game-end");
 require("./game-year");
 require("./golden-age");

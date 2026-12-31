@@ -10,15 +10,17 @@ export interface CultureStanding {
   ratio: number;
   /** The chance, in percent, that each citizen of theirs resists when we take a city of theirs, and goes on resisting. */
   resistance: [first: number, continued: number];
+  /** What it adds to the chance, in percent, that our propaganda wins over each of theirs. */
+  propaganda: number;
 }
 
 export const standings: CultureStanding[] = [
-  { name: 'in-awe', ratio: 3, resistance: [40, 30] },
-  { name: 'admirers', ratio: 2, resistance: [50, 40] },
-  { name: 'impressed', ratio: 1, resistance: [60, 50] },
-  { name: 'unimpressed', ratio: 3 / 4, resistance: [70, 60] },
-  { name: 'dismissive', ratio: 1 / 2, resistance: [80, 70] },
-  { name: 'disdainful', ratio: 0, resistance: [90, 80] },
+  { name: 'in-awe', ratio: 3, resistance: [40, 30], propaganda: 30 },
+  { name: 'admirers', ratio: 2, resistance: [50, 40], propaganda: 25 },
+  { name: 'impressed', ratio: 1, resistance: [60, 50], propaganda: 20 },
+  { name: 'unimpressed', ratio: 3 / 4, resistance: [70, 60], propaganda: 10 },
+  { name: 'dismissive', ratio: 1 / 2, resistance: [80, 70], propaganda: 5 },
+  { name: 'disdainful', ratio: 0, resistance: [90, 80], propaganda: 3 },
 ];
 
 /** How a civilization with `ours` stands to one with `theirs`. One with no culture has the lowest standing. */

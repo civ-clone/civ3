@@ -5,7 +5,8 @@ type SightGame = Pick<
   Game,
   'cities' | 'strategyNotes' | 'tileImprovements' | 'turn' | 'units'
 >;
-/** The tiles `player` sees now: those in sight of its units and Outposts, those its aircraft looked at this turn, and those next to its cities. */
+/** The tiles `player` sees now: those in sight of its units and Outposts, those its aircraft looked at this turn, those of the
+ *  units in plans it stole this turn, and those next to its cities. */
 export declare const inSight: (
   player: Player,
   { cities, strategyNotes, tileImprovements, turn, units }: SightGame

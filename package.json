@@ -246,6 +246,7 @@
     "@civ-clone/base-unit-action-clear-jungle": "^0.1.10",
     "@civ-clone/base-unit-action-clear-swamp": "^0.1.10",
     "@civ-clone/base-unit-action-embark": "^0.1.6",
+    "@civ-clone/base-unit-action-establish-embassy": "^0.1.1",
     "@civ-clone/base-unit-action-fortify": "^0.1.9",
     "@civ-clone/base-unit-action-goto": "^0.1.11",
     "@civ-clone/base-unit-action-join-city": "^0.1.1",
@@ -408,7 +409,6 @@
     "ts:compile": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@civ-clone/base-unit-action-establish-embassy": "^0.1.1",
     "@civ-clone/base-yield-culture": "github:civ-clone/plugin-culture#e69baae0f486e24758ad6c949d7841efcbf68791&path:/packages/base-yield-culture",
     "@civ-clone/civ1-default-spaceship-layout": "github:civ-clone/civ1-default-spaceship-layout#40b18d0cca6fd1b9303cf3cbf1de326eac2df7d3",
     "@civ-clone/core-save-game": "^0.1.28",
