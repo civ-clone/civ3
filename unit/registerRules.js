@@ -37,6 +37,7 @@ const stowed_1 = require("./Rules/Unit/stowed");
 const combat_1 = require("./Rules/Unit/combat");
 const enslaved_1 = require("./Rules/Unit/enslaved");
 const retreated_1 = require("./Rules/Unit/retreated");
+const barricades_1 = require("./Rules/Unit/barricades");
 const zoneShots_1 = require("./Rules/Unit/zoneShots");
 const healing_1 = require("./Rules/Unit/healing");
 const strength_1 = require("./Rules/Unit/strength");
@@ -66,7 +67,9 @@ const register = (game) => {
     game.requirements.add(null, ...Requirements_1.describedRequirements);
     game.rules.register(...(0, buildCost_1.default)(), ...(0, buildingComplete_1.default)(game), ...(0, hold_1.default)(game), ...(0, created_1.default)(game.cityBuilds, game.clients, game.units, game.rules, game.tileImprovements), ...(0, canJoinCity_1.default)(game), ...(0, joined_1.default)(game), ...(0, canStow_1.default)(), ...(0, captured_1.default)(game), ...(0, created_2.default)(game.units, game.engine), ...(0, defeated_1.default)(game), ...(0, destroyed_1.default)(game.units, game.unitImprovements, game.engine, game.transports, game.unitLosses), ...(0, detonated_1.default)(game), ...(0, expectedMovementCost_1.default)(), ...(0, shortStepChance_1.default)(), ...(0, impassable_1.default)(game.interactions, game.tileImprovements, game.workedTiles, game.rules), ...(0, halted_1.default)(game.engine), ...(0, lostAtSea_1.default)(game.engine, game.unitLosses, game.transports), ...(0, moved_1.default)(game.transports, game.rules, game.rng, game.engine, game.cities, game.turn, game.interactions, game.units), ...(0, movementCost_1.default)(game), ...(0, shared_work_1.default)(game), ...(0, action_2.default)(game.units), (0, pillageTarget_1.default)('civ3-unit', (0, mayBePillaged_1.default)(game.rules, action_1.pillageable), action_1.pillageOrder), ...(0, stowed_1.default)(game.rules, game.turn, game.units), 
     // Submarines, and the missiles they carry.
-    ...(0, submerged_1.submergedRules)('civ3-unit', game), ...(0, transferred_1.default)(game.unitImprovements, game.engine, game.rules), ...(0, turnEnd_1.default)(game), ...(0, attacks_1.default)(game), ...(0, wheels_1.default)(game), ...(0, strength_1.default)(game), ...(0, combat_1.default)(game), ...(0, retreated_1.default)(game), ...(0, zoneShots_1.default)(game), ...(0, enslaved_1.default)(game), ...(0, healing_1.default)(game), ...(0, yield_1.default)(game.transports), ...(0, army_1.default)(game), ...(0, unsupported_1.default)(game.engine), ...(0, upgrade_1.default)(game), ...(0, validateMove_1.default)());
+    ...(0, submerged_1.submergedRules)('civ3-unit', game), ...(0, transferred_1.default)(game.unitImprovements, game.engine, game.rules), ...(0, turnEnd_1.default)(game), ...(0, attacks_1.default)(game), ...(0, wheels_1.default)(game), ...(0, strength_1.default)(game), ...(0, combat_1.default)(game), ...(0, retreated_1.default)(game), 
+    // After its last shots, as whoever stops at a Barricade has still passed somebody on the way.
+    ...(0, zoneShots_1.default)(game), ...(0, barricades_1.default)(game), ...(0, enslaved_1.default)(game), ...(0, healing_1.default)(game), ...(0, yield_1.default)(game.transports), ...(0, army_1.default)(game), ...(0, unsupported_1.default)(game.engine), ...(0, upgrade_1.default)(game), ...(0, validateMove_1.default)());
     (0, upgradedRules_1.registerUpgradedEmit)(game.rules, game.engine, 'civ3-unit:unit/upgraded/emit');
 };
 exports.register = register;

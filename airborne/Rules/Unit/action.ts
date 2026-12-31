@@ -4,6 +4,7 @@ import { Airlift } from '@civ-clone/base-unit-action-airlift/Airlift';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
+import { ArmyUnit, Workers } from '../../../unit/Units';
 import { Land } from '../../../unit/Types';
 import { Paradrop } from '@civ-clone/base-unit-action-paradrop/Paradrop';
 import Tile from '@civ-clone/core-world/Tile';
@@ -14,7 +15,15 @@ import { isLandUnitAtSea } from '../../../unit/lib/sleepAboard';
 import { canEnterCriterion } from '@civ-clone/core-unit/Rules/CanEnter';
 import isEnemy from '../../../bombard/lib/enemies';
 import paradropCriteria from '@civ-clone/base-unit-action-paradrop/lib/criteria';
+import { unitEntry } from '../../../unit/unitTable';
 import stepsBetween from '../../../unit/lib/steps';
+
+/** Whether an Airport can fly `unit` anywhere: what fights on land, and Workers. Not an army, nor guns. */
+const fitsAircraft = (unit: Unit): boolean =>
+  unit instanceof Workers ||
+  (unit instanceof Land &&
+    !(unit instanceof ArmyUnit) &&
+    (unitEntry(unit)?.attack ?? 0) > 0);
 
 export const getRules = (game: Game): Action[] => [
   new Action(
@@ -27,7 +36,7 @@ export const getRules = (game: Game): Action[] => [
       },
       {
         canAirlift: (unit: Unit): boolean =>
-          unit instanceof Land && !isLandUnitAtSea(unit),
+          fitsAircraft(unit) && !isLandUnitAtSea(unit),
         canAirliftFrom: (city): boolean => hasAirport(city, game),
       }
     ),

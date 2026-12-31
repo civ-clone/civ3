@@ -28,6 +28,7 @@ import {
   Railroad,
   Road,
 } from '../../../world/TileImprovements';
+import { Hills, Mountains } from '../../../world/Terrains';
 import { terrainEntry, terrainTable } from '../../../world/terrainTable';
 import Action from '@civ-clone/core-unit/Action';
 import Criterion from '@civ-clone/core-rule/Criterion';
@@ -35,12 +36,14 @@ import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import MovementCost from '@civ-clone/core-unit/Rules/MovementCost';
 import { RAILROAD_MOVEMENT_RULE } from '../../RuleIds';
-import { ReplaceableParts } from '../../../science/Advances';
+import { Engineering, ReplaceableParts } from '../../../science/Advances';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import Unit from '@civ-clone/core-unit/Unit';
-import { Workers } from '../../Units';
+import { ChasquiScout, Keshik, Workers } from '../../Units';
+import hasAbility from '../../lib/abilities';
+import hasRiver from '../../../world/lib/river';
 import governmentOf from '../../../government/lib/governmentOf';
 import mayUseRoutesOn from '../../lib/routes';
 import hasCivilizationTrait from '../../../civilization/lib/hasCivilizationTrait';
@@ -134,6 +137,7 @@ export const getRules = (
     | 'extension'
     | 'playerGovernments'
     | 'playerResearch'
+    | 'terrainFeatures'
     | 'tileImprovements'
     | 'transports'
   >
@@ -147,6 +151,12 @@ export const getRules = (
         .some((improvement) =>
           Routes.some((Route) => improvement instanceof Route)
         ),
+    // Whether `unit` has to ford a river: into its tile from one without it, as rivers here run over tiles rather than
+    //  between them (`strength.ts`), until its player can bridge them.
+    fords = (unit: Unit, action: Action): boolean =>
+      hasRiver(action.to(), game.terrainFeatures) &&
+      !hasRiver(action.from(), game.terrainFeatures) &&
+      !game.playerResearch.getByPlayer(unit.player()).completed(Engineering),
     // Whether `unit` goes from one of `Routes` to the next. Whose land it is comes last, as most tiles have none.
     follows = (
       unit: Unit,
@@ -156,7 +166,8 @@ export const getRules = (
       [action.from(), action.to()].every((tile) => hasRoute(tile, ...Routes)) &&
       [action.from(), action.to()].every((tile) =>
         mayUseRoutesOn(game, unit.player(), tile)
-      );
+      ) &&
+      !fords(unit, action);
 
   return [
     // One rule, not one for each terrain: it is the one asked most often of all, by every path worked out.
@@ -199,6 +210,33 @@ export const getRules = (
         subject: Road,
         value: ROAD_SQUARES_PER_MOVE,
       })
+    ),
+
+    // To those who go anywhere as if by road, rivers and all.
+    new MovementCost(
+      'civ3-unit:unit/movement-cost/all-terrain-as-road',
+      isMove,
+      isLandUnit,
+      new Criterion((unit: Unit): boolean =>
+        hasAbility(unit, 'allTerrainAsRoad', game)
+      ),
+      new Effect((): number => 1 / ROAD_SQUARES_PER_MOVE)
+    ),
+
+    // To those at home in the hills.
+    new MovementCost(
+      'civ3-unit:unit/movement-cost/hill-people',
+      isMove,
+      new Criterion(
+        (unit: Unit): boolean =>
+          unit instanceof Keshik || unit instanceof ChasquiScout
+      ),
+      new Criterion(
+        (unit: Unit, action: Action): boolean =>
+          action.to().terrain() instanceof Hills ||
+          action.to().terrain() instanceof Mountains
+      ),
+      new Effect((): number => 1)
     ),
 
     // From one railroad to the next.

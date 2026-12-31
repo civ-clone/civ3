@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.wins = exports.attacks = exports.counted = void 0;
 const StrategyNote_1 = require("@civ-clone/core-strategy/StrategyNote");
-/** How often a unit has done something this turn. Kept in a note, so that a save has it. */
+/** How often a unit, or a city, has done something this turn. Kept in a note, so that a save has it. */
 const counted = (what) => {
     const keyFor = (unit) => (0, StrategyNote_1.generateKey)(`civ3-unit:${what}`, unit);
     return {

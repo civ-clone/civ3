@@ -12,14 +12,18 @@ import { BaseYield } from '@civ-clone/core-unit/Rules/Yield';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { ITransport } from '@civ-clone/core-unit-transport/Transport';
-import { Movement } from '@civ-clone/core-unit/Yields';
-import { Naval } from '../../Types';
+import { Hills, Mountains, Volcano } from '../../../world/Terrains';
+import { Movement, Visibility } from '@civ-clone/core-unit/Yields';
+import { Land, Naval } from '../../Types';
 import Unit from '@civ-clone/core-unit/Unit';
 import Yield from '@civ-clone/core-yield/Yield';
 import hasCivilizationTrait from '../../../civilization/lib/hasCivilizationTrait';
 
 /** What a Seafaring civilization's ships have besides. */
 export const SEAFARING_MOVES = 1;
+
+/** How far, in tiles, a land unit sees from higher ground, as one with radar does from anywhere. */
+export const SIGHT_FROM_HEIGHTS = 2;
 
 /**
  * Each unit's attack, defence, movement and visibility before any modifier, as the unit table has them.
@@ -62,6 +66,27 @@ export const getRules = (
     ),
     new Effect((unit: Unit, unitYield: Yield): void =>
       unitYield.add(SEAFARING_MOVES, 'seafaring')
+    )
+  ),
+
+  new UnitYield(
+    'civ3-unit:unit/yield/heights',
+    new Criterion(
+      (unit: Unit, unitYield: Yield): unitYield is Visibility =>
+        unitYield instanceof Visibility
+    ),
+    new Criterion(
+      (unit: Unit): boolean =>
+        unit instanceof Land &&
+        [Hills, Mountains, Volcano].some(
+          (High) => unit.tile().terrain() instanceof High
+        )
+    ),
+    new Effect((unit: Unit, unitYield: Yield): void =>
+      unitYield.add(
+        Math.max(0, SIGHT_FROM_HEIGHTS - unitYield.value()),
+        'heights'
+      )
     )
   ),
 

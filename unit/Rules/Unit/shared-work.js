@@ -41,7 +41,7 @@ exports.sharedJobs = [
 const getRules = (game) => [
     new SharedJob_1.default('civ3-unit:unit/shared-job/worker-jobs', new Criterion_1.default((BusyRule) => exports.sharedJobs.includes(BusyRule)), new Effect_1.default(() => true)),
     new SharedWork_1.default('civ3-unit:unit/shared-work', new Effect_1.default(() => ({ keepsWork: false, units: game.units }))),
-    new WorkRate_1.default('civ3-unit:unit/work-rate', new Criterion_1.default((unit) => unit instanceof Units_1.Workers), new Effect_1.default((unit) => (0, movementCost_1.workerSpeed)(unit, game))),
+    new WorkRate_1.default('civ3-unit:unit/work-rate', new Criterion_1.default((unit) => unit instanceof Units_1.Workers || unit instanceof Units_1.Crusader), new Effect_1.default((unit) => (0, movementCost_1.workerSpeed)(unit, game))),
 ];
 exports.getRules = getRules;
 exports.default = exports.getRules;

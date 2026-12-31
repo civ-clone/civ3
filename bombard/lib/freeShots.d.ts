@@ -2,13 +2,16 @@ import { Game } from '@civ-clone/core-game';
 import Unit from '@civ-clone/core-unit/Unit';
 /** How often each unit has fired in defence of its tile this turn. */
 export declare const freeShots: {
-  add: (unit: Unit, game: import('../../unit/lib/battles').BattlesGame) => void;
+  add: (
+    unit: Unit | import('@civ-clone/core-city/City').City,
+    game: import('../../unit/lib/battles').BattlesGame
+  ) => void;
   forget: (
-    unit: Unit,
+    unit: Unit | import('@civ-clone/core-city/City').City,
     { strategyNotes }: import('../../unit/lib/battles').BattlesGame
   ) => void;
   of: (
-    unit: Unit,
+    unit: Unit | import('@civ-clone/core-city/City').City,
     game: import('../../unit/lib/battles').BattlesGame
   ) => number;
 };
