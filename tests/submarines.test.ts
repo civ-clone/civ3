@@ -5,11 +5,16 @@ import {
   NuclearSubmarine,
   Submarine,
   TacticalNuclear,
+  Transport,
 } from '../unit/Units';
+import Bombard from '../bombard/Bombard';
+import CanBeWorked from '@civ-clone/core-city/Rules/CanBeWorked';
+import { Contact } from '../diplomacy/Interactions';
 import DetectsSubmerged from '@civ-clone/base-unit-trait-detects-submerged/DetectsSubmerged';
+import { Move } from '@civ-clone/library-unit/Actions/Move';
 import Submerged from '@civ-clone/base-unit-trait-submerged/Submerged';
 import Unit from '@civ-clone/core-unit/Unit';
-import { bombardTargets } from '../bombard/lib/targets';
+import { bombardTargets, targetsOn } from '../bombard/lib/targets';
 import { declareWar } from '../diplomacy/lib/declareWar';
 import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
@@ -92,5 +97,78 @@ describe('submarines', function (): void {
     expect(isSeenBy(port, player, game.rules)).to.equal(false);
     addCity(enemy, 13, 12);
     expect(isSeenBy(port, player, game.rules)).to.equal(true);
+  });
+
+  it('should leave no other sign while nobody has found one', async (): Promise<void> => {
+    const { game, player, at, addCity, addPlayer } = await setUp(),
+      // Somebody not met before.
+      stranger = addPlayer(),
+      put = (Type: any, owner: any, x: number, y: number): Unit =>
+        new Type(null, owner, at(x, y), game.rules, game.transports),
+      sail = (ship: Unit, x: number, y: number): void => {
+        ship.moves().set(ship.movement().value());
+        ship.action(
+          ship.actions(at(x, y)).find((action) => action instanceof Move)!
+        );
+      },
+      met = (): number =>
+        game.interactions
+          .getByPlayers(player, stranger)
+          .filter((interaction) => interaction instanceof Contact).length,
+      city = addCity(player, 13, 5),
+      worked = (): boolean =>
+        game.rules
+          .process(CanBeWorked, at(14, 5), city)
+          .every((may: boolean) => may);
+
+    put(Submarine, stranger, 14, 5);
+    expect(worked()).to.equal(true);
+
+    // Beside it, one that can't find it, and then one that can.
+    const [battleship, destroyer] = [Battleship, Destroyer].map((Type) =>
+      put(Type, player, 16, 7)
+    );
+
+    sail(battleship, 15, 6);
+    expect(met()).to.equal(0);
+    sail(destroyer, 15, 6);
+    expect([met(), worked()]).to.deep.equal([1, false]);
+  });
+
+  it('should be passed over for what is seen with one, and by a shot once it is lost', async (): Promise<void> => {
+    const { game, player, enemy, at, addCity } = await setUp(),
+      put = (Type: any, owner: any, x: number, y: number): Unit =>
+        new Type(null, owner, at(x, y), game.rules, game.transports),
+      submarine = put(Submarine, enemy, 17, 5),
+      transport = put(Transport, enemy, 17, 5),
+      battleship = put(Battleship, player, 17, 6),
+      aim = (): Unit[] =>
+        targetsOn(battleship, at(17, 5), game).flatMap((targets) =>
+          targets.flatMap((target) =>
+            target.kind === 'unit' ? [target.unit] : []
+          )
+        );
+
+    // So that they're still in the game once it has lost a ship.
+    addCity(enemy, 3, 3);
+    declareWar(dependenciesOf(game), player, enemy);
+    expect(aim()[0] === transport).to.equal(true);
+
+    const destroyer = put(Destroyer, player, 16, 5);
+
+    expect(aim()[0] === submarine).to.equal(true);
+    transport.destroy();
+    battleship.moves().set(battleship.movement().value());
+
+    const shot = battleship
+      .actions(at(17, 5))
+      .find((action) => action instanceof Bombard)!;
+
+    destroyer.destroy();
+    battleship.action(shot);
+    expect([submarine.destroyed(), submarine.damage()]).to.deep.equal([
+      false,
+      0,
+    ]);
   });
 });

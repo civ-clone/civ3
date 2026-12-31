@@ -146,7 +146,7 @@ export const targetsOn = (unit: Unit, tile: Tile, game: Game): Target[][] => {
       }))
       .sort((a, b) => b.defence - a.defence);
 
-  // The one that would defend takes it.
+  // The one that would defend takes it, of those its player sees.
   if (hurt.length > 0) {
     return [[hurt[0]]];
   }
