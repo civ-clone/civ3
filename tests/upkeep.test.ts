@@ -3,7 +3,18 @@ import Client from '@civ-clone/core-client/Client';
 import { Gold } from '../city/Yields';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
-import { Archer, Spearman, Warrior, Workers } from '../unit/Units';
+import {
+  Archer,
+  Bomber,
+  Cannon,
+  Cavalry,
+  Galleon,
+  Musketman,
+  Settlers,
+  Spearman,
+  Warrior,
+  Workers,
+} from '../unit/Units';
 import { expect } from 'chai';
 import { setUp } from './lib/game';
 
@@ -21,7 +32,8 @@ describe('what units cost to keep', function (): void {
       Warrior,
       5,
       5,
-    ]
+    ],
+    begin: (units: Unit[]) => void = () => {}
   ) => {
     const setting = await setUp(),
       { game, player, addCity, at } = setting,
@@ -58,6 +70,8 @@ describe('what units cost to keep', function (): void {
           units.filter((unit) => !unit.destroyed()).length,
         ];
       };
+
+    begin(units);
 
     game.engine.on('unit:unpaid', (unit: Unit): void => {
       told.push(unit);
@@ -124,6 +138,66 @@ describe('what units cost to keep', function (): void {
       'Spearman',
       'Workers',
     ]);
+  });
+
+  it('should cost guns as it does whoever else fights, and leave them somebody to guard them', async (): Promise<void> => {
+    const told: Unit[] = [],
+      pay = await broke(true, told, (index) => [
+        index === 0 ? Musketman : index < 3 ? Cannon : Workers,
+        5,
+        5,
+      ]);
+
+    // A building goes first.
+    Array.from({ length: 5 }, pay);
+    expect(told.map((unit) => unit.constructor.name)).to.deep.equal([
+      'Cannon',
+      'Cannon',
+      'Musketman',
+      'Workers',
+    ]);
+  });
+
+  it('should not leave a city to an aircraft', async (): Promise<void> => {
+    const told: Unit[] = [],
+      pay = await broke(true, told, (index) => [
+        [Spearman, Bomber, Warrior][index] ?? Workers,
+        index === 2 ? 2 : 5,
+        5,
+      ]);
+
+    // The Bomber is spare while the Spearman is there, though it cost more than either of the others.
+    Array.from({ length: 2 }, pay);
+    expect(told.map((unit) => unit.constructor.name)).to.deep.equal(['Bomber']);
+  });
+
+  it('should not cost a ship while there’s anybody aboard', async (): Promise<void> => {
+    const told: Unit[] = [];
+    let ship: Unit;
+
+    // Sea is from the fifteenth column. The ship cost less than either of the others.
+    const pay = await broke(
+      true,
+      told,
+      (index) => [
+        [Galleon, Cavalry, Settlers][index] ?? Workers,
+        index < 3 ? 16 : 5,
+        5,
+      ],
+      (units) => {
+        ship = units[0];
+        units.slice(1, 3).forEach((unit) => (ship as any).stow(unit));
+      }
+    );
+
+    // A building goes first, and then the Cavalry, whom the ship defends, and Workers from then on.
+    Array.from({ length: 4 }, pay);
+    expect(told.map((unit) => unit.constructor.name)).to.deep.equal([
+      'Cavalry',
+      'Workers',
+      'Workers',
+    ]);
+    expect(ship!.destroyed()).to.equal(false);
   });
 
   it('should say which unit went, by itself, as no city keeps it', async (): Promise<void> => {
