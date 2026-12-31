@@ -35,18 +35,32 @@ export const getRules = (
       'civ3-diplomacy:deal/runs/alliance-goes-to-war',
       // After the agreement is made, so that each knows what the other's war is for (`lib/attitude`).
       new Low(),
-      new Effect((deal: Deal): void =>
-        deal
+      new Effect((deal: Deal): void => {
+        const signed = deal
           .terms()
           .filter(
             (term): term is AllianceAgainstTerm =>
               term instanceof AllianceAgainstTerm
-          )
+          );
+
+        if (signed.length === 0) {
+          return;
+        }
+
+        // Told before the wars it brings.
+        game.engine.emit(
+          'player:allied-against',
+          deal.by(),
+          deal.other(),
+          signed[0].against()
+        );
+
+        signed
           .filter((term) => !atWar(dependencies, term.from(), term.against()))
           .forEach((term) =>
             declareWar(dependencies, term.from(), term.against())
-          )
-      )
+          );
+      })
     ),
     // A computer player makes no peace of its own that would break one. A person may still talk one of them into it.
     new MayNegotiate(

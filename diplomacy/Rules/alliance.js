@@ -23,11 +23,19 @@ const getRules = (game, dependencies) => {
     return [
         new DealRuns_1.default('civ3-diplomacy:deal/runs/alliance-goes-to-war', 
         // After the agreement is made, so that each knows what the other's war is for (`lib/attitude`).
-        new Low_1.default(), new Effect_1.default((deal) => deal
-            .terms()
-            .filter((term) => term instanceof AllianceAgainstTerm_1.default)
-            .filter((term) => !(0, standing_1.atWar)(dependencies, term.from(), term.against()))
-            .forEach((term) => (0, declareWar_1.declareWar)(dependencies, term.from(), term.against())))),
+        new Low_1.default(), new Effect_1.default((deal) => {
+            const signed = deal
+                .terms()
+                .filter((term) => term instanceof AllianceAgainstTerm_1.default);
+            if (signed.length === 0) {
+                return;
+            }
+            // Told before the wars it brings.
+            game.engine.emit('player:allied-against', deal.by(), deal.other(), signed[0].against());
+            signed
+                .filter((term) => !(0, standing_1.atWar)(dependencies, term.from(), term.against()))
+                .forEach((term) => (0, declareWar_1.declareWar)(dependencies, term.from(), term.against()));
+        })),
         // A computer player makes no peace of its own that would break one. A person may still talk one of them into it.
         new MayNegotiate_1.default('civ3-diplomacy:player/may-negotiate/keeps-its-alliance', new Criterion_1.default((player, other) => ![player, other].some((one) => (0, isHuman_1.default)(one, game.clients)) &&
             ((0, allies_1.alliancesAgainst)(game, player, other).length > 0 ||
