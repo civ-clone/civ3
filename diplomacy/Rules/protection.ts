@@ -1,4 +1,16 @@
-import { callsForAid, comeToAid, leaveWar } from '../lib/protection';
+import {
+  callsForAid,
+  comeToAid,
+  forgetAid,
+  forgetEnemy,
+  isHelpingAgainst,
+  leaveWar,
+} from '../lib/protection';
+import Agreement from '@civ-clone/core-agreement/Agreement';
+import AgreementEnded from '@civ-clone/core-agreement/Rules/AgreementEnded';
+import Defeated from '@civ-clone/core-player/Rules/Defeated';
+import MayNegotiate from '@civ-clone/library-diplomacy/Rules/Player/MayNegotiate';
+import isHuman from '../../difficulty/isHuman';
 import Action from '@civ-clone/core-unit/Action';
 import BattleFought from '@civ-clone/base-unit-action-attack/Rules/BattleFought';
 import Bombarded from '../../bombard/Rules/Bombarded';
@@ -22,7 +34,16 @@ import isRevolt from '../../unit/lib/revolt';
 /** What brings in whoever has a mutual protection pact with somebody: any attack on them at home (`lib/protection`). */
 export const getRules = (
   game: Game
-): (BattleFought | Bombarded | Lost | Created | Retreated)[] => {
+): (
+  | AgreementEnded
+  | BattleFought
+  | Bombarded
+  | Created
+  | Defeated
+  | Lost
+  | MayNegotiate
+  | Retreated
+)[] => {
   const attacked = (attacker: Player, victim: Player, tile: Tile): void => {
       if (callsForAid(victim, [tile])) {
         comeToAid(game, attacker, victim);
@@ -62,10 +83,10 @@ export const getRules = (
       new High(),
       new Effect((unit: Unit, tile: Tile): void => {
         const city = game.cities.getByTile(tile),
+          units = game.units.getByTile(tile),
           there = [
             ...(city === null ? [] : [city.player()]),
-            ...game.units
-              .getByTile(tile)
+            ...units
               .filter((other) => !hidesNationality(other))
               .map((other) => other.player()),
           ],
@@ -74,7 +95,9 @@ export const getRules = (
 
         if (city !== null || !hidesNationality(unit)) {
           new Set(
-            there.length > 0 ? there : holder === null ? [] : [holder]
+            city === null && units.length === 0 && holder !== null
+              ? [holder]
+              : there
           ).forEach((victim) => attacked(unit.player(), victim, tile));
         }
       })
@@ -105,6 +128,30 @@ export const getRules = (
         leaveWar(game, player, other);
         leaveWar(game, other, player);
       })
+    ),
+    // A computer player stays in a war it was called into for as long as its pact asks. A person may still talk one of
+    //  them out of it.
+    new MayNegotiate(
+      'civ3-diplomacy:player/may-negotiate/keeps-its-pact',
+      new Criterion(
+        (player: Player, other: Player): boolean =>
+          ![player, other].some((one) => isHuman(one, game.clients)) &&
+          (isHelpingAgainst(game, player, other) ||
+            isHelpingAgainst(game, other, player))
+      ),
+      new Effect((): boolean => false)
+    ),
+    new AgreementEnded(
+      'civ3-diplomacy:agreement/ended/forget-aid',
+      new Effect((agreement: Agreement): void => {
+        const [player, other] = agreement.players();
+
+        forgetAid(game, player, other);
+      })
+    ),
+    new Defeated(
+      'civ3-diplomacy:player/defeated/forget-aid',
+      new Effect((player: Player): void => forgetEnemy(game, player))
     ),
   ];
 };

@@ -22,7 +22,15 @@ import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { attitudeReasons } from '../diplomacy/lib/attitude';
-import { breakOff } from '@civ-clone/core-agreement/agreeing';
+import { breakOff, endAgreement } from '@civ-clone/core-agreement/agreeing';
+import AidGiven from '../diplomacy/Records/AidGiven';
+import Barbarian from '@civ-clone/base-civilization-barbarian/Barbarian';
+import Bombarded from '../bombard/Rules/Bombarded';
+import Client from '@civ-clone/core-client/Client';
+import MayNegotiate from '@civ-clone/library-diplomacy/Rules/Player/MayNegotiate';
+import PlayerDefeated from '@civ-clone/core-player/Rules/Defeated';
+import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
+import { comeToAid } from '../diplomacy/lib/protection';
 import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
@@ -362,5 +370,175 @@ describe('a mutual protection pact', function (): void {
     declareWar(calmly, calm.friend, calm.player);
     makePeace(calmly, calm.friend, calm.player);
     expect(protects(calm.game, calm.friend, calm.enemy)).to.equal(true);
+  });
+
+  const attackAtHome = (setting: Awaited<ReturnType<typeof start>>): void => {
+      const { game, player, enemy, home, beside, roll } = setting;
+
+      new Spearman(null, enemy, home, game.rules);
+      roll(0);
+      give(new Archer(null, player, beside, game.rules), home, Attack);
+    },
+    aids = ({ game }: Setting): AidGiven[] =>
+      game.interactions
+        .entries()
+        .filter((entry): entry is AidGiven => entry instanceof AidGiven);
+
+  it('should bind only whoever was called on, whatever comes to them in that war after', async (): Promise<void> => {
+    const setting = await start(),
+      { game, player, enemy, friend } = setting,
+      dependencies = dependenciesOf(game);
+
+    attackAtHome(setting);
+    comeToAid(game, player, enemy);
+    comeToAid(game, player, friend);
+    expect(aids(setting).map((aid) => aid.players())).to.eql([[friend, enemy]]);
+
+    makePeace(dependencies, player, enemy);
+    expect(protects(game, friend, enemy)).to.equal(true);
+    makePeace(dependencies, player, friend);
+    expect(protects(game, friend, enemy)).to.equal(true);
+  });
+
+  it('should bind neither of two hit at once', async (): Promise<void> => {
+    const setting = await start(),
+      { game, player, enemy, friend, addCity, at } = setting,
+      [ours, theirs] = [at(12, 6), at(12, 7)];
+
+    addCity(friend, 12, 8);
+    // Or it's defeated with its last missile, and nothing is asked of anybody.
+    addCity(player, 3, 14);
+    expect([ours, theirs].map((tile) => holderOf(tile))).to.eql([
+      enemy,
+      friend,
+    ]);
+    new Spearman(null, enemy, ours, game.rules);
+    new Spearman(null, friend, theirs, game.rules);
+    game.rules.process(
+      Detonated,
+      new Nuclear(null, player, ours, game.rules),
+      ours
+    );
+    [enemy, friend].forEach((one) =>
+      expect(fights(setting, one, player)).to.equal(true)
+    );
+    expect(aids(setting)).to.have.length(0);
+  });
+
+  it('should ask nothing for a pact that is over, or a war that is', async (): Promise<void> => {
+    const setting = await start(),
+      { game, player, enemy, friend } = setting,
+      dependencies = dependenciesOf(game),
+      [pact] = game.extension(agreements).entries();
+
+    attackAtHome(setting);
+    endAgreement(game, pact, { brokenBy: null, reason: 'done' });
+    expect(aids(setting)).to.have.length(0);
+    sign(setting, friend, enemy);
+    makePeace(dependencies, friend, player);
+    expect(protects(game, friend, enemy)).to.equal(true);
+
+    // Something else between them ending is nothing to it, nor somebody else’s defeat.
+    const other = await start();
+
+    attackAtHome(other);
+
+    const passage = new Agreement(
+      other.friend,
+      other.enemy,
+      [new RightOfPassageTerm(other.friend, other.enemy)],
+      20,
+      1
+    );
+
+    other.game.extension(agreements).register(passage);
+    endAgreement(other.game, passage, { brokenBy: null, reason: 'done' });
+    other.game.rules.process(PlayerDefeated, other.addPlayer(), null);
+    expect(aids(other)).to.have.length(1);
+    other.game.rules.process(PlayerDefeated, other.player, null);
+    expect(aids(other)).to.have.length(0);
+  });
+
+  it('should be gone back on by a peace the enemy asked for, and with that enemy alone', async (): Promise<void> => {
+    const setting = await start(),
+      { game, player, enemy, friend, addPlayer } = setting,
+      dependencies = dependenciesOf(game),
+      third = addPlayer(),
+      others = sign(setting, friend, third);
+
+    attackAtHome(setting);
+    declareWar(dependencies, friend, third);
+    makePeace(dependencies, third, friend);
+    expect(protects(game, friend, enemy)).to.equal(true);
+
+    makePeace(dependencies, player, friend);
+    expect(protects(game, friend, enemy)).to.equal(false);
+    // The pact they have with somebody else is as it was.
+    expect(game.extension(agreements).includes(others)).to.equal(true);
+  });
+
+  it('should keep a computer player from the talks that would end it, but not a person', async (): Promise<void> => {
+    const setting = await start(),
+      { game, player, enemy, friend } = setting,
+      mayTalk = (one: Player, other: Player): boolean =>
+        game.rules
+          .process(MayNegotiate, one, other)
+          .every((answer: boolean) => answer);
+
+    expect([mayTalk(friend, player), mayTalk(player, friend)]).to.eql([
+      true,
+      true,
+    ]);
+    attackAtHome(setting);
+    expect([mayTalk(friend, player), mayTalk(player, friend)]).to.eql([
+      false,
+      false,
+    ]);
+    expect(mayTalk(enemy, player)).to.equal(true);
+
+    game.clients.register(new Client(player));
+    expect(mayTalk(friend, player)).to.equal(true);
+  });
+
+  it('should have nothing to do with barbarians', async (): Promise<void> => {
+    const setting = await start(),
+      { game, player, friend, told } = setting;
+
+    player.setCivilization(new Barbarian());
+    attackAtHome(setting);
+    expect(told).to.have.length(0);
+    expect(aids(setting)).to.have.length(0);
+    expect(fights(setting, friend, player)).to.equal(false);
+  });
+
+  it('should not count shelling somebody hidden on their land', async (): Promise<void> => {
+    const setting = await start(),
+      { game, player, friend, addPlayer, home, beside } = setting;
+
+    new Privateer(null, addPlayer(), home, game.rules);
+    game.rules.process(
+      Bombarded,
+      new Artillery(null, player, beside, game.rules),
+      home,
+      []
+    );
+    expect(fights(setting, friend, player)).to.equal(false);
+  });
+
+  it('should not be held to be gone back on where a payment for it was missed', async (): Promise<void> => {
+    const setting = await start(),
+      { game, enemy, friend } = setting;
+
+    endAgreement(game, game.extension(agreements).entries()[0], {
+      brokenBy: friend,
+      reason: 'not-given',
+    });
+    expect(causes(setting, enemy, friend)).to.not.include.keys(
+      'broke-protection'
+    );
+  });
+
+  it('should be known to a saved game', async (): Promise<void> => {
+    expect((await setUp()).game.classes.get('AidGiven')).to.equal(AidGiven);
   });
 });

@@ -8,6 +8,8 @@ import Dependencies from '../lib/Dependencies';
 import Effect from '@civ-clone/core-rule/Effect';
 import Game from '@civ-clone/core-game/Game';
 import Interaction from '@civ-clone/core-diplomacy/Interaction';
+import MayNegotiate from '@civ-clone/library-diplomacy/Rules/Player/MayNegotiate';
+import isHuman from '../../difficulty/isHuman';
 import Low from '@civ-clone/core-rule/Priorities/Low';
 import Peace from '@civ-clone/base-diplomacy-declaration-peace/Peace';
 import Player from '@civ-clone/core-player/Player';
@@ -22,7 +24,7 @@ import { endAgreement } from '@civ-clone/core-agreement/agreeing';
 export const getRules = (
   game: Game,
   dependencies: Dependencies
-): (Created | DealRuns)[] => {
+): (Created | DealRuns | MayNegotiate)[] => {
   const leave = (player: Player, enemy: Player): void =>
     alliancesAgainst(game, player, enemy).forEach((agreement) =>
       endAgreement(game, agreement, { brokenBy: player, reason: 'broken-off' })
@@ -45,6 +47,17 @@ export const getRules = (
             declareWar(dependencies, term.from(), term.against())
           )
       )
+    ),
+    // A computer player makes no peace of its own that would break one. A person may still talk one of them into it.
+    new MayNegotiate(
+      'civ3-diplomacy:player/may-negotiate/keeps-its-alliance',
+      new Criterion(
+        (player: Player, other: Player): boolean =>
+          ![player, other].some((one) => isHuman(one, game.clients)) &&
+          (alliancesAgainst(game, player, other).length > 0 ||
+            alliancesAgainst(game, other, player).length > 0)
+      ),
+      new Effect((): boolean => false)
     ),
     new Created(
       'civ3-diplomacy:interaction/created/leaves-alliance',

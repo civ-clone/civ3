@@ -19,7 +19,10 @@ import Dependencies from '../lib/Dependencies';
 import Game from '@civ-clone/core-game/Game';
 import AllianceAgainstTerm from '@civ-clone/base-deal-term-alliance-against/AllianceAgainstTerm';
 import { TermType } from '@civ-clone/core-deal/Term';
-import { areAlliedAgainst } from '@civ-clone/base-deal-term-alliance-against/allies';
+import {
+  areAlliedAgainst,
+  enemyIn,
+} from '@civ-clone/base-deal-term-alliance-against/allies';
 import MutualProtectionTerm from '@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm';
 import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
@@ -53,6 +56,11 @@ export const getRules = (
     enemiesOf = (victim: Player, player: Player): Player[] =>
       witnesses(game, player, victim).filter((other) =>
         atWarWith(other, victim)
+      ),
+    // Everybody `player` going back on `other` is a warning to: not whoever they do it for, by an alliance against them.
+    strangersTo = (player: Player, other: Player): Player[] =>
+      witnesses(game, player, other).filter(
+        (witness) => !areAlliedAgainst(game, player, witness, other)
       );
 
   return [
@@ -86,12 +94,8 @@ export const getRules = (
 
         remember(game, victim, by, 'broke-peace', signed ? 8 : 4);
         // Whoever is fighting the victim is glad of it, and may well have asked for it.
-        witnesses(game, by, victim)
-          .filter(
-            (other) =>
-              !atWarWith(other, victim) &&
-              !areAlliedAgainst(game, by, other, victim)
-          )
+        strangersTo(by, victim)
+          .filter((other) => !atWarWith(other, victim))
           .forEach((other) =>
             remember(
               game,
@@ -127,7 +131,7 @@ export const getRules = (
               .some((unit) => holderOf(unit.tile()) === other);
 
           remember(game, other, brokenBy!, 'broke-passage', isInside ? 6 : 4);
-          witnesses(game, brokenBy!, other).forEach((witness) =>
+          strangersTo(brokenBy!, other).forEach((witness) =>
             remember(
               game,
               witness,
@@ -140,7 +144,8 @@ export const getRules = (
       )
     ),
 
-    // An alliance gone back on, and a pact of mutual protection as much.
+    // An alliance gone back on, and a pact of mutual protection as much. To stop paying for an alliance is to go back on it,
+    //  as the war it was signed for goes on. Its enemy, who is glad of it, holds nothing against anybody.
     ...(
       [
         ['broke-alliance', AllianceAgainstTerm],
@@ -156,7 +161,7 @@ export const getRules = (
               { brokenBy, reason }: AgreementEnding
             ): boolean =>
               brokenBy !== null &&
-              reason !== 'not-given' &&
+              (reason !== 'not-given' || Type === AllianceAgainstTerm) &&
               agreement.running().some((term) => term instanceof Type)
           ),
           new Effect(
@@ -166,9 +171,11 @@ export const getRules = (
                 .find((player) => player !== brokenBy)!;
 
               remember(game, other, brokenBy!, cause, 12);
-              witnesses(game, brokenBy!, other).forEach((witness) =>
-                remember(game, witness, brokenBy!, `${cause}-with-another`, 2)
-              );
+              strangersTo(brokenBy!, other)
+                .filter((witness) => witness !== enemyIn(agreement))
+                .forEach((witness) =>
+                  remember(game, witness, brokenBy!, `${cause}-with-another`, 2)
+                );
             }
           )
         )

@@ -7,6 +7,8 @@ const Created_1 = require("@civ-clone/core-diplomacy/Rules/Interaction/Created")
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const DealRuns_1 = require("@civ-clone/core-deal/Rules/DealRuns");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
+const MayNegotiate_1 = require("@civ-clone/library-diplomacy/Rules/Player/MayNegotiate");
+const isHuman_1 = require("../../difficulty/isHuman");
 const Low_1 = require("@civ-clone/core-rule/Priorities/Low");
 const Peace_1 = require("@civ-clone/base-diplomacy-declaration-peace/Peace");
 const standing_1 = require("../lib/standing");
@@ -26,6 +28,10 @@ const getRules = (game, dependencies) => {
             .filter((term) => term instanceof AllianceAgainstTerm_1.default)
             .filter((term) => !(0, standing_1.atWar)(dependencies, term.from(), term.against()))
             .forEach((term) => (0, declareWar_1.declareWar)(dependencies, term.from(), term.against())))),
+        // A computer player makes no peace of its own that would break one. A person may still talk one of them into it.
+        new MayNegotiate_1.default('civ3-diplomacy:player/may-negotiate/keeps-its-alliance', new Criterion_1.default((player, other) => ![player, other].some((one) => (0, isHuman_1.default)(one, game.clients)) &&
+            ((0, allies_1.alliancesAgainst)(game, player, other).length > 0 ||
+                (0, allies_1.alliancesAgainst)(game, other, player).length > 0)), new Effect_1.default(() => false)),
         new Created_1.default('civ3-diplomacy:interaction/created/leaves-alliance', new Criterion_1.default((interaction) => interaction instanceof Peace_1.default), new Effect_1.default((interaction) => {
             const [player, other] = interaction.players();
             leave(player, other);
