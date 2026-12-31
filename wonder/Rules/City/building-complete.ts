@@ -12,12 +12,12 @@ import { Production } from '../../../city/Yields';
 import Yield from '@civ-clone/core-yield/Yield';
 import Low from '@civ-clone/core-rule/Priorities/Low';
 import { SmallWonder } from '../../SmallWonders';
-import learnFree from '../../../science/lib/freeAdvance';
+import learnFree, { FreeAdvanceGame } from '../../../science/lib/freeAdvance';
 
 /** The advances each of the Wonders in `table` brings its builder at once. */
 export const getRules = (
   table: BuildingEntry[],
-  game: Pick<Game, 'playerResearch'>
+  game: FreeAdvanceGame
 ): BuildingComplete[] =>
   table
     .filter(({ freeAdvances }) => freeAdvances !== undefined)
@@ -31,6 +31,7 @@ export const getRules = (
           ),
           new Effect((cityBuild: CityBuild): void =>
             learnFree(
+              game,
               game.playerResearch.getByPlayer(cityBuild.city().player()),
               freeAdvances
             )

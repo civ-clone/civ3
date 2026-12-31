@@ -13,7 +13,7 @@ const freeAdvance_1 = require("../../../science/lib/freeAdvance");
 /** The advances each of the Wonders in `table` brings its builder at once. */
 const getRules = (table, game) => table
     .filter(({ freeAdvances }) => freeAdvances !== undefined)
-    .map(({ building, freeAdvances }) => new BulidingComplete_1.default(`civ3-wonder:city/building-complete/${building.name}`, new Criterion_1.default((cityBuild, built) => built instanceof building), new Effect_1.default((cityBuild) => (0, freeAdvance_1.default)(game.playerResearch.getByPlayer(cityBuild.city().player()), freeAdvances))));
+    .map(({ building, freeAdvances }) => new BulidingComplete_1.default(`civ3-wonder:city/building-complete/${building.name}`, new Criterion_1.default((cityBuild, built) => built instanceof building), new Effect_1.default((cityBuild) => (0, freeAdvance_1.default)(game, game.playerResearch.getByPlayer(cityBuild.city().player()), freeAdvances))));
 exports.getRules = getRules;
 /** Once a civilization has a small Wonder, no other of its cities goes on building another. */
 const oneEachRules = (game) => [
