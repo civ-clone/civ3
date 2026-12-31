@@ -1,8 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.register = exports.dependenciesOf = void 0;
+const AidGiven_1 = require("./Records/AidGiven");
 const AttitudeEntry_1 = require("./Records/AttitudeEntry");
 const attitude_1 = require("./Rules/attitude");
+const protection_1 = require("./Rules/protection");
+const protection_2 = require("./lib/protection");
 const attitude_2 = require("./lib/attitude");
 const captured_1 = require("./Rules/City/captured");
 const created_1 = require("./Rules/City/created");
@@ -56,13 +59,18 @@ const register = (game) => {
         ruleRegistry: game.rules,
         turn: game.turn,
     };
-    game.classes.register(AttitudeEntry_1.default);
+    game.classes.register(AidGiven_1.default, AttitudeEntry_1.default);
     (0, terms_1.default)(game, dependencies);
-    game.rules.register(...(0, attitude_1.default)(game), ...(0, captured_1.default)(game.interactions, sightingDependencies), ...(0, created_1.default)(sightingDependencies), ...(0, transferred_1.default)(sightingDependencies), ...(0, expired_1.default)(game.engine), ...(0, created_2.default)(dependencies), ...(0, interaction_1.default)(dependencies), ...(0, restarts_clock_1.default)(dependencies), ...(0, step_1.default)(dependencies, game.rng), ...(0, offers_1.default)('civ3-diplomacy', dependencies, {
+    game.rules.register(...(0, attitude_1.default)(game), ...(0, protection_1.default)(game), ...(0, captured_1.default)(game.interactions, sightingDependencies), ...(0, created_1.default)(sightingDependencies), ...(0, transferred_1.default)(sightingDependencies), ...(0, expired_1.default)(game.engine), ...(0, created_2.default)(dependencies), ...(0, interaction_1.default)(dependencies), ...(0, restarts_clock_1.default)(dependencies), ...(0, step_1.default)(dependencies, game.rng), ...(0, offers_1.default)('civ3-diplomacy', dependencies, {
         senateAccepts: (player) => (0, standing_1.republican)(dependencies, player),
     }), ...(0, government_changed_1.default)(dependencies), ...(0, may_negotiate_1.default)(dependencies), ...(0, turn_start_1.default)(dependencies, game.rng, game.engine), ...(0, visibility_changed_1.default)(sightingDependencies), ...(0, resolved_1.default)(dependencies, game.rng), ...(0, defeated_1.default)(dependencies, game.engine), 
     // A sham peace only marks a sneak attack where its holder dropped the peace.
-    ...(0, shamPeaceEnded_1.default)('civ3-diplomacy', dependencies), ...(0, leader_met_1.default)(dependencies), ...(0, detonated_1.default)(dependencies, undefined, (unit, tile) => (0, nuclear_1.isStopped)(unit, tile, game), (attacker, victims) => (0, attitude_2.rememberStrike)(game, attacker, victims)), ...(0, meets_1.default)(dependencies), ...(0, built_1.default)(dependencies), ...(0, created_3.default)(dependencies), ...(0, makes_contact_1.default)(dependencies), ...(0, moved_1.default)(dependencies));
+    ...(0, shamPeaceEnded_1.default)('civ3-diplomacy', dependencies), ...(0, leader_met_1.default)(dependencies), ...(0, detonated_1.default)(dependencies, undefined, (unit, tile) => (0, nuclear_1.isStopped)(unit, tile, game), (attacker, victims, tiles) => {
+        (0, attitude_2.rememberStrike)(game, attacker, victims);
+        victims
+            .filter((victim) => (0, protection_2.callsForAid)(victim, tiles))
+            .forEach((victim) => (0, protection_2.comeToAid)(game, attacker, victim));
+    }), ...(0, meets_1.default)(dependencies), ...(0, built_1.default)(dependencies), ...(0, created_3.default)(dependencies), ...(0, makes_contact_1.default)(dependencies), ...(0, moved_1.default)(dependencies));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect. Until it passes

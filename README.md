@@ -25,8 +25,10 @@ The numbers are read from the game's own rules file by
 - The United Nations vote every eleventh turn, without their builder being asked whether to hold an election. A person
   whose turn had begun before they were built has no vote that turn, nor has one who loads a game saved with the
   question open.
-- A right of passage only ends when war is declared if `base-agreement-ends-at-war` is loaded, as it is with the Deals
-  add-on, the only place one can be agreed.
+- A mutual protection pact is called on by an attack on its holder's own land, wherever the war began. The game's manual
+  only says "attacked"; players report that a declaration of war isn't enough, and most that a battle elsewhere isn't.
+- A right of passage or a mutual protection pact only ends when war is declared if `base-agreement-ends-at-war` is loaded, as it is with the Deals
+  add-on, the only place either can be agreed.
 
 ## Working on it
 

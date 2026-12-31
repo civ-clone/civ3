@@ -1,0 +1,86 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.leaveWar = exports.comeToAid = exports.callsForAid = void 0;
+const protectors_1 = require("@civ-clone/base-deal-term-mutual-protection/protectors");
+const AidGiven_1 = require("../Records/AidGiven");
+const Interactions_1 = require("../Interactions");
+const Agreement_1 = require("@civ-clone/core-agreement/Agreement");
+const Peace_1 = require("@civ-clone/base-diplomacy-declaration-peace/Peace");
+const standing_1 = require("./standing");
+const declareWar_1 = require("./declareWar");
+const agreeing_1 = require("@civ-clone/core-agreement/agreeing");
+const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
+const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
+const dependenciesFor = (game) => ({
+    interactionRegistry: game.interactions,
+    ruleRegistry: game.rules,
+});
+const aidGiven = (game, player) => game.interactions
+    .getByPlayer(player)
+    .filter((interaction) => interaction instanceof AidGiven_1.default);
+/**
+ * Whether an attack on `victim`, at `tiles`, brings in whoever protects them: only one on their own land does. An army of
+ *  theirs beaten in somebody else's is their own affair.
+ */
+const callsForAid = (victim, tiles) => tiles.some((tile) => (0, TileOwner_1.holderOf)(tile) === victim);
+exports.callsForAid = callsForAid;
+/**
+ * `attacker` attacked `victim` at home: whoever has a mutual protection pact with `victim` goes to war with `attacker`,
+ *  asked or not. It matters neither who of the two began their war, nor what `attacker` is to them: nobody is held to
+ *  have broken a peace, or anything else agreed, with an attacker for it.
+ */
+const comeToAid = (game, attacker, victim) => {
+    if (attacker === victim || [attacker, victim].some(isBarbarian_1.default)) {
+        return;
+    }
+    const dependencies = dependenciesFor(game);
+    (0, protectors_1.protectorsOf)(game, victim)
+        .filter((protector) => protector !== attacker)
+        // One already at war with them has a pact to keep all the same.
+        .filter((protector) => {
+        if (!aidGiven(game, protector).some((aid) => aid.helped() === victim && aid.against() === attacker)) {
+            game.interactions.register(new AidGiven_1.default(protector, victim, attacker, game.rules, game.turn));
+        }
+        return !(0, standing_1.atWar)(dependencies, protector, attacker);
+    })
+        .forEach((protector) => {
+        game.interactions
+            .getByPlayers(protector, attacker)
+            .filter((interaction) => interaction instanceof Peace_1.default && interaction.active())
+            .forEach((peace) => peace.expire(null));
+        game
+            .extension(Agreement_1.agreements)
+            .getByPlayers(protector, attacker)
+            .forEach((agreement) => (0, agreeing_1.endAgreement)(game, agreement, { brokenBy: null, reason: 'war' }));
+        (0, declareWar_1.declareWar)(dependencies, protector, attacker, true);
+        // After the war, as civilizations that meet without one do so in peace.
+        if (!(0, standing_1.haveMet)(dependencies, protector, attacker)) {
+            game.interactions.register(new Interactions_1.Contact(protector, attacker, game.rules, game.turn));
+        }
+        game.engine.emit('player:came-to-aid', protector, victim, attacker);
+    });
+};
+exports.comeToAid = comeToAid;
+/**
+ * `player` and `enemy` made peace. Where `player` was called on against them, and whoever they were helping is still at
+ *  war with them, `player` has gone back on that pact. One who was helped may make peace when they like, and nobody has
+ *  to go on helping them then.
+ */
+const leaveWar = (game, player, enemy) => aidGiven(game, player)
+    .filter((aid) => aid.against() === enemy)
+    .forEach((aid) => {
+    const { interactions } = game, [helper, helped] = [aid.helper(), aid.helped()];
+    interactions.unregister(aid);
+    // Whoever was helped has left the war, so nobody is held to it.
+    if (helper !== player) {
+        return;
+    }
+    (0, protectors_1.pactsOf)(game, helper)
+        .filter((agreement) => agreement.players().includes(helped))
+        .forEach((agreement) => (0, agreeing_1.endAgreement)(game, agreement, {
+        brokenBy: helper,
+        reason: 'broken-off',
+    }));
+});
+exports.leaveWar = leaveWar;
+//# sourceMappingURL=protection.js.map
