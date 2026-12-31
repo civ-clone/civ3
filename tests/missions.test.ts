@@ -3,6 +3,7 @@ import {
   Bomber,
   Explorer,
   F15,
+  Fighter,
   Frigate,
   Privateer,
   Spearman,
@@ -13,6 +14,7 @@ import { Attack, Move, Pillage, SneakAttack } from '../unit/Actions';
 import { Barracks, Palace, Temple } from '../city-improvement/CityImprovements';
 import { Mine, Road } from '../world/TileImprovements';
 import { Contact } from '../diplomacy/Interactions';
+import Patrolling from '../bombard/Patrolling';
 import { Peace } from '../diplomacy/Declarations';
 import Bombard from '../bombard/Bombard';
 import PrecisionStrike from '../bombard/PrecisionStrike';
@@ -51,6 +53,39 @@ describe('what aircraft do besides bombing', function (): void {
 
     game.turn.increment();
     expect([canSee(player, at(11, 5), game), known()]).to.eql([false, true]);
+  });
+
+  it('should say what became of an aircraft that was met on its way to look', async (): Promise<void> => {
+    const { game, player, enemy, at, addCity, rollEach } = await setUp(),
+      home = addCity(player, 5, 5),
+      told: [boolean, boolean][] = [],
+      // Whether the fighter finds it, then each round of their fight: under half the time, the fighter's.
+      fly = (...rolls: number[]): void => {
+        const fighter = new Fighter(null, enemy, at(9, 5), game.rules),
+          bomber = new Bomber(null, player, home.tile(), game.rules);
+
+        fighter.setBusy(new Patrolling());
+        rollEach(...rolls);
+        bomber.action(order(bomber, at(9, 5), Reconnaissance));
+        fighter.destroy(null);
+      };
+
+    game.engine.on(
+      'unit:reconnoitred',
+      (unit: Unit, _tile: Tile, looked: boolean) =>
+        told.push([unit.destroyed(), looked])
+    );
+
+    fly(0, 0);
+    fly(0, 0.99);
+    fly(0.99, 0.99);
+
+    // Shot down, turned back, and not found at all.
+    expect(told).to.eql([
+      [true, false],
+      [false, false],
+      [false, true],
+    ]);
   });
 
   it('should strike a city’s buildings and spare its units, with Smart Weapons', async (): Promise<void> => {
