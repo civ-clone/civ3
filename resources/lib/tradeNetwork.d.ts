@@ -62,6 +62,8 @@ export declare class TradeNetwork {
   groups(player: Player): TradeGroup[];
   /** The city `player`'s Palace is in, or `null` while they have none. */
   capitalOf(player: Player): City | null;
+  /** Whether a road joins `tile` to `player`'s capital, or to any city that is joined to it. */
+  reaches(player: Player, tile: Tile): boolean;
   /** How many sources of `Resource` of their own `player`'s capital is joined to, whatever they lend of them. */
   supplied(player: Player, Resource: Lendable): number;
   /**

@@ -1,6 +1,7 @@
 import { Game, defaultGame } from '@civ-clone/core-game';
 import AfterTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn';
 import Bombardment from './Strategies/Bombardment';
+import Colonists from './Strategies/Colonists';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import Leaders from './Strategies/Leaders';
@@ -9,7 +10,7 @@ import emergency from './Rules/Player/emergency';
 import growth from './Rules/Player/growth';
 import patrols from './Rules/Player/patrols';
 import rearrange from './Rules/Player/rearrange';
-import { Normal } from '@civ-clone/core-rule/Priorities';
+import { High, Normal } from '@civ-clone/core-rule/Priorities';
 import NuclearWeapons from './Strategies/NuclearWeapons';
 import PlayerAction from '@civ-clone/core-player/PlayerAction';
 import Priority from '@civ-clone/core-strategy/Rules/Priority';
@@ -33,6 +34,15 @@ export const register = (game: Game): void => {
       ),
       new Effect(() => new Normal())
     ),
+    // Before the work on the land that any other worker does.
+    new Priority(
+      'civ3-computer-player:strategy/priority/colonists-first',
+      new Criterion(
+        (action: PlayerAction, strategy: Strategy): boolean =>
+          strategy instanceof Colonists
+      ),
+      new Effect(() => new High())
+    ),
     ...playerSettling(game),
     ...bombardment(),
     ...emergency(game),
@@ -42,6 +52,7 @@ export const register = (game: Game): void => {
   );
   game.strategies.register(
     new Bombardment(game),
+    new Colonists(game),
     new Leaders(game),
     new NuclearWeapons(game),
     new UpgradeUnits(

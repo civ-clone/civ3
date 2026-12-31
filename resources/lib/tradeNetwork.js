@@ -70,6 +70,10 @@ class TradeNetwork {
         var _a, _b;
         return (_b = (_a = this.reachOf(player).capital) === null || _a === void 0 ? void 0 : _a.city) !== null && _b !== void 0 ? _b : null;
     }
+    /** Whether a road joins `tile` to `player`'s capital, or to any city that is joined to it. */
+    reaches(player, tile) {
+        return this.reachOf(player).land.some(({ tiles }) => tiles.has(tile));
+    }
     /** How many sources of `Resource` of their own `player`'s capital is joined to, whatever they lend of them. */
     supplied(player, Resource) {
         var _a, _b;

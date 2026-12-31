@@ -151,6 +151,11 @@ export class TradeNetwork {
     return this.reachOf(player).capital?.city ?? null;
   }
 
+  /** Whether a road joins `tile` to `player`'s capital, or to any city that is joined to it. */
+  reaches(player: Player, tile: Tile): boolean {
+    return this.reachOf(player).land.some(({ tiles }) => tiles.has(tile));
+  }
+
   /** How many sources of `Resource` of their own `player`'s capital is joined to, whatever they lend of them. */
   supplied(player: Player, Resource: Lendable): number {
     return (
