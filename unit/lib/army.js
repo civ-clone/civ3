@@ -33,7 +33,8 @@ const roomIn = (army, game) => (hasAny(army.player(), larger, game) ? exports.LA
 exports.roomIn = roomIn;
 /**
  * The strength an army fights with: that of the best of its members who has more than a hit point left, and a part of what
- *  all of them have together. Its damage falls on the best first, each down to a last hit point before the next steps in.
+ *  all of them have together. Its damage falls on the best first, each down to a last hit point before the next steps in, and
+ *  once all of them are there the last goes on fighting.
  */
 const armyStrength = (army, kind, game) => {
     var _a;
@@ -43,7 +44,7 @@ const armyStrength = (army, kind, game) => {
         const spare = (0, exports.memberHitPoints)(member) - 1, fit = damage < spare;
         damage -= spare;
         return fit;
-    })) !== null && _a !== void 0 ? _a : members[0];
+    })) !== null && _a !== void 0 ? _a : members[members.length - 1];
     return fighting === undefined
         ? 0
         : fighting.entry[kind] +

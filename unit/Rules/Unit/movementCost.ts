@@ -1,3 +1,4 @@
+import { ArmyUnit } from '../../Units';
 import { Air, Land, Naval, NavalTransport } from '../../Types';
 import {
   BuildFortress,
@@ -238,7 +239,10 @@ export const getRules = (
             (unit: Unit, action: Action): boolean =>
               action instanceof ActionType
           ),
-          new Effect((): number => moves)
+          new Effect((unit: Unit): number =>
+            // An army pillages for free.
+            ActionType === Pillage && unit instanceof ArmyUnit ? 0 : moves
+          )
         )
     ),
 

@@ -1,3 +1,4 @@
+import { noteHanded } from './handed';
 import City from '@civ-clone/core-city/City';
 import CityBuild from '@civ-clone/core-city-build/CityBuild';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
@@ -23,6 +24,8 @@ export type HurryGame = Pick<
   | 'extension'
   | 'pendingEffects'
   | 'playerGovernments'
+  | 'strategyNotes'
+  | 'turn'
 >;
 
 /** What can be hurried at all: a unit or a building, never a Wonder of either kind or a part of the spaceship. */
@@ -80,6 +83,7 @@ export const hurryWithCitizens = (city: City, game: HurryGame): boolean => {
   const cityBuild = game.cityBuilds.getByCity(city),
     growth = game.cityGrowth.getByCity(city);
 
+  noteHanded(cityBuild, cityBuild.remaining(), game);
   cityBuild.add(new Production(cityBuild.remaining(), 'HurryWithCitizens'));
   game.extension(cityStrains).forCity(city).hurry(citizens);
 

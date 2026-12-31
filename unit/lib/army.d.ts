@@ -25,7 +25,8 @@ export declare const memberHitPoints: ({ entry, rank }: Member) => number;
 export declare const roomIn: (army: Unit, game: ArmyGame) => number;
 /**
  * The strength an army fights with: that of the best of its members who has more than a hit point left, and a part of what
- *  all of them have together. Its damage falls on the best first, each down to a last hit point before the next steps in.
+ *  all of them have together. Its damage falls on the best first, each down to a last hit point before the next steps in, and
+ *  once all of them are there the last goes on fighting.
  */
 export declare const armyStrength: (
   army: Unit,

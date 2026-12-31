@@ -1,22 +1,29 @@
+import { Game } from '@civ-clone/core-game';
+import { ScientificLeader } from '../../unit/Units';
+import { noteHanded } from '../../city-orders/lib/handed';
 import Action from '@civ-clone/core-unit/Action';
 import CityBuild from '@civ-clone/core-city-build/CityBuild';
 import { Production } from '../../world/Yields';
 import Unit from '@civ-clone/core-unit/Unit';
 
+type FinishGame = Pick<Game, 'rules' | 'strategyNotes' | 'turn'>;
+
 /** A great leader sees to it that what the city they are in builds is finished by its next turn. */
 export class FinishBuild extends Action {
   private _cityBuild: CityBuild;
+  private _game: FinishGame;
 
   constructor(
     from: ConstructorParameters<typeof Action>[0],
     to: ConstructorParameters<typeof Action>[1],
     unit: Unit,
     cityBuild: CityBuild,
-    ruleRegistry: ConstructorParameters<typeof Action>[3]
+    game: FinishGame
   ) {
-    super(from, to, unit, ruleRegistry);
+    super(from, to, unit, game.rules);
 
     this._cityBuild = cityBuild;
+    this._game = game;
   }
 
   // `Action.forUnit` would put the `RuleRegistry` where the `CityBuild` goes.
@@ -26,14 +33,19 @@ export class FinishBuild extends Action {
       this.to(),
       unit,
       this._cityBuild,
-      this.ruleRegistry()
+      this._game
     );
   }
 
   perform(): void {
-    this._cityBuild.add(
-      new Production(this._cityBuild.remaining(), this.unit().constructor.name)
-    );
+    const shields = this._cityBuild.remaining();
+
+    // Only a scientific leader's go to a Great Wonder.
+    if (!(this.unit() instanceof ScientificLeader)) {
+      noteHanded(this._cityBuild, shields, this._game);
+    }
+
+    this._cityBuild.add(new Production(shields, this.unit().constructor.name));
     this.unit().destroy();
   }
 }

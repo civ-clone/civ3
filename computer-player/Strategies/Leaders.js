@@ -66,7 +66,7 @@ class Leaders extends Strategy_1.default {
         ])
             .sort(([, a], [, b]) => a - b)
             .slice(0, 3)
-            .some(([tile]) => this.order(leader, tile, Actions_2.GoTo));
+            .some(([tile]) => this.goTo(leader, tile));
     }
     /** Whether `army` is in a city with room left in it. */
     isWaiting(army) {
@@ -93,7 +93,7 @@ class Leaders extends Strategy_1.default {
         }
         return this.waiting(unit).some((army) => army.tile() === unit.tile()
             ? this.order(unit, unit.tile(), Actions_1.JoinArmy)
-            : this.order(unit, army.tile(), Actions_2.GoTo));
+            : this.goTo(unit, army.tile()));
     }
     /** Whether nobody but armies and `unit` would be left to hold the city it is in. */
     isLastInCity(unit) {
@@ -109,8 +109,23 @@ class Leaders extends Strategy_1.default {
         if (action === undefined) {
             return false;
         }
+        const before = this.stateOf(unit);
         unit.action(action);
-        return true;
+        // One that did nothing would be given again and again.
+        return this.stateOf(unit).some((value, index) => value !== before[index]);
+    }
+    /** Sends `unit` to `to`. Nobody is offered a journey to the next tile, only the step. */
+    goTo(unit, to) {
+        return this.order(unit, to, unit.tile().isNeighbourOf(to) ? Actions_2.Move : Actions_2.GoTo);
+    }
+    stateOf(unit) {
+        return [
+            unit.tile(),
+            unit.moves().value(),
+            unit.active(),
+            unit.busy(),
+            unit.destroyed(),
+        ];
     }
 }
 exports.Leaders = Leaders;

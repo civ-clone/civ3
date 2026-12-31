@@ -76,7 +76,7 @@ export const getRules = (game: Game): Action[] => {
             to,
             unit,
             game.cityBuilds.getByCity(ownCity(unit)!),
-            game.rules
+            game
           )
       )
     ),

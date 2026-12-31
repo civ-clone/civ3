@@ -14,7 +14,6 @@ import { isBuying } from '@civ-clone/base-treasury/lib/buy';
 import { canSee } from '../../../bombard/lib/sight';
 import isEnemy from '../../../bombard/lib/enemies';
 import isHuman from '../../../difficulty/isHuman';
-import { unitEntry } from '../../../unit/unitTable';
 
 /** How near an enemy is to be a threat to a city, and how many defenders are enough. */
 const NEAR = 2;
@@ -40,7 +39,7 @@ export const getRules = (game: Game): TurnStart[] => [
             (unit: Unit): boolean =>
               unit.player() === player &&
               unit instanceof Land &&
-              (unitEntry(unit)?.defence ?? 0) > 0
+              unit.defence().value() > 0
           );
 
         if (defenders.length >= ENOUGH) {
@@ -58,7 +57,7 @@ export const getRules = (game: Game): TurnStart[] => [
               .filter(
                 (unit: Unit): boolean =>
                   unit instanceof Land &&
-                  (unitEntry(unit)?.attack ?? 0) > 0 &&
+                  unit.attack().value() > 0 &&
                   isEnemy(player, unit.player(), game)
               ).length,
           }))

@@ -25,7 +25,7 @@ const getRules = (game) => {
                 cityBuild.remaining() > 0 &&
                 // A Great Wonder only for a scientific one.
                 (unit instanceof Units_1.ScientificLeader || !(0, buy_1.isBuying)(cityBuild, Wonder_1.default)));
-        }), new Effect_1.default((unit, to, from = unit.tile()) => new Actions_1.FinishBuild(from, to, unit, game.cityBuilds.getByCity(ownCity(unit)), game.rules))),
+        }), new Effect_1.default((unit, to, from = unit.tile()) => new Actions_1.FinishBuild(from, to, unit, game.cityBuilds.getByCity(ownCity(unit)), game))),
         new Action_1.Action('civ3-leaders:unit/action/start-age-of-science', isScientific, here, inOwnCity, new Criterion_1.default((unit) => game.extension(AgeOfScience_1.agesOfScience).getByPlayer(unit.player()) === null), new Effect_1.default((unit, to, from = unit.tile()) => new Actions_1.StartAgeOfScience(from, to, unit, game))),
         new Action_1.Action('civ3-leaders:unit/action/join-army', here, new Criterion_1.default((unit, to) => (0, army_1.armyFor)(unit, to, game) !== null), new Effect_1.default((unit, to, from = unit.tile()) => new Actions_1.JoinArmy(from, to, unit, (0, army_1.armyFor)(unit, to, game), game))),
     ];

@@ -11,11 +11,11 @@ const standing_1 = require("./standing");
 const Foreigners_1 = require("../Foreigners");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 /** The land units in `city` that can fight: what keeps a city from going over, and its people from resisting. */
-const garrisonOf = (city, { units }) => units
-    .getByTile(city.tile())
-    .filter((unit) => unit.player() === city.player() &&
+const garrisonOf = (city, { units }) => units.getByTile(city.tile()).filter((unit) => unit.player() === city.player() &&
     unit instanceof Types_1.Land &&
-    !unit.hasTrait(NonCombatant_1.default));
+    !unit.hasTrait(NonCombatant_1.default) &&
+    // An army with nobody in it holds nothing.
+    unit.defence().value() > 0);
 exports.garrisonOf = garrisonOf;
 const capitalOf = (player, { cityImprovements }) => {
     var _a, _b;

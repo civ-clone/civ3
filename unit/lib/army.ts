@@ -53,7 +53,8 @@ export const roomIn = (army: Unit, game: ArmyGame): number =>
 
 /**
  * The strength an army fights with: that of the best of its members who has more than a hit point left, and a part of what
- *  all of them have together. Its damage falls on the best first, each down to a last hit point before the next steps in.
+ *  all of them have together. Its damage falls on the best first, each down to a last hit point before the next steps in, and
+ *  once all of them are there the last goes on fighting.
  */
 export const armyStrength = (
   army: Unit,
@@ -75,7 +76,7 @@ export const armyStrength = (
       damage -= spare;
 
       return fit;
-    }) ?? members[0];
+    }) ?? members[members.length - 1];
 
   return fighting === undefined
     ? 0

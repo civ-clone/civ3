@@ -5,7 +5,7 @@ import {
   JoinArmy,
   StartAgeOfScience,
 } from '../../leaders/Actions';
-import { GoTo, NoOrders } from '../../unit/Actions';
+import { GoTo, Move, NoOrders } from '../../unit/Actions';
 import { armiesOf, joinsArmies, membersOf, roomIn } from '../../unit/lib/army';
 import Action from '@civ-clone/core-unit/Action';
 import City from '@civ-clone/core-city/City';
@@ -101,7 +101,7 @@ export class Leaders extends Strategy {
       ])
       .sort(([, a], [, b]) => a - b)
       .slice(0, 3)
-      .some(([tile]) => this.order(leader, tile, GoTo));
+      .some(([tile]) => this.goTo(leader, tile));
   }
 
   /** Whether `army` is in a city with room left in it. */
@@ -147,7 +147,7 @@ export class Leaders extends Strategy {
     return this.waiting(unit).some((army) =>
       army.tile() === unit.tile()
         ? this.order(unit, unit.tile(), JoinArmy)
-        : this.order(unit, army.tile(), GoTo)
+        : this.goTo(unit, army.tile())
     );
   }
 
@@ -173,9 +173,27 @@ export class Leaders extends Strategy {
       return false;
     }
 
+    const before = this.stateOf(unit);
+
     unit.action(action);
 
-    return true;
+    // One that did nothing would be given again and again.
+    return this.stateOf(unit).some((value, index) => value !== before[index]);
+  }
+
+  /** Sends `unit` to `to`. Nobody is offered a journey to the next tile, only the step. */
+  private goTo(unit: Unit, to: Tile): boolean {
+    return this.order(unit, to, unit.tile().isNeighbourOf(to) ? Move : GoTo);
+  }
+
+  private stateOf(unit: Unit): unknown[] {
+    return [
+      unit.tile(),
+      unit.moves().value(),
+      unit.active(),
+      unit.busy(),
+      unit.destroyed(),
+    ];
   }
 }
 

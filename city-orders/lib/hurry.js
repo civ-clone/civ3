@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.hurryWithCitizens = exports.citizensToHurry = exports.citizensFor = exports.obeys = exports.mayHurry = exports.EMPTY_BOX = exports.SHIELDS_A_CITIZEN = void 0;
+const handed_1 = require("./handed");
 const CityImprovement_1 = require("@civ-clone/core-city-improvement/CityImprovement");
 const Yields_1 = require("../../world/Yields");
 const SmallWonders_1 = require("../../wonder/SmallWonders");
@@ -51,6 +52,7 @@ const hurryWithCitizens = (city, game) => {
         return false;
     }
     const cityBuild = game.cityBuilds.getByCity(city), growth = game.cityGrowth.getByCity(city);
+    (0, handed_1.noteHanded)(cityBuild, cityBuild.remaining(), game);
     cityBuild.add(new Yields_1.Production(cityBuild.remaining(), 'HurryWithCitizens'));
     game.extension(CityStrain_1.cityStrains).forCity(city).hurry(citizens);
     for (let spent = 0; spent < citizens; spent++) {

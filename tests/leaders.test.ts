@@ -2,7 +2,9 @@ import {
   ArmyUnit,
   Artillery,
   Cavalry,
+  Galley,
   Horseman,
+  Marine,
   MilitaryLeader,
   ScientificLeader,
   Settlers,
@@ -22,6 +24,8 @@ import {
 import { MilitaryAcademy, Pentagon } from '../wonder/SmallWonders';
 import { AGE_OF_SCIENCE_TURNS, agesOfScience } from '../leaders/AgeOfScience';
 import { BasePathFinder } from '@civ-clone/simple-world-path/BasePathFinder';
+import { Barracks } from '../city-improvement/CityImprovements';
+import { Production } from '../city/Yields';
 import City from '@civ-clone/core-city/City';
 import { Setting, setUp } from './lib/game';
 import Leaders from '../computer-player/Strategies/Leaders';
@@ -297,5 +301,84 @@ describe('leaders and armies', function (): void {
     expect(act(army)).to.equal(true);
     expect(act(horse)).to.equal(true);
     expect(membersOf(army, game).length).to.equal(1);
+  });
+
+  it('should have a leader won from a ship come forward in the nearest city', async (): Promise<void> => {
+    const setting = await setUp(),
+      { game, player, enemy, at, addCity, roll } = setting,
+      ship = new Galley(null, player, at(14, 5), game.rules),
+      marine = new Marine(null, player, at(14, 5), game.rules),
+      prey = new Warrior(null, enemy, at(13, 5), game.rules);
+
+    addCity(player, 2, 2);
+    addCity(player, 9, 5);
+    new Settlers(null, enemy, at(1, 15), game.rules);
+    (ship as any).stow(marine);
+    rank(setting, marine, Elite);
+    marine.moves().set(1);
+    game.turn.increment();
+    roll(0);
+    give(marine, prey.tile(), Attack);
+
+    expect(prey.destroyed()).to.equal(true);
+    expect(
+      of(setting, MilitaryLeader).map((leader) => leader.tile() === at(9, 5))
+    ).to.deep.equal([true]);
+  });
+
+  it('should have the last of an army fight on once all are down to a hit point', async (): Promise<void> => {
+    const setting = await setUp(),
+      army = armyOf(setting, Cavalry, Warrior, Warrior),
+      attackAt = (damage: number): number => {
+        army.setDamage(damage);
+
+        return army.attack().value();
+      },
+      fresh = attackAt(0),
+      last = army.hitPoints()[1] - 1;
+
+    expect(attackAt(last)).to.be.lessThan(fresh);
+    expect(attackAt(last)).to.equal(attackAt(5));
+  });
+
+  it('should not let what a military leader gave go to a Great Wonder', async (): Promise<void> => {
+    const setting = await setUp(),
+      { game, player, at, addCity } = setting,
+      city = addCity(player, 5, 5),
+      cityBuild = game.cityBuilds.getByCity(city),
+      research = game.playerResearch.getByPlayer(player),
+      leader = new MilitaryLeader(null, player, at(5, 5), game.rules);
+
+    [BronzeWorking, Masonry].forEach((advance) => research.addAdvance(advance));
+    cityBuild.build(Barracks as any);
+    cityBuild.add(new Production(7));
+    give(leader, at(5, 5), FinishBuild);
+
+    expect(cityBuild.remaining()).to.equal(0);
+    cityBuild.build(Pyramids as any);
+    expect(cityBuild.progress().value()).to.equal(7);
+    cityBuild.build(Barracks as any);
+    expect(cityBuild.remaining()).to.equal(0);
+  });
+
+  it('should have a computer player bring in one from the next tile, and never repeat what does nothing', async (): Promise<void> => {
+    const setting = await setUp(),
+      { game, player, at, addCity } = setting,
+      strategy = new Leaders(game),
+      attempt = (unit: Unit): boolean =>
+        strategy.attempt(new ActiveUnit(player, unit) as any);
+
+    addCity(player, 5, 5);
+    addCity(player, 12, 12);
+
+    const leader = new MilitaryLeader(null, player, at(6, 5), game.rules);
+
+    expect(attempt(leader)).to.equal(true);
+    expect(leader.tile() === at(5, 5)).to.equal(true);
+
+    // At sea, from where no step leads to land.
+    const lost = new MilitaryLeader(null, player, at(14, 5), game.rules);
+
+    expect(attempt(lost)).to.equal(false);
   });
 });
