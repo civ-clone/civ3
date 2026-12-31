@@ -28,6 +28,7 @@ import lostAtSea from './Rules/Unit/lostAtSea';
 import moved from './Rules/Unit/moved';
 import mayBePillaged from '@civ-clone/base-unit-action-pillage/lib/mayBePillaged';
 import pillageTarget from '@civ-clone/base-unit-action-pillage/lib/pillageTarget';
+import sharedWork from './Rules/Unit/shared-work';
 import movementCost from './Rules/Unit/movementCost';
 import playerAction from './Rules/Player/action';
 import stowed from './Rules/Unit/stowed';
@@ -119,6 +120,7 @@ export const register = (game: Game): void => {
       game.units
     ),
     ...movementCost(game),
+    ...sharedWork(game),
     ...playerAction(game.units),
     pillageTarget(
       'civ3-unit',

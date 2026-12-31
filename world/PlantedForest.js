@@ -4,13 +4,18 @@ exports.plantedForests = exports.PlantedForestRegistry = exports.PlantedForest =
 const DataObject_1 = require("@civ-clone/core-data-object/DataObject");
 const EntityRegistry_1 = require("@civ-clone/core-registry/EntityRegistry");
 const Extension_1 = require("@civ-clone/core-game/Extension");
-/** A forest that was planted, and the name of the terrain it was planted on, which is there again once it's cleared. */
+/** A forest that was planted, and the name of the terrain it was planted on, with whether it had a shield: what is there
+ *  again once it's cleared. */
 class PlantedForest extends DataObject_1.DataObject {
-    constructor(tile, terrain) {
+    constructor(tile, terrain, shield) {
         super();
+        this._shield = shield;
         this._tile = tile;
         this._terrain = terrain;
-        this.addKey('terrain', 'tile');
+        this.addKey('shield', 'terrain', 'tile');
+    }
+    shield() {
+        return this._shield;
     }
     terrain() {
         return this._terrain;

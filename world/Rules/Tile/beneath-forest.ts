@@ -1,4 +1,7 @@
+import { KEEP_FEATURES } from './terrain-changed';
 import PlantedForest, { plantedForests } from '../../PlantedForest';
+import Before from '@civ-clone/core-rule/Priorities/Before';
+import { Shield } from '../../TerrainFeatures';
 import { beneathForest, groundOf } from '../../lib/beneath';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
@@ -13,6 +16,8 @@ import Tile from '@civ-clone/core-world/Tile';
 export const getRules = (game: Game): TerrainChanged[] => [
   new TerrainChanged(
     'civ3-world:terrain-changed/plant-forest',
+    // Before the terrain's features are moved or lost.
+    new Before(KEEP_FEATURES),
     new Criterion(
       (tile: Tile, from: Terrain, to: Terrain): boolean =>
         to instanceof Forest && groundOf(from) !== null
@@ -25,7 +30,15 @@ export const getRules = (game: Game): TerrainChanged[] => [
         forests.unregister(before);
       }
 
-      forests.register(new PlantedForest(tile, groundOf(from)!.name));
+      forests.register(
+        new PlantedForest(
+          tile,
+          groundOf(from)!.name,
+          game.terrainFeatures
+            .getByTerrain(from)
+            .some((feature) => feature instanceof Shield)
+        )
+      );
     })
   ),
 
@@ -48,6 +61,12 @@ export const getRules = (game: Game): TerrainChanged[] => [
 
       if (groundOf(to) !== Ground) {
         tile.setTerrain(new Ground());
+      }
+
+      if (planted?.shield()) {
+        game.terrainFeatures.register(new Shield(tile.terrain()));
+        tile.clearYieldCache(null);
+        game.players.forEach((player) => tile.clearYieldCache(player));
       }
     })
   ),
