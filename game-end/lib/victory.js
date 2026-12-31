@@ -1,12 +1,13 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.elected = exports.standingOn = exports.electedBy = exports.voteOf = exports.candidates = exports.winsByCulture = exports.dominates = exports.sharesOf = exports.contenders = exports.TURNS_BETWEEN_ELECTIONS = exports.STANDS_WITH = exports.CITY_CULTURE = exports.DOMINATION = void 0;
+exports.elected = exports.standingOn = exports.unitedNationsIn = exports.electedBy = exports.voteOf = exports.candidates = exports.winsByCulture = exports.dominates = exports.sharesOf = exports.contenders = exports.TURNS_AFTER_DECLINING = exports.TURNS_BETWEEN_ELECTIONS = exports.STANDS_WITH = exports.CITY_CULTURE = exports.DOMINATION = void 0;
 const standing_1 = require("../../diplomacy/lib/standing");
 const isHuman_1 = require("../../difficulty/isHuman");
 const attitude_1 = require("../../diplomacy/lib/attitude");
 const Wonders_1 = require("../../wonder/Wonders");
 const borders_1 = require("../../culture/lib/borders");
 const currentWorld_1 = require("../../world/lib/currentWorld");
+const Elections_1 = require("../Elections");
 const standing_2 = require("../../culture/lib/standing");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const score_1 = require("../../score/Rules/Player/score");
@@ -16,9 +17,11 @@ const worldSize_1 = require("../../world/lib/worldSize");
 exports.DOMINATION = 0.66;
 /** The culture with which a single city wins. */
 exports.CITY_CULTURE = 20000;
-/** How much of the land, or of the people, has a civilization stand for election; and the turns between elections. */
+/** How much of the land, or of the people, has a civilization stand for election. */
 exports.STANDS_WITH = 0.25;
+/** The turns from when one election is called to when another may be, and from when their founder would rather not. */
 exports.TURNS_BETWEEN_ELECTIONS = 11;
+exports.TURNS_AFTER_DECLINING = 20;
 /** The civilizations still in the game. */
 const contenders = (game) => game.players
     .entries()
@@ -63,7 +66,7 @@ const winsByCulture = (player, game) => game.cities
         (0, worldSize_1.worldSizeOf)((0, currentWorld_1.default)(game.landMasses)).cultureToWin;
 exports.winsByCulture = winsByCulture;
 /**
- * Who stands for election: the builder of the United Nations, and whoever has a quarter of the land or of the people; with
+ * Who stands for election: `host`, who founded the United Nations, and whoever has a quarter of the land or of the people; with
  *  one alone, whoever else has the most people too.
  */
 const candidates = (host, game) => {
@@ -116,18 +119,24 @@ const electedBy = (votes) => {
         votes.filter((vote) => vote === candidate).length * 2 > votes.length)) !== null && _a !== void 0 ? _a : null;
 };
 exports.electedBy = electedBy;
-/** Who stands for election on `turn`: nobody, when there's none then or the United Nations aren't built. */
-const standingOn = (turn, game) => {
-    const host = game.wonders
+/** The United Nations, while they stand. */
+const unitedNationsIn = ({ wonders, }) => {
+    var _a;
+    return (_a = wonders
         .entries()
-        .find((wonder) => wonder instanceof Wonders_1.UnitedNations);
-    if (host === undefined || turn % exports.TURNS_BETWEEN_ELECTIONS !== 0) {
+        .find((wonder) => wonder instanceof Wonders_1.UnitedNations && !wonder.city().destroyed())) !== null && _a !== void 0 ? _a : null;
+};
+exports.unitedNationsIn = unitedNationsIn;
+/** Who stands for election on `turn`: nobody, when none was called for then or the United Nations are lost. */
+const standingOn = (turn, game) => {
+    const [current] = game.extension(Elections_1.elections).entries();
+    if ((current === null || current === void 0 ? void 0 : current.held()) !== turn || (0, exports.unitedNationsIn)(game) === null) {
         return [];
     }
-    return (0, exports.candidates)(host.city().player(), game);
+    return (0, exports.candidates)(current.founder(), game);
 };
 exports.standingOn = standingOn;
-/** Who the United Nations elect, on the turns they vote: `null` when nobody is, or it isn't built. */
+/** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */
 const elected = (turn, game) => {
     const standing = (0, exports.standingOn)(turn, game);
     return standing.length === 0

@@ -1,4 +1,5 @@
 import { Game, defaultGame } from '@civ-clone/core-game';
+import Elections from './Elections';
 import cityCaptured from './Rules/City/captured';
 import gameOver from './Rules/GameOver/game-over';
 import playerDefeated from './Rules/Player/defeated';
@@ -9,6 +10,7 @@ import turnEnd from './Rules/Turn/end';
 import turnStart from './Rules/Turn/start';
 
 export const register = (game: Game): void => {
+  game.classes.register(Elections);
   game.classes.register(Vote);
 
   game.rules.register(

@@ -1,0 +1,96 @@
+import Elections, { elections } from '../Elections';
+import {
+  TURNS_AFTER_DECLINING,
+  TURNS_BETWEEN_ELECTIONS,
+  VictoryGame,
+  contenders,
+  unitedNationsIn,
+} from './victory';
+import ChoiceMeta from '@civ-clone/core-client/ChoiceMeta';
+import Player from '@civ-clone/core-player/Player';
+import isHuman from '../../difficulty/isHuman';
+
+declare global {
+  interface ChoiceMetaDataMap {
+    'united-nations.hold-election': boolean;
+  }
+}
+
+/** Who is being asked now: not again while they think about it. A saved game asks afresh. */
+const asking = new WeakSet<Elections>();
+
+/** The elections of the United Nations, while they stand: whoever has them first is their founder. */
+const electionsIn = (game: VictoryGame): Elections | null => {
+  const wonder = unitedNationsIn(game),
+    registry = game.extension(elections);
+
+  if (wonder === null) {
+    return null;
+  }
+
+  const holder = wonder.city().player();
+  let [current] = registry.entries();
+
+  if (current === undefined) {
+    current = new Elections(holder, game.turn.value());
+    registry.register(current);
+  } else if (!contenders(game).includes(current.founder())) {
+    // Their founder is out of the game, and whoever has the city speaks for them.
+    current.passTo(holder);
+  }
+
+  return current;
+};
+
+/**
+ * Asks whoever founded the United Nations, as their turn starts, whether to hold an election, when one is due. It's held on
+ *  the next turn, so that everybody else can be asked for their vote as that starts. A computer player always holds it.
+ */
+export const callElection = async (
+  player: Player,
+  game: VictoryGame
+): Promise<void> => {
+  const current = electionsIn(game);
+
+  if (
+    current === null ||
+    current.founder() !== player ||
+    game.turn.value() < current.due() ||
+    asking.has(current)
+  ) {
+    return;
+  }
+
+  const [client] = game.clients.getBy('player', player);
+  let hold = true;
+
+  if (client !== undefined && isHuman(player, game.clients)) {
+    asking.add(current);
+
+    try {
+      hold = await client.chooseFromList(
+        new ChoiceMeta<'united-nations.hold-election'>(
+          [true, false],
+          'united-nations.hold-election'
+        )
+      );
+    } finally {
+      asking.delete(current);
+    }
+
+    // They were lost while their founder thought about it, or are somebody else's to speak for.
+    if (electionsIn(game) !== current || current.founder() !== player) {
+      return;
+    }
+  }
+
+  const turn = game.turn.value();
+
+  if (hold) {
+    current.call(turn + 1, turn + TURNS_BETWEEN_ELECTIONS);
+  } else {
+    current.putOff(turn + TURNS_AFTER_DECLINING);
+  }
+};
+
+export default callElection;

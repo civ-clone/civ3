@@ -7,7 +7,13 @@ import Player from '@civ-clone/core-player/Player';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import BuildingComplete from '@civ-clone/core-city-build/Rules/BulidingComplete';
 import { TheoryOfEvolution, UnitedNations } from '../wonder/Wonders';
-import { TURNS_BETWEEN_ELECTIONS, elected } from '../game-end/lib/victory';
+import {
+  TURNS_AFTER_DECLINING,
+  TURNS_BETWEEN_ELECTIONS,
+  elected,
+  standingOn,
+} from '../game-end/lib/victory';
+import { elections } from '../game-end/Elections';
 import { expect } from 'chai';
 import learnFree from '../science/lib/freeAdvance';
 import OwedAdvance, { owedAdvances } from '../science/OwedAdvance';
@@ -136,10 +142,9 @@ describe('what a person is asked', function (): void {
     [OwedAdvance, Vote].forEach((Type) =>
       expect(game.classes.has(Type.name)).to.equal(true)
     );
-    expect([owedAdvances.disposition, votes.disposition]).to.deep.equal([
-      'state',
-      'state',
-    ]);
+    expect(
+      [owedAdvances, votes, elections].map(({ disposition }) => disposition)
+    ).to.deep.equal(['state', 'state', 'state']);
   });
 
   it('should be none of what a Scientific civilization learns with a new era', async (): Promise<void> => {
@@ -174,7 +179,7 @@ describe('what a person is asked', function (): void {
     expect(game.extension(owedAdvances).length).to.equal(0);
   });
 
-  it('should be whom they vote for, on the turn of an election', async (): Promise<void> => {
+  it('should be whom they vote for, on the turn after an election is called', async (): Promise<void> => {
     const { game, player, enemy, addCity, addPlayer } = await setUp(),
       host = addPlayer(),
       { asked } = asPerson(game, player),
@@ -188,14 +193,20 @@ describe('what a person is asked', function (): void {
 
     game.turn.set(TURNS_BETWEEN_ELECTIONS);
     game.rules.process(TurnStart, player);
-    expect(asked).to.have.length(0);
-
-    game.wonders.register(new UnitedNations(city, game.rules));
+    game.rules.process(TurnStart, host);
     game.turn.set(TURNS_BETWEEN_ELECTIONS + 1);
     game.rules.process(TurnStart, player);
     expect(asked).to.have.length(0);
 
-    game.turn.set(TURNS_BETWEEN_ELECTIONS * 2);
+    // A computer player who has them always holds one.
+    game.wonders.register(new UnitedNations(city, game.rules));
+    game.rules.process(TurnStart, player);
+    game.rules.process(TurnStart, host);
+    await settle();
+    expect(asked).to.have.length(0);
+    expect(wins()).to.equal(null);
+
+    game.turn.set(TURNS_BETWEEN_ELECTIONS + 2);
     game.rules.process(TurnStart, player);
     game.rules.process(TurnStart, enemy);
     expect(asked).to.have.length(1);
@@ -206,15 +217,22 @@ describe('what a person is asked', function (): void {
     await settle();
     expect(wins() === host).to.equal(true);
 
-    // Nor is one who stands asked.
+    // Nor is one who stands asked, nor whoever holds elections about the next so soon.
     const stands = asPerson(game, host);
 
     game.rules.process(TurnStart, host);
     expect(stands.asked).to.have.length(0);
+    game.clients.unregister(...game.clients.getBy('player', host));
 
     // It holds for that election alone.
     game.rules.process(TurnStart, player);
-    game.turn.set(TURNS_BETWEEN_ELECTIONS * 3);
+    game.turn.set(TURNS_BETWEEN_ELECTIONS * 2);
+    game.rules.process(TurnStart, host);
+    await settle();
+    expect(elected(game.turn.value() + 1, game)).to.equal(null);
+    game.turn.set(TURNS_BETWEEN_ELECTIONS * 2 + 1);
+    game.rules.process(TurnStart, host);
+    game.turn.set(TURNS_BETWEEN_ELECTIONS * 2 + 2);
     expect(wins()).to.equal(null);
     game.rules.process(TurnStart, player);
     asked[2].answer(enemy);
@@ -245,5 +263,99 @@ describe('what a person is asked', function (): void {
         .entries()
         .map((vote) => vote.voter())
     ).to.deep.equal([other]);
+  });
+
+  it('should be whether to hold an election, where they founded the United Nations', async (): Promise<void> => {
+    const { game, player, enemy, addCity } = await setUp(),
+      { asked } = asPerson(game, player),
+      city = addCity(player, 2, 2, 6),
+      start = async (turn: number, who = player): Promise<void> => {
+        game.turn.set(turn);
+        game.rules.process(TurnStart, who);
+        await settle();
+      },
+      heldOn = (turn: number): boolean => standingOn(turn, game).length > 0,
+      wonder = new UnitedNations(city, game.rules);
+
+    // Each has a city left when the other takes one.
+    addCity(player, 10, 4, 2);
+    // Too large for the other to stand but as their founder.
+    addCity(enemy, 6, 12, 30);
+    game.wonders.register(wonder);
+
+    await start(5);
+    expect(asked.map(({ key }) => key)).to.deep.equal([
+      'united-nations.hold-election',
+    ]);
+    expect(asked[0].choices).to.deep.equal([true, false]);
+
+    // Not twice at once, and there's no election until they say so.
+    await start(6);
+    expect(asked).to.have.length(1);
+    expect(heldOn(6) || heldOn(7)).to.equal(false);
+
+    asked[0].answer(false);
+    await settle();
+    await start(6 + TURNS_AFTER_DECLINING - 1);
+    expect(asked).to.have.length(1);
+
+    const next = 6 + TURNS_AFTER_DECLINING;
+
+    await start(next);
+    expect(asked).to.have.length(2);
+    asked[1].answer(true);
+    await settle();
+    expect([next, next + 1, next + 2].map(heldOn)).to.deep.equal([
+      false,
+      true,
+      false,
+    ]);
+
+    await start(next + TURNS_BETWEEN_ELECTIONS - 1);
+    expect(asked).to.have.length(2);
+    await start(next + TURNS_BETWEEN_ELECTIONS);
+    expect(asked).to.have.length(3);
+
+    // It's still theirs to call when another has the city, and they stand in it.
+    game.cityGrowth.getByCity(city).grow();
+    city.capture(enemy);
+    await start(game.turn.value(), enemy);
+    expect(city.player() === enemy && !city.destroyed()).to.equal(true);
+    asked[2].answer(true);
+    await settle();
+    expect(standingOn(game.turn.value() + 1, game).includes(player)).to.equal(
+      true
+    );
+
+    // With the United Nations lost, nobody votes, or is asked to.
+    game.wonders.unregister(wonder);
+    expect(heldOn(game.turn.value() + 1)).to.equal(false);
+    await start(game.turn.value() + TURNS_BETWEEN_ELECTIONS);
+    expect(asked).to.have.length(3);
+  });
+
+  it('should be asked of whoever has the United Nations once their founder is gone', async (): Promise<void> => {
+    const { game, player, enemy, addCity } = await setUp(),
+      { asked } = asPerson(game, player),
+      city = addCity(enemy, 6, 12, 6);
+
+    addCity(player, 2, 2, 6);
+    addCity(enemy, 10, 4, 2);
+    game.wonders.register(new UnitedNations(city, game.rules));
+    game.turn.set(5);
+    game.rules.process(TurnStart, enemy);
+    city.capture(player);
+    game.turn.set(5 + TURNS_BETWEEN_ELECTIONS);
+    game.rules.process(TurnStart, player);
+    expect(asked).to.have.length(0);
+
+    game.playerWorlds.unregister(game.playerWorlds.getByPlayer(enemy));
+    game.rules.process(TurnStart, player);
+    expect(asked).to.have.length(1);
+    asked[0].answer(true);
+    await settle();
+    expect(
+      game.extension(elections).entries()[0].founder() === player
+    ).to.equal(true);
   });
 });
