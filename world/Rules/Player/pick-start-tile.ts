@@ -14,6 +14,9 @@ import {
   TerrainFeatureRegistry,
   instance as terrainFeatureRegistryInstance,
 } from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
+import Civilization from '@civ-clone/core-civilization/Civilization';
+import { civilizationEntry } from '../../../civilization/civilizationTable';
+import hasCivilizationTrait from '../../../civilization/lib/hasCivilizationTrait';
 import Effect from '@civ-clone/core-rule/Effect';
 import PickStartTile from '@civ-clone/core-world-generator/Rules/PickStartTile';
 import Player from '@civ-clone/core-player/Player';
@@ -21,6 +24,7 @@ import LandMass from '@civ-clone/core-world/LandMass';
 import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';
 import { worldSizeOf } from '../../lib/worldSize';
+import { isLake } from '../../lib/freshWater';
 import civ1Distance from '../../lib/civ1Distance';
 import siteValue, { startTerrains } from '../../lib/siteValue';
 import { startTileAllowed } from '@civ-clone/core-world-generator/Rules/StartTileAllowed';
@@ -46,6 +50,10 @@ export type SiteOptions = {
   distance?: number;
   // Squares that are never taken, whatever else they have.
   excludes?: (tile: Tile, landMass: LandMass) => boolean;
+  /** Whether only a site by the sea will do, for as long as there's one far enough from each of `away`. */
+  bySea?: boolean;
+  /** Where to be near: one of the nearest quarter of the sites is taken. */
+  near?: Tile[];
   // Asked whether a square may be started on (core-world-generator's `StartTileAllowed`): the shared one unless given.
   ruleRegistry?: RuleRegistry;
 };
@@ -61,6 +69,8 @@ export const pickSite = ({
   room: roomAsked = minimumBuildableTiles,
   distance = 10,
   excludes = (): boolean => false,
+  bySea = false,
+  near = [],
   ruleRegistry = ruleRegistryInstance,
 }: SiteOptions): Tile | undefined => {
   const xMargin = Math.floor((width * 8) / 80),
@@ -107,44 +117,71 @@ export const pickSite = ({
         siteValue(tile, terrainFeatureRegistry),
       ])
     ),
+    toNearest = (tile: Tile, others: Tile[]): number =>
+      others.reduce(
+        (nearest: number, other: Tile): number =>
+          Math.min(nearest, civ1Distance(tile, other)),
+        Infinity
+      ),
     nearest = new Map<Tile, number>(
-      land.map(([tile]): [Tile, number] => [
-        tile,
-        away.reduce(
-          (nearest: number, other: Tile): number =>
-            Math.min(nearest, civ1Distance(tile, other)),
-          Infinity
-        ),
-      ])
-    );
+      land.map(([tile]): [Tile, number] => [tile, toNearest(tile, away)])
+    ),
+    // One of `sites`, by chance: of the nearest quarter of them to `near`, if there's anywhere to be near.
+    oneOf = (sites: Tile[]): Tile => {
+      const nearby =
+        near.length === 0
+          ? sites
+          : sites
+              .map((tile): [Tile, number] => [tile, toNearest(tile, near)])
+              .sort(([, a], [, b]) => a - b)
+              .slice(0, Math.ceil(sites.length / 4))
+              .map(([tile]) => tile);
 
-  for (let tries = 0; tries <= 2000; tries += 32) {
-    const minimumValue = 12 - Math.floor(tries / 32),
-      minimumDistance = distance - Math.floor((tries * distance) / 2000),
-      minimumRoom = roomAsked - Math.floor(tries / 64),
-      candidates = land
-        .filter(
-          ([tile, landMass]): boolean =>
-            (room.get(landMass) ?? 0) >= minimumRoom &&
-            values.get(tile)! >= minimumValue &&
-            nearest.get(tile)! >= minimumDistance
+      return nearby[Math.floor(nearby.length * randomNumberGenerator())];
+    },
+    search = (sites: [Tile, LandMass][], keepAway: boolean) => {
+      for (let tries = 0; tries <= 2000; tries += 32) {
+        const minimumValue = 12 - Math.floor(tries / 32),
+          minimumDistance = keepAway
+            ? distance
+            : distance - Math.floor((tries * distance) / 2000),
+          minimumRoom = roomAsked - Math.floor(tries / 64),
+          candidates = sites
+            .filter(
+              ([tile, landMass]): boolean =>
+                (room.get(landMass) ?? 0) >= minimumRoom &&
+                values.get(tile)! >= minimumValue &&
+                nearest.get(tile)! >= minimumDistance
+            )
+            .map(([tile]): Tile => tile);
+
+        if (candidates.length > 0) {
+          return oneOf(candidates);
+        }
+      }
+
+      return undefined;
+    };
+
+  return (
+    (bySea
+      ? search(
+          land.filter(([tile]) =>
+            tile
+              .getNeighbours()
+              .some((neighbour) => neighbour.isWater() && !isLake(neighbour))
+          ),
+          true
         )
-        .map(([tile]): Tile => tile);
-
-    if (candidates.length > 0) {
-      return candidates[
-        Math.floor(candidates.length * randomNumberGenerator())
-      ];
-    }
-  }
-
-  return undefined;
+      : undefined) ?? search(land, false)
+  );
 };
 
 /**
- * Where the next civilization starts (`pickSite`): at least 10 from every start square already used, on a continent
+ * Where the next civilization starts (`pickSite`): at least the world size's distance from every start square already used, on a continent
  * with 32 Grassland, Plains or River squares. `undefined` when no square passes even the last step: no land away from
- * the edges, with no hut and no start on it, on a continent with any Grassland, Plains or River.
+ * the edges, with no hut and no start on it, on a continent with any Grassland, Plains or River. `wishes` are what the
+ * civilization's own start asks for: the sea, for one good at sailing, and its own culture's others close by.
  */
 export const pickStartTile = (
   world: World,
@@ -152,7 +189,8 @@ export const pickStartTile = (
   goodyHutRegistry: GoodyHutRegistry,
   terrainFeatureRegistry: TerrainFeatureRegistry,
   randomNumberGenerator: () => number,
-  ruleRegistry: RuleRegistry = ruleRegistryInstance
+  ruleRegistry: RuleRegistry = ruleRegistryInstance,
+  wishes: Pick<SiteOptions, 'bySea' | 'near'> = {}
 ): Tile | undefined =>
   pickSite({
     width: world.width(),
@@ -164,7 +202,15 @@ export const pickStartTile = (
     terrainFeatureRegistry,
     randomNumberGenerator,
     ruleRegistry,
+    ...wishes,
   });
+
+// Where each civilization has been put so far, on each world.
+const placed = new WeakMap<World, Map<Player, Tile>>();
+
+const cultureGroupOf = (player: Player): string | undefined =>
+  civilizationEntry(player.civilization()?.constructor as typeof Civilization)
+    ?.cultureGroup;
 
 // The worlds start squares have been looked for on: the client shows that it's happening (`world:generate-start-tiles`)
 //  once per world.
@@ -184,16 +230,35 @@ export const getRules = (
         engine.emit('world:generate-start-tiles');
       }
 
+      const starts = placed.get(world) ?? new Map<Player, Tile>(),
+        group = cultureGroupOf(player),
+        start = pickStartTile(
+          world,
+          usedStartSquares,
+          goodyHutRegistry,
+          terrainFeatureRegistry,
+          randomNumberGenerator,
+          ruleRegistry,
+          {
+            bySea: hasCivilizationTrait(player, 'seafaring'),
+            near: [...starts]
+              .filter(
+                ([other]) =>
+                  other !== player &&
+                  group !== undefined &&
+                  cultureGroupOf(other) === group
+              )
+              .map(([, tile]) => tile),
+          }
+        );
+
+      if (start !== undefined) {
+        placed.set(world, starts.set(player, start));
+      }
+
       // core-world-generator's rule is typed for a `Tile`. With none, the game's `seatPlayers` stops with "Not enough
       //  `startingSquare`s", as it did when the old picker found none.
-      return pickStartTile(
-        world,
-        usedStartSquares,
-        goodyHutRegistry,
-        terrainFeatureRegistry,
-        randomNumberGenerator,
-        ruleRegistry
-      ) as Tile;
+      return start as Tile;
     })
   ),
 ];
