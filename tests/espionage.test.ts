@@ -26,8 +26,9 @@ import { declareWar, makePeace } from '../diplomacy/lib/declareWar';
 import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
 import { hasOwnEmbassy } from '@civ-clone/base-diplomacy/lib/embassy';
+import { foreigners } from '../culture/Foreigners';
 import { missionPrice } from '../espionage/lib/price';
-import { persuasion } from '../espionage/lib/propaganda';
+import { isWonOver, persuasion } from '../espionage/lib/propaganda';
 import { spyOf, watchFor } from '../espionage/lib/agents';
 
 type Spying = Setting & {
@@ -200,6 +201,8 @@ describe('espionage', function (): void {
 
     settle();
     expect(open('investigate')).to.deep.equal([capital]);
+    // Which a diplomat doesn't do.
+    expect(open('propaganda')).to.deep.equal([]);
     expect(send('investigate', other)).to.equal(null);
     expect(send('investigate', home)).to.equal(null);
 
@@ -211,7 +214,8 @@ describe('espionage', function (): void {
   });
 
   it('should cost more the more careful it is, for what can go wrong', async (): Promise<void> => {
-    const { game, player, enemy, at, capital, settle } = await spying();
+    const { game, player, enemy, at, addCity, capital, settle } =
+      await spying();
 
     settle();
 
@@ -231,6 +235,9 @@ describe('espionage', function (): void {
     expect(price('propaganda', 'immediately')).to.equal(10 + 100 * 4);
     // By the map's width and height.
     expect(price('steal-map', 'immediately')).to.equal(10 + 20);
+    // From the nearest of its own cities.
+    addCity(player, 6, 5);
+    expect(price('expose-spy', 'immediately')).to.equal(5 + 80);
   });
 
   it('should be likelier to get away with it the more careful it is', async (): Promise<void> => {
@@ -254,7 +261,8 @@ describe('espionage', function (): void {
   });
 
   it('should be listened to by its own people, and those with a worse government, and less in a capital', async (): Promise<void> => {
-    const { game, player, enemy, capital, addCity, govern } = await spying(),
+    const { game, player, enemy, capital, addCity, govern, rollEach } =
+        await spying(),
       town = addCity(enemy, 7, 12, 4);
 
     // 3 for neither having any culture, throughout.
@@ -268,6 +276,13 @@ describe('espionage', function (): void {
     govern(enemy, Monarchy);
     expect(persuasion(town, player, game)).to.equal(3);
     expect(persuasion(capital, player, game)).to.equal(3 - 40);
+
+    // One of its four is one of the player's own, and is 20 likelier to listen.
+    game.extension(foreigners).forPlayer(town, player).setCitizens(1);
+    rollEach(0.229, 0.029, 0.029, 0.031);
+    expect(isWonOver(town, player, game)).to.equal(true);
+    rollEach(0.231, 0.029, 0.029, 0.031);
+    expect(isWonOver(town, player, game)).to.equal(false);
   });
 
   it('should steal an advance that could be learnt next, or be caught at it', async (): Promise<void> => {
@@ -324,7 +339,10 @@ describe('espionage', function (): void {
     expect(watchFor(player, enemy, game)).to.be.instanceof(SpiesWatchedFor);
     expect(send('plant-spy')).to.equal(null);
 
-    // They stop looking one turn in three.
+    // They stop looking one turn in three: of the player's own.
+    roll(0);
+    game.rules.process(TurnStart, enemy);
+    expect(watchFor(player, enemy, game)).to.not.equal(null);
     roll(0.34);
     game.rules.process(TurnStart, player);
     expect(watchFor(player, enemy, game)).to.not.equal(null);
