@@ -30,11 +30,11 @@ The numbers are read from the game's own rules file by
   city. A person who loads a game saved with the question of their vote open has none that turn, and one saved with the
   question of holding an election open is asked again at the start of their next.
 - A submarine at sea, and what it carries, is seen only by whoever has a unit that detects it with it in sight
-  (`base-unit-seen`). In a city it's in port, for anybody to see. One nobody has found
-  isn't fired on, doesn't stop a city working its tile, and isn't met. But a ship ordered onto its tile can only attack it,
-  or break the peace by doing so, which gives it away, as players report of the game; and a nuclear blast that reaches it
-  is an act of war against whoever sent it. Computer players fire only on those they've found, but know where they all are
-  when they move.
+  (`base-unit-seen`). In a city it's in port, for anybody to see. One nobody has found isn't fired on, doesn't stop a
+  city working its tile, and isn't met. But a ship ordered onto its tile can only attack it, or break the peace by
+  doing so, which gives it away, as players report of the game; and a nuclear blast that reaches it is an act of war
+  against its owner, seen or not. At war, one found or not cuts trade by sea past it. Computer players fire only on
+  those they've found, but know where they all are when they move.
 - A mutual protection pact is called on by an attack on its holder's own land, wherever the war began. The game's manual
   only says "attacked"; players report that a declaration of war isn't enough, and most that a battle elsewhere isn't.
   Pillaging alone doesn't either. A computer player called on makes no peace of its own while the pact runs.

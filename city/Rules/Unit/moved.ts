@@ -15,6 +15,7 @@ import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
 import Unit from '@civ-clone/core-unit/Unit';
+import { isSeenBy } from '@civ-clone/base-unit-seen/lib/seen';
 
 export const getRules = (
   ruleRegistry: RuleRegistry = ruleRegistryInstance,
@@ -23,11 +24,14 @@ export const getRules = (
   new Moved(
     'civ3-city:unit/moved/release-occupied-worked-tile',
     // Released whether or not the `Unit` has moves left: one that stops here to fortify, sleep or wait still occupies
-    // the `Tile`.
-    new Criterion(
-      (unit: Unit, action: Action): boolean =>
-        enemyWorkedTile(unit, action.to(), workedTileRegistry) !== null
-    ),
+    // the `Tile`. Not for a submarine its city's player hasn't found, which would show it was there.
+    new Criterion((unit: Unit, action: Action): boolean => {
+      const worked = enemyWorkedTile(unit, action.to(), workedTileRegistry);
+
+      return (
+        worked !== null && isSeenBy(unit, worked.city().player(), ruleRegistry)
+      );
+    }),
     // Every `Moved` rule's criteria are checked before any effect runs, and an earlier effect can move other units onto
     // the same `Tile`: a transport's cargo moves with it (`civ3-unit:unit/moved/move-cargo`), and its own `Moved` rules
     // release the `Tile` first. So it's looked up again as it's released.

@@ -11,9 +11,12 @@ import Bombard from '../bombard/Bombard';
 import CanBeWorked from '@civ-clone/core-city/Rules/CanBeWorked';
 import { Contact } from '../diplomacy/Interactions';
 import DetectsSubmerged from '@civ-clone/base-unit-trait-detects-submerged/DetectsSubmerged';
+import Moved from '@civ-clone/core-unit/Rules/Moved';
 import { Move } from '@civ-clone/library-unit/Actions/Move';
 import Submerged from '@civ-clone/base-unit-trait-submerged/Submerged';
+import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
+import WorkedTile from '@civ-clone/core-city/WorkedTile';
 import { bombardTargets, targetsOn } from '../bombard/lib/targets';
 import { declareWar } from '../diplomacy/lib/declareWar';
 import { dependenciesOf } from '../diplomacy/registerRules';
@@ -133,6 +136,70 @@ describe('submarines', function (): void {
     expect(met()).to.equal(0);
     sail(destroyer, 15, 6);
     expect([met(), worked()]).to.deep.equal([1, false]);
+  });
+
+  it('should slip past those it meets, and onto a tile a city works, until it is found', async (): Promise<void> => {
+    const { game, player, at, addCity, addPlayer } = await setUp(),
+      stranger = addPlayer(),
+      put = (Type: any, owner: any, x: number, y: number): Unit =>
+        new Type(null, owner, at(x, y), game.rules, game.transports),
+      met = (): number =>
+        game.interactions
+          .getByPlayers(player, stranger)
+          .filter((interaction) => interaction instanceof Contact).length,
+      city = addCity(player, 13, 5, 3),
+      works = (): boolean =>
+        game.workedTiles
+          .getByCity(city)
+          .some((worked) => worked.tile() === at(14, 5)),
+      submarine = put(Submarine, stranger, 16, 5),
+      sail = (x: number): void => {
+        submarine.moves().set(submarine.movement().value());
+        submarine.action(
+          submarine.actions(at(x, 5)).find((action) => action instanceof Move)!
+        );
+      };
+
+    addCity(stranger, 3, 14);
+
+    // Out of the way of what else a turn does, one tile alone.
+    const work = (): void => {
+      game.workedTiles
+        .getByCity(city)
+        .filter((worked) => worked.tile() !== city.tile())
+        .forEach((worked) => game.workedTiles.unregister(worked));
+      game.workedTiles.register(new WorkedTile(at(14, 5), city));
+    };
+
+    // Its rule alone, as a computer player moves its citizens about as its turn starts.
+    const turns = (): void =>
+      (
+        game.rules.getById(
+          'civ3-city:player/turn-start/release-occupied-worked-tiles'
+        ) as TurnStart
+      ).process(player);
+
+    work();
+    put(Battleship, player, 15, 7);
+    sail(15);
+    sail(14);
+    expect([met(), works()]).to.deep.equal([0, true]);
+
+    turns();
+    expect(works()).to.equal(true);
+
+    put(Destroyer, player, 14, 6);
+    turns();
+    expect(works()).to.equal(false);
+
+    // Coming in where it can be seen doing it.
+    work();
+    game.rules.process(
+      Moved,
+      submarine,
+      new Move(at(15, 5), at(14, 5), submarine, game.rules)
+    );
+    expect(works()).to.equal(false);
   });
 
   it('should be passed over for what is seen with one, and by a shot once it is lost', async (): Promise<void> => {
