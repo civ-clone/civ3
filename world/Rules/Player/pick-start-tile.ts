@@ -24,6 +24,7 @@ import LandMass from '@civ-clone/core-world/LandMass';
 import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';
 import { worldSizeOf } from '../../lib/worldSize';
+import { isLake } from '../../lib/freshWater';
 import civ1Distance from '../../lib/civ1Distance';
 import siteValue, { startTerrains } from '../../lib/siteValue';
 import { startTileAllowed } from '@civ-clone/core-world-generator/Rules/StartTileAllowed';
@@ -166,7 +167,9 @@ export const pickSite = ({
     (bySea
       ? search(
           land.filter(([tile]) =>
-            tile.getNeighbours().some((neighbour) => neighbour.isWater())
+            tile
+              .getNeighbours()
+              .some((neighbour) => neighbour.isWater() && !isLake(neighbour))
           ),
           true
         )
@@ -175,7 +178,7 @@ export const pickSite = ({
 };
 
 /**
- * Where the next civilization starts (`pickSite`): at least 10 from every start square already used, on a continent
+ * Where the next civilization starts (`pickSite`): at least the world size's distance from every start square already used, on a continent
  * with 32 Grassland, Plains or River squares. `undefined` when no square passes even the last step: no land away from
  * the edges, with no hut and no start on it, on a continent with any Grassland, Plains or River. `wishes` are what the
  * civilization's own start asks for: the sea, for one good at sailing, and its own culture's others close by.
@@ -241,7 +244,9 @@ export const getRules = (
             near: [...starts]
               .filter(
                 ([other]) =>
-                  group !== undefined && cultureGroupOf(other) === group
+                  other !== player &&
+                  group !== undefined &&
+                  cultureGroupOf(other) === group
               )
               .map(([, tile]) => tile),
           }

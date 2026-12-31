@@ -10,6 +10,7 @@ const hasCivilizationTrait_1 = require("../../../civilization/lib/hasCivilizatio
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const PickStartTile_1 = require("@civ-clone/core-world-generator/Rules/PickStartTile");
 const worldSize_1 = require("../../lib/worldSize");
+const freshWater_1 = require("../../lib/freshWater");
 const civ1Distance_1 = require("../../lib/civ1Distance");
 const siteValue_1 = require("../../lib/siteValue");
 const StartTileAllowed_1 = require("@civ-clone/core-world-generator/Rules/StartTileAllowed");
@@ -70,12 +71,14 @@ const pickSite = ({ width, height, landMasses, away, goodyHutRegistry, terrainFe
         return undefined;
     };
     return ((_a = (bySea
-        ? search(land.filter(([tile]) => tile.getNeighbours().some((neighbour) => neighbour.isWater())), true)
+        ? search(land.filter(([tile]) => tile
+            .getNeighbours()
+            .some((neighbour) => neighbour.isWater() && !(0, freshWater_1.isLake)(neighbour))), true)
         : undefined)) !== null && _a !== void 0 ? _a : search(land, false));
 };
 exports.pickSite = pickSite;
 /**
- * Where the next civilization starts (`pickSite`): at least 10 from every start square already used, on a continent
+ * Where the next civilization starts (`pickSite`): at least the world size's distance from every start square already used, on a continent
  * with 32 Grassland, Plains or River squares. `undefined` when no square passes even the last step: no land away from
  * the edges, with no hut and no start on it, on a continent with any Grassland, Plains or River. `wishes` are what the
  * civilization's own start asks for: the sea, for one good at sailing, and its own culture's others close by.
@@ -112,7 +115,9 @@ const getRules = (engine = Engine_1.instance, randomNumberGenerator = core_rando
         const starts = (_a = placed.get(world)) !== null && _a !== void 0 ? _a : new Map(), group = cultureGroupOf(player), start = (0, exports.pickStartTile)(world, usedStartSquares, goodyHutRegistry, terrainFeatureRegistry, randomNumberGenerator, ruleRegistry, {
             bySea: (0, hasCivilizationTrait_1.default)(player, 'seafaring'),
             near: [...starts]
-                .filter(([other]) => group !== undefined && cultureGroupOf(other) === group)
+                .filter(([other]) => other !== player &&
+                group !== undefined &&
+                cultureGroupOf(other) === group)
                 .map(([, tile]) => tile),
         });
         if (start !== undefined) {

@@ -41,7 +41,7 @@ export declare const pickSite: ({
   ruleRegistry,
 }: SiteOptions) => Tile | undefined;
 /**
- * Where the next civilization starts (`pickSite`): at least 10 from every start square already used, on a continent
+ * Where the next civilization starts (`pickSite`): at least the world size's distance from every start square already used, on a continent
  * with 32 Grassland, Plains or River squares. `undefined` when no square passes even the last step: no land away from
  * the edges, with no hut and no start on it, on a continent with any Grassland, Plains or River. `wishes` are what the
  * civilization's own start asks for: the sea, for one good at sailing, and its own culture's others close by.
