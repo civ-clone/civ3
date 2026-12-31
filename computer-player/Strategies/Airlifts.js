@@ -1,7 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Airlifts = exports.WORTH_FLYING = void 0;
-const ColonyGuards_1 = require("./ColonyGuards");
+const airlifted_1 = require("@civ-clone/base-unit-action-airlift/lib/airlifted");
+const garrison_1 = require("../lib/garrison");
 const front_1 = require("../lib/front");
 const Airlift_1 = require("@civ-clone/base-unit-action-airlift/Airlift");
 const Types_1 = require("../../unit/Types");
@@ -12,8 +13,12 @@ const isUnitAction_1 = require("@civ-clone/base-strategy-ai/Strategies/lib/isUni
 const orders_1 = require("../lib/orders");
 const unitTable_1 = require("../../unit/unitTable");
 /** How much nearer the enemy, in tiles, somewhere has to be to be worth flying to. */
-exports.WORTH_FLYING = 10;
-/** How a computer player at war gets its troops to it: by air, from an Airport far from the enemy's cities to one nearer. */
+//  Further than anybody comes back to join an army (`Leaders`).
+exports.WORTH_FLYING = 12;
+/**
+ * How a computer player at war gets those who attack to it: by air, from an Airport far from the enemy's cities to one nearer.
+ *  Those better at holding a city are left to do that.
+ */
 class Airlifts extends Strategy_1.default {
     constructor(game) {
         super(game.rules);
@@ -26,29 +31,33 @@ class Airlifts extends Strategy_1.default {
         const unit = action.value(), entry = (0, unitTable_1.unitEntry)(unit), city = this._game.cities.getByTile(unit.tile());
         return (unit instanceof Types_1.Land &&
             entry !== null &&
-            entry.attack + entry.defence > 0 &&
+            entry.attack > 0 &&
+            !(0, garrison_1.isGuard)(unit) &&
+            unit.damage() === 0 &&
             city !== null &&
             city.player() === unit.player() &&
             !(0, isHuman_1.default)(unit.player(), this._game.clients) &&
-            (0, drops_1.hasAirport)(city, this._game));
+            this.isReady(city));
     }
     attempt(action) {
         const game = this._game, unit = action.value(), here = unit.tile(), theirs = (0, front_1.enemyCities)(unit.player(), game), now = (0, front_1.nearest)(here, theirs);
         if (theirs.length === 0 ||
-            game.units
-                .getByTile(here)
-                .filter((other) => other !== unit && (0, ColonyGuards_1.isGuard)(other)).length <
-                ColonyGuards_1.LEFT_IN_CITY) {
+            !(0, garrison_1.canLeave)(unit, game.cities.getByTile(here), game)) {
             return false;
         }
-        // One of them may have flown somebody already this turn.
         return game.cities
             .getByPlayer(unit.player())
-            .filter((city) => !city.destroyed() && (0, drops_1.hasAirport)(city, game))
+            .filter((city) => !city.destroyed() && this.isReady(city))
             .map((city) => city.tile())
             .filter((tile) => (0, front_1.nearest)(tile, theirs) + exports.WORTH_FLYING <= now)
             .sort((a, b) => (0, front_1.nearest)(a, theirs) - (0, front_1.nearest)(b, theirs))
             .some((tile) => (0, orders_1.order)(unit, tile, Airlift_1.Airlift));
+    }
+    /** Whether `city` has an Airport nobody has flown from or to this turn: an order looks at every way there, and is slow. */
+    isReady(city) {
+        const { pendingEffects, turn } = this._game;
+        return ((0, drops_1.hasAirport)(city, this._game) &&
+            !(0, airlifted_1.default)(city, { pendingEffectRegistry: pendingEffects, turn }));
     }
 }
 exports.Airlifts = Airlifts;

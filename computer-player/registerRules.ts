@@ -44,11 +44,18 @@ export const register = (game: Game): void => {
     new Priority(
       'civ3-computer-player:strategy/priority/errands-first',
       new Criterion((action: PlayerAction, strategy: Strategy): boolean =>
-        [Airlifts, ColonyGuards, Errands].some(
-          (Type) => strategy instanceof Type
-        )
+        [ColonyGuards, Errands].some((Type) => strategy instanceof Type)
       ),
       new Effect(() => new High())
+    ),
+    // After whoever an army waits for has joined it.
+    new Priority(
+      'civ3-computer-player:strategy/priority/airlifts',
+      new Criterion(
+        (action: PlayerAction, strategy: Strategy): boolean =>
+          strategy instanceof Airlifts && !(action instanceof AfterTurn)
+      ),
+      new Effect(() => new Normal())
     ),
     ...playerSettling(game),
     ...bombardment(),

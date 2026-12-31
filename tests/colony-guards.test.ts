@@ -1,8 +1,8 @@
 import { Horseman, Settlers, Spearman, Swordman } from '../unit/Units';
 import ColonyGuards, {
-  isGuard,
   ON_THE_WAY_FOR,
 } from '../computer-player/Strategies/ColonyGuards';
+import { isGuard } from '../computer-player/lib/garrison';
 import { ActiveUnit } from '@civ-clone/library-unit/PlayerActions';
 import BasePathFinder from '@civ-clone/simple-world-path/BasePathFinder';
 import { Client } from '@civ-clone/core-client/Client';
@@ -92,6 +92,10 @@ describe('guards for computer players’ colonies', function (): void {
     theirs.settle(7, 5, theirs.enemy);
     expect(theirs.act(theirs.units[0])).to.equal(false);
 
+    const far = await withColonies([[13, 15]]);
+
+    expect(far.act(far.units[0])).to.equal(false);
+
     const oversea = await withColonies([[17, 5]]);
 
     expect(oversea.act(oversea.units[0])).to.equal(false);
@@ -112,6 +116,43 @@ describe('guards for computer players’ colonies', function (): void {
 
     game.clients.register(new Human(player));
     expect(act(units[0])).to.equal(false);
+  });
+
+  it('should come before anything else a unit in a city is told', async (): Promise<void> => {
+    const { game, player, units } = await withColonies(),
+      [first] = game.strategies.ordered(new ActiveUnit(player, units[0]));
+
+    expect(first.constructor.name).to.equal('ColonyGuards');
+  });
+
+  it('should not leave a city that is attacked, nor mind whose else is at the colony', async (): Promise<void> => {
+    const { act, addPlayer, at, enemy, game, units } = await withColonies(),
+      attacker = new Swordman(null, enemy, at(4, 5), game.rules);
+
+    expect(act(units[0])).to.equal(false);
+    attacker.destroy();
+    new Spearman(null, addPlayer(), at(7, 5), game.rules);
+    expect(act(units[0])).to.equal(true);
+  });
+
+  it('should be called off with the last colony, and sent afresh to the next', async (): Promise<void> => {
+    const { act, at, game, settle, units } = await withColonies([[7, 5]], 4),
+      [first, second, third] = units;
+
+    expect(act(first)).to.equal(true);
+    game.tileImprovements.unregister(
+      ...game.tileImprovements.getByTile(at(7, 5))
+    );
+    game.turn.increment();
+    expect(act(second)).to.equal(false);
+    expect(first.busy()).to.equal(null);
+
+    for (let i = 0; i <= ON_THE_WAY_FOR; i++) {
+      game.turn.increment();
+    }
+
+    settle(7, 5);
+    expect(act(third)).to.equal(true);
   });
 
   it('should be given up for a while when they never get there', async (): Promise<void> => {

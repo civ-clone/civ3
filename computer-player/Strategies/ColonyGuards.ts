@@ -1,9 +1,8 @@
-import { Land } from '../../unit/Types';
 import StrategyNote, {
   generateKey,
 } from '@civ-clone/core-strategy/StrategyNote';
+import { canLeave, isGuard } from '../lib/garrison';
 import { goTo, order } from '../lib/orders';
-import { ArmyUnit } from '../../unit/Units';
 import Colony from '../../colonies/Colony';
 import { Fortify } from '../../unit/Actions';
 import { Game } from '@civ-clone/core-game';
@@ -14,10 +13,6 @@ import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import isHuman from '../../difficulty/isHuman';
 import isUnitAction from '@civ-clone/base-strategy-ai/Strategies/lib/isUnitAction';
-import { unitEntry } from '../../unit/unitTable';
-
-/** How many other guards a city has before it can spare one. */
-export const LEFT_IN_CITY = 2;
 
 /** How far from its colony a guard is found, in tiles, and how long it's given to get there. */
 export const FROM_WITHIN = 12;
@@ -32,19 +27,6 @@ interface Posting {
 
 const keyOf = (player: Player): string =>
   generateKey('civ3-computer-player:colony-guard', player);
-
-/** Whether `unit` is one to hold a tile with: on land, and no better at attacking than at that. */
-export const isGuard = (unit: Unit): boolean => {
-  const entry = unitEntry(unit);
-
-  return (
-    unit instanceof Land &&
-    !(unit instanceof ArmyUnit) &&
-    entry !== null &&
-    entry.defence > 0 &&
-    entry.defence >= entry.attack
-  );
-};
 
 /**
  * How a computer player keeps its colonies, which anybody at war with it who gets to one destroys: it sends each a guard from
@@ -68,7 +50,9 @@ export class ColonyGuards extends Strategy {
       isUnitAction(action) &&
       isGuard(action.value()) &&
       !isHuman(action.player(), this._game.clients) &&
-      this.coloniesOf(action.player()).length > 0
+      (this.coloniesOf(action.player()).length > 0 ||
+        // To call off somebody on their way to the last one.
+        this._game.strategyNotes.getByKey(keyOf(action.player())) !== null)
     );
   }
 
@@ -94,7 +78,7 @@ export class ColonyGuards extends Strategy {
 
     if (this.coloniesOf(player).includes(here)) {
       // Nobody else there keeps it better than this one would.
-      return !this.isGuarded(here, unit) && order(unit, here, Fortify);
+      return !this.isGuarded(here, player, unit) && order(unit, here, Fortify);
     }
 
     if (posting !== null || !this.canBeSpared(unit)) {
@@ -108,7 +92,7 @@ export class ColonyGuards extends Strategy {
             land?.hasTile(tile) &&
             tile.distanceFrom(here) <= FROM_WITHIN &&
             !this.isGivenUp(player, tile) &&
-            !this.isGuarded(tile)
+            !this.isGuarded(tile, player)
         )
         .sort((a, b) => a.distanceFrom(here) - b.distanceFrom(here));
 
@@ -154,23 +138,26 @@ export class ColonyGuards extends Strategy {
     return tiles;
   }
 
-  private isGuarded(tile: Tile, but: Unit | null = null): boolean {
+  private isGuarded(
+    tile: Tile,
+    player: Player,
+    but: Unit | null = null
+  ): boolean {
     return this._game.units
       .getByTile(tile)
-      .some((unit) => unit !== but && !unit.destroyed() && isGuard(unit));
+      .some(
+        (unit) =>
+          unit !== but &&
+          !unit.destroyed() &&
+          unit.player() === player &&
+          isGuard(unit)
+      );
   }
 
   private canBeSpared(unit: Unit): boolean {
-    const { cities, units } = this._game,
-      city = cities.getByTile(unit.tile());
+    const city = this._game.cities.getByTile(unit.tile());
 
-    return (
-      city !== null &&
-      units
-        .getByTile(unit.tile())
-        .filter((other) => other !== unit && isGuard(other)).length >=
-        LEFT_IN_CITY
-    );
+    return city !== null && canLeave(unit, city, this._game);
   }
 
   private isGivenUp(player: Player, site: Tile): boolean {
@@ -217,7 +204,7 @@ export class ColonyGuards extends Strategy {
       !guard.destroyed() &&
       guard.player() === player &&
       this.coloniesOf(player).includes(site) &&
-      !this.isGuarded(site, guard)
+      !this.isGuarded(site, player, guard)
     ) {
       return posting;
     }

@@ -1,0 +1,14 @@
+import City from '@civ-clone/core-city/City';
+import { Game } from '@civ-clone/core-game';
+import Unit from '@civ-clone/core-unit/Unit';
+/** Whether `unit` is one to hold a tile with: on land, and no better at attacking than at that. */
+export declare const isGuard: (unit: Unit) => boolean;
+/**
+ * Whether `unit` can leave `city`: nobody near is about to attack it, and enough guards stay. They are as many as the shared
+ *  computer player keeps, one and another for each four citizens, or it would only send for them to come back.
+ */
+export declare const canLeave: (
+  unit: Unit,
+  city: City,
+  game: Pick<Game, 'cityGrowth' | 'interactions' | 'units'>
+) => boolean;
