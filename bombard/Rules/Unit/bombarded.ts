@@ -6,6 +6,7 @@ import Destroyed from '@civ-clone/core-unit/Rules/Destroyed';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import Low from '@civ-clone/core-rule/Priorities/Low';
+import Struck from '../Struck';
 import Tile from '@civ-clone/core-world/Tile';
 import { freeShots } from '../../lib/freeShots';
 import { zoneShots } from '../../../unit/Rules/Unit/zoneShots';
@@ -27,6 +28,10 @@ export const getRules = (game: Game): (Bombarded | Destroyed)[] => [
         isAircraft(unit) && !getsThrough(unit, tile, action, game)
           ? null
           : strike(unit, tile, action, game);
+
+      if (struck !== null && struck.length > 0) {
+        game.rules.process(Struck, unit, struck);
+      }
 
       game.engine.emit('unit:bombarded', unit, from, tile, struck);
     })

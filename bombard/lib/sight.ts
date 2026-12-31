@@ -3,12 +3,17 @@ import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
+import { outpostSight, outpostsOf } from '../../structures/lib/structures';
 import stepsBetween from '../../unit/lib/steps';
 
-/** The tiles `player` sees now: those in sight of its units, and those next to its cities. */
+/** The tiles `player` sees now: those in sight of its units and Outposts, and those next to its cities. */
 export const inSight = (
   player: Player,
-  { cities, units }: Pick<Game, 'cities' | 'units'>
+  {
+    cities,
+    tileImprovements,
+    units,
+  }: Pick<Game, 'cities' | 'tileImprovements' | 'units'>
 ): Set<Tile> =>
   new Set<Tile>([
     ...units
@@ -17,6 +22,9 @@ export const inSight = (
       .flatMap((unit: Unit): Tile[] =>
         unit.tile().getSurroundingArea(unit.visibility().value()).entries()
       ),
+    ...outpostsOf(player, { tileImprovements }).flatMap((tile): Tile[] =>
+      tile.getSurroundingArea(outpostSight(tile)).entries()
+    ),
     ...cities
       .getByPlayer(player)
       .filter((city: City): boolean => !city.destroyed())
@@ -29,7 +37,11 @@ export const inSight = (
 export const canSee = (
   player: Player,
   tile: Tile,
-  { cities, units }: Pick<Game, 'cities' | 'units'>
+  {
+    cities,
+    tileImprovements,
+    units,
+  }: Pick<Game, 'cities' | 'tileImprovements' | 'units'>
 ): boolean =>
   cities
     .getByPlayer(player)
@@ -42,6 +54,9 @@ export const canSee = (
       (unit) =>
         !unit.destroyed() &&
         stepsBetween(unit.tile(), tile) <= unit.visibility().value()
-    );
+    ) ||
+  outpostsOf(player, { tileImprovements }).some(
+    (outpost) => stepsBetween(outpost, tile) <= outpostSight(outpost)
+  );
 
 export default inSight;

@@ -15,12 +15,28 @@ import Unit from '@civ-clone/core-unit/Unit';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { isBattle } from '@civ-clone/base-unit-veteran-promotion/lib/veteranPromotionRules';
 import isHuman from '../../../difficulty/isHuman';
+import Colony from '../../../colonies/Colony';
+import Pillaged from '@civ-clone/core-tile-improvement/Rules/Pillaged';
+import Struck from '../../../bombard/Rules/Struck';
+import Structure from '../../../structures/Structure';
+import { Target } from '../../../bombard/lib/targets';
+import Tile from '@civ-clone/core-world/Tile';
+import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
+import { holderOf } from '@civ-clone/core-territory/TileOwner';
+import isEnemy from '../../../bombard/lib/enemies';
 import { warWeariness } from '../../WarWeariness';
 
 /** What happens in a war, counted. Only a person's people grow weary of one, and never of the barbarians. */
 export const getRules = (
   game: Game
-): (Captured | DeclaredWar | Defeated | PlayerDefeated)[] => {
+): (
+  | Captured
+  | DeclaredWar
+  | Defeated
+  | Pillaged
+  | PlayerDefeated
+  | Struck
+)[] => {
   const count = (player: Player, rival: Player, points: number): void => {
     if (
       player !== rival &&
@@ -31,7 +47,58 @@ export const getRules = (
     }
   };
 
+  /** Whose `improvement` is, where it stood. */
+  const ownerOf = (tile: Tile, improvement: TileImprovement): Player | null =>
+    improvement instanceof Structure || improvement instanceof Colony
+      ? improvement.player()
+      : holderOf(tile);
+
   return [
+    // By somebody standing there: what is shot from afar is counted below.
+    new Pillaged(
+      'civ3-war-weariness:tile-improvement/pillaged/points',
+      new High(),
+      new Effect((tile: Tile, improvement: TileImprovement): void => {
+        const owner = ownerOf(tile, improvement),
+          by = game.units
+            .getByTile(tile)
+            .find(
+              (unit) =>
+                !unit.destroyed() &&
+                owner !== null &&
+                isEnemy(unit.player(), owner, game)
+            );
+
+        if (owner !== null && by !== undefined) {
+          count(owner, by.player(), POINTS.helpless);
+        }
+      })
+    ),
+    new Struck(
+      'civ3-war-weariness:unit/struck/points',
+      new Effect((by: Unit, struck: Target[]): void =>
+        struck.forEach((target) => {
+          if (target.kind === 'improvement') {
+            const owner = ownerOf(
+              target.improvement.tile(),
+              target.improvement
+            );
+
+            if (owner !== null) {
+              count(owner, by.player(), POINTS.helpless);
+            }
+          }
+
+          if (
+            target.kind === 'unit' &&
+            !target.unit.destroyed() &&
+            target.unit.hitPoints()[0] === 1
+          ) {
+            count(target.unit.player(), by.player(), POINTS.helpless);
+          }
+        })
+      )
+    ),
     new DeclaredWar(
       'civ3-war-weariness:player/declared-war/rallied',
       new Effect((by: Player, against: Player): void =>

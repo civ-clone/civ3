@@ -1,12 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.upgradeFor = exports.buildableBy = exports.isWaiting = void 0;
+exports.upgradeFor = exports.buildableBy = void 0;
 const unitTable_1 = require("../unitTable");
 const Units_1 = require("../Units");
 const civilizationTable_1 = require("../../civilization/civilizationTable");
-/** Whether what `entry`'s unit is for isn't made yet: the Helicopter, which carries troops. Nobody builds one until it is. */
-const isWaiting = ({ unit }) => unit === Units_1.Helicopter;
-exports.isWaiting = isWaiting;
 /** Whether `civilization` may build `UnitType` at all: not another's own unit, nor one its own stands in for, nor
  *  a Scout, but for an Expansionist one. */
 const buildableBy = (UnitType, civilization) => {
@@ -16,7 +13,6 @@ const buildableBy = (UnitType, civilization) => {
         return true;
     }
     return (!entry.neverBuilt &&
-        !(0, exports.isWaiting)(entry) &&
         (entry.unit !== Units_1.Scout ||
             ((_a = (0, civilizationTable_1.civilizationEntry)(civilization)) === null || _a === void 0 ? void 0 : _a.traits.includes('expansionist')) ===
                 true) &&

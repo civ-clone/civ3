@@ -19,6 +19,7 @@ import {
   instance as engineInstance,
 } from '@civ-clone/core-engine/Engine';
 import {
+  Barricade,
   Fortress,
   Irrigation,
   Mine,
@@ -57,6 +58,7 @@ import {
   AvailableSpecialistRegistry,
   instance as availableSpecialistRegistryInstance,
 } from '@civ-clone/core-city/AvailableSpecialistRegistry';
+import Structure from '../../../structures/Structure';
 import {
   SpecialistRegistry,
   instance as specialistRegistryInstance,
@@ -94,6 +96,8 @@ export const getRules: (
         .getByTile(city.tile())
         .filter(
           (tileImprovement: TileImprovement): boolean =>
+            tileImprovement instanceof Barricade ||
+            tileImprovement instanceof Structure ||
             tileImprovement instanceof Fortress ||
             tileImprovement instanceof Mine
         )

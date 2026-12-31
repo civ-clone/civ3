@@ -24,6 +24,7 @@ exports.workerJobs = [
     [Actions_1.BuildMine, 12, TileImprovements_1.Mine],
     [Actions_1.BuildIrrigation, 8, TileImprovements_1.Irrigation],
     [Actions_1.BuildFortress, 16, TileImprovements_1.Fortress],
+    [Actions_1.BuildBarricade, 16, TileImprovements_1.Barricade],
     [Actions_1.BuildRoad, 6, TileImprovements_1.Road],
     [Actions_1.BuildRailroad, 12, TileImprovements_1.Railroad],
     [Actions_1.PlantForest, 18, null],

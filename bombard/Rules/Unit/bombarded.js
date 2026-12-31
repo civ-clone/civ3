@@ -7,6 +7,7 @@ const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Destroyed_1 = require("@civ-clone/core-unit/Rules/Destroyed");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Low_1 = require("@civ-clone/core-rule/Priorities/Low");
+const Struck_1 = require("../Struck");
 const freeShots_1 = require("../../lib/freeShots");
 const zoneShots_1 = require("../../../unit/Rules/Unit/zoneShots");
 const battles_1 = require("../../../unit/lib/battles");
@@ -20,6 +21,9 @@ const getRules = (game) => [
         const struck = (0, aircraft_1.isAircraft)(unit) && !(0, airDefence_1.default)(unit, tile, action, game)
             ? null
             : (0, strike_1.default)(unit, tile, action, game);
+        if (struck !== null && struck.length > 0) {
+            game.rules.process(Struck_1.default, unit, struck);
+        }
         game.engine.emit('unit:bombarded', unit, from, tile, struck);
     })),
     // A missile is fired once.

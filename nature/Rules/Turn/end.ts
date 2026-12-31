@@ -1,4 +1,9 @@
-import { diseaseChance, infect } from '../../lib/disease';
+import {
+  UNIT_DISEASE_CHANCE,
+  diseaseChance,
+  infect,
+  restingUnwell,
+} from '../../lib/disease';
 import Effect from '@civ-clone/core-rule/Effect';
 import { End } from '@civ-clone/core-turn-based-game/Rules/End';
 import { Game } from '@civ-clone/core-game';
@@ -40,6 +45,18 @@ export const getRules = (game: Game): End[] => [
             game.engine.emit('city:disease', city, lost);
           }
         })
+    )
+  ),
+
+  new End(
+    'civ3-nature:turn/end/units-ill',
+    new Effect((): void =>
+      restingUnwell(game).forEach((unit): void => {
+        if (game.rng() < UNIT_DISEASE_CHANCE) {
+          game.engine.emit('unit:disease', unit, unit.tile());
+          unit.destroy();
+        }
+      })
     )
   ),
 

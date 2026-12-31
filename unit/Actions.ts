@@ -50,4 +50,5 @@ export {
   Unload,
 } from '@civ-clone/library-unit/Actions';
 export { LandAircraft } from '@civ-clone/base-unit-action-land-aircraft/LandAircraft';
+export { BuildBarricade } from './BuildBarricade';
 export { BuildFortress } from '@civ-clone/base-unit-action-build-fortress/BuildFortress';

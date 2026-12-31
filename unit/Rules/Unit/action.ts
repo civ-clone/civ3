@@ -10,6 +10,7 @@ import {
   Activate,
   Attack,
   Automate,
+  BuildBarricade,
   BuildFortress,
   BuildIrrigation,
   BuildMine,
@@ -54,6 +55,7 @@ import {
   Tundra,
 } from '../../../world/Terrains';
 import {
+  Barricade,
   Fortress,
   Irrigation,
   Mine,
@@ -118,7 +120,8 @@ import actionRules, {
   actionId,
 } from '@civ-clone/base-unit-action-rules/lib/actionRules';
 import Colony from '../../../colonies/Colony';
-import { colonyOn } from '../../../colonies/lib/colonies';
+import { Airfield, Outpost, RadarTower } from '../../../structures/Structures';
+import { builderOn } from '../../../structures/lib/structures';
 import Description from '@civ-clone/core-rule/Description';
 import describedRule from '../../lib/describedRule';
 
@@ -157,6 +160,10 @@ export const terrainConversionDescription = ([
 /** What a pillage takes, and in what order: nothing else on a tile, such as pollution, is pillaged. */
 export const pillageOrder: (typeof TileImprovement)[] = [
   Colony as unknown as typeof TileImprovement,
+  Airfield as unknown as typeof TileImprovement,
+  Outpost as unknown as typeof TileImprovement,
+  RadarTower as unknown as typeof TileImprovement,
+  Barricade,
   Fortress,
   Irrigation,
   Mine,
@@ -273,12 +280,10 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
       const partner = partnerOf(unit, tile),
         colonist =
           partner === null
-            ? colonyOn(tile, {
-                tileImprovements: tileImprovementRegistry,
-              })?.player() ?? null
+            ? builderOn(tile, { tileImprovements: tileImprovementRegistry })
             : null;
 
-      // A colony is a partner's own, though the land round it is nobody's.
+      // A colony or a structure is a partner's own, though the land round it is nobody's.
       if (
         colonist !== null &&
         colonist !== unit.player() &&
@@ -783,6 +788,11 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
             new Criterion(
               (unit: Unit, to: Tile): boolean => !tileHasCity(to, cityRegistry)
             ),
+          ],
+          [
+            Barricade,
+            BuildBarricade,
+            requiresImprovement({ tileImprovementRegistry }, Fortress),
           ],
         ] as [typeof TileImprovement, typeof DelayedAction, ...Criterion[]][]
       ).map(

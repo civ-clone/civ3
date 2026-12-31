@@ -3,10 +3,12 @@ import { Game } from '@civ-clone/core-game';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { carrierFor } from './carrier';
+import { Airfield } from '../../structures/Structures';
+import { isAirfieldOf } from '../../structures/lib/structures';
 import stepsBetween from '../../unit/lib/steps';
 import { unitEntry } from '../../unit/unitTable';
 
-/** Whether `unit` could be based on `to`, one of its player's cities or a ship with room for it, and reach it. */
+/** Whether `unit` could be based on `to`, one of its player's cities or Airfields, or a ship with room for it, and reach it. */
 export const canRebase = (unit: Unit, to: Tile, game: Game): boolean =>
   isAircraft(unit) &&
   unit.moves().value() >= unit.movement().value() &&
@@ -14,6 +16,7 @@ export const canRebase = (unit: Unit, to: Tile, game: Game): boolean =>
   stepsBetween(unit.tile(), to) <=
     REBASES * (unitEntry(unit)?.operationalRange ?? 0) &&
   (game.cities.getByTile(to)?.player() === unit.player() ||
+    isAirfieldOf(unit.player(), to, game) ||
     carrierFor(unit, to, game) !== null);
 
 /** Everywhere `unit` could be based from this turn on. */
@@ -25,6 +28,9 @@ export const basesFor = (unit: Unit, game: Game): Tile[] =>
             .getByPlayer(unit.player())
             .filter((city) => !city.destroyed())
             .map((city) => city.tile()),
+          ...game.tileImprovements
+            .filter((improvement) => improvement instanceof Airfield)
+            .map((airfield) => airfield.tile()),
           ...game.units
             .getByPlayer(unit.player())
             .filter((other) => !other.destroyed())

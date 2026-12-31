@@ -1,3 +1,4 @@
+import './airborne';
 import './barbarians';
 import './bombard';
 import './city';
@@ -22,6 +23,7 @@ import './power';
 import './science';
 import './score';
 import './spaceship';
+import './structures';
 import './trade-rate';
 import './treasury';
 import './unit';

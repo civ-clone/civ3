@@ -13,7 +13,7 @@ import {
 import Built from '@civ-clone/core-tile-improvement/Rules/Built';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
-import { Fortress } from '../../../world/TileImprovements';
+import { Barricade, Fortress } from '../../../world/TileImprovements';
 import Low from '@civ-clone/core-rule/Priorities/Low';
 import Removed from '@civ-clone/core-tile-improvement/Rules/Removed';
 import Tile from '@civ-clone/core-world/Tile';
@@ -33,7 +33,8 @@ export const getRules: (
     new Low(),
     new Criterion(
       (tile: Tile, tileImprovement: TileImprovement): boolean =>
-        tileImprovement instanceof Fortress
+        tileImprovement instanceof Fortress ||
+        tileImprovement instanceof Barricade
     ),
     new Criterion(
       (tile: Tile): boolean => cityRegistry.getByTile(tile) !== null

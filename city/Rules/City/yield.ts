@@ -9,6 +9,7 @@ import { Palace } from '../../../city-improvement/CityImprovements';
 import Priority from '@civ-clone/core-rule/Priority';
 import Yield from '@civ-clone/core-yield/Yield';
 import YieldRule from '@civ-clone/core-city/Rules/Yield';
+import { totalOf } from '../../lib/specialists';
 import { leaderCelebration } from '../../../city-happiness/lib/cityStatus';
 import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
 
@@ -46,18 +47,22 @@ export const getRules = (game: Game): YieldRule[] => [
     new High(),
     new Effect((city: City, yields: Yield[]): Yield[] => {
       const { corruption, waste } = lossesOf(
-        city,
-        leaderCelebration(city, game.pendingEffects) !== null,
-        game
-      );
+          city,
+          leaderCelebration(city, game.pendingEffects) !== null,
+          game
+        ),
+        recovered = totalOf(city, 'recovers', game),
+        // Policemen win some of it back, but for what is lost where nobody governs.
+        lost = (made: number, loss: number): number =>
+          loss >= 1 ? made : Math.max(0, lostOf(made, loss) - recovered);
 
       return [
         new Corruption(
-          lostOf(reduceYield(yields, Trade), corruption),
+          lost(reduceYield(yields, Trade), corruption),
           corruption.toFixed(2)
         ),
         new Waste(
-          lostOf(reduceYield(yields, Production), waste),
+          lost(reduceYield(yields, Production), waste),
           waste.toFixed(2)
         ),
       ];

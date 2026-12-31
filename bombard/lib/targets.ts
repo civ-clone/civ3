@@ -10,7 +10,7 @@ import Unit from '@civ-clone/core-unit/Unit';
 import { buildingTable } from '../../city-improvement/buildingTable';
 import { activeBuildings } from '../../city-improvement/lib/buildings';
 import { defenceBonuses } from '../../unit/Rules/Unit/strength';
-import { colonyOn } from '../../colonies/lib/colonies';
+import { builderOn } from '../../structures/lib/structures';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import isEnemy from './enemies';
 import { pillageOrder } from '../../unit/Rules/Unit/action';
@@ -147,8 +147,8 @@ export const targetsOn = (unit: Unit, tile: Tile, game: Game): Target[][] => {
     ].filter((kind) => kind.length > 0);
   }
 
-  // A colony is in nobody's land, and whose it is counts.
-  const holder = holderOf(tile) ?? colonyOn(tile, game)?.player() ?? null;
+  // A colony and a structure can be in nobody's land, and whose they are counts.
+  const holder = holderOf(tile) ?? builderOn(tile, game);
 
   // A unit still on the tile that no shot can hurt more doesn't save what it stands on.
   if (holder === null || !isEnemy(unit.player(), holder, game)) {
