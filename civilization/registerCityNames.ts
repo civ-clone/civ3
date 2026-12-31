@@ -36,7 +36,6 @@ export const spareNames: string[] = [
   'Valletta',
   'Wellington',
   'Canberra',
-  'Quito',
   'Lima',
   'La Paz',
   'Montevideo',

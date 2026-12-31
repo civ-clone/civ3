@@ -5,6 +5,7 @@ import {
   civilizationTable,
 } from '../civilization/civilizationTable';
 import { Communism, Monarchy } from '../government/Governments';
+import { CityNameRegistry } from '@civ-clone/core-civilization/CityNameRegistry';
 import Civilization from '@civ-clone/core-civilization/Civilization';
 import { Greek } from '../civilization/Civilizations';
 import { Scout } from '../unit/Units';
@@ -14,6 +15,8 @@ import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
 import { hasCivilizationTrait } from '../civilization/lib/hasCivilizationTrait';
 import { leadership } from '../diplomacy/lib/standing';
+import { defaultGame } from '@civ-clone/core-game';
+import registerCityNames from '../civilization/registerCityNames';
 import { setUp } from './lib/game';
 
 class Atlantean extends Civilization {}
@@ -63,5 +66,27 @@ describe('a civilization an add-on brings', function (): void {
     expect(
       civilizationTable.some(({ civilization }) => civilization === Atlantean)
     ).to.equal(false);
+  });
+
+  it('should find no spare name for a city that one of the rules’ own has', (): void => {
+    const names = new CityNameRegistry();
+
+    // As their packages do for some.
+    defaultGame.cityNames
+      .filter((name) => name.civilization() !== null)
+      .forEach((name) => names.register(name));
+    registerCityNames(names);
+
+    const owned = names
+      .filter((name) => name.civilization() !== null)
+      .map((name) => name.name());
+
+    expect(
+      names
+        .filter(
+          (name) => name.civilization() === null && owned.includes(name.name())
+        )
+        .map((name) => name.name())
+    ).to.deep.equal([]);
   });
 });
