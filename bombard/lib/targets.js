@@ -10,6 +10,8 @@ const strength_1 = require("../../unit/Rules/Unit/strength");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const enemies_1 = require("./enemies");
 const action_1 = require("../../unit/Rules/Unit/action");
+const sight_1 = require("./sight");
+const steps_1 = require("../../unit/lib/steps");
 const unitTable_1 = require("../../unit/unitTable");
 /** What a citizen, a building and a tile improvement stand up to bombardment with. */
 exports.CITIZEN = 16;
@@ -109,19 +111,22 @@ const targetsOn = (unit, tile, game) => {
 };
 exports.targetsOn = targetsOn;
 /** Whether `tile` is near enough for `unit` to bombard. */
-const inRange = (unit, tile) => tile !== unit.tile() && unit.tile().distanceFrom(tile) <= (0, aircraft_1.bombardRange)(unit);
+const inRange = (unit, tile) => tile !== unit.tile() && (0, steps_1.default)(unit.tile(), tile) <= (0, aircraft_1.bombardRange)(unit);
 exports.inRange = inRange;
-/** The tiles `unit` could bombard now with something there to hit, as far as `mayAimAt` lets it. */
-const bombardTargets = (unit, game, mayAimAt = () => true) => {
-    const range = Math.ceil((0, aircraft_1.bombardRange)(unit));
-    return range === 0
+/** The tiles `unit` could bombard now: those in reach its player can see, with something there to hit. */
+const bombardTargets = (unit, game) => {
+    const range = (0, aircraft_1.bombardRange)(unit), targets = range === 0
         ? []
         : unit
             .tile()
             .getSurroundingArea(range)
-            .filter((tile) => (0, exports.inRange)(unit, tile) &&
-            mayAimAt(tile) &&
-            (0, exports.targetsOn)(unit, tile, game).length > 0);
+            .filter((tile) => (0, exports.inRange)(unit, tile) && (0, exports.targetsOn)(unit, tile, game).length > 0);
+    if (targets.length === 0) {
+        return [];
+    }
+    // Only now, as it looks at everything the player has.
+    const seen = (0, sight_1.default)(unit.player(), game);
+    return targets.filter((tile) => seen.has(tile));
 };
 exports.bombardTargets = bombardTargets;
 //# sourceMappingURL=targets.js.map

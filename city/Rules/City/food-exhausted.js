@@ -15,7 +15,9 @@ const getRules = (engine = Engine_1.instance) => [
     })),
     // One, in place of a citizen, whatever the city's size.
     new FoodExhausted_1.default('civ3-city:city/food-exhausted/lose-food-supported-unit', new Criterion_1.default((cityGrowth) => foodSupportedUnit(cityGrowth) !== null), new Effect_1.default((cityGrowth) => (0, famine_1.loseFoodSupportedUnit)(cityGrowth, Yields_1.UnitSupportFood))),
-    new FoodExhausted_1.default('civ3-city:city/food-exhausted/shrink', new Criterion_1.default((cityGrowth) => foodSupportedUnit(cityGrowth) === null), new Effect_1.default((cityGrowth) => (0, famine_1.shrinkFromFamine)(cityGrowth))),
+    new FoodExhausted_1.default('civ3-city:city/food-exhausted/shrink', new Criterion_1.default((cityGrowth) => 
+    // The last citizen never starves, so a city isn't lost to hunger.
+    cityGrowth.size() > 1 && foodSupportedUnit(cityGrowth) === null), new Effect_1.default((cityGrowth) => (0, famine_1.shrinkFromFamine)(cityGrowth))),
     // Either way.
     new FoodExhausted_1.default('civ3-city:city/food-exhausted/empty-food-store', new Effect_1.default((cityGrowth) => (0, famine_1.emptyFoodStore)(cityGrowth))),
 ];

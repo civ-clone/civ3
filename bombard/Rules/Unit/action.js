@@ -9,6 +9,7 @@ const Bombard_1 = require("../../Bombard");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const bases_1 = require("../../lib/bases");
+const sight_1 = require("../../lib/sight");
 const carrier_1 = require("../../lib/carrier");
 const Patrolling_1 = require("../../Patrolling");
 const Rebase_1 = require("../../Rebase");
@@ -20,7 +21,9 @@ const getRules = (game) => {
     return [
         new Action_1.Action('civ3-bombard:unit/action/bombard', new Criterion_1.default((unit) => (0, aircraft_1.bombardRange)(unit) > 0), Action_1.hasMovesLeft, new Criterion_1.default((unit, to) => (0, targets_1.inRange)(unit, to)), new Criterion_1.default((unit) => (0, attacks_1.mayAttackAgain)(unit, game)), 
         // Guns aboard a ship are cargo.
-        new Criterion_1.default((unit, to, from = unit.tile()) => !(0, sleepAboard_1.isLandUnitAtSea)(unit, from)), new Criterion_1.default((unit, to) => (0, targets_1.targetsOn)(unit, to, game).length > 0), new Effect_1.default((unit, to, from = unit.tile()) => new Bombard_1.default(from, to, unit, game.rules))),
+        new Criterion_1.default((unit, to, from = unit.tile()) => !(0, sleepAboard_1.isLandUnitAtSea)(unit, from)), new Criterion_1.default((unit, to) => (0, targets_1.targetsOn)(unit, to, game).length > 0), 
+        // Nobody fires at what they can't see, or learns by asking that it is there.
+        new Criterion_1.default((unit, to) => (0, sight_1.canSee)(unit.player(), to, game)), new Effect_1.default((unit, to, from = unit.tile()) => new Bombard_1.default(from, to, unit, game.rules))),
         new Action_1.Action('civ3-bombard:unit/action/rebase', new Criterion_1.default((unit, to) => (0, bases_1.canRebase)(unit, to, game)), new Effect_1.default((unit, to, from = unit.tile()) => new Rebase_1.default(from, to, unit, game.rules, ownCity(unit, to) ? null : (0, carrier_1.default)(unit, to, game), game.transports))),
         new Action_1.Action('civ3-bombard:unit/action/air-superiority', new Criterion_1.default((unit) => { var _a, _b; return (0, aircraft_1.isAircraft)(unit) && ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.attack) !== null && _b !== void 0 ? _b : 0) > 0; }), Action_1.hasMovesLeft, new Criterion_1.default((unit, to, from = unit.tile()) => to === from), new Criterion_1.default((unit) => !(unit.busy() instanceof Patrolling_1.default)), new Effect_1.default((unit, to, from = unit.tile()) => new AirSuperiority_1.default(from, to, unit, game.rules))),
     ];

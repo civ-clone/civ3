@@ -5,6 +5,7 @@ import { DraftUnhappiness, HurryUnhappiness } from '../city-orders/Yields';
 import { Forest, Plains } from '../world/Terrains';
 import City from '@civ-clone/core-city/City';
 import { Disband } from '../unit/Actions';
+import { Barracks } from '../city-improvement/CityImprovements';
 import { Nationalism } from '../science/Advances';
 import Player from '@civ-clone/core-player/Player';
 import { Production } from '../world/Yields';
@@ -107,10 +108,14 @@ describe('drafting', function (): void {
 
     expect(action.unit()).to.equal(Rifleman);
 
+    // Barracks make no veterans of them.
+    game.cityImprovements.register(new Barracks(city, game.rules));
+
     const unit = draft(city, game)!;
 
     expect(unit instanceof Rifleman).to.equal(true);
     expect(rankOf(unit, game)).to.equal(0);
+    expect(unit.hitPoints()).to.eql([2, 2]);
     expect(game.cityGrowth.getByCity(city).size()).to.equal(8);
     expect(unhappy(game, city, DraftUnhappiness)).to.equal(1);
     draft(city, game);
@@ -144,7 +149,13 @@ describe('shields a city is given', function (): void {
       cityBuild = build(game, city, Settlers),
       tile = at(7, 5);
 
+    // Not by the world growing warmer, over soldiers.
+    new Warrior(null, player, tile, game.rules);
+    tile.setTerrain(new Plains());
+    expect(cityBuild.progress().value()).to.equal(0);
+
     new Workers(null, player, tile, game.rules);
+    tile.setTerrain(new Forest());
     tile.setTerrain(new Plains());
     expect(cityBuild.progress().value()).to.equal(10);
     tile.setTerrain(new Forest());

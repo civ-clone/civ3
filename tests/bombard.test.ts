@@ -5,10 +5,15 @@ import {
   Carrier,
   Catapult,
   CruiseMissile,
+  Destroyer,
+  Explorer,
   Fighter,
   Flak,
+  NuclearSubmarine,
   Pikeman,
   Spearman,
+  TacticalNuclear,
+  Transport,
 } from '../unit/Units';
 import AirSuperiority from '../bombard/AirSuperiority';
 import { Attack, Move } from '../unit/Actions';
@@ -23,7 +28,9 @@ import {
   defenceAgainst,
   hitChance,
 } from '../bombard/lib/targets';
+import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import { expect } from 'chai';
+import freeShot from '../bombard/lib/freeShots';
 import { setUp } from './lib/game';
 
 const order = (unit: Unit, to: Tile, Type: any): any =>
@@ -50,6 +57,8 @@ describe('bombardment', function (): void {
       near = new Spearman(null, enemy, at(7, 5), game.rules),
       far = new Spearman(null, enemy, at(8, 5), game.rules);
 
+    new Explorer(null, player, at(7, 6), game.rules);
+
     expect(order(gun, far.tile(), Bombard) === undefined).to.equal(true);
     expect(
       bombardTargets(gun, game).map((tile) => [tile.x(), tile.y()])
@@ -72,6 +81,69 @@ describe('bombardment', function (): void {
       'at a hit point'
     ).to.equal(true);
     expect(near.destroyed()).to.equal(false);
+  });
+
+  it('should count a diagonal step as one, on every side', async (): Promise<void> => {
+    const { game, player, enemy, at } = await setUp(),
+      ring = (steps: number): [number, number][] =>
+        [-steps, 0, steps].flatMap((x) =>
+          [-steps, 0, steps]
+            .filter((y) => x !== 0 || y !== 0)
+            .map((y): [number, number] => [5 + x, 5 + y])
+        ),
+      hits = (Gun: any): number => {
+        const gun = new Gun(null, player, at(5, 5), game.rules),
+          reached = bombardTargets(gun, game).length;
+
+        gun.destroy();
+
+        return reached;
+      };
+
+    // Sees two tiles about it.
+    new Explorer(null, player, at(5, 4), game.rules);
+    ring(1).forEach(
+      ([x, y]) => new Spearman(null, enemy, at(x, y), game.rules)
+    );
+    expect(hits(Catapult)).to.equal(8);
+    [4, 5, 6].forEach((y) => new Explorer(null, player, at(4, y), game.rules));
+    new Spearman(null, enemy, at(3, 3), game.rules);
+    expect(hits(Catapult)).to.equal(8);
+    expect(hits(Artillery)).to.equal(9);
+  });
+
+  it("should not be offered on what its player can't see", async (): Promise<void> => {
+    const { game, player, enemy, at } = await setUp(),
+      gun = new Artillery(null, player, at(5, 5), game.rules),
+      target = new Spearman(null, enemy, at(7, 5), game.rules);
+
+    expect(order(gun, target.tile(), Bombard) === undefined).to.equal(true);
+    expect(bombardTargets(gun, game).length).to.equal(0);
+    new Explorer(null, player, at(7, 6), game.rules);
+    expect(order(gun, target.tile(), Bombard) === undefined).to.equal(false);
+  });
+
+  it('should not be fired in defence by guns that are cargo', async (): Promise<void> => {
+    const { game, player, enemy, at } = await setUp(),
+      ship = new Transport(null, enemy, at(16, 5), game.rules, game.transports),
+      gun = new Artillery(null, enemy, ship.tile(), game.rules),
+      attacker = new Destroyer(null, player, at(15, 5), game.rules);
+
+    expect(freeShot(attacker, ship, game)).to.equal(0);
+    gun.destroy();
+
+    const ashore = new Artillery(null, enemy, at(5, 5), game.rules),
+      guarded = new Spearman(null, enemy, at(5, 5), game.rules);
+
+    expect(
+      freeShot(new Spearman(null, player, at(6, 5), game.rules), guarded, game)
+    ).to.equal(1);
+    // Nothing is left of it in a save once it is gone.
+    ashore.destroy();
+    expect(
+      game.strategyNotes.filter((note) => note.key().includes('free-shots'))
+        .length
+    ).to.equal(0);
   });
 
   it('should miss when the roll says so', async (): Promise<void> => {
@@ -152,6 +224,7 @@ describe('bombardment', function (): void {
       missile = new CruiseMissile(null, player, at(5, 5), game.rules),
       target = new Spearman(null, enemy, at(8, 5), game.rules);
 
+    new Explorer(null, player, at(8, 6), game.rules);
     expect(order(missile, at(5, 6), Move) instanceof Move).to.equal(true);
     give(missile, target.tile(), Bombard);
     expect(missile.destroyed()).to.equal(true);
@@ -223,6 +296,7 @@ describe('aircraft', function (): void {
       first = new Bomber(null, player, at(5, 5), game.rules),
       second = new Bomber(null, player, at(5, 5), game.rules);
 
+    new Explorer(null, player, at(8, 6), game.rules);
     give(fighter, fighter.tile(), AirSuperiority);
     give(first, target.tile(), Bombard);
     expect(first.destroyed()).to.equal(true);
@@ -233,6 +307,47 @@ describe('aircraft', function (): void {
     expect(target.destroyed()).to.equal(true);
   });
 
+  it('should be given orders again each turn by a computer player, and leave patrol to bomb', async (): Promise<void> => {
+    const { game, player, enemy, at, addCity } = await setUp();
+
+    addCity(player, 5, 5);
+
+    const fighter = new Fighter(null, player, at(5, 5), game.rules),
+      target = new Spearman(null, enemy, at(6, 5), game.rules);
+
+    give(fighter, fighter.tile(), AirSuperiority);
+    expect(fighter.active()).to.equal(false);
+    game.rules.process(TurnStart, player);
+    expect(fighter.active()).to.equal(true);
+    expect(fighter.busy()).to.equal(null);
+
+    give(fighter, fighter.tile(), AirSuperiority);
+    fighter.moves().set(1);
+    give(fighter, target.tile(), Bombard);
+    expect(fighter.busy()).to.equal(null);
+  });
+
+  it('should not land on a submarine, which is for missiles', async (): Promise<void> => {
+    const { game, player, at, addCity } = await setUp(),
+      city = addCity(player, 13, 5),
+      submarine = new NuclearSubmarine(
+        null,
+        player,
+        at(14, 5),
+        game.rules,
+        game.transports
+      );
+
+    expect(
+      submarine.canStow(new Bomber(null, player, city.tile(), game.rules))
+    ).to.equal(false);
+    expect(
+      submarine.canStow(
+        new TacticalNuclear(null, player, city.tile(), game.rules)
+      )
+    ).to.equal(true);
+  });
+
   it('should be shot at by the guns there', async (): Promise<void> => {
     const { game, player, enemy, at, addCity } = await setUp();
 
@@ -241,6 +356,7 @@ describe('aircraft', function (): void {
     const gun = new Flak(null, enemy, at(8, 5), game.rules),
       bomber = new Bomber(null, player, at(5, 5), game.rules);
 
+    new Explorer(null, player, at(8, 6), game.rules);
     give(bomber, gun.tile(), Bombard);
     expect(bomber.destroyed()).to.equal(true);
     expect(gun.damage()).to.equal(0);

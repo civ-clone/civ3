@@ -4,6 +4,7 @@ exports.freeShot = exports.freeShots = void 0;
 const targets_1 = require("./targets");
 const battles_1 = require("../../unit/lib/battles");
 const aircraft_1 = require("./aircraft");
+const sleepAboard_1 = require("../../unit/lib/sleepAboard");
 const unitTable_1 = require("../../unit/unitTable");
 /** How often each unit has fired in defence of its tile this turn. */
 exports.freeShots = (0, battles_1.counted)('free-shots');
@@ -15,11 +16,19 @@ const freeShot = (attacker, defender, game) => {
     if (attacker.hitPoints()[0] <= 1) {
         return 0;
     }
-    const strengthOf = (unit) => { var _a, _b, _c; return (_c = (_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.bombard) === null || _b === void 0 ? void 0 : _b.strength) !== null && _c !== void 0 ? _c : 0; }, [gun] = game.units
+    // One that isn't said to fire any shots fires none.
+    const strengthOf = (unit) => {
+        var _a, _b, _c, _d, _e;
+        return ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.bombard) === null || _b === void 0 ? void 0 : _b.rate) === 0
+            ? 0
+            : (_e = (_d = (_c = (0, unitTable_1.unitEntry)(unit)) === null || _c === void 0 ? void 0 : _c.bombard) === null || _d === void 0 ? void 0 : _d.strength) !== null && _e !== void 0 ? _e : 0;
+    }, [gun] = game.units
         .getByTile(defender.tile())
         .filter((unit) => unit !== defender &&
         unit.player() === defender.player() &&
         !(0, aircraft_1.isAircraft)(unit) &&
+        // Guns aboard a ship are cargo.
+        !(0, sleepAboard_1.isLandUnitAtSea)(unit) &&
         strengthOf(unit) > 0 &&
         exports.freeShots.of(unit, game) === 0)
         .sort((a, b) => strengthOf(b) - strengthOf(a));

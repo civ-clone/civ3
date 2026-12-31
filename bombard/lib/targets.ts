@@ -13,6 +13,8 @@ import { defenceBonuses } from '../../unit/Rules/Unit/strength';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import isEnemy from './enemies';
 import { pillageOrder } from '../../unit/Rules/Unit/action';
+import inSight from './sight';
+import stepsBetween from '../../unit/lib/steps';
 import { unitEntry } from '../../unit/unitTable';
 
 /** What a citizen, a building and a tile improvement stand up to bombardment with. */
@@ -165,25 +167,28 @@ export const targetsOn = (unit: Unit, tile: Tile, game: Game): Target[][] => {
 
 /** Whether `tile` is near enough for `unit` to bombard. */
 export const inRange = (unit: Unit, tile: Tile): boolean =>
-  tile !== unit.tile() && unit.tile().distanceFrom(tile) <= bombardRange(unit);
+  tile !== unit.tile() && stepsBetween(unit.tile(), tile) <= bombardRange(unit);
 
-/** The tiles `unit` could bombard now with something there to hit, as far as `mayAimAt` lets it. */
-export const bombardTargets = (
-  unit: Unit,
-  game: Game,
-  mayAimAt: (tile: Tile) => boolean = () => true
-): Tile[] => {
-  const range = Math.ceil(bombardRange(unit));
+/** The tiles `unit` could bombard now: those in reach its player can see, with something there to hit. */
+export const bombardTargets = (unit: Unit, game: Game): Tile[] => {
+  const range = bombardRange(unit),
+    targets =
+      range === 0
+        ? []
+        : unit
+            .tile()
+            .getSurroundingArea(range)
+            .filter(
+              (tile: Tile): boolean =>
+                inRange(unit, tile) && targetsOn(unit, tile, game).length > 0
+            );
 
-  return range === 0
-    ? []
-    : unit
-        .tile()
-        .getSurroundingArea(range)
-        .filter(
-          (tile: Tile): boolean =>
-            inRange(unit, tile) &&
-            mayAimAt(tile) &&
-            targetsOn(unit, tile, game).length > 0
-        );
+  if (targets.length === 0) {
+    return [];
+  }
+
+  // Only now, as it looks at everything the player has.
+  const seen = inSight(unit.player(), game);
+
+  return targets.filter((tile) => seen.has(tile));
 };

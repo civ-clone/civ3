@@ -8,6 +8,7 @@ const battles_1 = require("../../unit/lib/battles");
 const rounds_1 = require("../../unit/lib/rounds");
 const targets_1 = require("./targets");
 const enemies_1 = require("./enemies");
+const steps_1 = require("../../unit/lib/steps");
 const unitTable_1 = require("../../unit/unitTable");
 /** How many units on a tile shoot at an aircraft over it. */
 exports.FLAK_UNITS = 4;
@@ -24,7 +25,7 @@ const getsThrough = (aircraft, tile, action, game) => {
     const found = isStealthy(aircraft) ? exports.STEALTH_FOUND : exports.FOUND, enemies = game.units.filter((unit) => !unit.destroyed() && (0, enemies_1.default)(aircraft.player(), unit.player(), game)), fighter = enemies.find((unit) => {
         var _a, _b;
         return unit.busy() instanceof Patrolling_1.default &&
-            unit.tile().distanceFrom(tile) <=
+            (0, steps_1.default)(unit.tile(), tile) <=
                 ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.operationalRange) !== null && _b !== void 0 ? _b : 0) / 2 &&
             exports.interceptions.of(unit, game) === 0;
     });

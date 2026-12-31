@@ -9,6 +9,7 @@ import { counted } from '../../unit/lib/battles';
 import fight from '../../unit/lib/rounds';
 import { hitChance } from './targets';
 import isEnemy from './enemies';
+import stepsBetween from '../../unit/lib/steps';
 import { unitEntry } from '../../unit/unitTable';
 
 /** How many units on a tile shoot at an aircraft over it. */
@@ -42,7 +43,7 @@ export const getsThrough = (
     fighter = enemies.find(
       (unit) =>
         unit.busy() instanceof Patrolling &&
-        unit.tile().distanceFrom(tile) <=
+        stepsBetween(unit.tile(), tile) <=
           (unitEntry(unit)?.operationalRange ?? 0) / 2 &&
         interceptions.of(unit, game) === 0
     );

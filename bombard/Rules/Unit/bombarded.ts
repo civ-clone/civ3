@@ -7,6 +7,8 @@ import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import Low from '@civ-clone/core-rule/Priorities/Low';
 import Tile from '@civ-clone/core-world/Tile';
+import { freeShots } from '../../lib/freeShots';
+import { zoneShots } from '../../../unit/Rules/Unit/zoneShots';
 import Unit from '@civ-clone/core-unit/Unit';
 import { attacks } from '../../../unit/lib/battles';
 import getsThrough, { interceptions } from '../../lib/airDefence';
@@ -37,8 +39,12 @@ export const getRules = (game: Game): (Bombarded | Destroyed)[] => [
     new Effect((unit: Unit): void => unit.destroy(null))
   ),
   new Destroyed(
-    'civ3-bombard:unit/destroyed/forget-interceptions',
-    new Effect((unit: Unit): void => interceptions.forget(unit, game))
+    'civ3-bombard:unit/destroyed/forget-shots',
+    new Effect((unit: Unit): void =>
+      [freeShots, interceptions, zoneShots].forEach((shots) =>
+        shots.forget(unit, game)
+      )
+    )
   ),
 ];
 

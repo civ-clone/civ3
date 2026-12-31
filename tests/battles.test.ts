@@ -2,6 +2,7 @@ import {
   Archer,
   Horseman,
   JavelinThrower,
+  ModernArmor,
   Settlers,
   Spearman,
   Warrior,
@@ -9,6 +10,7 @@ import {
 } from '../unit/Units';
 import { Attack, Move } from '../unit/Actions';
 import { Fortress } from '../world/TileImprovements';
+import Moved from '@civ-clone/core-unit/Rules/Moved';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { expect } from 'chai';
@@ -132,6 +134,36 @@ describe('battles', function (): void {
     expect(passer.damage()).to.equal(1);
     give(passer, at(5, 6), Move);
     expect(passer.damage()).to.equal(1);
+  });
+
+  it("should have nobody in a ship's hold fire, or be fired on, as it passes", async (): Promise<void> => {
+    const { game, player, enemy, at, rollEach } = await setUp(),
+      passes = (unit: Unit, from: Tile): void =>
+        game.rules.process(
+          Moved,
+          unit,
+          new Move(from, unit.tile(), unit, game.rules)
+        ) as unknown as void;
+
+    // Ashore, and at sea just off it.
+    new ModernArmor(null, enemy, at(13, 5), game.rules);
+    rollEach(0);
+
+    const cargo = new Warrior(null, player, at(14, 6), game.rules);
+
+    passes(cargo, at(14, 5));
+    expect(cargo.damage()).to.equal(0);
+
+    new ModernArmor(null, enemy, at(14, 12), game.rules);
+
+    const walker = new Horseman(null, player, at(13, 12), game.rules);
+
+    passes(walker, at(13, 11));
+    expect(walker.damage()).to.equal(0);
+    // As it would be from ashore.
+    new ModernArmor(null, enemy, at(12, 12), game.rules);
+    passes(walker, at(13, 11));
+    expect(walker.damage()).to.equal(1);
   });
 
   it('should make Workers of some of those that it beats', async (): Promise<void> => {

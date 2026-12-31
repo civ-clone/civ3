@@ -1,21 +1,36 @@
 import City from '@civ-clone/core-city/City';
-import { Conscript } from '../../unit/UnitImprovements';
+import { Conscript, Elite, Veteran } from '../../unit/UnitImprovements';
 import { Game } from '@civ-clone/core-game';
 import Unit from '@civ-clone/core-unit/Unit';
 import { cityStrains } from '../CityStrain';
 import { foreigners } from '../../culture/Foreigners';
 import governmentOf from '../../government/lib/governmentOf';
 import { obeys } from './hurry';
-import { unitEntry } from '../../unit/unitTable';
+import { unitEntry, unitTable } from '../../unit/unitTable';
 
 /** How many citizens a city needs to draft one: more than a town has. */
 export const SMALLEST = 7;
 
+const kinds = unitTable.filter(({ abilities }) =>
+  abilities?.includes('draftable')
+);
+
 /** The best unit `city` could build that can be drafted: the best defender, then the best attacker. */
 export const draftable = (
   city: City,
-  { cityBuilds }: Pick<Game, 'cityBuilds'>
+  { cityBuilds, playerResearch }: Pick<Game, 'cityBuilds' | 'playerResearch'>
 ): typeof Unit | null => {
+  const research = playerResearch.getByPlayer(city.player());
+
+  // Cheaper than all a city could build, and mostly the end of it.
+  if (
+    !kinds.some(
+      ({ advance }) => advance === undefined || research.completed(advance)
+    )
+  ) {
+    return null;
+  }
+
   const [best] = cityBuilds
     .getByCity(city)
     .available()
@@ -61,6 +76,15 @@ export const draft = (city: City, game: Game): Unit | null => {
 
   const unit = new UnitType(city, city.player(), city.tile(), game.rules);
 
+  // Barracks train nobody who is only taken off the street.
+  game.unitImprovements.unregister(
+    ...game.unitImprovements
+      .getByUnit(unit)
+      .filter(
+        (improvement) =>
+          improvement instanceof Veteran || improvement instanceof Elite
+      )
+  );
   game.unitImprovements.register(new Conscript(unit));
   unit.moves().set(0);
   unit.setActive(false);

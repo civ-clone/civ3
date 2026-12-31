@@ -6,4 +6,10 @@ export declare const inSight: (
   player: Player,
   { cities, units }: Pick<Game, 'cities' | 'units'>
 ) => Set<Tile>;
+/** Whether `player` sees `tile` now: `inSight`, for one tile. */
+export declare const canSee: (
+  player: Player,
+  tile: Tile,
+  { cities, units }: Pick<Game, 'cities' | 'units'>
+) => boolean;
 export default inSight;

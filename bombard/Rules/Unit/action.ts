@@ -7,6 +7,7 @@ import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import { canRebase } from '../../lib/bases';
+import { canSee } from '../../lib/sight';
 import carrierFor from '../../lib/carrier';
 import Patrolling from '../../Patrolling';
 import Rebase from '../../Rebase';
@@ -34,6 +35,10 @@ export const getRules = (game: Game): Action[] => {
       ),
       new Criterion(
         (unit: Unit, to: Tile): boolean => targetsOn(unit, to, game).length > 0
+      ),
+      // Nobody fires at what they can't see, or learns by asking that it is there.
+      new Criterion((unit: Unit, to: Tile): boolean =>
+        canSee(unit.player(), to, game)
       ),
       new Effect(
         (unit: Unit, to: Tile, from: Tile = unit.tile()) =>

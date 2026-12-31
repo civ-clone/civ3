@@ -10,6 +10,7 @@ import Unit from '@civ-clone/core-unit/Unit';
 import { counted } from '../../lib/battles';
 import { defenceBonuses } from './strength';
 import isEnemy from '../../../bombard/lib/enemies';
+import { isLandUnitAtSea } from '../../lib/sleepAboard';
 import { roundChance } from '../../lib/rounds';
 import { unitEntry } from '../../unitTable';
 
@@ -23,6 +24,8 @@ export const zoneShots = counted('zone-shots');
 export const getRules = (game: Game): Moved[] => {
   const controls = (unit: Unit): boolean =>
     unit instanceof Land &&
+    // Not from a ship's hold.
+    !isLandUnitAtSea(unit) &&
     unit.attack().value() > 0 &&
     (unitEntry(unit)?.abilities?.includes('controlsZone') ||
       game.tileImprovements
@@ -36,6 +39,8 @@ export const getRules = (game: Game): Moved[] => {
         (unit: Unit, action: Action): boolean =>
           unit instanceof Land &&
           !unit.destroyed() &&
+          // Nor at one in a ship's hold as it sails by.
+          !isLandUnitAtSea(unit) &&
           (action instanceof Move || action instanceof SneakMove) &&
           action.from() !== action.to()
       ),

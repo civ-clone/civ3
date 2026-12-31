@@ -9,9 +9,15 @@ const hurry_1 = require("./hurry");
 const unitTable_1 = require("../../unit/unitTable");
 /** How many citizens a city needs to draft one: more than a town has. */
 exports.SMALLEST = 7;
+const kinds = unitTable_1.unitTable.filter(({ abilities }) => abilities === null || abilities === void 0 ? void 0 : abilities.includes('draftable'));
 /** The best unit `city` could build that can be drafted: the best defender, then the best attacker. */
-const draftable = (city, { cityBuilds }) => {
+const draftable = (city, { cityBuilds, playerResearch }) => {
     var _a;
+    const research = playerResearch.getByPlayer(city.player());
+    // Cheaper than all a city could build, and mostly the end of it.
+    if (!kinds.some(({ advance }) => advance === undefined || research.completed(advance))) {
+        return null;
+    }
     const [best] = cityBuilds
         .getByCity(city)
         .available()
@@ -44,6 +50,10 @@ const draft = (city, game) => {
         return null;
     }
     const unit = new UnitType(city, city.player(), city.tile(), game.rules);
+    // Barracks train nobody who is only taken off the street.
+    game.unitImprovements.unregister(...game.unitImprovements
+        .getByUnit(unit)
+        .filter((improvement) => improvement instanceof UnitImprovements_1.Veteran || improvement instanceof UnitImprovements_1.Elite));
     game.unitImprovements.register(new UnitImprovements_1.Conscript(unit));
     unit.moves().set(0);
     unit.setActive(false);

@@ -8,9 +8,9 @@ const Bombard_1 = require("../../bombard/Bombard");
 const Rebase_1 = require("../../bombard/Rebase");
 const Strategy_1 = require("@civ-clone/core-strategy/Strategy");
 const bases_1 = require("../../bombard/lib/bases");
-const sight_1 = require("../../bombard/lib/sight");
 const enemies_1 = require("../../bombard/lib/enemies");
 const isUnitAction_1 = require("@civ-clone/base-strategy-ai/Strategies/lib/isUnitAction");
+const steps_1 = require("../../unit/lib/steps");
 const unitTable_1 = require("../../unit/unitTable");
 /** How much a computer player wants to hit each kind of target. */
 const worth = {
@@ -30,7 +30,7 @@ class Bombardment extends Strategy_1.default {
         return (0, isUnitAction_1.default)(action) && (0, aircraft_1.bombardRange)(action.value()) > 0;
     }
     attempt(action) {
-        const unit = action.value(), game = this._game, strength = (0, unitTable_1.unitEntry)(unit).bombard.strength, seen = (0, sight_1.default)(unit.player(), game), scoreOf = (tile) => Math.max(...(0, targets_1.targetsOn)(unit, tile, game).map(([target]) => worth[target.kind] * (0, targets_1.hitChance)(strength, target.defence))), [target] = (0, targets_1.bombardTargets)(unit, game, (tile) => seen.has(tile))
+        const unit = action.value(), game = this._game, strength = (0, unitTable_1.unitEntry)(unit).bombard.strength, scoreOf = (tile) => Math.max(...(0, targets_1.targetsOn)(unit, tile, game).map(([target]) => worth[target.kind] * (0, targets_1.hitChance)(strength, target.defence))), [target] = (0, targets_1.bombardTargets)(unit, game)
             .map((tile) => [tile, scoreOf(tile)])
             .sort(([, a], [, b]) => b - a);
         if (target !== undefined && this.order(unit, target[0], Bombard_1.default)) {
@@ -47,7 +47,7 @@ class Bombardment extends Strategy_1.default {
     nearerBase(unit) {
         const game = this._game, cities = game.cities
             .filter((city) => !city.destroyed() && (0, enemies_1.default)(unit.player(), city.player(), game))
-            .map((city) => city.tile()), nearest = (tile) => Math.min(...cities.map((city) => tile.distanceFrom(city)), Infinity), now = nearest(unit.tile());
+            .map((city) => city.tile()), nearest = (tile) => Math.min(...cities.map((city) => (0, steps_1.default)(tile, city)), Infinity), now = nearest(unit.tile());
         if (cities.length === 0 || now <= (0, aircraft_1.bombardRange)(unit)) {
             return null;
         }

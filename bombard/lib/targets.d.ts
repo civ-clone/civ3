@@ -51,9 +51,5 @@ export declare const targetsOn: (
 ) => Target[][];
 /** Whether `tile` is near enough for `unit` to bombard. */
 export declare const inRange: (unit: Unit, tile: Tile) => boolean;
-/** The tiles `unit` could bombard now with something there to hit, as far as `mayAimAt` lets it. */
-export declare const bombardTargets: (
-  unit: Unit,
-  game: Game,
-  mayAimAt?: (tile: Tile) => boolean
-) => Tile[];
+/** The tiles `unit` could bombard now: those in reach its player can see, with something there to hit. */
+export declare const bombardTargets: (unit: Unit, game: Game) => Tile[];

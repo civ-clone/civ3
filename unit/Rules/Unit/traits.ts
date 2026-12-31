@@ -48,7 +48,11 @@ const isLand = ({ unit }: UnitEntry): boolean =>
     [Submarine, [Submerged]],
     [NuclearSubmarine, [Submerged]],
   ]),
-  carriesAir: (typeof Unit)[] = [Carrier, NuclearSubmarine];
+  // What each ship that doesn't carry land units has room for.
+  carried = new Map<typeof Unit, typeof Unit>([
+    [Carrier, Air],
+    [NuclearSubmarine, TacticalNuclear],
+  ]);
 
 /** What `entry`'s unit can do beyond what its domain (`Land`, `Naval`, `Air`) gives it. */
 export const traitsOf = (entry: UnitEntry): Traits => [
@@ -60,7 +64,7 @@ export const traitsOf = (entry: UnitEntry): Traits => [
   ...(entry.abilities?.includes('sinksInSea') ? [CoastBound] : []),
   ...(entry.carries === undefined
     ? []
-    : [new Carries(carriesAir.includes(entry.unit) ? Air : Land)]),
+    : [new Carries(carried.get(entry.unit) ?? Land)]),
   ...(own.get(entry.unit) ?? []),
 ];
 

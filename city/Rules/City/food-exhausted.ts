@@ -48,7 +48,8 @@ export const getRules: (engine?: Engine) => FoodExhausted[] = (
     'civ3-city:city/food-exhausted/shrink',
     new Criterion(
       (cityGrowth: CityGrowth): boolean =>
-        foodSupportedUnit(cityGrowth) === null
+        // The last citizen never starves, so a city isn't lost to hunger.
+        cityGrowth.size() > 1 && foodSupportedUnit(cityGrowth) === null
     ),
     new Effect((cityGrowth: CityGrowth): void => shrinkFromFamine(cityGrowth))
   ),

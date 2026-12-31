@@ -7,9 +7,10 @@ import { Forest } from '../../../world/Terrains';
 import { Game } from '@civ-clone/core-game';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import TerrainChanged from '@civ-clone/core-world/Rules/TerrainChanged';
+import Terraforms from '@civ-clone/base-unit-trait-terraforms/Terraforms';
 import Tile from '@civ-clone/core-world/Tile';
 
-/** The first time a tile's forest is cleared, by whoever has a unit there, their nearest city has its shields. */
+/** The first time a tile's forest is cleared, by those at work on it, their nearest city has its shields. */
 export const getRules = (game: Game): TerrainChanged[] => [
   new TerrainChanged(
     'civ3-city-orders:terrain-changed/forest-shields',
@@ -20,7 +21,10 @@ export const getRules = (game: Game): TerrainChanged[] => [
         !game.extension(clearedForests).has(tile)
     ),
     new Effect((tile: Tile): void => {
-      const [unit] = game.units.getByTile(tile);
+      // Not by a warmer world, under soldiers who happen to be there.
+      const unit = game.units
+        .getByTile(tile)
+        .find((unit) => unit.hasTrait(Terraforms));
 
       if (unit === undefined) {
         return;

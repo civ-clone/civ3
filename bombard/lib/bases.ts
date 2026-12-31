@@ -3,6 +3,7 @@ import { Game } from '@civ-clone/core-game';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { carrierFor } from './carrier';
+import stepsBetween from '../../unit/lib/steps';
 import { unitEntry } from '../../unit/unitTable';
 
 /** Whether `unit` could be based on `to`, one of its player's cities or a ship with room for it, and reach it. */
@@ -10,7 +11,7 @@ export const canRebase = (unit: Unit, to: Tile, game: Game): boolean =>
   isAircraft(unit) &&
   unit.moves().value() >= unit.movement().value() &&
   to !== unit.tile() &&
-  unit.tile().distanceFrom(to) <=
+  stepsBetween(unit.tile(), to) <=
     REBASES * (unitEntry(unit)?.operationalRange ?? 0) &&
   (game.cities.getByTile(to)?.player() === unit.player() ||
     carrierFor(unit, to, game) !== null);

@@ -15,9 +15,9 @@ import Strategy from '@civ-clone/core-strategy/Strategy';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { basesFor } from '../../bombard/lib/bases';
-import inSight from '../../bombard/lib/sight';
 import isEnemy from '../../bombard/lib/enemies';
 import isUnitAction from '@civ-clone/base-strategy-ai/Strategies/lib/isUnitAction';
+import stepsBetween from '../../unit/lib/steps';
 import { unitEntry } from '../../unit/unitTable';
 
 /** How much a computer player wants to hit each kind of target. */
@@ -47,7 +47,6 @@ export class Bombardment extends Strategy {
     const unit = action.value() as Unit,
       game = this._game,
       strength = unitEntry(unit)!.bombard!.strength,
-      seen = inSight(unit.player(), game),
       scoreOf = (tile: Tile): number =>
         Math.max(
           ...targetsOn(unit, tile, game).map(
@@ -55,7 +54,7 @@ export class Bombardment extends Strategy {
               worth[target.kind] * hitChance(strength, target.defence)
           )
         ),
-      [target] = bombardTargets(unit, game, (tile) => seen.has(tile))
+      [target] = bombardTargets(unit, game)
         .map((tile): [Tile, number] => [tile, scoreOf(tile)])
         .sort(([, a], [, b]) => b - a);
 
@@ -85,7 +84,7 @@ export class Bombardment extends Strategy {
         )
         .map((city: City): Tile => city.tile()),
       nearest = (tile: Tile): number =>
-        Math.min(...cities.map((city) => tile.distanceFrom(city)), Infinity),
+        Math.min(...cities.map((city) => stepsBetween(tile, city)), Infinity),
       now = nearest(unit.tile());
 
     if (cities.length === 0 || now <= bombardRange(unit)) {

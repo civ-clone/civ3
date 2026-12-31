@@ -3,6 +3,7 @@ import { Game } from '@civ-clone/core-game';
 import Unit from '@civ-clone/core-unit/Unit';
 import { counted } from '../../unit/lib/battles';
 import { isAircraft } from './aircraft';
+import { isLandUnitAtSea } from '../../unit/lib/sleepAboard';
 import { unitEntry } from '../../unit/unitTable';
 
 /** How often each unit has fired in defence of its tile this turn. */
@@ -21,8 +22,11 @@ export const freeShot = (
     return 0;
   }
 
+  // One that isn't said to fire any shots fires none.
   const strengthOf = (unit: Unit): number =>
-      unitEntry(unit)?.bombard?.strength ?? 0,
+      unitEntry(unit)?.bombard?.rate === 0
+        ? 0
+        : unitEntry(unit)?.bombard?.strength ?? 0,
     [gun] = game.units
       .getByTile(defender.tile())
       .filter(
@@ -30,6 +34,8 @@ export const freeShot = (
           unit !== defender &&
           unit.player() === defender.player() &&
           !isAircraft(unit) &&
+          // Guns aboard a ship are cargo.
+          !isLandUnitAtSea(unit) &&
           strengthOf(unit) > 0 &&
           freeShots.of(unit, game) === 0
       )

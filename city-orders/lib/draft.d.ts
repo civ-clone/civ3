@@ -6,7 +6,7 @@ export declare const SMALLEST = 7;
 /** The best unit `city` could build that can be drafted: the best defender, then the best attacker. */
 export declare const draftable: (
   city: City,
-  { cityBuilds }: Pick<Game, 'cityBuilds'>
+  { cityBuilds, playerResearch }: Pick<Game, 'cityBuilds' | 'playerResearch'>
 ) => typeof Unit | null;
 /** What `city` would draft now, or `null`: only so many each turn, by its government, and of its owner's own people. */
 export declare const canDraft: (city: City, game: Game) => typeof Unit | null;

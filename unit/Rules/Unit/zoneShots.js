@@ -10,6 +10,7 @@ const Moved_1 = require("@civ-clone/core-unit/Rules/Moved");
 const battles_1 = require("../../lib/battles");
 const strength_1 = require("./strength");
 const enemies_1 = require("../../../bombard/lib/enemies");
+const sleepAboard_1 = require("../../lib/sleepAboard");
 const rounds_1 = require("../../lib/rounds");
 const unitTable_1 = require("../../unitTable");
 /** How often each unit has fired on somebody passing this turn. */
@@ -22,6 +23,8 @@ const getRules = (game) => {
     const controls = (unit) => {
         var _a, _b;
         return unit instanceof Types_1.Land &&
+            // Not from a ship's hold.
+            !(0, sleepAboard_1.isLandUnitAtSea)(unit) &&
             unit.attack().value() > 0 &&
             (((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.abilities) === null || _b === void 0 ? void 0 : _b.includes('controlsZone')) ||
                 game.tileImprovements
@@ -31,6 +34,8 @@ const getRules = (game) => {
     return [
         new Moved_1.default('civ3-unit:unit/moved/zone-shots', new Criterion_1.default((unit, action) => unit instanceof Types_1.Land &&
             !unit.destroyed() &&
+            // Nor at one in a ship's hold as it sails by.
+            !(0, sleepAboard_1.isLandUnitAtSea)(unit) &&
             (action instanceof Actions_1.Move || action instanceof Actions_1.SneakMove) &&
             action.from() !== action.to()), new Effect_1.default((unit, action) => {
             const beside = new Set(action.from().getNeighbours());

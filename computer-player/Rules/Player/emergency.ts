@@ -3,6 +3,7 @@ import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import { Low } from '@civ-clone/core-rule/Priorities';
+import { Land } from '../../../unit/Types';
 import Player from '@civ-clone/core-player/Player';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -10,6 +11,7 @@ import draft from '../../../city-orders/lib/draft';
 import hurryWithCitizens from '../../../city-orders/lib/hurry';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { isBuying } from '@civ-clone/base-treasury/lib/buy';
+import { canSee } from '../../../bombard/lib/sight';
 import isEnemy from '../../../bombard/lib/enemies';
 import isHuman from '../../../difficulty/isHuman';
 import { unitEntry } from '../../../unit/unitTable';
@@ -36,15 +38,19 @@ export const getRules = (game: Game): TurnStart[] => [
             .getByTile(city.tile())
             .filter(
               (unit: Unit): boolean =>
-                unit.player() === player && (unitEntry(unit)?.defence ?? 0) > 0
+                unit.player() === player &&
+                unit instanceof Land &&
+                (unitEntry(unit)?.defence ?? 0) > 0
             ),
           threats = city
             .tile()
             .getSurroundingArea(NEAR)
             .entries()
+            .filter((tile) => canSee(player, tile, game))
             .flatMap((tile) => game.units.getByTile(tile))
             .filter(
               (unit: Unit): boolean =>
+                unit instanceof Land &&
                 (unitEntry(unit)?.attack ?? 0) > 0 &&
                 isEnemy(player, unit.player(), game)
             );
