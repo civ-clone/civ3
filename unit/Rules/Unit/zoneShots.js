@@ -45,9 +45,7 @@ const getRules = (game) => {
     hits = (strength, unit, by) => game.rng() <
         (0, rounds_1.roundChance)(strength, unit.defence().value() *
             (1 +
-                (by === null
-                    ? 0
-                    : (0, strength_1.defenceBonuses)(unit, by, game).reduce((total, [, percent]) => total + percent, 0)) /
+                (0, strength_1.defenceBonuses)(unit, by, game).reduce((total, [, percent]) => total + percent, 0) /
                     100)), 
     // Fires, once a turn, and says if it `hit`.
     fire = (by, unit, strength, hit) => {

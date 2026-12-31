@@ -8,12 +8,14 @@ import { Land } from '../../Types';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
 import Unit from '@civ-clone/core-unit/Unit';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
+import { builderOn } from '../../../structures/lib/structures';
 import mayUseRoutesOn from '../../lib/routes';
 import stepOf from '@civ-clone/base-unit-action-rules/lib/stepOf';
 
 /**
  * A Barricade ends the turn of a land unit that steps onto it, guarded or not, unless it is on its own player's land or that
- *  of somebody who lets it through. On nobody's land it is whose units are there already.
+ *  of somebody who lets it through. On nobody's land it is whoever's colony or structure is there, or else whose
+ *  units are there already.
  */
 export const getRules = (
   game: Pick<Game, 'extension' | 'tileImprovements' | 'units'>
@@ -32,13 +34,21 @@ export const getRules = (
         .getByTile(unit.tile())
         .some((improvement) => improvement instanceof Barricade)
     ),
-    new Criterion((unit: Unit): boolean =>
-      holderOf(unit.tile()) === null
-        ? !game.units
+    new Criterion((unit: Unit): boolean => {
+      if (holderOf(unit.tile()) !== null) {
+        return !mayUseRoutesOn(game, unit.player(), unit.tile());
+      }
+
+      const builder = builderOn(unit.tile(), game);
+
+      return builder !== null
+        ? builder !== unit.player()
+        : !game.units
             .getByTile(unit.tile())
-            .some((other) => other !== unit && other.player() === unit.player())
-        : !mayUseRoutesOn(game, unit.player(), unit.tile())
-    ),
+            .some(
+              (other) => other !== unit && other.player() === unit.player()
+            );
+    }),
     new Effect((unit: Unit): void => {
       unit.moves().set(0);
       unit.setActive(false);

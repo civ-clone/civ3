@@ -1,3 +1,4 @@
+import Colony from '../colonies/Colony';
 import {
   MissileCruiser,
   Archer,
@@ -190,6 +191,26 @@ describe('what units do on the land', function (): void {
       go(tank, at(5, 5));
       expect(tank.tile()).to.equal(at(5, 5));
       expect(tank.moves().value()).to.equal(0);
+    });
+
+    it('should stop nobody at their own colony, where the land is nobody’s', async (): Promise<void> => {
+      const setting = await setUp(),
+        { game, player, enemy, at } = setting,
+        { go, make } = unitsIn(setting);
+
+      game.tileImprovements.register(
+        new Colony(at(5, 5), player, game.rules),
+        new Barricade(at(5, 5), game.rules)
+      );
+
+      const own = make(Tank, player, at(4, 5)),
+        theirs = make(Tank, enemy, at(6, 5));
+
+      go(own, at(5, 5));
+      expect(own.moves().value()).to.be.greaterThan(0);
+      go(own, at(5, 4));
+      go(theirs, at(5, 5));
+      expect(theirs.moves().value()).to.equal(0);
     });
 
     it('should let through their own, and whoever they let through', async (): Promise<void> => {

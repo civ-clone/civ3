@@ -12,13 +12,13 @@ exports.RESETTLED = [1, 2, 3];
 const getRules = (game) => [
     new Changed_1.default('civ3-government:player/government-changed/resettled', new Criterion_1.default((player, government, previous) => previous !== null &&
         previous.constructor !== government.constructor &&
-        (0, governmentTable_1.governmentEntry)(government).resettles === true), new Effect_1.default((player) => {
+        (0, governmentTable_1.governmentEntry)(government).resettles === true), new Effect_1.default((player, government) => {
         game.cities
             .getByPlayer(player)
             .filter((city) => !city.destroyed())
             .forEach((city) => {
             const growth = game.cityGrowth.getByCity(city), lost = Math.min(growth.size() - 1, exports.RESETTLED[(0, size_1.sizeClass)(growth.size())]);
-            Array.from({ length: Math.max(0, lost) }).forEach(() => growth.shrink());
+            Array.from({ length: Math.max(0, lost) }).forEach(() => growth.shrink(government));
         });
         game.engine.emit('player:resettled', player);
     })),

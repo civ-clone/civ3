@@ -75,7 +75,10 @@ const getRules = (game) => {
                 .filter((entry) => entry.player() !== loser)
                 .reduce((total, entry) => total + entry.citizens(), (_a = cameHome.get(city)) !== null && _a !== void 0 ? _a : 0), theirs = people.forPlayer(city, loser), 
             // As they stood while the city was still the loser's.
-            [first] = (0, standing_1.standingOf)((0, standing_1.empireCulture)(player, game) - (0, borders_1.cultureOf)(city, game), (0, standing_1.empireCulture)(loser, game) + theirs.culture()).resistance, harder = (0, relations_1.resistanceTo)((0, governmentOf_1.default)(player, game).government, (0, governmentOf_1.default)(loser, game).government);
+            [first] = (0, standing_1.standingOf)((0, standing_1.empireCulture)(player, game) - (0, borders_1.cultureOf)(city, game), (0, standing_1.empireCulture)(loser, game) + theirs.culture()).resistance, 
+            // The editor's help has this change only how long they go on, but the game's own makers have it count from
+            //  the first.
+            harder = (0, relations_1.resistanceTo)((0, governmentOf_1.default)(player, game).government, (0, governmentOf_1.default)(loser, game).government);
             theirs.setCitizens(size(city) - others);
             // A city that came over of its own accord has nobody to resist, nor has one taken from or by barbarians.
             if ((0, revolt_1.isRevolt)(cause) || (0, isBarbarian_1.default)(player) || (0, isBarbarian_1.default)(loser)) {

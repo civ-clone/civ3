@@ -132,6 +132,8 @@ export const getRules = (
               empireCulture(player, game) - cultureOf(city, game),
               empireCulture(loser, game) + theirs.culture()
             ).resistance,
+            // The editor's help has this change only how long they go on, but the game's own makers have it count from
+            //  the first.
             harder = resistanceTo(
               governmentOf(player, game).government,
               governmentOf(loser, game).government

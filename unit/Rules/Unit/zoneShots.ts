@@ -56,12 +56,10 @@ export const getRules = (game: Game): Moved[] => {
         strength,
         unit.defence().value() *
           (1 +
-            (by === null
-              ? 0
-              : defenceBonuses(unit, by, game).reduce(
-                  (total, [, percent]) => total + percent,
-                  0
-                )) /
+            defenceBonuses(unit, by, game).reduce(
+              (total, [, percent]) => total + percent,
+              0
+            ) /
               100)
       ),
     // Fires, once a turn, and says if it `hit`.

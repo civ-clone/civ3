@@ -12,7 +12,7 @@ export const mayPillage = (unit: Unit): boolean =>
   unit instanceof ArmyUnit ||
   isScout(unit) ||
   (unit instanceof Land &&
-    (unitEntry(unit)?.attack ?? 0) > 0 &&
+    (unitEntry(unit)?.attack ?? unit.attack().value()) > 0 &&
     !(unit instanceof Flak || unit instanceof MobileSam));
 
 export default mayPillage;

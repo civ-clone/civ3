@@ -27,7 +27,7 @@ export const getRules = (
         previous.constructor !== government.constructor &&
         governmentEntry(government).resettles === true
     ),
-    new Effect((player: Player): void => {
+    new Effect((player: Player, government: Government): void => {
       game.cities
         .getByPlayer(player)
         .filter((city: City): boolean => !city.destroyed())
@@ -39,7 +39,7 @@ export const getRules = (
             );
 
           Array.from({ length: Math.max(0, lost) }).forEach(() =>
-            growth.shrink()
+            growth.shrink(government)
           );
         });
 

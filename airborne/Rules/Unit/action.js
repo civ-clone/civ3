@@ -23,7 +23,7 @@ const fitsAircraft = (unit) => {
     return unit instanceof Units_1.Workers ||
         (unit instanceof Types_1.Land &&
             !(unit instanceof Units_1.ArmyUnit) &&
-            ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.attack) !== null && _b !== void 0 ? _b : 0) > 0);
+            ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.attack) !== null && _b !== void 0 ? _b : unit.attack().value()) > 0);
 };
 const getRules = (game) => [
     new Action_1.default('civ3-airborne:unit/action/airlift', ...(0, criteria_1.default)({

@@ -36,14 +36,17 @@ export const getRules = (
       return heritage === null
         ? []
         : drawing
-            .map(({ building }): [string, number | null, boolean] => [
+            .map(({ building }): [string, number | null] => [
               building.name,
               heritage.builtIn(building.name),
-              game.cityImprovements
-                .getByCity(city)
-                .some((standing) => standing instanceof building),
             ])
-            .filter(([, builtIn, standing]) => builtIn !== null && standing)
+            .filter(
+              ([name, builtIn]) =>
+                builtIn !== null &&
+                game.cityImprovements
+                  .getByCity(city)
+                  .some((standing) => standing.constructor.name === name)
+            )
             .map(([building, builtIn]): [string, number] => [
               building,
               touristGold(game.year.value() - builtIn!),

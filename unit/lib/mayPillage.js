@@ -13,7 +13,7 @@ const mayPillage = (unit) => {
     return unit instanceof Units_1.ArmyUnit ||
         (0, exports.isScout)(unit) ||
         (unit instanceof Types_1.Land &&
-            ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.attack) !== null && _b !== void 0 ? _b : 0) > 0 &&
+            ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.attack) !== null && _b !== void 0 ? _b : unit.attack().value()) > 0 &&
             !(unit instanceof Units_1.Flak || unit instanceof Units_1.MobileSam));
 };
 exports.mayPillage = mayPillage;

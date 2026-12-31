@@ -1,3 +1,5 @@
+import { Spearman } from '../unit/Units';
+import { getRules as turnStart } from '../culture/Rules/Player/turn-start';
 import {
   Communism,
   Democracy,
@@ -68,6 +70,31 @@ describe('governments', function (): void {
 
     expect(await resisting(Monarchy, Monarchy)).to.equal(0);
     expect(await resisting(Monarchy, Democracy)).to.equal(3);
+  });
+
+  it('should have them go on for longer too', async (): Promise<void> => {
+    const left = async (theirs: any): Promise<number> => {
+      const { game, player, enemy, addCity, govern, roll } = await start(),
+        city = addCity(player, 5, 5, 4),
+        [, continued] = standingOf(0, 0).resistance,
+        people = game.extension(foreigners).forPlayer(city, enemy);
+
+      addCity(enemy, 5, 12);
+      govern(player, Monarchy);
+      govern(enemy, theirs);
+      people.setCitizens(3);
+      people.setResisting(3);
+      [1, 2, 3].forEach(
+        () => new Spearman(null, player, city.tile(), game.rules)
+      );
+      roll((continued + 2) / 100);
+      turnStart(game).forEach((rule: any) => rule.process(player));
+
+      return people.resisting();
+    };
+
+    expect(await left(Monarchy)).to.equal(0);
+    expect(await left(Democracy)).to.equal(3);
   });
 
   it('should cost each city people as Fascism begins, but never its last', async (): Promise<void> => {

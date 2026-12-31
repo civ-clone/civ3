@@ -23,7 +23,7 @@ const fitsAircraft = (unit: Unit): boolean =>
   unit instanceof Workers ||
   (unit instanceof Land &&
     !(unit instanceof ArmyUnit) &&
-    (unitEntry(unit)?.attack ?? 0) > 0);
+    (unitEntry(unit)?.attack ?? unit.attack().value()) > 0);
 
 export const getRules = (game: Game): Action[] => [
   new Action(
