@@ -1,0 +1,517 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getRules = exports.pillageable = exports.pillageOrder = exports.terrainConversionDescription = exports.terrainConversions = void 0;
+const Action_1 = require("@civ-clone/core-unit/Rules/Action");
+const Types_1 = require("../../Types");
+const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
+const Actions_1 = require("../../Actions");
+const Terrains_1 = require("../../../world/Terrains");
+const TileImprovements_1 = require("../../../world/TileImprovements");
+const Types_2 = require("@civ-clone/core-terrain/Types");
+const City_1 = require("@civ-clone/core-city/City");
+const Advances_1 = require("../../../science/Advances");
+const freshWater_1 = require("../../../world/lib/freshWater");
+const unitTable_1 = require("../../unitTable");
+const Criterion_1 = require("@civ-clone/core-rule/Criterion");
+const Stowed_1 = require("@civ-clone/base-unit-action-embark/Busy/Stowed");
+const sleepAboard_1 = require("../../lib/sleepAboard");
+const RoutePlanner_1 = require("@civ-clone/base-unit-action-rules/lib/RoutePlanner");
+const attacks_1 = require("./attacks");
+const routeOrders_1 = require("../../lib/routeOrders");
+const BuildOnCitySquare_1 = require("../BuildOnCitySquare");
+const MayEnterLand_1 = require("@civ-clone/base-diplomacy/Rules/MayEnterLand");
+const NonCombatant_1 = require("@civ-clone/base-unit-trait-non-combatant/NonCombatant");
+const treatyLevel_1 = require("@civ-clone/base-diplomacy/lib/treatyLevel");
+const mayEnterLand_1 = require("@civ-clone/base-diplomacy/lib/mayEnterLand");
+const treatyPartner_1 = require("../../lib/treatyPartner");
+const joinableCity_1 = require("@civ-clone/base-unit-action-join-city/joinableCity");
+const Declarations_1 = require("@civ-clone/library-diplomacy/Declarations");
+const mayBePillaged_1 = require("@civ-clone/base-unit-action-pillage/lib/mayBePillaged");
+const IgnoresZoneOfControl_1 = require("@civ-clone/base-unit-trait-ignores-zone-of-control/IgnoresZoneOfControl");
+const traits_1 = require("@civ-clone/core-unit/traits");
+const zoneOfControl_1 = require("@civ-clone/base-zone-of-control/lib/zoneOfControl");
+const attack_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/attack");
+const domain_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/domain");
+const pillage_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/pillage");
+const move_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/move");
+const CanEnter_1 = require("@civ-clone/core-unit/Rules/CanEnter");
+const landing_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/landing");
+const nuclear_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/nuclear");
+const partners_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/partners");
+const peace_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/peace");
+const worker_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/worker");
+const orders_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/orders");
+const transport_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/transport");
+const actionRules_1 = require("@civ-clone/base-unit-action-rules/lib/actionRules");
+const Description_1 = require("@civ-clone/core-rule/Description");
+const describedRule_1 = require("../../lib/describedRule");
+/** The terrain each conversion changes, in the order its action rules are offered. */
+exports.terrainConversions = [
+    [Actions_1.ClearJungle, Terrains_1.Jungle],
+    [Actions_1.ClearForest, Terrains_1.Forest],
+    [Actions_1.PlantForest, Terrains_1.Plains, Terrains_1.Grassland, Terrains_1.Tundra],
+    [Actions_1.ClearSwamp, Terrains_1.Swamp],
+];
+/** What a conversion's action rule says it does, for the Civilopedia. */
+const terrainConversionDescription = ([ActionType, ...terrains]) => new Description_1.default(...terrains.map((TerrainType) => ({
+    type: 'converts_to',
+    subject: TerrainType,
+    terrain: ActionType.result,
+})));
+exports.terrainConversionDescription = terrainConversionDescription;
+/** What a pillage takes, and in what order: nothing else on a tile, such as pollution, is pillaged. */
+exports.pillageOrder = [
+    TileImprovements_1.Fortress,
+    TileImprovements_1.Irrigation,
+    TileImprovements_1.Mine,
+    TileImprovements_1.Railroad,
+    TileImprovements_1.Road,
+];
+/** Whether the rule set itself has `improvement` pillaged: an add-on's is for its `Pillageable` rules to say (`mayBePillaged`). */
+const pillageable = (improvement) => exports.pillageOrder.some((Improvement) => improvement instanceof Improvement);
+exports.pillageable = pillageable;
+const getRules = (game) => {
+    const { cityGrowth: cityGrowthRegistry, cityNames: cityNameRegistry, cities: cityRegistry, engine, interactions: interactionRegistry, pathFinders: pathFinderRegistry, playerResearch: playerResearchRegistry, rules: ruleRegistry, strategies: strategyRegistry, strategyNotes: strategyNoteRegistry, terrainFeatures: terrainFeatureRegistry, tileImprovements: tileImprovementRegistry, transports: transportRegistry, turn, unitImprovements: unitImprovementRegistry, units: unitRegistry, workedTiles: workedTileRegistry, } = game;
+    // Where an aircraft moving onto `to` would land, for `land-aircraft`.
+    const { landsInCity, landingTransport, canLandAircraft } = (0, landing_1.default)({
+        cityRegistry,
+        unitRegistry,
+    });
+    // The routes the `goto`, `road-to` and `railroad-to` criteria find, kept for the actions their effects build
+    // Every action's criteria are validated before any effect runs, so `goto` comes before
+    //  `road-to` and `railroad-to`, which reuse its route.
+    const routePlanner = new RoutePlanner_1.default({
+        engine,
+        pathFinderRegistry,
+        ruleRegistry,
+        strategyNoteRegistry,
+    });
+    // An attack or a capture only once any peace has expired; the sneak forms of each (and every covert action) break an
+    //  active one.
+    const { atPeace, allPeaceExpired, allAtPeace, ownerPeaceExpired, peaceWithOwner, } = (0, peace_1.default)({ cityRegistry, interactionRegistry, unitRegistry }), 
+    // A `NonCombatant`, a unit with no attack and one that only bombards never attack.
+    attackCriteria = [
+        ...(0, attack_1.attackCriteria)({ cityRegistry, unitRegistry }),
+        new Criterion_1.default((unit) => (0, attacks_1.mayAttackAgain)(unit, game)),
+    ], captureCityCriteria = (0, attack_1.captureCityCriteria)({
+        cityRegistry,
+        ruleRegistry,
+        unitRegistry,
+    });
+    // The players a nuclear unit would attack on `to`: those with a unit there, and the owner of a city there.
+    const { nuclearTargets, nuclearAttackCriteria, noNuclearTargetAtPeace, anyNuclearTargetAtPeace, } = (0, nuclear_1.default)({ cityRegistry, unitRegistry }, atPeace);
+    // A treaty partner's land (`treatyPartner`).
+    const partnerOf = (unit, tile) => (0, treatyPartner_1.default)(unit, tile, interactionRegistry, tileImprovementRegistry, workedTileRegistry), 
+    // Whether `tile` is a partner's land that a rule lets `unit` onto (`MayEnterLand`).
+    isLetIn = (unit, tile) => {
+        const partner = partnerOf(unit, tile);
+        return (partner !== null && (0, mayEnterLand_1.default)({ ruleRegistry }, unit, tile, partner));
+    }, 
+    // `onPartnersLand` is the first of their actions' criteria: it's the cheap one that rules most tiles out (most
+    //  tiles aren't worked).
+    { movePartner, onPartnersLand, offPartnersLand } = (0, partners_1.default)({
+        // Our own units on the tile already let another follow them without asking, but not one that was let in: a
+        //  Settlers a rule lets onto a partner's land doesn't bring an army in after it.
+        unitRegistry: {
+            getByTile: (tile) => unitRegistry.getByTile(tile).filter((unit) => !isLetIn(unit, tile)),
+        },
+    }, 
+    // One that a rule lets in breaks no treaty by walking there.
+    (unit, tile) => isLetIn(unit, tile) ? null : partnerOf(unit, tile)), 
+    // Whose land pillaging `tile` damages. A city stops working a tile as another player's unit gets there, so one that
+    //  was let in (`MayEnterLand`), its peace unbroken, would pillage it as nobody's: it's still the land of whoever
+    //  let it in, where one of their cities could work it and no one else's could.
+    pillagedPartnerOf = (unit, tile) => {
+        const partner = partnerOf(unit, tile);
+        if (partner !== null ||
+            (0, TileOwner_1.holderOf)(tile) !== null ||
+            unit.hasTrait(NonCombatant_1.default) ||
+            workedTileRegistry.getByTile(tile) !== null ||
+            ruleRegistry.get(MayEnterLand_1.default).length === 0) {
+            return partner;
+        }
+        const owners = new Set(cityRegistry
+            // With borders (core-territory), a city's land is what it holds.
+            .filter((city) => !city.destroyed() &&
+            (0, TileOwner_1.heldBy)(city) === null &&
+            city.tiles().includes(tile))
+            .map((city) => city.player())), [owner] = owners;
+        return owners.size === 1 &&
+            owner !== unit.player() &&
+            (0, treatyLevel_1.hasTreatyLevel)({ interactionRegistry }, unit.player(), owner, treatyLevel_1.TreatyLevel.Peace) &&
+            (0, mayEnterLand_1.default)({ ruleRegistry }, unit, tile, owner)
+            ? owner
+            : null;
+    }, { pillagingPartnersLand, notPillagingPartnersLand } = (0, partners_1.default)({ unitRegistry }, pillagedPartnerOf);
+    // Every land unit but a `NonCombatant` pillages.
+    const pillageCriteria = (0, pillage_1.pillageCriteria)({ tileImprovementRegistry }, 
+    // An add-on's improvements too (`Pillageable`).
+    (0, mayBePillaged_1.default)(ruleRegistry, exports.pillageable)), 
+    // Never on a city's tile.
+    notInCity = new Criterion_1.default((unit, to) => cityRegistry.getByTile(to) === null), 
+    // This is analogous to the original Civilization unit adjacency rules.
+    // You may only move your `Unit` to the `Tile` if...
+    moveCriteria = (0, move_1.default)({ cityRegistry, ruleRegistry, unitRegistry }, (0, zoneOfControl_1.default)(unitRegistry, {
+        exemptMovers: [
+            // ...it's not a `LandUnit` (`Air`, and `Naval` `Unit`s can ignore adjacency `Rule`s)...
+            (unit, to, from) => !(0, traits_1.isA)(unit, Types_1.Land),
+            // ...it ignores zones of control...
+            (unit, to) => unit.hasTrait(IgnoresZoneOfControl_1.default),
+        ],
+        // ...there's not an enemy `Unit` adjacent to the current `Tile` and also the target `Tile`...
+        exerts: (tileUnit, unit) => (0, traits_1.isA)(tileUnit, Types_1.Land) &&
+            // Ignore `LandUnit`s in `Transport` on `Water`
+            tileUnit.tile().terrain() instanceof Types_2.Land &&
+            tileUnit.player() !== unit.player(),
+        exemptMoves: [
+            // ...unless you're moving to a `Tile` that already has one of your `Unit`s on...
+            (unit, to, from) => unitRegistry
+                .getByTile(to)
+                .filter((tileUnit) => tileUnit.player() === unit.player()).length > 0,
+            // ...or to, or from, one of your `City`s.
+            (unit, to, from) => [from, to]
+                .map((tile) => cityRegistry.getByTile(tile))
+                .some((city) => city instanceof City_1.default && city.player() === unit.player()),
+        ],
+    }));
+    // Terrain work, boarding and leaving transports, and the orders a unit is given on its own tile.
+    const { fortifyCriteria, sleepCriteria, activateCriteria, disbandCriteria, noOrdersCriteria, foundCityCriteria, joinCityCriteria, setHomeCityCriteria, exploreCriteria, automateCriteria, } = (0, orders_1.default)({ cityRegistry, ruleRegistry, unitImprovementRegistry }), { embarkCriteria, disembarkCriteria, unloadCriteria } = (0, transport_1.default)({
+        ruleRegistry,
+        transportRegistry,
+        unitRegistry,
+    }), 
+    // Not a land unit at sea, aboard a transport.
+    notAtSea = new Criterion_1.default((unit, to, from = unit.tile()) => !(0, sleepAboard_1.isLandUnitAtSea)(unit, from));
+    // From aboard a ship only the units trained for it attack.
+    const canAttackFromHere = new Criterion_1.default((unit, to, from = unit.tile()) => {
+        var _a, _b, _c;
+        return !(0, sleepAboard_1.isLandUnitAtSea)(unit, from) ||
+            ((_c = (_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.abilities) === null || _b === void 0 ? void 0 : _b.includes('amphibious')) !== null && _c !== void 0 ? _c : false);
+    });
+    // Landing from a ship, whoever's land it is, but not onto another player's units or into its city: an empty one is
+    //  captured, not walked into.
+    const landingCriteria = [
+        ...disembarkCriteria,
+        new Criterion_1.default((unit, to) => unitRegistry
+            .getByTile(to)
+            .every((tileUnit) => tileUnit.player() === unit.player())),
+        new Criterion_1.default((unit, to) => {
+            const city = cityRegistry.getByTile(to);
+            return city === null || city.player() === unit.player();
+        }),
+    ], 
+    // Off onto territory a treaty partner holds (core-territory), in a game with borders. Elsewhere a landing is free,
+    //  as it was, on a partner's worked and improved land too.
+    trespassesOnHeld = (unit, to, from) => (0, TileOwner_1.holderOf)(to) !== null && movePartner(unit, to, from) !== null, offHeldLand = new Criterion_1.default((unit, to, from = unit.tile()) => !trespassesOnHeld(unit, to, from)), 
+    // Only from sea: in port a unit aboard can walk ashore, which `sneak-move` and `abort-move` ask about already.
+    ontoHeldLand = new Criterion_1.default((unit, to, from = unit.tile()) => !from.isLand() && trespassesOnHeld(unit, to, from)), sneakAshore = (unit, to, from = unit.tile()) => new Actions_1.SneakMove(from, to, unit, movePartner(unit, to, from), ruleRegistry, transportRegistry.getByUnit(unit).transport());
+    // The actions in the order they are offered: a computer player takes the first it is offered, and a menu lists them
+    //  so.
+    const actions = (0, actionRules_1.default)('civ3-unit', [
+        // Before `move`, so it's the first action for a tile an aircraft can land on: the arrow keys and the AI take the
+        // first action. `move` is still offered there, so a GoTo (and the action menu) can fly over instead.
+        {
+            name: 'land-aircraft',
+            criteria: [
+                Action_1.isNeighbouringTile,
+                Action_1.hasMovesLeft,
+                new Criterion_1.default((unit, to) => canLandAircraft(unit, to)),
+                new Criterion_1.default((unit, to) => unitRegistry
+                    .getByTile(to)
+                    .every((tileUnit) => tileUnit.player() === unit.player())),
+                // An add-on's `CanEnter` rules can keep it off the square, as they do a move.
+                (0, CanEnter_1.canEnterCriterion)(ruleRegistry),
+            ],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.LandAircraft(from, to, unit, 
+            // A city with a Carrier in it: land in the city.
+            landsInCity(unit, to) ? null : landingTransport(unit, to), ruleRegistry),
+        },
+        {
+            name: 'move',
+            criteria: [...moveCriteria, offPartnersLand],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Move(from, to, unit, ruleRegistry),
+        },
+        // Onto a treaty partner's land: break the treaty or turn back, which spends the move's cost.
+        {
+            name: 'sneak-move',
+            criteria: [onPartnersLand, ...moveCriteria],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.SneakMove(from, to, unit, movePartner(unit, to, from), ruleRegistry),
+        },
+        {
+            name: 'abort-move',
+            criteria: [onPartnersLand, ...moveCriteria],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.AbortMove(from, to, unit, movePartner(unit, to, from), ruleRegistry),
+        },
+        {
+            name: 'attack',
+            criteria: [...attackCriteria, canAttackFromHere, allPeaceExpired],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Attack(from, to, unit, ruleRegistry, unitRegistry, game.rng),
+        },
+        {
+            name: 'sneak-attack',
+            criteria: [...attackCriteria, canAttackFromHere, allAtPeace],
+            effect: (unit, to, from = unit.tile()) => {
+                const enemies = Array.from(new Set(unitRegistry
+                    .getByTile(to)
+                    .filter((tileUnit) => interactionRegistry
+                    .getByPlayers(unit.player(), tileUnit.player())
+                    .some((interaction) => interaction instanceof Declarations_1.Peace && interaction.active()))
+                    .map((unit) => unit.player())));
+                if (enemies.length > 1) {
+                    console.warn('Multiple targets for declaring war:');
+                    console.warn(enemies);
+                    console.warn('core-unit/Rules/Unit/action.ts');
+                }
+                return new Actions_1.SneakAttack(from, to, unit, enemies[0], ruleRegistry, unitRegistry);
+            },
+        },
+        {
+            name: 'nuclear-attack',
+            criteria: [...nuclearAttackCriteria, noNuclearTargetAtPeace],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.NuclearAttack(from, to, unit, ruleRegistry),
+        },
+        {
+            name: 'sneak-nuclear-attack',
+            criteria: [...nuclearAttackCriteria, anyNuclearTargetAtPeace],
+            effect: (unit, to, from = unit.tile()) => {
+                const [enemy] = nuclearTargets(unit, to).filter((player) => atPeace(unit.player(), player));
+                return new Actions_1.SneakNuclearAttack(from, to, unit, enemy, ruleRegistry);
+            },
+        },
+        // From a ship, an empty city is taken whatever the treaty.
+        {
+            name: 'capture-city',
+            criteria: [
+                ...captureCityCriteria,
+                new Criterion_1.default((unit, to, from = unit.tile()) => ownerPeaceExpired.validate(unit, to, from) ||
+                    (0, sleepAboard_1.isLandUnitAtSea)(unit, from)),
+            ],
+            effect: (unit, to, from = unit.tile()) => {
+                const city = cityRegistry.getByTile(to);
+                return new Actions_1.CaptureCity(from, to, unit, city, ruleRegistry);
+            },
+        },
+        {
+            name: 'sneak-capture-city',
+            criteria: [...captureCityCriteria, peaceWithOwner, notAtSea],
+            effect: (unit, to, from = unit.tile()) => {
+                const city = cityRegistry.getByTile(to);
+                return new Actions_1.SneakCaptureCity(from, to, unit, city, city.player(), ruleRegistry);
+            },
+        },
+        {
+            name: 'pillage',
+            criteria: [...pillageCriteria, notInCity, notPillagingPartnersLand],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Pillage(from, to, unit, ruleRegistry, tileImprovementRegistry, turn),
+        },
+        // Pillaging a treaty partner's land breaks the treaty.
+        {
+            name: 'sneak-pillage',
+            criteria: [...pillageCriteria, notInCity, pillagingPartnersLand],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.SneakPillage(from, to, unit, pillagedPartnerOf(unit, to), ruleRegistry, tileImprovementRegistry, turn),
+        },
+        {
+            name: 'fortify',
+            criteria: [...fortifyCriteria],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Fortify(from, to, unit, ruleRegistry, turn, unitImprovementRegistry),
+        },
+        // Not a land unit `Stowed` aboard a transport, as it is asleep aboard already. One woken at sea goes back to
+        //  sleep `Stowed`.
+        {
+            name: 'sleep',
+            criteria: [
+                ...sleepCriteria,
+                new Criterion_1.default((unit) => !((0, traits_1.isA)(unit, Types_1.Land) && unit.busy() instanceof Stowed_1.default)),
+            ],
+            effect: (unit, to, from = unit.tile()) => (0, sleepAboard_1.isLandUnitAtSea)(unit, from)
+                ? new sleepAboard_1.Sleep(from, to, unit, ruleRegistry, turn, unitRegistry)
+                : new Actions_1.Sleep(from, to, unit, ruleRegistry, turn, unitRegistry),
+        },
+        // Waking a unit that's asleep, fortified or busy with a job: its `Activate` rules
+        //  (`activate.ts`) decide what that does. Not cargo: a unit `Stowed` aboard a transport is woken by unloading, and
+        //  an aircraft collected by a Carrier stays active while stowed, so it would be offered this beside its own orders.
+        {
+            name: 'activate',
+            criteria: [...activateCriteria],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Activate(from, to, unit, ruleRegistry),
+        },
+        {
+            name: 'disband',
+            criteria: [...disbandCriteria],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Disband(from, to, unit, ruleRegistry),
+        },
+        {
+            name: 'no-orders',
+            criteria: [...noOrdersCriteria],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.NoOrders(from, to, unit, ruleRegistry),
+        },
+        {
+            name: 'found-city',
+            criteria: [...foundCityCriteria],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.FoundCity(from, to, unit, cityNameRegistry, ruleRegistry, workedTileRegistry),
+        },
+        // On one of its player's cities, where `found-city` is not offered, so the two can share a key. The size limit is
+        // a `CanJoinCity` rule (`canJoinCity.ts`).
+        {
+            name: 'join-city',
+            criteria: [...joinCityCriteria],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.JoinCity(from, to, unit, (0, joinableCity_1.joinableCity)(unit, from, cityRegistry, ruleRegistry), ruleRegistry, cityGrowthRegistry),
+        },
+        // The improvements a unit builds, each with the action that builds it and what else it needs.
+        ...[
+            [
+                TileImprovements_1.Irrigation,
+                Actions_1.BuildIrrigation,
+                // Fresh water on the tile or beside it, irrigation beside it, or Electricity, which needs neither.
+                new Criterion_1.default((unit, to) => playerResearchRegistry
+                    .getByPlayer(unit.player())
+                    .completed(Advances_1.Electricity) ||
+                    (0, freshWater_1.default)(to, terrainFeatureRegistry) ||
+                    to
+                        .getAdjacent()
+                        .some((tile) => !(0, domain_1.tileHasCity)(tile, cityRegistry) &&
+                        tileImprovementRegistry
+                            .getByTile(tile)
+                            .some((improvement) => improvement instanceof TileImprovements_1.Irrigation))),
+            ],
+            [TileImprovements_1.Mine, Actions_1.BuildMine],
+            [TileImprovements_1.Road, Actions_1.BuildRoad],
+            [
+                TileImprovements_1.Railroad,
+                Actions_1.BuildRailroad,
+                (0, worker_1.requiresImprovement)({ tileImprovementRegistry }, TileImprovements_1.Road),
+            ],
+            // Never on a city's tile.
+            [
+                TileImprovements_1.Fortress,
+                Actions_1.BuildFortress,
+                new Criterion_1.default((unit, to) => !(0, domain_1.tileHasCity)(to, cityRegistry)),
+            ],
+        ].map(([Improvement, ActionType, ...extra]) => ({
+            improvement: Improvement,
+            // On a city's tile, only if no `BuildOnCitySquare` rule refuses it.
+            extra: [
+                ...extra,
+                new Criterion_1.default((unit, to) => !(0, domain_1.tileHasCity)(to, cityRegistry) ||
+                    ruleRegistry
+                        .process(BuildOnCitySquare_1.default, to, Improvement, unit.player())
+                        .every((allowed) => allowed)),
+            ],
+            effect: (unit, to, from = unit.tile()) => new ActionType(from, to, unit, ruleRegistry, turn),
+        })),
+        // The terrain each conversion changes.
+        ...exports.terrainConversions.map(([ActionType, ...terrains]) => ({
+            conversion: ActionType,
+            terrains,
+            effect: (unit, to, from = unit.tile()) => new ActionType(from, to, unit, ruleRegistry, terrainFeatureRegistry, turn),
+        })),
+        {
+            name: 'clean-pollution',
+            criteria: (0, worker_1.cleanPollution)({ tileImprovementRegistry }, TileImprovements_1.Pollution),
+            effect: (unit, to, from = unit.tile()) => new Actions_1.CleanPollution(from, to, unit, ruleRegistry, tileImprovementRegistry, turn),
+        },
+        {
+            name: 'embark',
+            criteria: [...embarkCriteria],
+            effect: (unit, to, from = unit.tile()) => {
+                const [transport] = unitRegistry
+                    .getByTile(to)
+                    .filter((tileUnit) => tileUnit instanceof Types_1.NavalTransport)
+                    .filter((tileUnit) => tileUnit.hasCapacity() &&
+                    tileUnit.canStow(unit));
+                return new Actions_1.Embark(from, to, unit, transport, ruleRegistry);
+            },
+        },
+        // `transportRegistry.hasUnit` first, as in `movementCost.ts`: it's asked of every tile beside every unit the AI
+        //  considers moving. An aircraft takes off with a plain `Move` instead (`moved/take-off` unloads it), because
+        //  `Disembark` ends the unit's turn, and an aircraft that has just taken off needs its moves. `moved/take-off`
+        //  also unloads a unit that walks off a ship in a city with a `Move`.
+        {
+            name: 'disembark',
+            criteria: [...landingCriteria, offHeldLand],
+            effect: (unit, to, from = unit.tile()) => {
+                const transport = transportRegistry.getByUnit(unit).transport();
+                return new Actions_1.Disembark(from, to, unit, transport, ruleRegistry);
+            },
+        },
+        // Off a ship onto a treaty partner's territory, in a game with borders: asked about as `sneak-move` is. Elsewhere a
+        //  landing never is.
+        {
+            name: 'sneak-disembark',
+            criteria: [...landingCriteria, ontoHeldLand],
+            effect: sneakAshore,
+        },
+        {
+            name: 'abort-disembark',
+            criteria: [...landingCriteria, ontoHeldLand],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.AbortMove(from, to, unit, movePartner(unit, to, from), ruleRegistry),
+        },
+        {
+            name: 'unload',
+            criteria: [...unloadCriteria],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Unload(from, to, unit, ruleRegistry),
+        },
+        // Before `road-to` and `railroad-to`, which reuse the route it finds. The `GoTo` follows the route that was found
+        //  to offer it, rather than searching for it again when it's performed.
+        {
+            name: 'goto',
+            criteria: [
+                Action_1.hasMovesLeft,
+                new Criterion_1.default((unit, to, from) => to !== from && !to.isNeighbourOf(from)),
+                routePlanner.goTo(),
+            ],
+            effect: routePlanner.goToEffect(Actions_1.GoTo),
+        },
+        // Road to and Railroad to: a worker goes to a distant square, building on each
+        //  square of the way where it's offered the build. Which of them a unit may be given is `routeOrders`'s.
+        ...[
+            [Actions_1.RoadTo, 'road-to'],
+            [Actions_1.RailroadTo, 'railroad-to'],
+        ].map(([RouteAction, name]) => ({
+            name,
+            criteria: [
+                Action_1.hasMovesLeft,
+                new Criterion_1.default((unit, to, from) => to !== from && !to.isNeighbourOf(from)),
+                new Criterion_1.default((unit) => (0, routeOrders_1.default)(unit, playerResearchRegistry).includes(RouteAction)),
+                routePlanner.route(),
+            ],
+            effect: routePlanner.routeEffect(RouteAction),
+        })),
+        {
+            name: 'set-home-city',
+            criteria: [...setHomeCityCriteria],
+            effect: (unit, to, from) => new Actions_1.SetHomeCity(from, to, unit, ruleRegistry, cityRegistry),
+        },
+        // Standing orders, run by the game's strategies (`base-strategy-explore`, `base-strategy-terrain-work`). Offered
+        //  whether or not the game has the strategy: without it, the order hands the unit straight back.
+        {
+            name: 'explore',
+            // Land units that fight, and ships, but no land unit aboard one.
+            criteria: [...exploreCriteria, notAtSea],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Explore(from, to, unit, ruleRegistry, strategyRegistry, strategyNoteRegistry, { pathFinderRegistry, unitRegistry }),
+        },
+        {
+            name: 'automate',
+            // Nor at sea, aboard a transport, as `explore`: it has no work to do from there.
+            criteria: [...automateCriteria, notAtSea],
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Automate(from, to, unit, ruleRegistry, strategyRegistry, strategyNoteRegistry, { pathFinderRegistry, unitRegistry }),
+        },
+    ], {
+        ruleRegistry,
+        cityRegistry,
+        unitRegistry,
+    });
+    return [
+        // The conversions' rules, made by `actionRules`, which takes no description: each as its own rule that says what it
+        //  does, in the same place.
+        ...actions.map((rule) => {
+            const conversion = exports.terrainConversions.find(([ActionType]) => rule.id() === (0, actionRules_1.actionId)('civ3-unit', `terrain/${ActionType.name}`));
+            return conversion === undefined
+                ? rule
+                : (0, describedRule_1.default)(rule, (0, exports.terrainConversionDescription)(conversion));
+        }),
+    ];
+};
+exports.getRules = getRules;
+exports.default = exports.getRules;
+//# sourceMappingURL=action.js.map

@@ -1,0 +1,44 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getRules = exports.civilizationNumber = void 0;
+const Criterion_1 = require("@civ-clone/core-rule/Criterion");
+const Effect_1 = require("@civ-clone/core-rule/Effect");
+const MayNegotiate_1 = require("@civ-clone/library-diplomacy/Rules/Player/MayNegotiate");
+const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
+const holds_1 = require("@civ-clone/library-diplomacy/lib/holds");
+const isHuman_1 = require("../../../difficulty/isHuman");
+const clock_1 = require("../../lib/clock");
+const mayNegotiate_1 = require("@civ-clone/library-diplomacy/lib/mayNegotiate");
+const civilizationNumber = (player) => Array.from(player.civilization().sourceClass().name).reduce((sum, character) => sum + character.charCodeAt(0), 0);
+exports.civilizationNumber = civilizationNumber;
+const getRules = (dependencies) => {
+    const humanInvolved = (player, other) => (0, isHuman_1.default)(player, dependencies.clientRegistry) ||
+        (0, isHuman_1.default)(other, dependencies.clientRegistry);
+    return [
+        // Barbarians can't be talked to. A rule that answers no, rather than a criterion on
+        //  the two below: with no rule applying, `mayNegotiate` falls back to its default spacing and says yes.
+        new MayNegotiate_1.default('civ3-diplomacy:player/may-negotiate/not-the-barbarians', new Criterion_1.default((player, other) => (0, isBarbarian_1.default)(player) || (0, isBarbarian_1.default)(other)), new Effect_1.default(() => false)),
+        new MayNegotiate_1.default('civ3-diplomacy:player/may-negotiate/with-the-human', new Criterion_1.default(humanInvolved), new Effect_1.default((player, other) => {
+            const clock = (0, clock_1.lastMet)(dependencies, player, other);
+            return clock === null || dependencies.turn.value() - clock >= 16;
+        })),
+        new MayNegotiate_1.default('civ3-diplomacy:player/may-negotiate/computer-players', new Criterion_1.default((player, other) => !humanInvolved(player, other)), new Effect_1.default((player, other) => {
+            if ((0, holds_1.default)(player, other, dependencies.interactionRegistry) ||
+                (0, holds_1.default)(other, player, dependencies.interactionRegistry)) {
+                return false;
+            }
+            const last = (0, mayNegotiate_1.lastNegotiated)(player, other, dependencies.interactionRegistry);
+            if (last === null) {
+                return true;
+            }
+            const turn = dependencies.turn.value();
+            return (last !== turn &&
+                ((0, exports.civilizationNumber)(player) + (0, exports.civilizationNumber)(other) + turn) %
+                    4 ===
+                    0);
+        })),
+    ];
+};
+exports.getRules = getRules;
+exports.default = exports.getRules;
+//# sourceMappingURL=may-negotiate.js.map

@@ -1,0 +1,120 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.elected = exports.electedBy = exports.voteOf = exports.candidates = exports.winsByCulture = exports.dominates = exports.sharesOf = exports.contenders = exports.TURNS_BETWEEN_ELECTIONS = exports.STANDS_WITH = exports.CITY_CULTURE = exports.DOMINATION = void 0;
+const treatyLevel_1 = require("@civ-clone/base-diplomacy/lib/treatyLevel");
+const Wonders_1 = require("../../wonder/Wonders");
+const standing_1 = require("../../diplomacy/lib/standing");
+const borders_1 = require("../../culture/lib/borders");
+const currentWorld_1 = require("../../world/lib/currentWorld");
+const standing_2 = require("../../culture/lib/standing");
+const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
+const score_1 = require("../../score/Rules/Player/score");
+const worldSize_1 = require("../../world/lib/worldSize");
+/** How much of the world's land, and of its people, a civilization needs to dominate it. */
+exports.DOMINATION = 0.66;
+/** The culture with which a single city wins. */
+exports.CITY_CULTURE = 20000;
+/** How much of the land, or of the people, has a civilization stand for election; and the turns between elections. */
+exports.STANDS_WITH = 0.25;
+exports.TURNS_BETWEEN_ELECTIONS = 11;
+/** The civilizations still in the game. */
+const contenders = (game) => game.players
+    .entries()
+    .filter((player) => !(0, isBarbarian_1.default)(player) &&
+    game.playerWorlds.some((world) => world.player() === player));
+exports.contenders = contenders;
+const landTotals = new WeakMap();
+const landIn = (landMasses) => {
+    const world = (0, currentWorld_1.default)(landMasses);
+    if (world === null) {
+        return 0;
+    }
+    if (!landTotals.has(world)) {
+        landTotals.set(world, landMasses
+            .entries()
+            .flatMap((landMass) => landMass.tiles())
+            .filter((tile) => tile.isLand()).length);
+    }
+    return landTotals.get(world);
+};
+const people = (player, game) => game.cities
+    .getByPlayer(player)
+    .reduce((total, city) => total + game.cityGrowth.getByCity(city).size(), 0);
+/** The shares of the world's land and of its people that are `player`'s. */
+const sharesOf = (player, game) => {
+    const everybody = game.cities
+        .filter((city) => !city.destroyed())
+        .reduce((total, city) => total + game.cityGrowth.getByCity(city).size(), 0);
+    return [
+        (0, score_1.landHeld)(player, game) / Math.max(1, landIn(game.landMasses)),
+        people(player, game) / Math.max(1, everybody),
+    ];
+};
+exports.sharesOf = sharesOf;
+const dominates = (player, game) => (0, exports.sharesOf)(player, game).every((share) => share >= exports.DOMINATION);
+exports.dominates = dominates;
+/** Whether a city of `player`'s, or all of them together, has the culture to win. */
+const winsByCulture = (player, game) => game.cities
+    .getByPlayer(player)
+    .some((city) => (0, borders_1.cultureOf)(city, game) >= exports.CITY_CULTURE) ||
+    (0, standing_2.empireCulture)(player, game) >=
+        (0, worldSize_1.worldSizeOf)((0, currentWorld_1.default)(game.landMasses)).cultureToWin;
+exports.winsByCulture = winsByCulture;
+/**
+ * Who stands for election: the builder of the United Nations, and whoever has a quarter of the land or of the people; with
+ *  one alone, whoever else has the most people too.
+ */
+const candidates = (host, game) => {
+    const players = (0, exports.contenders)(game), standing = players.filter((player) => player === host ||
+        (0, exports.sharesOf)(player, game).some((share) => share >= exports.STANDS_WITH));
+    if (standing.length > 1) {
+        return standing;
+    }
+    const [rival] = players
+        .filter((player) => !standing.includes(player))
+        .sort((a, b) => people(b, game) - people(a, game));
+    return rival === undefined ? standing : [...standing, rival];
+};
+exports.candidates = candidates;
+/**
+ * Whom `voter` votes for: itself if it stands, or whoever it has the best treaty with, or failing that whoever it isn't at
+ *  war with has the most culture. Nobody, at war with them all.
+ */
+const voteOf = (voter, standing, game) => {
+    var _a, _b;
+    if (standing.includes(voter)) {
+        return voter;
+    }
+    const dependencies = {
+        interactionRegistry: game.interactions,
+    };
+    return ((_b = (_a = standing
+        .filter((player) => !(0, standing_1.atWar)(dependencies, voter, player))
+        .map((player) => [
+        player,
+        (0, treatyLevel_1.treatyLevel)(dependencies, voter, player),
+        (0, standing_2.empireCulture)(player, game),
+    ])
+        .sort(([, treaty, culture], [, otherTreaty, otherCulture]) => otherTreaty - treaty || otherCulture - culture)[0]) === null || _a === void 0 ? void 0 : _a[0]) !== null && _b !== void 0 ? _b : null);
+};
+exports.voteOf = voteOf;
+/** Who `votes` elect: whoever has more than half of all there could be. */
+const electedBy = (votes) => {
+    var _a;
+    return (_a = votes.find((candidate) => candidate !== null &&
+        votes.filter((vote) => vote === candidate).length * 2 > votes.length)) !== null && _a !== void 0 ? _a : null;
+};
+exports.electedBy = electedBy;
+/** Who the United Nations elect, on the turns they vote: `null` when nobody is, or it isn't built. */
+const elected = (turn, game) => {
+    const host = game.wonders
+        .entries()
+        .find((wonder) => wonder instanceof Wonders_1.UnitedNations);
+    if (host === undefined || turn % exports.TURNS_BETWEEN_ELECTIONS !== 0) {
+        return null;
+    }
+    const standing = (0, exports.candidates)(host.city().player(), game);
+    return (0, exports.electedBy)((0, exports.contenders)(game).map((voter) => (0, exports.voteOf)(voter, standing, game)));
+};
+exports.elected = elected;
+//# sourceMappingURL=victory.js.map

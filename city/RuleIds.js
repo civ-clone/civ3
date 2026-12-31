@@ -1,0 +1,8 @@
+"use strict";
+// The ids of this package's rules that another package is expected to name, as a rule
+//  set that supersedes one does: imported, a rename breaks the other package's build rather than leaving both rules
+//  running.
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.KEEP_BUILD_RULE = void 0;
+exports.KEEP_BUILD_RULE = 'civ3-city:city/captured/keep-build';
+//# sourceMappingURL=RuleIds.js.map

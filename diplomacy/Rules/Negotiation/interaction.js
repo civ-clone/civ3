@@ -1,0 +1,43 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getRules = void 0;
+const Effect_1 = require("@civ-clone/core-rule/Effect");
+const Interaction_1 = require("@civ-clone/core-diplomacy/Rules/Negotiation/Interaction");
+const Never_1 = require("@civ-clone/core-diplomacy/Expiries/Never");
+const Peace_1 = require("@civ-clone/base-diplomacy-declaration-peace/Peace");
+const ShamPeace_1 = require("@civ-clone/library-diplomacy/Declarations/ShamPeace");
+const Terminate_1 = require("@civ-clone/core-diplomacy/Negotiation/Terminate");
+const declareWar_1 = require("../../lib/declareWar");
+const holds_1 = require("@civ-clone/library-diplomacy/lib/holds");
+const warCall_1 = require("../../lib/warCall");
+const meeting_1 = require("../../lib/meeting");
+const getRules = (dependencies) => [
+    new Interaction_1.default('civ3-diplomacy:negotiation/interaction/register', new Effect_1.default((interaction) => dependencies.interactionRegistry.register(interaction))),
+    new Interaction_1.default('civ3-diplomacy:negotiation/interaction/sham-peace', new Effect_1.default((interaction, negotiation) => {
+        const meeting = (0, meeting_1.knownMeeting)(negotiation);
+        if (!(interaction instanceof Terminate_1.default) ||
+            meeting === null ||
+            meeting.computer !== null ||
+            !meeting.stance.sham ||
+            (0, warCall_1.warCallIn)(dependencies, negotiation) !== null ||
+            (0, declareWar_1.activeDeclarations)(dependencies, Peace_1.default, meeting.player, meeting.other)
+                .length === 0 ||
+            (0, holds_1.heldBy)(ShamPeace_1.default, meeting.player, meeting.other, dependencies.interactionRegistry) !== null) {
+            return;
+        }
+        dependencies.interactionRegistry.register(new ShamPeace_1.default(meeting.player, meeting.other, new Never_1.default(), dependencies.ruleRegistry));
+    })),
+    new Interaction_1.default('civ3-diplomacy:negotiation/interaction/clears-fought', new Effect_1.default((interaction, negotiation) => {
+        const meeting = (0, meeting_1.knownMeeting)(negotiation);
+        if (!(interaction instanceof Terminate_1.default) ||
+            meeting === null ||
+            meeting.computer !== null ||
+            (0, warCall_1.warCallIn)(dependencies, negotiation) !== null) {
+            return;
+        }
+        (0, warCall_1.forgetFought)(dependencies, meeting.player, meeting.other);
+    })),
+];
+exports.getRules = getRules;
+exports.default = exports.getRules;
+//# sourceMappingURL=interaction.js.map

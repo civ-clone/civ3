@@ -1,0 +1,26 @@
+// Every area's rules, in the order of their names: rules of the same priority run in the order they were registered.
+import './barbarians';
+import './city';
+import './city-happiness';
+import './city-improvement';
+import './civilization';
+import './computer-player';
+import './culture';
+import './difficulty';
+import './diplomacy';
+import './game-end';
+import './game-year';
+import './golden-age';
+import './goody-hut';
+import './government';
+import './player';
+import './power';
+import './science';
+import './score';
+import './spaceship';
+import './trade-rate';
+import './treasury';
+import './unit';
+import './war-weariness';
+import './wonder';
+import './world';

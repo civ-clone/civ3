@@ -1,0 +1,18 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.availability = void 0;
+const governmentTable_1 = require("./governmentTable");
+const Governments_1 = require("./Governments");
+const Requirement_1 = require("@civ-clone/core-requirement/Requirement");
+// What Civilization III's governments need before a player may choose them, as the entries
+//  `Rules/Governments/availability` makes its rules from. `registerRules` adds them to the
+//  game's `requirements`.
+/**
+ * The advance a player needs before it may choose each government: one rule each. Despotism needs none, so it is
+ * always available. A government is available by any rule that allows it, so each entry is one way to it.
+ */
+exports.availability = (0, Requirement_1.table)('civ3-government:governments/availability', 'requires', governmentTable_1.governmentTable
+    .filter(({ government }) => government !== Governments_1.Anarchy)
+    .map(({ government, advance }) => advance === undefined ? [government] : [government, advance]));
+exports.default = exports.availability;
+//# sourceMappingURL=Requirements.js.map

@@ -1,0 +1,79 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getRules = exports.FIRST_BUILD_DEFENDER_RULE = exports.CITY_SQUARE_WORK_RULE = exports.defenders = void 0;
+const CityBuildRegistry_1 = require("@civ-clone/core-city-build/CityBuildRegistry");
+const ClientRegistry_1 = require("@civ-clone/core-client/ClientRegistry");
+const RuleIds_1 = require("../../RuleIds");
+Object.defineProperty(exports, "CITY_SQUARE_WORK_RULE", { enumerable: true, get: function () { return RuleIds_1.CITY_SQUARE_WORK_RULE; } });
+Object.defineProperty(exports, "FIRST_BUILD_DEFENDER_RULE", { enumerable: true, get: function () { return RuleIds_1.FIRST_BUILD_DEFENDER_RULE; } });
+const Units_1 = require("../../Units");
+const TileImprovements_1 = require("../../../world/TileImprovements");
+const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
+const UnitRegistry_1 = require("@civ-clone/core-unit/UnitRegistry");
+const BuildOnCitySquare_1 = require("../BuildOnCitySquare");
+const BuildingFortress_1 = require("@civ-clone/base-unit-action-build-fortress/Rules/BuildingFortress");
+const BuildingIrrigation_1 = require("@civ-clone/base-unit-action-build-irrigation/Rules/BuildingIrrigation");
+const BuildingMine_1 = require("@civ-clone/base-unit-action-build-mine/Rules/BuildingMine");
+const BuildingRailroad_1 = require("@civ-clone/base-unit-action-build-railroad/Rules/BuildingRailroad");
+const BuildingRoad_1 = require("@civ-clone/base-unit-action-build-road/Rules/BuildingRoad");
+const TileImprovementRegistry_1 = require("@civ-clone/core-tile-improvement/TileImprovementRegistry");
+const Created_1 = require("@civ-clone/core-city/Rules/Created");
+const Criterion_1 = require("@civ-clone/core-rule/Criterion");
+const Effect_1 = require("@civ-clone/core-rule/Effect");
+const Priorities_1 = require("@civ-clone/core-rule/Priorities");
+const isHuman_1 = require("../../../difficulty/isHuman");
+/** What a person's new city builds first, best first: the best of them it can. */
+exports.defenders = [
+    Units_1.Infantry,
+    Units_1.Rifleman,
+    Units_1.Musketeer,
+    Units_1.Pikeman,
+    Units_1.Spearman,
+    Units_1.Warrior,
+];
+// The improvement each terrain job builds, by the `Busy` rule its Settlers are given.
+const jobs = [
+    [BuildingFortress_1.default, TileImprovements_1.Fortress],
+    [BuildingIrrigation_1.default, TileImprovements_1.Irrigation],
+    [BuildingMine_1.default, TileImprovements_1.Mine],
+    [BuildingRailroad_1.default, TileImprovements_1.Railroad],
+    [BuildingRoad_1.default, TileImprovements_1.Road],
+];
+const getRules = (cityBuildRegistry = CityBuildRegistry_1.instance, clientRegistry = ClientRegistry_1.instance, unitRegistry = UnitRegistry_1.instance, ruleRegistry = RuleRegistry_1.instance, tileImprovementRegistry = TileImprovementRegistry_1.instance) => [
+    // Workers on the tile a city is founded on stop what may not be built there, or already is.
+    new Created_1.default(RuleIds_1.CITY_SQUARE_WORK_RULE, new Priorities_1.Low(), new Effect_1.default((city) => unitRegistry.getByTile(city.tile()).forEach((unit) => {
+        var _a;
+        const busy = unit.busy(), [, Improvement] = (_a = jobs.find(([BusyType]) => busy instanceof BusyType)) !== null && _a !== void 0 ? _a : [];
+        if (Improvement === undefined ||
+            (Improvement !== TileImprovements_1.Fortress &&
+                !tileImprovementRegistry
+                    .getByTile(city.tile())
+                    .some((tileImprovement) => tileImprovement instanceof Improvement) &&
+                ruleRegistry
+                    .process(BuildOnCitySquare_1.default, city.tile(), Improvement, unit.player())
+                    .every((allowed) => allowed))) {
+            return;
+        }
+        unit.setBusy();
+        unit.setActive();
+    }))),
+    new Created_1.default(
+    // Low, after the city has been given its build.
+    RuleIds_1.FIRST_BUILD_DEFENDER_RULE, new Priorities_1.Low(), new Criterion_1.default((city) => (0, isHuman_1.default)(city.player(), clientRegistry)), new Effect_1.default((city) => {
+        // Looked for here, not in a criterion, as those are all checked before the build is registered.
+        const [cityBuild] = cityBuildRegistry.filter((cityBuild) => cityBuild.city() === city);
+        if (!cityBuild || cityBuild.building() !== null) {
+            return;
+        }
+        const available = cityBuild
+            .available()
+            .map((buildItem) => buildItem.item()), defender = exports.defenders.find((UnitType) => available.includes(UnitType));
+        if (!defender) {
+            return;
+        }
+        cityBuild.build(defender);
+    })),
+];
+exports.getRules = getRules;
+exports.default = exports.getRules;
+//# sourceMappingURL=created.js.map

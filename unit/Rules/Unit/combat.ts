@@ -1,0 +1,128 @@
+import { Attack, Defence, HitPoints } from '@civ-clone/core-unit/Yields';
+import { Conscript, Elite, Veteran } from '../../UnitImprovements';
+import {
+  CONSCRIPT,
+  REGULAR,
+  promotionChances,
+  rankHitPoints,
+  rankOf,
+} from '../../lib/rank';
+import { BattlesGame, wins } from '../../lib/battles';
+import Action from '@civ-clone/core-unit/Action';
+import CombatResolver, {
+  CombatResult,
+} from '@civ-clone/core-unit/Rules/CombatResolver';
+import Criterion from '@civ-clone/core-rule/Criterion';
+import Defeated from '@civ-clone/core-unit/Rules/Defeated';
+import Effect from '@civ-clone/core-rule/Effect';
+import { Game } from '@civ-clone/core-game';
+import High from '@civ-clone/core-rule/Priorities/High';
+import Unit from '@civ-clone/core-unit/Unit';
+import { Yield as UnitYield } from '@civ-clone/core-unit/Rules/Yield';
+import Yield from '@civ-clone/core-yield/Yield';
+import fight from '../../lib/rounds';
+import { grantPromotion } from '@civ-clone/core-unit-promotion/promotions';
+import hasCivilizationTrait from '../../../civilization/lib/hasCivilizationTrait';
+import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
+import { isBattle } from '@civ-clone/base-unit-veteran-promotion/lib/veteranPromotionRules';
+import { unitEntry } from '../../unitTable';
+
+/** How likely `winner` is to be promoted for beating `loser`. */
+export const promotionChance = (
+  winner: Unit,
+  loser: Unit,
+  game: Pick<Game, 'unitImprovements'>
+): number =>
+  promotionChances[rankOf(winner, game)] *
+  (isBarbarian(loser.player()) ? 1 / 2 : 1) *
+  (hasCivilizationTrait(winner.player(), 'militaristic') ? 2 : 1);
+
+/** Battles fought a round at a time, the hit points each rank has, and the ranks winning earns. */
+export const getRules = (
+  game: BattlesGame & Pick<Game, 'rng' | 'rules' | 'unitImprovements'>
+): (CombatResolver | Defeated | UnitYield)[] => [
+  new UnitYield(
+    'civ3-unit:unit/yield/hit-points',
+    new Criterion(
+      (unit: Unit, unitYield: Yield): boolean => unitYield instanceof HitPoints
+    ),
+    new Effect((unit: Unit, unitYield: Yield): void =>
+      unitYield.set(
+        rankHitPoints[rankOf(unit, game)] +
+          (unitEntry(unit)?.extraHitPoints ?? 0)
+      )
+    )
+  ),
+
+  new CombatResolver(
+    'civ3-unit:unit/combat-resolver/rounds',
+    new Effect(
+      // The moves an attacker has left make no difference to how it fights.
+      (
+        attacker: Unit,
+        defender: Unit,
+        attack: Attack,
+        defence: Defence,
+        power: number,
+        random: () => number
+      ): CombatResult => {
+        const { attackerWon, attackerDamage, defenderDamage } = fight(
+          { strength: attack.value(), hitPoints: attacker.hitPoints()[0] },
+          { strength: defence.value(), hitPoints: defender.hitPoints()[0] },
+          random
+        );
+
+        return {
+          winner: attackerWon ? attacker : defender,
+          loser: attackerWon ? defender : attacker,
+          attackerDamage,
+          defenderDamage,
+        };
+      }
+    )
+  ),
+
+  new Defeated(
+    'civ3-unit:unit/defeated/promotion',
+    // Before anything else is made of the win.
+    new High(),
+    new Criterion(
+      (loser: Unit, winner: Unit | null, action?: Action): boolean =>
+        winner instanceof Unit &&
+        !winner.destroyed() &&
+        isBattle(loser, winner, action)
+    ),
+    new Effect((loser: Unit, winner: Unit): void => {
+      const rank = rankOf(winner, game),
+        chance = promotionChance(winner, loser, game);
+
+      wins.add(winner, game);
+
+      // A second win in one turn is sure to bring it, for one that can be promoted at all.
+      if (chance === 0 || (wins.of(winner, game) < 2 && game.rng() >= chance)) {
+        return;
+      }
+
+      // The next is as hard to earn as this was.
+      wins.forget(winner, game);
+
+      // Up from a conscript is only to lose what made it one.
+      if (rank === CONSCRIPT) {
+        game.unitImprovements.unregister(
+          ...game.unitImprovements
+            .getByUnit(winner)
+            .filter((improvement) => improvement instanceof Conscript)
+        );
+
+        return;
+      }
+
+      grantPromotion(winner, rank === REGULAR ? Veteran : Elite, 'battle', {
+        ruleRegistry: game.rules,
+        unitImprovementRegistry: game.unitImprovements,
+      });
+    })
+  ),
+];
+
+export default getRules;
