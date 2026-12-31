@@ -55,6 +55,7 @@ import {
   MedievalInfantry,
   MissileCruiser,
   MobileSam,
+  MilitaryLeader,
   ModernArmor,
   ModernParatrooper,
   MountedWarrior,
@@ -73,6 +74,7 @@ import {
   Samurai,
   Scout,
   Settlers,
+  ScientificLeader,
   Sipahi,
   Spearman,
   StealthBomber,
@@ -223,12 +225,13 @@ export interface UnitEntry {
   extraHitPoints?: number;
   /** How many citizens it takes from the city that builds it. */
   population?: number;
-  /** Whether it can't be built, only made by a Wonder. */
-  madeByWonder?: boolean;
+  /** Whether it can't be built, only made by a Wonder or won. */
+  neverBuilt?: boolean;
   abilities?: UnitAbility[];
 }
 
-/** Every unit, in the order the game lists them, then those of one civilization, then the two that Wonders make. */
+/** Every unit, in the order the game lists them, then those of one civilization, then the two that Wonders make and
+ *  the two great leaders. */
 export const unitTable: UnitEntry[] = [
   {
     unit: Settlers,
@@ -729,7 +732,6 @@ export const unitTable: UnitEntry[] = [
     attack: 0,
     defence: 0,
     movement: 1,
-    carries: 3,
     abilities: ['blitz', 'controlsZone', 'radar'],
   },
   {
@@ -1226,7 +1228,7 @@ export const unitTable: UnitEntry[] = [
     attack: 5,
     defence: 3,
     movement: 1,
-    madeByWonder: true,
+    neverBuilt: true,
   },
   {
     unit: AncientCavalry,
@@ -1235,7 +1237,23 @@ export const unitTable: UnitEntry[] = [
     defence: 2,
     movement: 2,
     extraHitPoints: 1,
-    madeByWonder: true,
+    neverBuilt: true,
+  },
+  {
+    unit: MilitaryLeader,
+    cost: 0,
+    attack: 0,
+    defence: 0,
+    movement: 3,
+    neverBuilt: true,
+  },
+  {
+    unit: ScientificLeader,
+    cost: 0,
+    attack: 0,
+    defence: 0,
+    movement: 3,
+    neverBuilt: true,
   },
 ];
 

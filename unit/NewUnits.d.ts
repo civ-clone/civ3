@@ -35,6 +35,7 @@ export declare class Longbowman extends Land {}
 export declare class ManOWar extends Naval {}
 export declare class MedievalInfantry extends Land {}
 export declare class MobileSam extends Land {}
+export declare class MilitaryLeader extends Land {}
 export declare class ModernArmor extends Land {}
 export declare class ModernParatrooper extends Land {}
 export declare class MountedWarrior extends Land {}
@@ -47,6 +48,7 @@ export declare class RadarArtillery extends Land {}
 export declare class Rider extends Land {}
 export declare class Samurai extends Land {}
 export declare class Scout extends Land {}
+export declare class ScientificLeader extends Land {}
 export declare class Sipahi extends Land {}
 export declare class SwissMercenary extends Land {}
 export declare class TacticalNuclear extends Air {}

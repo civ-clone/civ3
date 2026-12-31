@@ -19,7 +19,7 @@ const buildableBy = (UnitType, civilization) => {
     if (entry === null) {
         return true;
     }
-    return (!entry.madeByWonder &&
+    return (!entry.neverBuilt &&
         !(0, exports.isWaiting)(entry) &&
         (entry.unit !== Units_1.Scout ||
             ((_a = (0, civilizationTable_1.civilizationEntry)(civilization)) === null || _a === void 0 ? void 0 : _a.traits.includes('expansionist')) ===

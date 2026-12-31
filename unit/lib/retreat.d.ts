@@ -7,7 +7,8 @@ export type RetreatGame = Pick<
   Game,
   'cities' | 'rules' | 'unitImprovements' | 'units'
 >;
-/** How likely `unit` is to get away from `other`: only a land unit that is fast, from one that is slow. */
+/** How likely `unit` is to get away from `other`: only a land unit that is fast, from one that is slow,
+ *  and never an army. */
 export declare const retreatChance: (
   unit: Unit,
   other: Unit,

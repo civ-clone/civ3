@@ -1,4 +1,6 @@
+import ArmyMembers from './ArmyMembers';
 import action, { pillageOrder, pillageable } from './Rules/Unit/action';
+import army from './Rules/Unit/army';
 import attacks from './Rules/Unit/attacks';
 import wheels from './Rules/Unit/wheels';
 import activate from './Rules/Unit/activate';
@@ -46,10 +48,10 @@ import { Game, defaultGame } from '@civ-clone/core-game';
 export const register = (game: Game): void => {
   // No city builds these, so they are nowhere else a loaded game could find them.
   game.classes.register(
-    ...unitTable
-      .filter(({ madeByWonder }) => madeByWonder)
-      .map(({ unit }) => unit)
+    ...unitTable.filter(({ neverBuilt }) => neverBuilt).map(({ unit }) => unit)
   );
+
+  game.classes.register(ArmyMembers);
 
   // First, so that no rule below can be asked about a unit before its traits are declared.
   game.rules.register(...traits());
@@ -137,6 +139,7 @@ export const register = (game: Game): void => {
     ...enslaved(game),
     ...healing(game),
     ...unitYield(game.transports),
+    ...army(game),
     ...unsupported(game.engine),
     ...validateMove()
   );

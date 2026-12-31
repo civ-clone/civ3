@@ -1,5 +1,6 @@
 import { Game, defaultGame } from '@civ-clone/core-game';
 import Bombardment from './Strategies/Bombardment';
+import Leaders from './Strategies/Leaders';
 import bombardment from './Rules/Player/bombardment';
 import emergency from './Rules/Player/emergency';
 import patrols from './Rules/Player/patrols';
@@ -12,7 +13,7 @@ export const register = (game: Game): void => {
     ...emergency(game),
     ...patrols(game)
   );
-  game.strategies.register(new Bombardment(game));
+  game.strategies.register(new Bombardment(game), new Leaders(game));
 };
 
 // The plugin loader imports each package for this side effect.

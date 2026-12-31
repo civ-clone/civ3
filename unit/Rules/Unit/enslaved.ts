@@ -8,7 +8,7 @@ import { Naval } from '../../Types';
 import Unit from '@civ-clone/core-unit/Unit';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { isBattle } from '@civ-clone/base-unit-veteran-promotion/lib/veteranPromotionRules';
-import { unitEntry } from '../../unitTable';
+import hasAbility from '../../lib/abilities';
 
 /** How often one that enslaves takes who it beat: ours, as no source gives the chance as more than "a third". */
 export const ENSLAVES = 1 / 3;
@@ -21,7 +21,7 @@ export const getRules = (game: Game): Defeated[] => [
       (loser: Unit, winner: Unit | null, action?: Action): boolean =>
         winner instanceof Unit &&
         !winner.destroyed() &&
-        (unitEntry(winner)?.abilities?.includes('enslaves') ?? false) &&
+        hasAbility(winner, 'enslaves', game) &&
         winner instanceof Naval === loser instanceof Naval &&
         !isBarbarian(loser.player()) &&
         isBattle(loser, winner, action)

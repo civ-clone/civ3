@@ -46,7 +46,8 @@ const traitsOf = (entry) => {
         IgnoresZoneOfControl_1.default,
         ...(isLand(entry) ? [Fortifies_1.default] : []),
         // Never attacks or captures: artillery included, which only bombards.
-        ...(entry.attack === 0 ? [NonCombatant_1.default] : []),
+        // An army's attack is its members'.
+        ...(entry.attack === 0 && entry.unit !== Units_1.ArmyUnit ? [NonCombatant_1.default] : []),
         ...(((_a = entry.abilities) === null || _a === void 0 ? void 0 : _a.includes('sinksInSea')) ? [CoastBound_1.default] : []),
         ...(entry.carries === undefined
             ? []

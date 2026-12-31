@@ -5,7 +5,8 @@ const Units_1 = require("./Units");
 const Advances_1 = require("../science/Advances");
 const TerrainFeatures_1 = require("../world/TerrainFeatures");
 const Civilizations_1 = require("../civilization/Civilizations");
-/** Every unit, in the order the game lists them, then those of one civilization, then the two that Wonders make. */
+/** Every unit, in the order the game lists them, then those of one civilization, then the two that Wonders make and
+ *  the two great leaders. */
 exports.unitTable = [
     {
         unit: Units_1.Settlers,
@@ -506,7 +507,6 @@ exports.unitTable = [
         attack: 0,
         defence: 0,
         movement: 1,
-        carries: 3,
         abilities: ['blitz', 'controlsZone', 'radar'],
     },
     {
@@ -1003,7 +1003,7 @@ exports.unitTable = [
         attack: 5,
         defence: 3,
         movement: 1,
-        madeByWonder: true,
+        neverBuilt: true,
     },
     {
         unit: Units_1.AncientCavalry,
@@ -1012,7 +1012,23 @@ exports.unitTable = [
         defence: 2,
         movement: 2,
         extraHitPoints: 1,
-        madeByWonder: true,
+        neverBuilt: true,
+    },
+    {
+        unit: Units_1.MilitaryLeader,
+        cost: 0,
+        attack: 0,
+        defence: 0,
+        movement: 3,
+        neverBuilt: true,
+    },
+    {
+        unit: Units_1.ScientificLeader,
+        cost: 0,
+        attack: 0,
+        defence: 0,
+        movement: 3,
+        neverBuilt: true,
     },
 ];
 const byUnit = new Map(exports.unitTable.map((entry) => [entry.unit, entry]));
