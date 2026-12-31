@@ -6,8 +6,10 @@ import { Game } from '@civ-clone/core-game';
 import LandMassRegistry from '@civ-clone/core-world/LandMassRegistry';
 import Player from '@civ-clone/core-player/Player';
 import { UnitedNations } from '../../wonder/Wonders';
+import Wonder from '@civ-clone/core-wonder/Wonder';
 import { cultureOf } from '../../culture/lib/borders';
 import currentWorld from '../../world/lib/currentWorld';
+import { elections } from '../Elections';
 import { empireCulture } from '../../culture/lib/standing';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { landHeld } from '../../score/Rules/Player/score';
@@ -33,9 +35,12 @@ export const DOMINATION = 0.66;
 /** The culture with which a single city wins. */
 export const CITY_CULTURE = 20000;
 
-/** How much of the land, or of the people, has a civilization stand for election; and the turns between elections. */
+/** How much of the land, or of the people, has a civilization stand for election. */
 export const STANDS_WITH = 0.25;
+
+/** The turns from when one election is called to when another may be, and from when their founder would rather not. */
 export const TURNS_BETWEEN_ELECTIONS = 11;
+export const TURNS_AFTER_DECLINING = 20;
 
 /** The civilizations still in the game. */
 export const contenders = (
@@ -103,7 +108,7 @@ export const winsByCulture = (player: Player, game: VictoryGame): boolean =>
     worldSizeOf(currentWorld(game.landMasses)).cultureToWin;
 
 /**
- * Who stands for election: the builder of the United Nations, and whoever has a quarter of the land or of the people; with
+ * Who stands for election: `host`, who founded the United Nations, and whoever has a quarter of the land or of the people; with
  *  one alone, whoever else has the most people too.
  */
 export const candidates = (host: Player, game: VictoryGame): Player[] => {
@@ -178,20 +183,35 @@ export const electedBy = (votes: (Player | null)[]): Player | null =>
       votes.filter((vote) => vote === candidate).length * 2 > votes.length
   ) ?? null;
 
-/** Who stands for election on `turn`: nobody, when there's none then or the United Nations aren't built. */
-export const standingOn = (turn: number, game: VictoryGame): Player[] => {
-  const host = game.wonders
+/** The United Nations, while they stand. */
+export const unitedNationsIn = ({
+  wonders,
+}: Pick<Game, 'wonders'>): Wonder | null =>
+  wonders
     .entries()
-    .find((wonder) => wonder instanceof UnitedNations);
+    .find(
+      (wonder) => wonder instanceof UnitedNations && !wonder.city().destroyed()
+    ) ?? null;
 
-  if (host === undefined || turn % TURNS_BETWEEN_ELECTIONS !== 0) {
+/** Who stands for election on `turn`: nobody, when none was called for then or the United Nations are lost. */
+export const standingOn = (turn: number, game: VictoryGame): Player[] => {
+  const [current] = game.extension(elections).entries(),
+    wonder = unitedNationsIn(game);
+
+  if (current?.held() !== turn || wonder === null) {
     return [];
   }
 
-  return candidates(host.city().player(), game);
+  // Their founder can have been put out of the game since it was called.
+  return candidates(
+    contenders(game).includes(current.founder())
+      ? current.founder()
+      : wonder.city().player(),
+    game
+  );
 };
 
-/** Who the United Nations elect, on the turns they vote: `null` when nobody is, or it isn't built. */
+/** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */
 export const elected = (turn: number, game: VictoryGame): Player | null => {
   const standing = standingOn(turn, game);
 

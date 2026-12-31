@@ -1,6 +1,7 @@
 import { AttitudeGame } from '../../diplomacy/lib/attitude';
 import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
+import Wonder from '@civ-clone/core-wonder/Wonder';
 export type VictoryGame = AttitudeGame &
   Pick<
     Game,
@@ -17,9 +18,11 @@ export type VictoryGame = AttitudeGame &
 export declare const DOMINATION = 0.66;
 /** The culture with which a single city wins. */
 export declare const CITY_CULTURE = 20000;
-/** How much of the land, or of the people, has a civilization stand for election; and the turns between elections. */
+/** How much of the land, or of the people, has a civilization stand for election. */
 export declare const STANDS_WITH = 0.25;
+/** The turns from when one election is called to when another may be, and from when their founder would rather not. */
 export declare const TURNS_BETWEEN_ELECTIONS = 11;
+export declare const TURNS_AFTER_DECLINING = 20;
 /** The civilizations still in the game. */
 export declare const contenders: (
   game: Pick<Game, 'players' | 'playerWorlds'>
@@ -36,7 +39,7 @@ export declare const winsByCulture: (
   game: VictoryGame
 ) => boolean;
 /**
- * Who stands for election: the builder of the United Nations, and whoever has a quarter of the land or of the people; with
+ * Who stands for election: `host`, who founded the United Nations, and whoever has a quarter of the land or of the people; with
  *  one alone, whoever else has the most people too.
  */
 export declare const candidates: (host: Player, game: VictoryGame) => Player[];
@@ -53,9 +56,13 @@ export declare const voteOf: (
 ) => Player | null;
 /** Who `votes` elect: whoever has more than half of all there could be. */
 export declare const electedBy: (votes: (Player | null)[]) => Player | null;
-/** Who stands for election on `turn`: nobody, when there's none then or the United Nations aren't built. */
+/** The United Nations, while they stand. */
+export declare const unitedNationsIn: ({
+  wonders,
+}: Pick<Game, 'wonders'>) => Wonder | null;
+/** Who stands for election on `turn`: nobody, when none was called for then or the United Nations are lost. */
 export declare const standingOn: (turn: number, game: VictoryGame) => Player[];
-/** Who the United Nations elect, on the turns they vote: `null` when nobody is, or it isn't built. */
+/** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */
 export declare const elected: (
   turn: number,
   game: VictoryGame
