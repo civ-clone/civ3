@@ -35,7 +35,8 @@ The numbers are read from the game's own rules file by
   nobody blamed for it, where the game is said to blame the lender. What a luxury or a strategic resource is worth
   (`resources/lib/worth`) is my own reckoning, from what players say of the prices they were asked.
 - An embargo is on new trade in luxuries and strategic resources, both ways. What was lent before it was signed goes on
-  until its turns are up, which nobody has said either way of the game.
+  until its turns are up, which nobody has said either way of the game. Somebody who breaks one off is trusted less by
+  everybody, as with any deal, but leaders bear no other grudge for it.
 - A right of passage, a military alliance or a mutual protection pact only ends when war is declared if `base-agreement-ends-at-war` is loaded, as it is with the Deals
   add-on, the only place any of them can be agreed.
 
