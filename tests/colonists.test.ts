@@ -275,7 +275,7 @@ describe('computer players’ colonies', function (): void {
   it('should go for the nearest of those they know of, but for one their borders will reach', async (): Promise<void> => {
     const { act, errand, workers } = await withWine({
       wine: [
-        [9, 0],
+        [9, 10],
         [5, 5],
         [8, 6],
       ],
