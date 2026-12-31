@@ -246,6 +246,7 @@
     "@civ-clone/base-unit-action-clear-jungle": "^0.1.10",
     "@civ-clone/base-unit-action-clear-swamp": "^0.1.10",
     "@civ-clone/base-unit-action-embark": "^0.1.6",
+    "@civ-clone/base-unit-action-fortify": "^0.1.9",
     "@civ-clone/base-unit-action-goto": "^0.1.11",
     "@civ-clone/base-unit-action-join-city": "^0.1.1",
     "@civ-clone/base-unit-action-land-aircraft": "^0.1.0",
