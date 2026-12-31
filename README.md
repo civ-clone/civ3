@@ -14,9 +14,10 @@ The numbers are read from the game's own rules file by
 
 ## What isn't Civilization III's yet
 
-- How computer players meet and talk (`diplomacy`) is Civilization's, with its numbers. So are where a civilization
-  starts (`world/Rules/Player/pick-start-tile`) and a leader's personality (`civilization/registerPersonality`), but for
-  what each leader favours.
+- How computer players meet and talk (`diplomacy`) is Civilization's, with its numbers. So is a leader's personality
+  (`civilization/registerPersonality`), but for what each leader favours.
+- How good a site is for a civilization to start on (`world/lib/siteValue`) is my own reckoning, as the game's isn't
+  known. Civilizations of one culture always start near each other, which is a choice in the game.
 - A nuclear weapon kills every unit near where it goes off, not some of them.
 - An army that pillages a treaty partner's land, and so breaks the treaty, takes as long over it as any other unit.
 - Computer players found no colonies, and build no airfields, radar towers, outposts or barricades. They fly no troops,

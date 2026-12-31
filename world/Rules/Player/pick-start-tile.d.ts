@@ -19,6 +19,10 @@ export type SiteOptions = {
   /** How far from each of `away` a site is looked for first: 10 unless given. */
   distance?: number;
   excludes?: (tile: Tile, landMass: LandMass) => boolean;
+  /** Whether only a site by the sea will do, for as long as there's one far enough from each of `away`. */
+  bySea?: boolean;
+  /** Where to be near: one of the nearest quarter of the sites is taken. */
+  near?: Tile[];
   ruleRegistry?: RuleRegistry;
 };
 export declare const pickSite: ({
@@ -32,12 +36,15 @@ export declare const pickSite: ({
   room: roomAsked,
   distance,
   excludes,
+  bySea,
+  near,
   ruleRegistry,
 }: SiteOptions) => Tile | undefined;
 /**
  * Where the next civilization starts (`pickSite`): at least 10 from every start square already used, on a continent
  * with 32 Grassland, Plains or River squares. `undefined` when no square passes even the last step: no land away from
- * the edges, with no hut and no start on it, on a continent with any Grassland, Plains or River.
+ * the edges, with no hut and no start on it, on a continent with any Grassland, Plains or River. `wishes` are what the
+ * civilization's own start asks for: the sea, for one good at sailing, and its own culture's others close by.
  */
 export declare const pickStartTile: (
   world: World,
@@ -45,7 +52,8 @@ export declare const pickStartTile: (
   goodyHutRegistry: GoodyHutRegistry,
   terrainFeatureRegistry: TerrainFeatureRegistry,
   randomNumberGenerator: () => number,
-  ruleRegistry?: RuleRegistry
+  ruleRegistry?: RuleRegistry,
+  wishes?: Pick<SiteOptions, 'bySea' | 'near'>
 ) => Tile | undefined;
 export declare const getRules: (
   engine?: Engine,
