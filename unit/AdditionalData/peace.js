@@ -11,7 +11,7 @@ const signedPeace_1 = require("../../diplomacy/lib/signedPeace");
 exports.STANDING_PEACE = 'standing-peace';
 const getAdditionalData = (game) => [Actions_1.SneakAttack, Actions_1.SneakCaptureCity, Actions_1.SneakMove, Actions_1.SneakPillage].map((Action) => new AdditionalData_1.default(Action, 'treaty', (action) => {
     const enemy = action.enemy();
-    return enemy !== null &&
+    return enemy !== undefined &&
         (0, signedPeace_1.haveSignedPeace)(game, action.unit().player(), enemy)
         ? null
         : exports.STANDING_PEACE;

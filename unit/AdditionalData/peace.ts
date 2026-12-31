@@ -6,6 +6,7 @@ import {
 } from '../Actions';
 import AdditionalData from '@civ-clone/core-data-object/AdditionalData';
 import Game from '@civ-clone/core-game/Game';
+import Player from '@civ-clone/core-player/Player';
 import { haveSignedPeace } from '../../diplomacy/lib/signedPeace';
 
 type SneakAction = SneakAttack | SneakCaptureCity | SneakMove | SneakPillage;
@@ -25,9 +26,9 @@ export const getAdditionalData = (
         Action,
         'treaty',
         (action: SneakAction): string | null => {
-          const enemy = action.enemy();
+          const enemy: Player | undefined = action.enemy();
 
-          return enemy !== null &&
+          return enemy !== undefined &&
             haveSignedPeace(game, action.unit().player(), enemy)
             ? null
             : STANDING_PEACE;
