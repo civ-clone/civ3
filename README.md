@@ -23,7 +23,9 @@ The numbers are read from the game's own rules file by
   Plains, as the manual says, or Tundra if that's all the open land beside it: the game's maps say what's under each, and
   ours don't.
 - An army that pillages a treaty partner's land, and so breaks the treaty, takes as long over it as any other unit.
-- Computer players build no airfields, outposts or barricades. They fly no troops, and their aircraft don't scout. At
+- Computer players build no airfields, outposts or barricades. At war they fly
+  troops to an Airport at least 10 tiles nearer the enemy (`computer-player/Strategies/Airlifts`, my own figure), but drop
+  none, and their aircraft don't scout. At
   war, they put up Radar Towers beside their cities within 8 tiles of an enemy's, one at a time
   (`computer-player/Strategies/RadarTowers`), which are my own figures. They found colonies on what they lack (`computer-player/Strategies/Colonists`), one at a time, 3 to 8 tiles from
   their cities, which are my own figures. They send each a guard
