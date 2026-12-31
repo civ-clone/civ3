@@ -21,7 +21,9 @@ The numbers are read from the game's own rules file by
 - An army that pillages a treaty partner's land, and so breaks the treaty, takes as long over it as any other unit.
 - Computer players found no colonies, and build no airfields, radar towers, outposts or barricades. They fly no troops,
   and their aircraft don't scout.
-- A person's choice of the advance that comes free, and a person's own vote in the United Nations.
+- The United Nations vote every eleventh turn, without their builder being asked whether to hold an election. A person
+  whose turn had begun before they were built has no vote that turn, nor has one who loads a game saved with the
+  question open.
 - A right of passage only ends when war is declared if `base-agreement-ends-at-war` is loaded, as it is with the Deals
   add-on, the only place one can be agreed.
 

@@ -11,6 +11,7 @@ import currentWorld from '../../world/lib/currentWorld';
 import { empireCulture } from '../../culture/lib/standing';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { landHeld } from '../../score/Rules/Player/score';
+import { votes } from '../Vote';
 import { worldSizeOf } from '../../world/lib/worldSize';
 
 export type VictoryGame = AttitudeGame &
@@ -127,19 +128,26 @@ export const candidates = (host: Player, game: VictoryGame): Player[] => {
 /**
  * Whom `voter` votes for: itself if it stands, or whichever it thinks the best of, if it's at least polite to them and not
  *  at war with them; between two it thinks as well of, whoever has the most culture. Nobody, if there's none such. Nor a
- *  person who isn't standing, whose mind isn't the game's to make up: they aren't asked yet.
+ *  person who isn't standing, whose mind isn't the game's to make up: whoever they've said, or nobody.
  */
 export const voteOf = (
   voter: Player,
   standing: Player[],
-  game: VictoryGame
+  game: VictoryGame,
+  turn: number | null = null
 ): Player | null => {
   if (standing.includes(voter)) {
     return voter;
   }
 
   if (isHuman(voter, game.clients)) {
-    return null;
+    const said = game
+      .extension(votes)
+      .entries()
+      .find((vote) => vote.voter() === voter && vote.turn() === turn)
+      ?.candidate();
+
+    return standing.find((player) => player === said) ?? null;
   }
 
   const dependencies = {
@@ -170,19 +178,26 @@ export const electedBy = (votes: (Player | null)[]): Player | null =>
       votes.filter((vote) => vote === candidate).length * 2 > votes.length
   ) ?? null;
 
-/** Who the United Nations elect, on the turns they vote: `null` when nobody is, or it isn't built. */
-export const elected = (turn: number, game: VictoryGame): Player | null => {
+/** Who stands for election on `turn`: nobody, when there's none then or the United Nations aren't built. */
+export const standingOn = (turn: number, game: VictoryGame): Player[] => {
   const host = game.wonders
     .entries()
     .find((wonder) => wonder instanceof UnitedNations);
 
   if (host === undefined || turn % TURNS_BETWEEN_ELECTIONS !== 0) {
-    return null;
+    return [];
   }
 
-  const standing = candidates(host.city().player(), game);
+  return candidates(host.city().player(), game);
+};
 
-  return electedBy(
-    contenders(game).map((voter) => voteOf(voter, standing, game))
-  );
+/** Who the United Nations elect, on the turns they vote: `null` when nobody is, or it isn't built. */
+export const elected = (turn: number, game: VictoryGame): Player | null => {
+  const standing = standingOn(turn, game);
+
+  return standing.length === 0
+    ? null
+    : electedBy(
+        contenders(game).map((voter) => voteOf(voter, standing, game, turn))
+      );
 };

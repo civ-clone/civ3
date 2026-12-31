@@ -43,15 +43,18 @@ export declare const candidates: (host: Player, game: VictoryGame) => Player[];
 /**
  * Whom `voter` votes for: itself if it stands, or whichever it thinks the best of, if it's at least polite to them and not
  *  at war with them; between two it thinks as well of, whoever has the most culture. Nobody, if there's none such. Nor a
- *  person who isn't standing, whose mind isn't the game's to make up: they aren't asked yet.
+ *  person who isn't standing, whose mind isn't the game's to make up: whoever they've said, or nobody.
  */
 export declare const voteOf: (
   voter: Player,
   standing: Player[],
-  game: VictoryGame
+  game: VictoryGame,
+  turn?: number | null
 ) => Player | null;
 /** Who `votes` elect: whoever has more than half of all there could be. */
 export declare const electedBy: (votes: (Player | null)[]) => Player | null;
+/** Who stands for election on `turn`: nobody, when there's none then or the United Nations aren't built. */
+export declare const standingOn: (turn: number, game: VictoryGame) => Player[];
 /** Who the United Nations elect, on the turns they vote: `null` when nobody is, or it isn't built. */
 export declare const elected: (
   turn: number,

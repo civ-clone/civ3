@@ -11,12 +11,13 @@ import requiresAdvances from './Requirements';
 import { ResearchTime } from './ResearchTime';
 import started from './Rules/Research/started';
 import freeAdvances from './Rules/Research/free-advances';
+import OwedAdvance from './OwedAdvance';
 import time from './Rules/Research/time';
 import turnStart from './Rules/Player/turn-start';
 import { Game, defaultGame } from '@civ-clone/core-game';
 
 export const register = (game: Game): void => {
-  game.classes.register(ResearchTime);
+  game.classes.register(OwedAdvance, ResearchTime);
 
   game.rules.register(
     ...action(game.playerResearch),
