@@ -149,7 +149,7 @@ describe('barricades on computer players’ colonies', function (): void {
     game.tileImprovements
       .getByTile(at(7, 5))
       .forEach((work) => game.tileImprovements.unregister(work));
-    colonyOf(player, 11, 5);
+    colonyOf(player, 3, 13);
     colonyOf(player, 7, 5);
     colonyOf(other, 5, 5);
 
