@@ -340,7 +340,7 @@ describe('resources lent between civilizations', function (): void {
   });
 
   it('should be worth the citizens it would make happy, or the cities that could build with it', async (): Promise<void> => {
-    const { at, enemy, far, game, lend, player, theirs } = await start(),
+    const { at, enemy, far, game, home, lend, player, theirs } = await start(),
       worth = (Resource: typeof TerrainFeature, whose: Player = enemy) =>
         worthOf(game, whose, Resource);
 
@@ -370,6 +370,12 @@ describe('resources lent between civilizations', function (): void {
     // Which would be asked for another all the same.
     expect(valueTo(game, enemy, Wine)).to.equal(3);
     expect(far.player()).to.equal(enemy);
+
+    // Their second kind of two, not a third.
+    game.terrainFeatures.register(new Dyes(home.tile().terrain()));
+    new Marketplace(home, game.rules);
+    game.turn.increment();
+    expect(valueTo(game, player, Wine)).to.equal(1);
   });
 
   it('should warm the two to each other, once', async (): Promise<void> => {
