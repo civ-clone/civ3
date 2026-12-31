@@ -1,6 +1,8 @@
 import currentWorld from './lib/currentWorld';
 import availableRequirements from './Requirements';
 import { deriveAvailableRules } from './Rules/TileImprovement/available';
+import PlantedForest from './PlantedForest';
+import beneathForest from './Rules/Tile/beneath-forest';
 import built from './Rules/TileImprovement/built';
 import created from './Rules/Terrain/created';
 import distribution from './Rules/Terrain/distribution';
@@ -25,7 +27,10 @@ export const register = (game: Game): void => {
     ...availableRequirements
   );
 
+  game.classes.register(PlantedForest);
+
   game.rules.register(
+    ...beneathForest(game),
     ...built(game.tileImprovements, game.engine),
     ...created(game.rules, game.availableTerrainFeatures),
     ...distribution(),

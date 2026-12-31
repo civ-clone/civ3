@@ -6,7 +6,8 @@ const Terrains_1 = require("../Terrains");
 //  likelier each turn that one of its tiles drops a step.
 /** The polluted tiles it takes for each of a turn's chances, and what each chance is. */
 exports.TILES_PER_CHANCE = 10, exports.CHANCE = 0.1;
-/** What each terrain drops to. A Forest or Jungle leaves what lies under it, which is Grassland here. */
+/** What each terrain drops to. A Jungle leaves the Grassland under it, and a Forest what is under it
+ *  (`beneathForest`), whatever is said here. */
 exports.warmedTo = [
     [Terrains_1.Forest, Terrains_1.Grassland],
     [Terrains_1.Jungle, Terrains_1.Grassland],

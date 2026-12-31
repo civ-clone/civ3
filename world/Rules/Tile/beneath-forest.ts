@@ -1,0 +1,56 @@
+import PlantedForest, { plantedForests } from '../../PlantedForest';
+import { beneathForest, groundOf } from '../../lib/beneath';
+import Criterion from '@civ-clone/core-rule/Criterion';
+import Effect from '@civ-clone/core-rule/Effect';
+import { Forest } from '../../Terrains';
+import { Game } from '@civ-clone/core-game';
+import Low from '@civ-clone/core-rule/Priorities/Low';
+import Terrain from '@civ-clone/core-terrain/Terrain';
+import TerrainChanged from '@civ-clone/core-world/Rules/TerrainChanged';
+import Tile from '@civ-clone/core-world/Tile';
+
+/** A forest that goes leaves what was under it, whatever the shared order to clear one makes of the tile. */
+export const getRules = (game: Game): TerrainChanged[] => [
+  new TerrainChanged(
+    'civ3-world:terrain-changed/plant-forest',
+    new Criterion(
+      (tile: Tile, from: Terrain, to: Terrain): boolean =>
+        to instanceof Forest && groundOf(from) !== null
+    ),
+    new Effect((tile: Tile, from: Terrain): void => {
+      const forests = game.extension(plantedForests),
+        before = forests.on(tile);
+
+      if (before !== null) {
+        forests.unregister(before);
+      }
+
+      forests.register(new PlantedForest(tile, groundOf(from)!.name));
+    })
+  ),
+
+  new TerrainChanged(
+    'civ3-world:terrain-changed/beneath-forest',
+    // Once everything else has followed the first change.
+    new Low(),
+    new Criterion(
+      (tile: Tile, from: Terrain, to: Terrain): boolean =>
+        from instanceof Forest && groundOf(to) !== null
+    ),
+    new Effect((tile: Tile, from: Terrain, to: Terrain): void => {
+      const Ground = beneathForest(tile, game),
+        forests = game.extension(plantedForests),
+        planted = forests.on(tile);
+
+      if (planted !== null) {
+        forests.unregister(planted);
+      }
+
+      if (groundOf(to) !== Ground) {
+        tile.setTerrain(new Ground());
+      }
+    })
+  ),
+];
+
+export default getRules;
