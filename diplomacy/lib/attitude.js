@@ -135,7 +135,8 @@ const witnesses = (game, player, ...except) => game.players
     (0, standing_1.haveMet)({ interactionRegistry: game.interactions }, player, other));
 exports.witnesses = witnesses;
 /** `attacker` used a nuclear weapon: those it hit won't forget it, nor will anybody who hears of it. */
-const rememberStrike = (game, attacker, victims) => {
+const rememberStrike = (game, attacker, struck) => {
+    const victims = struck.filter((victim) => !(0, isBarbarian_1.default)(victim));
     if (victims.length === 0) {
         return;
     }

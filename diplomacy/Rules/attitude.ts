@@ -75,9 +75,18 @@ export const getRules = (
         }
 
         remember(game, victim, by, 'broke-peace', signed ? 8 : 4);
-        witnesses(game, by, victim).forEach((other) =>
-          remember(game, other, by, 'broke-peace-with-another', signed ? 2 : 1)
-        );
+        // Whoever is fighting the victim is glad of it, and may well have asked for it.
+        witnesses(game, by, victim)
+          .filter((other) => !atWarWith(other, victim))
+          .forEach((other) =>
+            remember(
+              game,
+              other,
+              by,
+              'broke-peace-with-another',
+              signed ? 2 : 1
+            )
+          );
       })
     ),
 

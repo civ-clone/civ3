@@ -13,7 +13,6 @@ import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { expect } from 'chai';
 import { Contact } from '../diplomacy/Interactions';
-import { Peace } from '@civ-clone/library-diplomacy/Declarations';
 import { atPeace } from '../diplomacy/lib/standing';
 import { hasVendetta } from '@civ-clone/library-diplomacy/lib/holds';
 import { nuclearTargets, nuclearWeaponsAllowed } from '../bombard/lib/nuclear';
@@ -176,10 +175,8 @@ describe('nuclear weapons', function (): void {
     game.cityImprovements.register(
       new StrategicMissileDefence(target, game.rules) as any
     );
-    game.interactions.register(
-      new Contact(player, third, game.rules),
-      new Peace(player, third, game.rules) as any
-    );
+    // In peace.
+    game.interactions.register(new Contact(player, third, game.rules));
     roll(0);
     missile.action(strikeAt(missile, at(10, 5)));
 
@@ -206,10 +203,8 @@ describe('nuclear weapons', function (): void {
 
     addCity(third, 11, 6, 8);
     new Nuclear(target, enemy, at(10, 5), game.rules);
-    game.interactions.register(
-      new Contact(player, third, game.rules),
-      new Peace(player, third, game.rules) as any
-    );
+    // In peace.
+    game.interactions.register(new Contact(player, third, game.rules));
 
     new NuclearWeapons(game).attempt(new ActiveUnit(player, missile) as any);
     expect(missile.destroyed()).to.equal(false);

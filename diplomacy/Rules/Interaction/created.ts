@@ -5,6 +5,7 @@ import Dependencies from '../../lib/Dependencies';
 import Effect from '@civ-clone/core-rule/Effect';
 import Interaction from '@civ-clone/core-diplomacy/Interaction';
 import Peace from '@civ-clone/base-diplomacy-declaration-peace/Peace';
+import War from '@civ-clone/base-diplomacy-declaration-war/War';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { makePeace } from '../../lib/declareWar';
 import { forgetFought } from '../../lib/warCall';
@@ -20,6 +21,14 @@ export const getRules = (dependencies: Dependencies): Created[] => [
       (interaction: Interaction): boolean =>
         !interaction.players().some(isBarbarian)
     ),
+    // Not where one has declared war on the other already.
+    new Criterion((interaction: Interaction): boolean => {
+      const [player, other] = interaction.players();
+
+      return !dependencies.interactionRegistry
+        .getByPlayers(player, other)
+        .some((other) => other instanceof War && other.active());
+    }),
     new Effect((interaction: Interaction): void => {
       const [player, other] = interaction.players();
 

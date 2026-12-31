@@ -1,3 +1,6 @@
+import Dependencies from '../../diplomacy/lib/Dependencies';
+import { atWar } from '../../diplomacy/lib/standing';
+import isHuman from '../../difficulty/isHuman';
 import { AttitudeGame, attitudeOf } from '../../diplomacy/lib/attitude';
 import { Game } from '@civ-clone/core-game';
 import LandMassRegistry from '@civ-clone/core-world/LandMassRegistry';
@@ -122,8 +125,9 @@ export const candidates = (host: Player, game: VictoryGame): Player[] => {
 };
 
 /**
- * Whom `voter` votes for: itself if it stands, or whichever it thinks the best of, if it's at least polite to them; between
- *  two it thinks as well of, whoever has the most culture. Nobody, if it's no warmer than cautious to them all.
+ * Whom `voter` votes for: itself if it stands, or whichever it thinks the best of, if it's at least polite to them and not
+ *  at war with them; between two it thinks as well of, whoever has the most culture. Nobody, if there's none such. Nor a
+ *  person who isn't standing, whose mind isn't the game's to make up: they aren't asked yet.
  */
 export const voteOf = (
   voter: Player,
@@ -134,8 +138,17 @@ export const voteOf = (
     return voter;
   }
 
+  if (isHuman(voter, game.clients)) {
+    return null;
+  }
+
+  const dependencies = {
+    interactionRegistry: game.interactions,
+  } as Dependencies;
+
   return (
     standing
+      .filter((player) => !atWar(dependencies, voter, player))
       .map((player): [Player, number, number] => [
         player,
         attitudeOf(game, voter, player),

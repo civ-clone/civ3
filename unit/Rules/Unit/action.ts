@@ -599,17 +599,9 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
         },
       },
 
-      // From a ship, an empty city is taken whatever the treaty.
       {
         name: 'capture-city',
-        criteria: [
-          ...captureCityCriteria,
-          new Criterion(
-            (unit: Unit, to: Tile, from: Tile = unit.tile()): boolean =>
-              ownerPeaceExpired.validate(unit, to, from) ||
-              isLandUnitAtSea(unit, from)
-          ),
-        ],
+        criteria: [...captureCityCriteria, ownerPeaceExpired],
         effect: (
           unit: Unit,
           to: Tile,
@@ -640,7 +632,7 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
 
       {
         name: 'sneak-capture-city',
-        criteria: [...captureCityCriteria, peaceWithOwner, notAtSea],
+        criteria: [...captureCityCriteria, peaceWithOwner],
         effect: (
           unit: Unit,
           to: Tile,

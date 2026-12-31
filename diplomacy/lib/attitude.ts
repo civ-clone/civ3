@@ -276,8 +276,10 @@ export const witnesses = (
 export const rememberStrike = (
   game: Pick<Game, 'interactions' | 'players' | 'rules' | 'turn'>,
   attacker: Player,
-  victims: Player[]
+  struck: Player[]
 ): void => {
+  const victims = struck.filter((victim) => !isBarbarian(victim));
+
   if (victims.length === 0) {
     return;
   }

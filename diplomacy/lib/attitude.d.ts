@@ -72,5 +72,5 @@ export declare const witnesses: (
 export declare const rememberStrike: (
   game: Pick<Game, 'interactions' | 'players' | 'rules' | 'turn'>,
   attacker: Player,
-  victims: Player[]
+  struck: Player[]
 ) => void;

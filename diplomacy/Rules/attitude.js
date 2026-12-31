@@ -38,7 +38,10 @@ const getRules = (game) => {
                 (0, attitude_1.remember)(game, victim, by, 'war-again', 4);
             }
             (0, attitude_1.remember)(game, victim, by, 'broke-peace', signed ? 8 : 4);
-            (0, attitude_1.witnesses)(game, by, victim).forEach((other) => (0, attitude_1.remember)(game, other, by, 'broke-peace-with-another', signed ? 2 : 1));
+            // Whoever is fighting the victim is glad of it, and may well have asked for it.
+            (0, attitude_1.witnesses)(game, by, victim)
+                .filter((other) => !atWarWith(other, victim))
+                .forEach((other) => (0, attitude_1.remember)(game, other, by, 'broke-peace-with-another', signed ? 2 : 1));
         })),
         new Lost_1.default('civ3-diplomacy:city/lost/razed', new Criterion_1.default((city, player, by, cause, destroyed) => destroyed && by !== null && by !== player), new Effect_1.default((city, player, by) => {
             (0, attitude_1.remember)(game, player, by, 'razed-our-city', 12);

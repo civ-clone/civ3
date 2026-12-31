@@ -1,4 +1,9 @@
-import { attitudeLevel, attitudeReasons } from '../diplomacy/lib/attitude';
+import {
+  attitudeLevel,
+  attitudeOf,
+  attitudeReasons,
+  rememberStrike,
+} from '../diplomacy/lib/attitude';
 import { Setting, setUp } from './lib/game';
 import { Contact } from '../diplomacy/Interactions';
 import Decline from '@civ-clone/core-diplomacy/Proposal/Decline';
@@ -12,7 +17,18 @@ import Player from '@civ-clone/core-player/Player';
 import Resolved from '@civ-clone/core-diplomacy/Rules/Proposal/Resolved';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import { Warrior } from '../unit/Units';
-import { atWar } from '../diplomacy/lib/standing';
+import Accept from '@civ-clone/core-diplomacy/Proposal/Accept';
+import AttitudeEntry from '../diplomacy/Records/AttitudeEntry';
+import Barbarian from '@civ-clone/base-civilization-barbarian/Barbarian';
+import Client from '@civ-clone/core-client/Client';
+import { CaptureCity, SneakCaptureCity } from '../unit/Actions';
+import { Frigate, Marine, Privateer } from '../unit/Units';
+import Gift from '@civ-clone/library-diplomacy/Proposals/Gift';
+import { holderOf } from '@civ-clone/core-territory/TileOwner';
+import readers from '../diplomacy/lib/readers';
+import stance from '../diplomacy/lib/stance';
+import wouldGoToWar from '../diplomacy/lib/wouldGoToWar';
+import { atWar, haveMet } from '../diplomacy/lib/standing';
 import { declareWar, makePeace } from '../diplomacy/lib/declareWar';
 import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
@@ -200,5 +216,142 @@ describe('attitude', function (): void {
     declareWar(dependenciesOf(game), player, voter);
 
     expect(voteOf(voter, [player], game) === null).to.equal(true);
+  });
+
+  it('should have what it feels decide its demands and its wars', async (): Promise<void> => {
+    const setting = await setUp(),
+      { game, player, enemy } = setting,
+      asked: [Player, Player][] = [],
+      dependencies = {
+        ...dependenciesOf(game),
+        attitude: (holder: Player, toward: Player): number => {
+          asked.push([holder, toward]);
+
+          return 11;
+        },
+      },
+      askedOf = (run: () => unknown): boolean => {
+        asked.length = 0;
+        run();
+
+        return (
+          asked.length > 0 &&
+          asked.every(
+            ([holder, toward]) => holder === player && toward === enemy
+          )
+        );
+      };
+
+    expect(readers(dependencies, enemy).mood(player)).to.equal(2);
+    expect(askedOf(() => stance(dependencies, player, enemy))).to.equal(true);
+    expect(askedOf(() => wouldGoToWar(dependencies, player, enemy))).to.equal(
+      true
+    );
+  });
+
+  it('should vote for nobody it is at war with, nor for a person', async (): Promise<void> => {
+    const setting = await setUp(),
+      { game, player, addPlayer } = setting,
+      voter = addPlayer();
+
+    [voter, player].forEach((of) => {
+      of.setCivilization(new Egyptian());
+      game.playerGovernments.getByPlayer(of).set(new Despotism());
+    });
+    meet(setting, voter, player);
+    expect(voteOf(voter, [player], game) === player).to.equal(true);
+
+    game.clients.register(new Client(voter));
+    expect(voteOf(voter, [player], game) === null).to.equal(true);
+    game.clients.unregister(game.clients.getByPlayer(voter));
+
+    declareWar(dependenciesOf(game), voter, player);
+    expect(attitudeOf(game, voter, player)).to.be.below(0);
+    expect(voteOf(voter, [player], game) === null).to.equal(true);
+  });
+
+  it('should remember a razed city, a nuclear strike and a gift', async (): Promise<void> => {
+    const setting = await setUp(),
+      { game, player, enemy, addCity, addPlayer } = setting,
+      [friend, bystander] = [addPlayer(), addPlayer()],
+      barbarian = addPlayer();
+
+    barbarian.setCivilization(new Barbarian());
+    meet(setting, player, friend);
+    meet(setting, player, bystander);
+    meet(setting, friend, enemy, false);
+    addCity(enemy, 12, 5).destroy(player);
+
+    expect(held(setting, enemy, player)['razed-our-city']).to.equal(12);
+    expect(held(setting, bystander, player)['razed-a-city']).to.equal(1);
+    expect(held(setting, friend, player)).to.include({
+      'razed-a-city': 1,
+      'fought-our-enemy': -7,
+    });
+
+    rememberStrike(game, player, [barbarian]);
+    expect(
+      held(setting, bystander, player)['nuclear-strike-on-another']
+    ).to.equal(undefined);
+    rememberStrike(game, player, [enemy, barbarian]);
+    expect(held(setting, enemy, player)['nuclear-strike']).to.equal(32);
+    expect(
+      held(setting, bystander, player)['nuclear-strike-on-another']
+    ).to.equal(16);
+
+    const negotiation = new Negotiation(player, friend, game.rules),
+      gift = new Gift(new Gold(55), player, negotiation, game.rules);
+
+    await Promise.all(
+      game.rules.process(Resolved, new Accept(friend, gift) as any, gift as any)
+    );
+    expect(held(setting, friend, player).gifts).to.equal(-5);
+  });
+
+  it('should be made by ships, by whoever enters their land, and by no unit without a flag', async (): Promise<void> => {
+    const { game, player, at, addCity, addPlayer } = await setUp(),
+      [sailor, settled, hidden] = [addPlayer(), addPlayer(), addPlayer()],
+      met = (other: Player): boolean =>
+        haveMet(dependenciesOf(game), player, other),
+      ship = (of: Player, x: number, y: number, Type = Frigate): Frigate =>
+        new Type(null, of, at(x, y), game.rules, game.transports);
+
+    ship(player, 15, 7);
+    ship(hidden, 15, 6, Privateer);
+    expect(met(hidden)).to.equal(false);
+    ship(sailor, 15, 8);
+    expect(met(sailor)).to.equal(true);
+    expect(atWar(dependenciesOf(game), player, sailor)).to.equal(false);
+
+    const land = holderOf(addCity(settled, 3, 9).tile());
+
+    expect(land === settled).to.equal(true);
+    expect(met(settled)).to.equal(false);
+    new Warrior(null, player, at(4, 9), game.rules);
+    expect(met(settled)).to.equal(true);
+  });
+
+  it('should be broken by taking a city from a ship too', async (): Promise<void> => {
+    const { game, player, at, addCity, addPlayer } = await setUp(),
+      other = addPlayer(),
+      ship = new Frigate(null, player, at(14, 5), game.rules, game.transports),
+      marine = new Marine(null, player, at(14, 5), game.rules);
+
+    addCity(other, 13, 5);
+    game.interactions.register(new Contact(player, other, game.rules));
+    ship.stow(marine);
+
+    expect(
+      marine
+        .actions(at(13, 5))
+        .filter((action) => action instanceof CaptureCity)
+        .map((action) => action instanceof SneakCaptureCity)
+    ).to.eql([true]);
+  });
+
+  it('should be saved', async (): Promise<void> => {
+    const { game } = await setUp();
+
+    expect(game.classes.get('AttitudeEntry') === AttitudeEntry).to.equal(true);
   });
 });
