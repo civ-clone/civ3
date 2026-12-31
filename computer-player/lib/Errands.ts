@@ -53,6 +53,8 @@ const awayOf = (
 export abstract class Errands<E extends Errand = Errand> extends Strategy {
   protected _game: Game;
   private _givenUp: WeakMap<Player, Map<Tile, number>> = new WeakMap();
+  // Where nobody could get to when it was last looked for, so that the next look tries what comes after.
+  private _unreached: WeakMap<Player, Set<Tile>> = new WeakMap();
   private _looked: WeakMap<Player, Map<LandMass, number>> = new WeakMap();
 
   constructor(game: Game) {
@@ -188,24 +190,38 @@ export abstract class Errands<E extends Errand = Errand> extends Strategy {
 
     this._looked.set(player, looked.set(land, since));
 
-    return this.sitesFor(workers, land)
-      .slice(0, TRIED_AT_ONCE)
-      .some((site) => {
-        const errand = { site, since, workers } as E;
+    return this.nextOf(player, this.sitesFor(workers, land)).some((site) => {
+      const errand = { site, since, workers } as E;
 
-        if (!this.follow(errand)) {
-          return false;
-        }
+      if (!this.follow(errand)) {
+        this._unreached.get(player)!.add(site);
 
-        // Done already, by any who stood there.
-        if (!workers.destroyed()) {
-          game.strategyNotes.replace(
-            new StrategyNote<E>(keyOf(this.kind(), player), errand)
-          );
-        }
+        return false;
+      }
 
-        return true;
-      });
+      // Done already, by any who stood there.
+      if (!workers.destroyed()) {
+        game.strategyNotes.replace(
+          new StrategyNote<E>(keyOf(this.kind(), player), errand)
+        );
+      }
+
+      return true;
+    });
+  }
+
+  /** The few of `sites` to try now: the best that nobody failed to get to at a look before, or of them all once they have. */
+  private nextOf(player: Player, sites: Tile[]): Tile[] {
+    const unreached = this._unreached.get(player) ?? new Set<Tile>(),
+      untried = sites.filter((site) => !unreached.has(site));
+
+    this._unreached.set(player, unreached);
+
+    if (untried.length === 0) {
+      sites.forEach((site) => unreached.delete(site));
+    }
+
+    return (untried.length === 0 ? sites : untried).slice(0, TRIED_AT_ONCE);
   }
 }
 

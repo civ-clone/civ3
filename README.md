@@ -20,8 +20,9 @@ The numbers are read from the game's own rules file by
   known. Civilizations of one culture always start near each other, which is a choice in the game.
 - A nuclear weapon kills every unit near where it goes off, not some of them.
 - An army that pillages a treaty partner's land, and so breaks the treaty, takes as long over it as any other unit.
-- Computer players build no airfields, radar towers, outposts or barricades. They fly no troops, and their aircraft don't
-  scout. They found colonies on what they lack (`computer-player/Strategies/Colonists`), one at a time, 3 to 8 tiles from
+- Computer players build no airfields, outposts or barricades. They fly no troops, and their aircraft don't scout. At
+  war, they put up Radar Towers beside their cities within 8 tiles of an enemy's, one at a time
+  (`computer-player/Strategies/RadarTowers`), which are my own figures. They found colonies on what they lack (`computer-player/Strategies/Colonists`), one at a time, 3 to 8 tiles from
   their cities, which are my own figures. They post no guard at one.
 - The United Nations vote every eleventh turn, without their builder being asked whether to hold an election. A person
   whose turn had begun before they were built has no vote that turn, nor has one who loads a game saved with the

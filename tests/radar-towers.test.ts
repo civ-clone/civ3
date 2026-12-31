@@ -6,6 +6,7 @@ import { Client } from '@civ-clone/core-client/Client';
 import { Coast, Grassland } from '../world/Terrains';
 import { RadarTower } from '../structures/Structures';
 import {
+  Errand,
   LOOKED_FOR_EVERY,
   TRIED_AT_ONCE,
   TRIED_FOR,
@@ -281,6 +282,7 @@ describe('computer players’ Radar Towers', function (): void {
       strategy = game.strategies
         .entries()
         .find((one): one is RadarTowers => one instanceof RadarTowers)!;
+    const places = new Set<string>();
     let tried = 0;
 
     [
@@ -291,8 +293,9 @@ describe('computer players’ Radar Towers', function (): void {
     ].forEach(([x, y]) => addCity(player, x, y));
     drawBorders(game);
     Object.assign(strategy, {
-      follow: (): boolean => {
+      follow: ({ site }: Errand): boolean => {
         tried++;
+        places.add(`${site.x()},${site.y()}`);
 
         return false;
       },
@@ -308,7 +311,17 @@ describe('computer players’ Radar Towers', function (): void {
     }
 
     units.forEach((unit) => act(unit));
-    expect(tried).to.equal(2 * TRIED_AT_ONCE);
+    // Five cities at the front, so the other two now, and then from the first again.
+    expect(tried).to.equal(5);
+    expect(places.size).to.equal(5);
+
+    for (let i = 0; i < LOOKED_FOR_EVERY; i++) {
+      game.turn.increment();
+    }
+
+    units.forEach((unit) => act(unit));
+    expect(tried).to.equal(5 + TRIED_AT_ONCE);
+    expect(places.size).to.equal(5);
   });
 
   it('should be nothing a person’s workers do of their own accord', async (): Promise<void> => {

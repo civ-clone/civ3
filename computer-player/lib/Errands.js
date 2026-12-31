@@ -27,6 +27,8 @@ class Errands extends Strategy_1.default {
     constructor(game) {
         super(game.rules);
         this._givenUp = new WeakMap();
+        // Where nobody could get to when it was last looked for, so that the next look tries what comes after.
+        this._unreached = new WeakMap();
         this._looked = new WeakMap();
         this._game = game;
     }
@@ -106,11 +108,10 @@ class Errands extends Strategy_1.default {
             return false;
         }
         this._looked.set(player, looked.set(land, since));
-        return this.sitesFor(workers, land)
-            .slice(0, exports.TRIED_AT_ONCE)
-            .some((site) => {
+        return this.nextOf(player, this.sitesFor(workers, land)).some((site) => {
             const errand = { site, since, workers };
             if (!this.follow(errand)) {
+                this._unreached.get(player).add(site);
                 return false;
             }
             // Done already, by any who stood there.
@@ -119,6 +120,16 @@ class Errands extends Strategy_1.default {
             }
             return true;
         });
+    }
+    /** The few of `sites` to try now: the best that nobody failed to get to at a look before, or of them all once they have. */
+    nextOf(player, sites) {
+        var _a;
+        const unreached = (_a = this._unreached.get(player)) !== null && _a !== void 0 ? _a : new Set(), untried = sites.filter((site) => !unreached.has(site));
+        this._unreached.set(player, unreached);
+        if (untried.length === 0) {
+            sites.forEach((site) => unreached.delete(site));
+        }
+        return (untried.length === 0 ? sites : untried).slice(0, exports.TRIED_AT_ONCE);
     }
 }
 exports.Errands = Errands;

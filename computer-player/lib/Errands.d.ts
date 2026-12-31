@@ -28,6 +28,7 @@ export declare abstract class Errands<
 > extends Strategy {
   protected _game: Game;
   private _givenUp;
+  private _unreached;
   private _looked;
   constructor(game: Game);
   protected abstract kind(): Kind;
@@ -48,5 +49,7 @@ export declare abstract class Errands<
   private giveUp;
   /** Finds somewhere for `workers` to go, where there's anywhere, and has them start. */
   private setOut;
+  /** The few of `sites` to try now: the best that nobody failed to get to at a look before, or of them all once they have. */
+  private nextOf;
 }
 export default Errands;
