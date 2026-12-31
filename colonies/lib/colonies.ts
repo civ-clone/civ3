@@ -2,6 +2,7 @@ import Colony from '../Colony';
 import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
+import { builderOn } from '../../structures/lib/structures';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import { ResourceEntry, resourceEntry } from '../../resources/resourceTable';
 
@@ -46,7 +47,7 @@ export const maySettle = (
   tile.isLand() &&
   holderOf(tile) === null &&
   game.cities.getByTile(tile) === null &&
-  colonyOn(tile, game) === null &&
+  builderOn(tile, game) === null &&
   colonyResources(tile, game).some(
     ({ revealedBy }) =>
       revealedBy === undefined ||

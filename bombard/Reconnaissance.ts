@@ -1,4 +1,5 @@
 import Action from '@civ-clone/core-unit/Action';
+import Patrolling from './Patrolling';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
 import Reconnoitred from './Rules/Reconnoitred';
 
@@ -8,7 +9,10 @@ export class Reconnaissance extends Action {
     const unit = this.unit();
 
     // It is on other orders now.
-    unit.setBusy();
+    if (unit.busy() instanceof Patrolling) {
+      unit.setBusy();
+    }
+
     unit.moves().set(0);
 
     this.ruleRegistry().process(Reconnoitred, unit, this.to(), this);

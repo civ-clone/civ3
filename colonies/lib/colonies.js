@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.maySettle = exports.worthAColony = exports.colonyOn = void 0;
 const Colony_1 = require("../Colony");
+const structures_1 = require("../../structures/lib/structures");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const resourceTable_1 = require("../../resources/resourceTable");
 /** The colony on `tile`, whoever has it. */
@@ -23,7 +24,7 @@ exports.worthAColony = worthAColony;
 const maySettle = (player, tile, game) => tile.isLand() &&
     (0, TileOwner_1.holderOf)(tile) === null &&
     game.cities.getByTile(tile) === null &&
-    (0, exports.colonyOn)(tile, game) === null &&
+    (0, structures_1.builderOn)(tile, game) === null &&
     colonyResources(tile, game).some(({ revealedBy }) => revealedBy === undefined ||
         game.playerResearch.getByPlayer(player).completed(revealedBy));
 exports.maySettle = maySettle;

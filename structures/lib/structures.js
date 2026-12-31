@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.hasRadar = exports.mayBuild = exports.isAirfieldOf = exports.builderOn = exports.outpostsOf = exports.structureOn = exports.RADAR = exports.RADAR_REACH = exports.outpostSight = exports.structureTable = void 0;
+exports.hasRadar = exports.mayBuild = exports.isAirfieldOf = exports.builderOn = exports.outpostsOf = exports.standsBeside = exports.structureOn = exports.RADAR = exports.RADAR_REACH = exports.outpostSight = exports.structureTable = void 0;
 const Advances_1 = require("../../science/Advances");
 const Structures_1 = require("../Structures");
 const Actions_1 = require("../Actions");
@@ -52,6 +52,13 @@ const structureOn = (tile, { tileImprovements }) => {
         .find((improvement) => improvement instanceof Structure_1.default)) !== null && _a !== void 0 ? _a : null;
 };
 exports.structureOn = structureOn;
+/** Whether `Improvement` could be on `tile` with the structure there, if there is one. */
+const standsBeside = (tile, Improvement, game) => {
+    const structure = (0, exports.structureOn)(tile, game);
+    return (structure === null ||
+        exports.structureTable.some(({ structure: Type, beside }) => structure instanceof Type && beside.includes(Improvement)));
+};
+exports.standsBeside = standsBeside;
 /** Where `player` has an Outpost. */
 const outpostsOf = (player, { tileImprovements }) => tileImprovements
     .filter((improvement) => improvement instanceof Structures_1.Outpost && improvement.player() === player)

@@ -27,6 +27,7 @@ const mayEnterLand_1 = require("@civ-clone/base-diplomacy/lib/mayEnterLand");
 const treatyPartner_1 = require("../../lib/treatyPartner");
 const joinableCity_1 = require("@civ-clone/base-unit-action-join-city/joinableCity");
 const Declarations_1 = require("@civ-clone/library-diplomacy/Declarations");
+const structures_1 = require("../../../structures/lib/structures");
 const mayBePillaged_1 = require("@civ-clone/base-unit-action-pillage/lib/mayBePillaged");
 const IgnoresZoneOfControl_1 = require("@civ-clone/base-unit-trait-ignores-zone-of-control/IgnoresZoneOfControl");
 const traits_1 = require("@civ-clone/core-unit/traits");
@@ -48,7 +49,7 @@ const Structures_1 = require("../../../structures/Structures");
 const nationality_1 = require("../../lib/nationality");
 const Units_1 = require("../../Units");
 const ArmyPillage_1 = require("../../ArmyPillage");
-const structures_1 = require("../../../structures/lib/structures");
+const structures_2 = require("../../../structures/lib/structures");
 const Description_1 = require("@civ-clone/core-rule/Description");
 const describedRule_1 = require("../../lib/describedRule");
 /** The terrain each conversion changes, in the order its action rules are offered. */
@@ -136,7 +137,7 @@ const getRules = (game) => {
     //  let it in, where one of their cities could work it and no one else's could.
     pillagedPartnerOf = (unit, tile) => {
         const partner = partnerOf(unit, tile), colonist = partner === null
-            ? (0, structures_1.builderOn)(tile, { tileImprovements: tileImprovementRegistry })
+            ? (0, structures_2.builderOn)(tile, { tileImprovements: tileImprovementRegistry })
             : null;
         // A colony or a structure is a partner's own, though the land round it is nobody's.
         if (colonist !== null &&
@@ -416,8 +417,12 @@ const getRules = (game) => {
                     ruleRegistry
                         .process(BuildOnCitySquare_1.default, to, Improvement, unit.player())
                         .every((allowed) => allowed)),
+                // Nothing is built beside a structure that couldn't have been put up beside it.
+                new Criterion_1.default((unit, to) => (0, structures_1.standsBeside)(to, Improvement, {
+                    tileImprovements: tileImprovementRegistry,
+                })),
             ],
-            effect: (unit, to, from = unit.tile()) => new ActionType(from, to, unit, ruleRegistry, turn),
+            effect: (unit, to, from = unit.tile()) => new ActionType(from, to, unit, ruleRegistry, turn, game.pendingEffects),
         })),
         // The terrain each conversion changes.
         ...exports.terrainConversions.map(([ActionType, ...terrains]) => ({

@@ -25,6 +25,7 @@ import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import isEnemy from '../../../bombard/lib/enemies';
 import { hidesNationality } from '../../../unit/lib/nationality';
+import { wasShotAt } from '../../../bombard/lib/strike';
 import { warWeariness } from '../../WarWeariness';
 
 /** What happens in a war, counted. Only a person's people grow weary of one, and never of the barbarians. */
@@ -59,6 +60,10 @@ export const getRules = (
     new Pillaged(
       'civ3-war-weariness:tile-improvement/pillaged/points',
       new High(),
+      new Criterion(
+        (tile: Tile, improvement: TileImprovement): boolean =>
+          !wasShotAt(improvement)
+      ),
       new Effect((tile: Tile, improvement: TileImprovement): void => {
         const owner = ownerOf(tile, improvement),
           by = game.units
@@ -78,7 +83,15 @@ export const getRules = (
     new Struck(
       'civ3-war-weariness:unit/struck/points',
       new Effect((by: Unit, struck: Target[]): void =>
-        struck.forEach((target) => {
+        // Each unit once, however many shots hit it.
+        [
+          ...new Map(
+            struck.map((target): [unknown, Target] => [
+              target.kind === 'unit' ? target.unit : target,
+              target,
+            ])
+          ).values(),
+        ].forEach((target) => {
           if (target.kind === 'improvement') {
             const owner = ownerOf(
               target.improvement.tile(),

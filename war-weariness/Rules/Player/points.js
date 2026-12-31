@@ -21,6 +21,7 @@ const Structure_1 = require("../../../structures/Structure");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const enemies_1 = require("../../../bombard/lib/enemies");
 const nationality_1 = require("../../../unit/lib/nationality");
+const strike_1 = require("../../../bombard/lib/strike");
 const WarWeariness_1 = require("../../WarWeariness");
 /** What happens in a war, counted. Only a person's people grow weary of one, and never of the barbarians. */
 const getRules = (game) => {
@@ -37,7 +38,7 @@ const getRules = (game) => {
         : (0, TileOwner_1.holderOf)(tile);
     return [
         // By somebody standing there: what is shot from afar is counted below.
-        new Pillaged_1.default('civ3-war-weariness:tile-improvement/pillaged/points', new Priorities_1.High(), new Effect_1.default((tile, improvement) => {
+        new Pillaged_1.default('civ3-war-weariness:tile-improvement/pillaged/points', new Priorities_1.High(), new Criterion_1.default((tile, improvement) => !(0, strike_1.wasShotAt)(improvement)), new Effect_1.default((tile, improvement) => {
             const owner = ownerOf(tile, improvement), by = game.units
                 .getByTile(tile)
                 .find((unit) => !unit.destroyed() &&
@@ -47,7 +48,14 @@ const getRules = (game) => {
                 count(owner, by.player(), points_1.POINTS.helpless);
             }
         })),
-        new Struck_1.default('civ3-war-weariness:unit/struck/points', new Effect_1.default((by, struck) => struck.forEach((target) => {
+        new Struck_1.default('civ3-war-weariness:unit/struck/points', new Effect_1.default((by, struck) => 
+        // Each unit once, however many shots hit it.
+        [
+            ...new Map(struck.map((target) => [
+                target.kind === 'unit' ? target.unit : target,
+                target,
+            ])).values(),
+        ].forEach((target) => {
             if (target.kind === 'improvement') {
                 const owner = ownerOf(target.improvement.tile(), target.improvement);
                 if (owner !== null) {

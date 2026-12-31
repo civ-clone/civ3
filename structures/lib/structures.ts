@@ -80,6 +80,23 @@ export const structureOn = (
     | Structure
     | undefined) ?? null;
 
+/** Whether `Improvement` could be on `tile` with the structure there, if there is one. */
+export const standsBeside = (
+  tile: Tile,
+  Improvement: typeof TileImprovement,
+  game: Improvements
+): boolean => {
+  const structure = structureOn(tile, game);
+
+  return (
+    structure === null ||
+    structureTable.some(
+      ({ structure: Type, beside }) =>
+        structure instanceof Type && beside.includes(Improvement)
+    )
+  );
+};
+
 /** Where `player` has an Outpost. */
 export const outpostsOf = (
   player: Player,

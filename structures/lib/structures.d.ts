@@ -27,6 +27,12 @@ export declare const structureOn: (
   tile: Tile,
   { tileImprovements }: Improvements
 ) => Structure | null;
+/** Whether `Improvement` could be on `tile` with the structure there, if there is one. */
+export declare const standsBeside: (
+  tile: Tile,
+  Improvement: typeof TileImprovement,
+  game: Improvements
+) => boolean;
 /** Where `player` has an Outpost. */
 export declare const outpostsOf: (
   player: Player,

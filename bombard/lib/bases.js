@@ -16,7 +16,11 @@ const canRebase = (unit, to, game) => {
         (0, steps_1.default)(unit.tile(), to) <=
             aircraft_1.REBASES * ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.operationalRange) !== null && _b !== void 0 ? _b : 0) &&
         (((_c = game.cities.getByTile(to)) === null || _c === void 0 ? void 0 : _c.player()) === unit.player() ||
-            (0, structures_1.isAirfieldOf)(unit.player(), to, game) ||
+            ((0, structures_1.isAirfieldOf)(unit.player(), to, game) &&
+                // One that somebody else stands on can't be landed at.
+                game.units
+                    .getByTile(to)
+                    .every((other) => other.destroyed() || other.player() === unit.player())) ||
             (0, carrier_1.carrierFor)(unit, to, game) !== null);
 };
 exports.canRebase = canRebase;

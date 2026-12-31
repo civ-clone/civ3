@@ -11,7 +11,7 @@ import Priority from '@civ-clone/core-rule/Priority';
 import YieldRule from '@civ-clone/core-city/Rules/Yield';
 import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
-import { Library } from '../city-improvement/CityImprovements';
+import { Capitalization, Library } from '../city-improvement/CityImprovements';
 import { Peace } from '../diplomacy/Declarations';
 import { Warrior } from '../unit/Units';
 import { availableSpecialists } from '@civ-clone/base-city-lifecycle/lib/assignWorkers';
@@ -103,6 +103,11 @@ describe('specialists', function (): void {
       .addAdvance(require('../science/Advances').Literature);
     build.build(Library as any);
     expect(total(city, Production)).to.equal(before + 2);
+
+    // Nor with Wealth, which is nothing to build.
+    (build as any)._building = null;
+    build.build(Capitalization as any);
+    expect(total(city, Production)).to.equal(before);
   });
 });
 

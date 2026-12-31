@@ -89,6 +89,7 @@ import mayEnterLand from '@civ-clone/base-diplomacy/lib/mayEnterLand';
 import treatyPartner from '../../lib/treatyPartner';
 import { joinableCity } from '@civ-clone/base-unit-action-join-city/joinableCity';
 import { Peace } from '@civ-clone/library-diplomacy/Declarations';
+import { standsBeside } from '../../../structures/lib/structures';
 import mayBePillaged from '@civ-clone/base-unit-action-pillage/lib/mayBePillaged';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
@@ -831,12 +832,26 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
                   .process(BuildOnCitySquare, to, Improvement, unit.player())
                   .every((allowed: boolean): boolean => allowed)
             ),
+            // Nothing is built beside a structure that couldn't have been put up beside it.
+            new Criterion((unit: Unit, to: Tile): boolean =>
+              standsBeside(to, Improvement, {
+                tileImprovements: tileImprovementRegistry,
+              })
+            ),
           ],
           effect: (
             unit: Unit,
             to: Tile,
             from: Tile = unit.tile()
-          ): UnitAction => new ActionType(from, to, unit, ruleRegistry, turn),
+          ): UnitAction =>
+            new ActionType(
+              from,
+              to,
+              unit,
+              ruleRegistry,
+              turn,
+              game.pendingEffects
+            ),
         })
       ),
 

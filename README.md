@@ -18,6 +18,7 @@ The numbers are read from the game's own rules file by
   starts (`world/Rules/Player/pick-start-tile`) and a leader's personality (`civilization/registerPersonality`), but for
   what each leader favours.
 - A nuclear weapon kills every unit near where it goes off, not some of them.
+- An army that pillages a treaty partner's land, and so breaks the treaty, takes as long over it as any other unit.
 - Computer players found no colonies, and build no airfields, radar towers, outposts or barricades. They fly no troops,
   and their aircraft don't scout.
 - A person's choice of the advance that comes free, and a person's own vote in the United Nations.

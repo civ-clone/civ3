@@ -2,6 +2,7 @@ import { PopulationSupportFood, Production } from '../../Yields';
 import { countOf, specialistTable, totalOf } from '../../lib/specialists';
 import { CivilEngineer } from '../../Specialists';
 import City from '@civ-clone/core-city/City';
+import { Capitalization } from '../../../city-improvement/CityImprovements';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import Cost from '@civ-clone/core-city/Rules/Cost';
 import Criterion from '@civ-clone/core-rule/Criterion';
@@ -62,6 +63,7 @@ export const getRules = (
 
         return (
           building !== undefined &&
+          (building as unknown) !== Capitalization &&
           (building as unknown as Function).prototype instanceof CityImprovement
         );
       }),

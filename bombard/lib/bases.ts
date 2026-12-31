@@ -16,7 +16,13 @@ export const canRebase = (unit: Unit, to: Tile, game: Game): boolean =>
   stepsBetween(unit.tile(), to) <=
     REBASES * (unitEntry(unit)?.operationalRange ?? 0) &&
   (game.cities.getByTile(to)?.player() === unit.player() ||
-    isAirfieldOf(unit.player(), to, game) ||
+    (isAirfieldOf(unit.player(), to, game) &&
+      // One that somebody else stands on can't be landed at.
+      game.units
+        .getByTile(to)
+        .every(
+          (other) => other.destroyed() || other.player() === unit.player()
+        )) ||
     carrierFor(unit, to, game) !== null);
 
 /** Everywhere `unit` could be based from this turn on. */

@@ -13,6 +13,7 @@ import { zoneShots } from '../../../unit/Rules/Unit/zoneShots';
 import Unit from '@civ-clone/core-unit/Unit';
 import { attacks } from '../../../unit/lib/battles';
 import getsThrough, { interceptions } from '../../lib/airDefence';
+import { lifts } from '../../../airborne/lib/drops';
 import { isAircraft } from '../../lib/aircraft';
 import strike from '../../lib/strike';
 
@@ -46,7 +47,7 @@ export const getRules = (game: Game): (Bombarded | Destroyed)[] => [
   new Destroyed(
     'civ3-bombard:unit/destroyed/forget-shots',
     new Effect((unit: Unit): void =>
-      [freeShots, interceptions, zoneShots].forEach((shots) =>
+      [freeShots, interceptions, lifts, zoneShots].forEach((shots) =>
         shots.forget(unit, game)
       )
     )

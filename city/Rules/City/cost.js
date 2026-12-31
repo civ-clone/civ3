@@ -4,6 +4,7 @@ exports.getRules = exports.FOOD_EATEN = void 0;
 const Yields_1 = require("../../Yields");
 const specialists_1 = require("../../lib/specialists");
 const Specialists_1 = require("../../Specialists");
+const CityImprovements_1 = require("../../../city-improvement/CityImprovements");
 const CityImprovement_1 = require("@civ-clone/core-city-improvement/CityImprovement");
 const Cost_1 = require("@civ-clone/core-city/Rules/Cost");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
@@ -31,6 +32,7 @@ const getRules = (game) => {
             var _a, _b;
             const building = (_b = (_a = cityBuilds.getByCity(city)) === null || _a === void 0 ? void 0 : _a.building()) === null || _b === void 0 ? void 0 : _b.item();
             return (building !== undefined &&
+                building !== CityImprovements_1.Capitalization &&
                 building.prototype instanceof CityImprovement_1.default);
         }), new Effect_1.default((city) => new Yields_1.Production((0, specialists_1.totalOf)(city, 'builds', game), Specialists_1.CivilEngineer.name))),
     ];

@@ -17,6 +17,7 @@ import {
   Paratrooper,
   Settlers,
   Spearman,
+  Transport,
   Warrior,
   Workers,
 } from '../unit/Units';
@@ -25,12 +26,21 @@ import {
   BuildOutpost,
   BuildRadarTower,
 } from '../structures/Actions';
-import { BuildBarricade, Fortify, Move, Pillage } from '../unit/Actions';
+import {
+  BuildBarricade,
+  BuildFortress,
+  BuildMine,
+  BuildRoad,
+  Fortify,
+  Move,
+  Pillage,
+} from '../unit/Actions';
+import Stowed from '@civ-clone/base-unit-action-embark/Busy/Stowed';
 import { FloodPlain, Grassland, Hills, Sea } from '../world/Terrains';
 import { canSee } from '../bombard/lib/sight';
 import City from '@civ-clone/core-city/City';
 import End from '@civ-clone/core-turn-based-game/Rules/End';
-import { Game } from '@civ-clone/core-game';
+import { Game, defaultGame } from '@civ-clone/core-game';
 import { Paradrop } from '@civ-clone/base-unit-action-paradrop/Paradrop';
 import Player from '@civ-clone/core-player/Player';
 import Rebase from '../bombard/Rebase';
@@ -55,6 +65,11 @@ const order = (unit: Unit, to: Tile, Type: any): any =>
     game.tileImprovements
       .getByTile(tile)
       .some((improvement) => improvement instanceof Type);
+
+const airports = (game: Game, ...cities: City[]): void =>
+  cities.forEach((city) =>
+    game.cityImprovements.register(new Airport(city, game.rules) as any)
+  );
 
 describe('structures', function (): void {
   this.timeout(20000);
@@ -242,11 +257,6 @@ describe('barricades', function (): void {
 describe('going by air', function (): void {
   this.timeout(20000);
 
-  const airports = (game: Game, ...cities: City[]): void =>
-    cities.forEach((city) =>
-      game.cityImprovements.register(new Airport(city, game.rules) as any)
-    );
-
   it('should airlift one unit a turn between cities with an Airport', async (): Promise<void> => {
     const { game, player, at, addCity } = await setUp(),
       from = addCity(player, 3, 5),
@@ -357,5 +367,109 @@ describe('units on land that breeds disease', function (): void {
       false,
       false,
     ]);
+  });
+});
+
+describe('cargo', function (): void {
+  this.timeout(20000);
+
+  it('should take whoever is flown off a ship off it', async (): Promise<void> => {
+    const { game, player, at, addCity } = await setUp(),
+      home = addCity(player, 3, 5),
+      away = addCity(player, 10, 15),
+      ship = new Transport(
+        null,
+        player,
+        home.tile(),
+        game.rules,
+        game.transports
+      ),
+      [lifted, dropped] = [0, 1].map(
+        () => new Infantry(null, player, home.tile(), game.rules)
+      );
+
+    airports(game, home, away);
+    new Helicopter(null, player, home.tile(), game.rules);
+    [lifted, dropped].forEach((unit) => {
+      ship.stow(unit);
+      unit.setBusy(new Stowed());
+    });
+    lifted.action(order(lifted, away.tile(), Airlift));
+    dropped.action(order(dropped, at(8, 5), Paradrop));
+
+    expect(
+      [lifted, dropped].map((unit) => [
+        game.transports.hasUnit(unit),
+        unit.busy() instanceof Stowed,
+      ])
+    ).to.eql([
+      [false, false],
+      [false, false],
+    ]);
+  });
+});
+
+describe('work that takes turns', function (): void {
+  this.timeout(20000);
+
+  it('should be owed to the unit’s own game, and be finished there', async (): Promise<void> => {
+    const { game, player, enemy, at, addCity } = await setUp(),
+      known = defaultGame.pendingEffects.entries().length;
+
+    addCity(player, 3, 5);
+    addCity(enemy, 12, 12);
+    drawBorders(game);
+    new Fortress(at(4, 5), game.rules);
+    new Mine(at(13, 12), game.rules);
+    know(game, player, Construction);
+
+    const builder = new Workers(null, player, at(4, 5), game.rules),
+      raider = new Warrior(null, player, at(13, 12), game.rules);
+
+    builder.action(order(builder, at(4, 5), BuildBarricade));
+    raider.action(order(raider, at(13, 12), Pillage));
+    expect(game.pendingEffects.entries().length).to.equal(2);
+    expect(defaultGame.pendingEffects.entries().length).to.equal(known);
+
+    for (let turn = 0; turn < 20; turn++) {
+      game.turn.increment();
+      [builder, raider].forEach((unit) => {
+        const busy = unit.busy();
+
+        if (busy?.validate()) {
+          busy.process();
+        }
+      });
+    }
+
+    expect(on(game, at(4, 5), Barricade)).to.equal(true);
+    expect(on(game, at(13, 12), Mine)).to.equal(false);
+    expect(game.pendingEffects.entries().length).to.equal(0);
+  });
+});
+
+describe('an airfield', function (): void {
+  this.timeout(20000);
+
+  it('should not be landed at while an enemy stands on it, or be built beside', async (): Promise<void> => {
+    const { game, player, enemy, at, addCity } = await setUp(),
+      home = addCity(player, 3, 5),
+      bomber = new Bomber(null, player, home.tile(), game.rules);
+
+    new Airfield(at(9, 5), player, game.rules);
+    expect(offered(bomber, at(9, 5), Rebase)).to.equal(true);
+
+    const workers = new Workers(null, player, at(9, 5), game.rules);
+
+    know(game, player, Construction);
+    expect(
+      [BuildMine, BuildFortress, BuildRoad].map((Type) =>
+        offered(workers, at(9, 5), Type)
+      )
+    ).to.eql([false, false, true]);
+    workers.destroy();
+
+    new Warrior(null, enemy, at(9, 5), game.rules);
+    expect(offered(bomber, at(9, 5), Rebase)).to.equal(false);
   });
 });
