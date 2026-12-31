@@ -59,7 +59,7 @@ export const mayMakeSettlers = (
 };
 
 /** How many workers a computer player keeps for each of its cities. */
-export const WORKERS_PER_CITY = 1;
+export const WORKERS_PER_CITY = 1.5;
 
 /** Where and how fast the computer players settle, for one game. */
 export class Settling {
@@ -152,8 +152,12 @@ export class Settling {
     );
   }
 
+  /** Workers for each city, and one more for the next. */
   workersWanted(player: Player): number {
-    return this.#game.cities.getByPlayer(player).length * WORKERS_PER_CITY;
+    return (
+      1 +
+      Math.ceil(this.#game.cities.getByPlayer(player).length * WORKERS_PER_CITY)
+    );
   }
 
   /** Whether `city` builds Settlers before anything else: large enough, with few enough of them about already. */

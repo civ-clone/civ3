@@ -24,6 +24,7 @@ const register = (game) => {
         landMassRegistry: game.landMasses,
         playerRegistry: game.players,
         playerResearchRegistry: game.playerResearch,
+        ruleRegistry: game.rules,
     }), ...(0, process_yield_1.default)(game.playerResearch, game.rules, game.playerGovernments));
     // Which advances a player can research, from the entries in `Requirements`: their rules land where the research
     //  rules always were, so nothing else moves in the order rules run.

@@ -44,7 +44,7 @@ const mayMakeSettlers = (city, game) => {
 };
 exports.mayMakeSettlers = mayMakeSettlers;
 /** How many workers a computer player keeps for each of its cities. */
-exports.WORKERS_PER_CITY = 1;
+exports.WORKERS_PER_CITY = 1.5;
 /** Where and how fast the computer players settle, for one game. */
 class Settling {
     constructor(game) {
@@ -106,8 +106,10 @@ class Settling {
                 (0, level_1.levelNumbers)(__classPrivateFieldGet(this, _Settling_game, "f").difficulty).optimalCities) /
                 100);
     }
+    /** Workers for each city, and one more for the next. */
     workersWanted(player) {
-        return __classPrivateFieldGet(this, _Settling_game, "f").cities.getByPlayer(player).length * exports.WORKERS_PER_CITY;
+        return (1 +
+            Math.ceil(__classPrivateFieldGet(this, _Settling_game, "f").cities.getByPlayer(player).length * exports.WORKERS_PER_CITY));
     }
     /** Whether `city` builds Settlers before anything else: large enough, with few enough of them about already. */
     settlersFirst(city) {

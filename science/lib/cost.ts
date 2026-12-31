@@ -22,6 +22,10 @@ import {
   PlayerResearchRegistry,
   instance as playerResearchRegistryInstance,
 } from '@civ-clone/core-science/PlayerResearchRegistry';
+import {
+  RuleRegistry,
+  instance as ruleRegistryInstance,
+} from '@civ-clone/core-rule/RuleRegistry';
 import Advance from '@civ-clone/core-science/Advance';
 import Player from '@civ-clone/core-player/Player';
 import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
@@ -30,7 +34,7 @@ import { costFactor } from '../../difficulty/level';
 import currentWorld from '../../world/lib/currentWorld';
 import Contact from '@civ-clone/base-diplomacy-interaction-contact/Contact';
 import Negotiation from '@civ-clone/core-diplomacy/Negotiation';
-import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
+import civilizations from '@civ-clone/base-game-end/lib/civilizations';
 import isHuman from '../../difficulty/isHuman';
 import worldSizeOf from '../../world/lib/worldSize';
 
@@ -79,6 +83,7 @@ export type CostContext = {
   landMassRegistry: LandMassRegistry;
   playerRegistry: PlayerRegistry;
   playerResearchRegistry: PlayerResearchRegistry;
+  ruleRegistry: RuleRegistry;
 };
 
 export const defaultCostContext: CostContext = {
@@ -88,6 +93,7 @@ export const defaultCostContext: CostContext = {
   landMassRegistry: landMassRegistryInstance,
   playerRegistry: playerRegistryInstance,
   playerResearchRegistry: playerResearchRegistryInstance,
+  ruleRegistry: ruleRegistryInstance,
 };
 
 /** What `advance` costs `playerResearch`'s player now. */
@@ -97,15 +103,17 @@ export const researchCost = (
   context: CostContext = defaultCostContext
 ): number => {
   const player = playerResearch.player(),
-    civilizations = context.playerRegistry
-      .entries()
-      .filter((other: Player): boolean => !isBarbarian(other)),
+    // Not whoever an add-on keeps out of the contest, as its city states are.
+    counted = civilizations(
+      context.playerRegistry.entries(),
+      context.ruleRegistry
+    ),
     knownBy = context.playerResearchRegistry
       .entries()
       .filter(
         (research: PlayerResearch): boolean =>
           research.player() !== player &&
-          civilizations.includes(research.player()) &&
+          counted.includes(research.player()) &&
           research.completed(advance) &&
           context.interactionRegistry
             .getByPlayers(player, research.player())
@@ -123,7 +131,7 @@ export const researchCost = (
       context.gameDifficultyRegistry,
       isHuman(player, context.clientRegistry)
     ),
-    civilizations: civilizations.length,
+    civilizations: counted.length,
     knownBy,
   });
 };

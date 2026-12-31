@@ -7,9 +7,11 @@ export type LandGame = Pick<
   Game,
   | 'cities'
   | 'playerGovernments'
+  | 'playerResearch'
   | 'terrainFeatures'
   | 'tileImprovements'
   | 'turn'
+  | 'units'
   | 'workedTiles'
 >;
 /** What is on a tile. */
@@ -46,12 +48,29 @@ export declare class LandWork {
   constructor(game: LandGame);
   /** The city of `player`'s that works `tile`, or else the nearest that could, and whether it is worked. */
   private cityFor;
+  private forgetLastTurn;
   private weights;
-  /** What irrigating or mining `tile` adds to what it makes, by what its city is short of: 0 where nothing. */
+  /**
+   * What irrigating or mining `tile` adds to what it makes, by what its city is short of: 0 where nothing, or where it
+   *  can't be done for want of water.
+   */
   gain(tile: Tile, player: Player, kind: 'irrigated' | 'mined'): number;
+  /** What a road adds to `tile`: what trade its citizens make with one, and more where it joins a resource to the cities. */
+  private roadGain;
+  private isDeposit;
   /** The jobs on `tile` that the shared computer players, who know Civ1's land, don't see for themselves. */
   jobs(tile: Tile, player: Player): TerrainJobValue[];
-  /** Whether a worker may do `job` on `tile` of its own accord: anything but water or a mine the tile has no use for. */
+  /** Whether a tile `city`'s citizens work wants a mine or water, and nobody is there to see to it. */
+  private isWaiting;
+  /**
+   * Whether a route may be built on `tile` yet: the shared computer players, by Civ1's few turns for one, would have every
+   *  tile a city can reach joined up before the ones it works were any use.
+   */
+  private allowsRoute;
+  /**
+   * Whether a worker may do `job` on `tile` of its own accord: anything but water or a mine the tile has no use for, or a
+   *  route before the land in use is seen to.
+   */
   allows(tile: Tile, player: Player, job: string): boolean;
 }
 export default LandWork;

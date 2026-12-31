@@ -6,11 +6,13 @@ import {
   elected,
   standingOn,
 } from '../game-end/lib/victory';
+import Cost from '@civ-clone/core-science/Rules/Cost';
 import CountsForConquest from '@civ-clone/base-game-end/Rules/CountsForConquest';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import End from '@civ-clone/core-turn-based-game/Rules/End';
 import MutualProtectionTerm from '@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm';
+import { Pottery } from '../science/Advances';
 import Player from '@civ-clone/core-player/Player';
 import SettlersFirst from '@civ-clone/base-strategy-ai/Rules/SettlersFirst';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
@@ -27,7 +29,7 @@ type Setting = Awaited<ReturnType<typeof setUp>>;
 const keepOut = ({ game }: Setting, bystander: Player): void =>
   game.rules.register(
     new CountsForConquest(
-      'test:counts-for-conquest',
+      `test:counts-for-conquest/${bystander.id()}`,
       new Criterion((player: Player): boolean => player === bystander),
       new Effect((): boolean => false)
     )
@@ -57,7 +59,7 @@ describe('whoever an add-on keeps out of the contest for the world', function ()
     game.rules.unregister(
       ...game.rules
         .get(CountsForConquest)
-        .filter((rule) => rule.id() === 'test:counts-for-conquest')
+        .filter((rule) => rule.id()?.startsWith('test:counts-for-conquest'))
     );
     expect(winner() === enemy).to.equal(true);
   });
@@ -141,5 +143,29 @@ describe('whoever an add-on keeps out of the contest for the world', function ()
     expect(first()).to.equal(true);
     keepOut(setting, enemy);
     expect(first()).to.equal(false);
+  });
+
+  it('should not make what others know dearer to learn', async (): Promise<void> => {
+    const setting = await setUp(),
+      { game, player, enemy, addPlayer } = setting,
+      third = addPlayer(),
+      cost = (): number =>
+        game.rules
+          .process(Cost, Pottery, game.playerResearch.getByPlayer(player))
+          .reduce((total: number, value: number): number => total + value, 0);
+
+    game.playerResearch.getByPlayer(enemy).addAdvance(Pottery);
+
+    const counted = cost();
+
+    keepOut(setting, third);
+    expect(cost()).to.be.lessThan(counted);
+    // Nor is what only they know any cheaper.
+    keepOut(setting, enemy);
+
+    const unknown = cost();
+
+    game.playerResearch.getByPlayer(third).addAdvance(Pottery);
+    expect(cost()).to.equal(unknown);
   });
 });

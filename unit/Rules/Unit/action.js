@@ -10,8 +10,7 @@ const Terrains_1 = require("../../../world/Terrains");
 const TileImprovements_1 = require("../../../world/TileImprovements");
 const Types_2 = require("@civ-clone/core-terrain/Types");
 const City_1 = require("@civ-clone/core-city/City");
-const Advances_1 = require("../../../science/Advances");
-const freshWater_1 = require("../../../world/lib/freshWater");
+const hasWater_1 = require("../../../world/lib/hasWater");
 const abilities_1 = require("../../lib/abilities");
 const RansackCity_1 = require("../../../barbarians/RansackCity");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
@@ -378,17 +377,12 @@ const getRules = (game) => {
             [
                 TileImprovements_1.Irrigation,
                 Actions_1.BuildIrrigation,
-                // Fresh water on the tile or beside it, irrigation beside it, or Electricity, which needs neither.
-                new Criterion_1.default((unit, to) => playerResearchRegistry
-                    .getByPlayer(unit.player())
-                    .completed(Advances_1.Electricity) ||
-                    (0, freshWater_1.default)(to, terrainFeatureRegistry) ||
-                    to
-                        .getAdjacent()
-                        .some((tile) => !(0, domain_1.tileHasCity)(tile, cityRegistry) &&
-                        tileImprovementRegistry
-                            .getByTile(tile)
-                            .some((improvement) => improvement instanceof TileImprovements_1.Irrigation))),
+                new Criterion_1.default((unit, to) => (0, hasWater_1.default)(to, unit.player(), {
+                    cities: cityRegistry,
+                    playerResearch: playerResearchRegistry,
+                    terrainFeatures: terrainFeatureRegistry,
+                    tileImprovements: tileImprovementRegistry,
+                })),
             ],
             [TileImprovements_1.Mine, Actions_1.BuildMine],
             [TileImprovements_1.Road, Actions_1.BuildRoad],
