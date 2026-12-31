@@ -18,25 +18,36 @@ export type CultureGroup =
   | 'european'
   | 'mediterranean'
   | 'middle-eastern';
-/** A civilization as the rules list it. */
-export interface CivilizationEntry {
+/** What the rules need to know of a civilization. */
+export interface CivilizationProfile {
   civilization: typeof Civilization;
-  leader: typeof Leader;
   traits: [CivilizationTrait, CivilizationTrait];
   /** The advances it starts with. */
   advances: (typeof Advance)[];
   /** The government its computer player prefers, and the one it never takes. */
   favours: typeof Government;
   shuns: typeof Government;
-  /** How ready its computer player is to fight, from -2 to 2. */
-  aggression: number;
+  /** How ready its computer player is to fight, from -2 to 2: as its leader is, where this doesn't say. */
+  aggression?: number;
   /** Those of its own culture group think a little better of it. */
   cultureGroup: CultureGroup;
 }
+/** A civilization as the rules list it. */
+export interface CivilizationEntry extends CivilizationProfile {
+  leader: typeof Leader;
+  aggression: number;
+}
 /** Every civilization, in the order the game lists them. */
 export declare const civilizationTable: CivilizationEntry[];
-/** What the rules say of `civilization`, or `null` for one from another set. */
+/**
+ * Tells the rules what they need to know of an add-on's civilizations, which it registers with a game itself. The rules'
+ *  own stay as they are.
+ */
+export declare const addCivilizations: (
+  profiles: CivilizationProfile[]
+) => void;
+/** What the rules say of `civilization`, or `null` for one they've not been told of. */
 export declare const civilizationEntry: (
   civilization: typeof Civilization
-) => CivilizationEntry | null;
+) => CivilizationProfile | null;
 export default civilizationTable;
