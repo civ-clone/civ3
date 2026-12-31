@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = exports.raider = exports.campSites = exports.UPRISING = exports.CAMP_DISTANCE = exports.FIRST_CAMP_TURN = exports.CAMPS_PER_THOUSAND = exports.PARTY_CHANCE = exports.CAMP_CHANCE = void 0;
 const Units_1 = require("../../../unit/Units");
+const steps_1 = require("../../../unit/lib/steps");
 const barbarianPlayer_1 = require("../../lib/barbarianPlayer");
 const BarbarianCamp_1 = require("../../BarbarianCamp");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
@@ -31,7 +32,7 @@ const campsIn = (game) => game.tileImprovements.filter((improvement) => improvem
 /** Whether somebody of a civilization's stands on or beside `tile`, or it is within their borders. */
 const watched = (tile, game) => (0, TileOwner_1.holderOf)(tile) !== null ||
     [tile, ...tile.getNeighbours()].some((near) => game.units.getByTile(near).some((unit) => !(0, isBarbarian_1.default)(unit.player())));
-const near = (tile, others) => others.some((other) => tile.distanceFrom(other.tile()) < exports.CAMP_DISTANCE);
+const near = (tile, others) => others.some((other) => (0, steps_1.default)(tile, other.tile()) < exports.CAMP_DISTANCE);
 /** Where a camp could stand. */
 const campSites = (world, game) => {
     const camps = campsIn(game), cities = game.cities.entries().filter((city) => !city.destroyed());

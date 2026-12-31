@@ -17,7 +17,10 @@ import Defeated from '@civ-clone/core-unit/Rules/Defeated';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import High from '@civ-clone/core-rule/Priorities/High';
+import { RetreatResult } from '@civ-clone/base-unit-action-attack/Attack';
 import Unit from '@civ-clone/core-unit/Unit';
+import { freeShot } from '../../../bombard/lib/freeShots';
+import { refuge, retreatChance } from '../../lib/retreat';
 import { Yield as UnitYield } from '@civ-clone/core-unit/Rules/Yield';
 import Yield from '@civ-clone/core-yield/Yield';
 import fight from '../../lib/rounds';
@@ -39,7 +42,7 @@ export const promotionChance = (
 
 /** Battles fought a round at a time, the hit points each rank has, and the ranks winning earns. */
 export const getRules = (
-  game: BattlesGame & Pick<Game, 'rng' | 'rules' | 'unitImprovements'>
+  game: Game
 ): (CombatResolver | Defeated | UnitYield)[] => [
   new UnitYield(
     'civ3-unit:unit/yield/hit-points',
@@ -65,18 +68,34 @@ export const getRules = (
         defence: Defence,
         power: number,
         random: () => number
-      ): CombatResult => {
-        const { attackerWon, attackerDamage, defenderDamage } = fight(
-          { strength: attack.value(), hitPoints: attacker.hitPoints()[0] },
-          { strength: defence.value(), hitPoints: defender.hitPoints()[0] },
-          random
-        );
+      ): RetreatResult => {
+        const shot = freeShot(attacker, defender, game),
+          haven = refuge(defender, attacker.tile(), game),
+          { attackerWon, attackerDamage, defenderDamage, gotAway } = fight(
+            {
+              strength: attack.value(),
+              hitPoints: attacker.hitPoints()[0] - shot,
+            },
+            {
+              strength: defence.value(),
+              hitPoints: defender.hitPoints()[0],
+            },
+            random,
+            {
+              attacker: retreatChance(attacker, defender, game),
+              defender:
+                haven === null ? 0 : retreatChance(defender, attacker, game),
+            }
+          );
 
         return {
           winner: attackerWon ? attacker : defender,
           loser: attackerWon ? defender : attacker,
-          attackerDamage,
+          attackerDamage: attackerDamage + shot,
           defenderDamage,
+          ...(gotAway
+            ? { retreat: attackerWon ? haven! : attacker.tile() }
+            : {}),
         };
       }
     )

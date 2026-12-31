@@ -32,10 +32,15 @@ own = new Map([
     // May not attack a tile of land.
     [Units_1.Submarine, [Submerged_1.default]],
     [Units_1.NuclearSubmarine, [Submerged_1.default]],
-]), carriesAir = [Units_1.Carrier, Units_1.NuclearSubmarine];
+]), 
+// What each ship that doesn't carry land units has room for.
+carried = new Map([
+    [Units_1.Carrier, Types_1.Air],
+    [Units_1.NuclearSubmarine, Units_1.TacticalNuclear],
+]);
 /** What `entry`'s unit can do beyond what its domain (`Land`, `Naval`, `Air`) gives it. */
 const traitsOf = (entry) => {
-    var _a, _b;
+    var _a, _b, _c;
     return [
         // Nothing stops a unit walking past an enemy here: at most it is shot at as it goes.
         IgnoresZoneOfControl_1.default,
@@ -45,8 +50,8 @@ const traitsOf = (entry) => {
         ...(((_a = entry.abilities) === null || _a === void 0 ? void 0 : _a.includes('sinksInSea')) ? [CoastBound_1.default] : []),
         ...(entry.carries === undefined
             ? []
-            : [new Carries_1.default(carriesAir.includes(entry.unit) ? Types_1.Air : Types_1.Land)]),
-        ...((_b = own.get(entry.unit)) !== null && _b !== void 0 ? _b : []),
+            : [new Carries_1.default((_b = carried.get(entry.unit)) !== null && _b !== void 0 ? _b : Types_1.Land)]),
+        ...((_c = own.get(entry.unit)) !== null && _c !== void 0 ? _c : []),
     ];
 };
 exports.traitsOf = traitsOf;

@@ -35,10 +35,10 @@ describe('units', (): void => {
   });
 
   it('should have nobody build what does nothing yet', (): void => {
-    [Units.Catapult, Units.Bomber, Units.Fighter, Units.CruiseMissile].forEach(
+    [Units.Nuclear, Units.TacticalNuclear, Units.Helicopter].forEach(
       (UnitType) => expect(isWaiting(unitEntry(UnitType)!)).to.equal(true)
     );
-    [Units.Archer, Units.Settlers, Units.Galley, Units.Battleship].forEach(
+    [Units.Archer, Units.Catapult, Units.Bomber, Units.CruiseMissile].forEach(
       (UnitType) => expect(isWaiting(unitEntry(UnitType)!)).to.equal(false)
     );
   });

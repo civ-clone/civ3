@@ -1,0 +1,7 @@
+import { Unhappiness } from '@civ-clone/base-city-yield-unhappiness/Unhappiness';
+
+/** Citizens unhappy that others were spent on hurrying what their city builds. */
+export class HurryUnhappiness extends Unhappiness {}
+
+/** Citizens unhappy that others were drafted. */
+export class DraftUnhappiness extends Unhappiness {}

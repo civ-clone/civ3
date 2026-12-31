@@ -29,6 +29,9 @@ import movementCost from './Rules/Unit/movementCost';
 import playerAction from './Rules/Player/action';
 import stowed from './Rules/Unit/stowed';
 import combat from './Rules/Unit/combat';
+import enslaved from './Rules/Unit/enslaved';
+import retreated from './Rules/Unit/retreated';
+import zoneShots from './Rules/Unit/zoneShots';
 import healing from './Rules/Unit/healing';
 import strength from './Rules/Unit/strength';
 import traits from './Rules/Unit/traits';
@@ -129,6 +132,9 @@ export const register = (game: Game): void => {
     ...wheels(game),
     ...strength(game),
     ...combat(game),
+    ...retreated(game),
+    ...zoneShots(game),
+    ...enslaved(game),
     ...healing(game),
     ...unitYield(game.transports),
     ...unsupported(game.engine),

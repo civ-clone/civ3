@@ -3,7 +3,7 @@ import {
   hasMovesLeft,
   isNeighbouringTile,
 } from '@civ-clone/core-unit/Rules/Action';
-import { Land as LandUnit, NavalTransport } from '../../Types';
+import { Air, Land as LandUnit, NavalTransport } from '../../Types';
 import { heldBy, holderOf } from '@civ-clone/core-territory/TileOwner';
 import {
   AbortMove,
@@ -45,6 +45,7 @@ import {
   SneakPillage,
   Unload,
 } from '../../Actions';
+import { disbandProduction } from '../../../city-orders/lib/given';
 import Player from '@civ-clone/core-player/Player';
 import {
   Forest,
@@ -220,6 +221,8 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
     attackCriteria = [
       ...buildAttackCriteria({ cityRegistry, unitRegistry }),
       new Criterion((unit: Unit): boolean => mayAttackAgain(unit, game)),
+      // Aircraft only bomb, and fight what comes to bomb.
+      new Criterion((unit: Unit): boolean => !(unit instanceof Air)),
     ],
     captureCityCriteria = buildCaptureCityCriteria({
       cityRegistry,
@@ -707,7 +710,13 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
         name: 'disband',
         criteria: [...disbandCriteria],
         effect: (unit: Unit, to: Tile, from: Tile = unit.tile()): UnitAction =>
-          new Disband(from, to, unit, ruleRegistry),
+          new Disband(
+            from,
+            to,
+            unit,
+            ruleRegistry,
+            disbandProduction(unit, game)
+          ),
       },
 
       {

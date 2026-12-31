@@ -1,4 +1,3 @@
-import { BattlesGame } from '../../lib/battles';
 import CombatResolver from '@civ-clone/core-unit/Rules/CombatResolver';
 import Defeated from '@civ-clone/core-unit/Rules/Defeated';
 import { Game } from '@civ-clone/core-game';
@@ -12,6 +11,6 @@ export declare const promotionChance: (
 ) => number;
 /** Battles fought a round at a time, the hit points each rank has, and the ranks winning earns. */
 export declare const getRules: (
-  game: BattlesGame & Pick<Game, 'rng' | 'rules' | 'unitImprovements'>
+  game: Game
 ) => (CombatResolver | Defeated | UnitYield)[];
 export default getRules;

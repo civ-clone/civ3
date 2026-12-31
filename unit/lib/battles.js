@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.wins = exports.attacks = void 0;
+exports.wins = exports.attacks = exports.counted = void 0;
 const StrategyNote_1 = require("@civ-clone/core-strategy/StrategyNote");
 /** How often a unit has done something this turn. Kept in a note, so that a save has it. */
 const counted = (what) => {
@@ -8,7 +8,7 @@ const counted = (what) => {
     return {
         add: (unit, game) => game.strategyNotes.replace(new StrategyNote_1.default(keyFor(unit), [
             game.turn.value(),
-            counted(what).of(unit, game) + 1,
+            (0, exports.counted)(what).of(unit, game) + 1,
         ])),
         forget: (unit, { strategyNotes }) => {
             const note = strategyNotes.getByKey(keyFor(unit));
@@ -24,6 +24,7 @@ const counted = (what) => {
         },
     };
 };
+exports.counted = counted;
 /** How often each unit has attacked this turn, and how often it has won, attacked or attacking. */
-exports.attacks = counted('attacks'), exports.wins = counted('wins');
+exports.attacks = (0, exports.counted)('attacks'), exports.wins = (0, exports.counted)('wins');
 //# sourceMappingURL=battles.js.map
