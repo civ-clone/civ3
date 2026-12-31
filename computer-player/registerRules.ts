@@ -2,6 +2,7 @@ import { Game, defaultGame } from '@civ-clone/core-game';
 import AfterTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn';
 import Bombardment from './Strategies/Bombardment';
 import Colonists from './Strategies/Colonists';
+import ColonyGuards from './Strategies/ColonyGuards';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import Errands from './lib/Errands';
@@ -38,12 +39,12 @@ export const register = (game: Game): void => {
       ),
       new Effect(() => new Normal())
     ),
-    // Before the work on the land that any other worker does.
+    // Before the work on the land that any other worker does, and whatever else a guard would be told to.
     new Priority(
       'civ3-computer-player:strategy/priority/errands-first',
       new Criterion(
         (action: PlayerAction, strategy: Strategy): boolean =>
-          strategy instanceof Errands
+          strategy instanceof Errands || strategy instanceof ColonyGuards
       ),
       new Effect(() => new High())
     ),
@@ -58,6 +59,7 @@ export const register = (game: Game): void => {
   game.strategies.register(
     new Bombardment(game),
     new Colonists(game),
+    new ColonyGuards(game),
     new Leaders(game),
     new NuclearWeapons(game),
     new RadarTowers(game),
