@@ -138,6 +138,8 @@ describe('a right of passage', function (): void {
     // Something else broken off, and a passage nobody broke off.
     breakOff(game, agree(setting, new LoanTerm(enemy, player)), player);
     endAgreement(game, grant(), { brokenBy: null, reason: 'done' });
+    // Nor one that ends as they couldn't pay for it.
+    endAgreement(game, grant(), { brokenBy: player, reason: 'not-given' });
     expect(causes(setting, enemy, player)).not.to.have.property(
       'broke-passage'
     );
