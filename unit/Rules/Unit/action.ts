@@ -513,7 +513,7 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
         name: 'attack',
         criteria: [...attackCriteria, canAttackFromHere, allPeaceExpired],
         effect: (unit: Unit, to: Tile, from: Tile = unit.tile()): UnitAction =>
-          new Attack(from, to, unit, ruleRegistry, unitRegistry),
+          new Attack(from, to, unit, ruleRegistry, unitRegistry, game.rng),
       },
 
       {

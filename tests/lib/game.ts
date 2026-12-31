@@ -43,6 +43,8 @@ export interface Setting {
   addCity: (player: Player, x: number, y: number, citizens?: number) => City;
   /** Decides what `game.rng` gives from now on. */
   roll: (value: number) => void;
+  /** The same, one after another, and then the last for ever. */
+  rollEach: (...values: number[]) => void;
 }
 
 /**
@@ -53,9 +55,14 @@ export const setUp = async (
   terrain: (x: number, y: number) => typeof Terrain = (x) =>
     x >= 14 ? Sea : Grassland
 ): Promise<Setting> => {
-  let rolled = 0;
+  let rolled = [0];
 
-  const game = new Game({ rng: Object.assign(() => rolled, createRng(1)) });
+  const game = new Game({
+    rng: Object.assign(
+      () => (rolled.length > 1 ? rolled.shift()! : rolled[0]),
+      createRng(1)
+    ),
+  });
 
   readdirSync(root)
     .filter((area) => existsSync(join(root, area, 'registerRules.ts')))
@@ -129,7 +136,10 @@ export const setUp = async (
       return city;
     },
     roll: (value) => {
-      rolled = value;
+      rolled = [value];
+    },
+    rollEach: (...values) => {
+      rolled = values;
     },
   };
 };
