@@ -1,4 +1,5 @@
 import Errands, { Errand } from '../lib/Errands';
+import { enemyCities, nearest } from '../lib/front';
 import { goTo, order } from '../lib/orders';
 import {
   hasRadar,
@@ -13,9 +14,7 @@ import PlayerAction from '@civ-clone/core-player/PlayerAction';
 import { RadarTower } from '../../structures/Structures';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
-import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { isDangerous } from '../lib/danger';
-import isEnemy from '../../bombard/lib/enemies';
 
 /** A city this near one of an enemy's, in tiles, is at the front. */
 export const FRONT = 8;
@@ -65,14 +64,7 @@ export class RadarTowers extends Errands {
   /** The cities of `player`'s near an enemy's that no Radar Tower helps, the nearest first. */
   private front(player: Player): City[] {
     const game = this._game,
-      theirs = game.cities
-        .filter(
-          (city) =>
-            !city.destroyed() &&
-            !isBarbarian(city.player()) &&
-            isEnemy(player, city.player(), game)
-        )
-        .map((city) => city.tile());
+      theirs = enemyCities(player, game);
 
     return theirs.length === 0
       ? []
@@ -81,10 +73,7 @@ export class RadarTowers extends Errands {
           .filter(
             (city) => !city.destroyed() && !hasRadar(player, city.tile(), game)
           )
-          .map((city): [City, number] => [
-            city,
-            Math.min(...theirs.map((tile) => city.tile().distanceFrom(tile))),
-          ])
+          .map((city): [City, number] => [city, nearest(city.tile(), theirs)])
           .filter(([, distance]) => distance <= FRONT)
           .sort(([, a], [, b]) => a - b)
           .map(([city]) => city);

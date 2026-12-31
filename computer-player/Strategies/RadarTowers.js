@@ -2,13 +2,12 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RadarTowers = exports.CITIES_PER_WORKER = exports.FRONT = void 0;
 const Errands_1 = require("../lib/Errands");
+const front_1 = require("../lib/front");
 const orders_1 = require("../lib/orders");
 const structures_1 = require("../../structures/lib/structures");
 const Actions_1 = require("../../structures/Actions");
 const Structures_1 = require("../../structures/Structures");
-const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const danger_1 = require("../lib/danger");
-const enemies_1 = require("../../bombard/lib/enemies");
 /** A city this near one of an enemy's, in tiles, is at the front. */
 exports.FRONT = 8;
 /** How many cities each of the workers a player keeps has to see to, at the most. */
@@ -38,20 +37,13 @@ class RadarTowers extends Errands_1.default {
     }
     /** The cities of `player`'s near an enemy's that no Radar Tower helps, the nearest first. */
     front(player) {
-        const game = this._game, theirs = game.cities
-            .filter((city) => !city.destroyed() &&
-            !(0, isBarbarian_1.default)(city.player()) &&
-            (0, enemies_1.default)(player, city.player(), game))
-            .map((city) => city.tile());
+        const game = this._game, theirs = (0, front_1.enemyCities)(player, game);
         return theirs.length === 0
             ? []
             : game.cities
                 .getByPlayer(player)
                 .filter((city) => !city.destroyed() && !(0, structures_1.hasRadar)(player, city.tile(), game))
-                .map((city) => [
-                city,
-                Math.min(...theirs.map((tile) => city.tile().distanceFrom(tile))),
-            ])
+                .map((city) => [city, (0, front_1.nearest)(city.tile(), theirs)])
                 .filter(([, distance]) => distance <= exports.FRONT)
                 .sort(([, a], [, b]) => a - b)
                 .map(([city]) => city);

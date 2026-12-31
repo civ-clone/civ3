@@ -1,7 +1,9 @@
 import { Game, defaultGame } from '@civ-clone/core-game';
 import AfterTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn';
+import Airlifts from './Strategies/Airlifts';
 import Bombardment from './Strategies/Bombardment';
 import Colonists from './Strategies/Colonists';
+import ColonyGuards from './Strategies/ColonyGuards';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import Errands from './lib/Errands';
@@ -38,14 +40,22 @@ export const register = (game: Game): void => {
       ),
       new Effect(() => new Normal())
     ),
-    // Before the work on the land that any other worker does.
+    // Before the work on the land that any other worker does, and whatever else a unit in a city would be told to.
     new Priority(
       'civ3-computer-player:strategy/priority/errands-first',
-      new Criterion(
-        (action: PlayerAction, strategy: Strategy): boolean =>
-          strategy instanceof Errands
+      new Criterion((action: PlayerAction, strategy: Strategy): boolean =>
+        [ColonyGuards, Errands].some((Type) => strategy instanceof Type)
       ),
       new Effect(() => new High())
+    ),
+    // After whoever an army waits for has joined it.
+    new Priority(
+      'civ3-computer-player:strategy/priority/airlifts',
+      new Criterion(
+        (action: PlayerAction, strategy: Strategy): boolean =>
+          strategy instanceof Airlifts && !(action instanceof AfterTurn)
+      ),
+      new Effect(() => new Normal())
     ),
     ...playerSettling(game),
     ...bombardment(),
@@ -56,8 +66,10 @@ export const register = (game: Game): void => {
     ...rearrange(game)
   );
   game.strategies.register(
+    new Airlifts(game),
     new Bombardment(game),
     new Colonists(game),
+    new ColonyGuards(game),
     new Leaders(game),
     new NuclearWeapons(game),
     new RadarTowers(game),
