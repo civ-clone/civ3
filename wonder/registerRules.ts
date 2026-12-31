@@ -13,6 +13,7 @@ import Wonder from '@civ-clone/core-wonder/Wonder';
 import { builtOnceRule } from '@civ-clone/base-wonder/lib/buildRules';
 import cityBuild from './Rules/City/build';
 import cityBuildingComplete, {
+  dropRepeatRules,
   oneEachRules,
 } from './Rules/City/building-complete';
 import { costRules } from '../city-improvement/Rules/City/build-cost';
@@ -63,6 +64,7 @@ export const register = (game: Game): void => {
     ...wonderBuiltRules(game.cityBuilds, game.wonders, game.engine),
     ...cityBuildingComplete(wonderTable, game),
     ...oneEachRules(game),
+    ...dropRepeatRules(game),
     ...wonderDestroyedRules(game.wonders),
     ...dropBuiltWonderRules(
       AREA,

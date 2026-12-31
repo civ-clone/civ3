@@ -9,7 +9,10 @@ const plunder_1 = require("../../city/Rules/City/plunder");
  *  would plunder by taking it.
  */
 const ransack = (city, barbarians, game) => {
-    const owner = city.player(), sizeOf = (each) => game.cityGrowth.getByCity(each).size(), treasury = game.playerTreasuries.getByPlayerAndType(owner, Yields_1.Gold), held = treasury.value(), gold = Math.min(held, Math.max(0, (0, plunder_1.plunderShare)(sizeOf(city), held, game.cities
+    var _a;
+    const owner = city.player(), sizeOf = (each) => game.cityGrowth.getByCity(each).size(), treasury = game.playerTreasuries
+        .getByPlayer(owner)
+        .find((treasury) => treasury.yield() === Yields_1.Gold), held = (_a = treasury === null || treasury === void 0 ? void 0 : treasury.value()) !== null && _a !== void 0 ? _a : 0, gold = Math.min(held, Math.max(0, (0, plunder_1.plunderShare)(sizeOf(city), held, game.cities
         .getByPlayer(owner)
         .reduce((total, each) => total + sizeOf(each), 0)))), progress = game.cityBuilds.getByCity(city).progress(), shields = progress.value(), takesGold = gold > 0 && (shields <= 0 || game.rng() < 0.5);
     if (takesGold) {

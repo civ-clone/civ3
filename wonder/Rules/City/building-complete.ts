@@ -5,6 +5,11 @@ import CityBuild from '@civ-clone/core-city-build/CityBuild';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
+import City from '@civ-clone/core-city/City';
+import High from '@civ-clone/core-rule/Priorities/High';
+import ProcessYield from '@civ-clone/core-city/Rules/ProcessYield';
+import { Production } from '../../../city/Yields';
+import Yield from '@civ-clone/core-yield/Yield';
 import Low from '@civ-clone/core-rule/Priorities/Low';
 import { SmallWonder } from '../../SmallWonders';
 import learnFree from '../../../science/lib/freeAdvance';
@@ -54,6 +59,36 @@ export const oneEachRules = (
             other.building()?.item() === built.constructor
         )
         .forEach((other: CityBuild): void => other.revalidate())
+    )
+  ),
+];
+
+/**
+ * The same as a city's shields go in, for one that came to its player with a small Wonder under way that they have
+ *  already, or that a saved game has building one: its shields are kept.
+ */
+export const dropRepeatRules = (
+  game: Pick<Game, 'cityBuilds' | 'cityImprovements'>
+): ProcessYield[] => [
+  new ProcessYield(
+    'civ3-wonder:city/process-yield/one-each',
+    new High(),
+    new Criterion(
+      (cityYield: Yield): boolean => cityYield instanceof Production
+    ),
+    new Criterion((cityYield: Yield, city: City): boolean => {
+      const Item = game.cityBuilds.getByCity(city)?.building()?.item();
+
+      return (
+        Item !== undefined &&
+        Object.prototype.isPrototypeOf.call(SmallWonder, Item) &&
+        game.cityImprovements
+          .getByType(Item as unknown as typeof SmallWonder)
+          .some((built) => built.city().player() === city.player())
+      );
+    }),
+    new Effect((cityYield: Yield, city: City): void =>
+      game.cityBuilds.getByCity(city).revalidate()
     )
   ),
 ];

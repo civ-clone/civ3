@@ -1,4 +1,6 @@
 import { ForbiddenPalace } from '../wonder/SmallWonders';
+import ProcessYield from '@civ-clone/core-city/Rules/ProcessYield';
+import { Production } from '../city/Yields';
 import { expect } from 'chai';
 import { setUp } from './lib/game';
 
@@ -30,9 +32,33 @@ describe('small Wonders', function (): void {
         .some((improvement) => improvement instanceof ForbiddenPalace)
     ).to.equal(true);
     // What the other had gathered is kept for whatever it builds instead.
-    expect([second.building(), second.progress().value()]).to.eql([null, 50]);
+    expect([second.building() === null, second.progress().value()]).to.eql([
+      true,
+      50,
+    ]);
     expect(theirs.building()?.item() === (ForbiddenPalace as any)).to.equal(
       true
     );
+  });
+
+  it('should not be built again in a city that comes to its player with one under way', async (): Promise<void> => {
+    const { game, player, enemy, addCity } = await setUp(),
+      [ours, theirs] = [addCity(player, 5, 5), addCity(enemy, 12, 5, 3)],
+      built = new ForbiddenPalace(ours, game.rules),
+      build = game.cityBuilds.getByCity(theirs);
+
+    game.cityImprovements.register(built);
+    build.build(ForbiddenPalace as any);
+    build.progress().set(build.cost().value() - 1);
+    // As a city that changes hands with its build kept, and one in a game saved with two of them under way, have it.
+    (theirs as any)._player = player;
+
+    expect(theirs.player() === player).to.equal(true);
+    game.rules.process(ProcessYield, new Production(10), theirs, [] as any);
+
+    expect(build.building() === null).to.equal(true);
+    expect(
+      game.cityImprovements.getByType(ForbiddenPalace as any).length
+    ).to.equal(1);
   });
 });

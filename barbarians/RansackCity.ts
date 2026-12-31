@@ -30,6 +30,10 @@ export class RansackCity extends CaptureCity {
   perform(): boolean {
     const unit = this.unit();
 
+    if (unit.destroyed()) {
+      return false;
+    }
+
     ransack(this.#city, unit.player(), this.#game);
     unit.destroy(null);
 

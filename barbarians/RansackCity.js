@@ -29,6 +29,9 @@ class RansackCity extends Actions_1.CaptureCity {
     }
     perform() {
         const unit = this.unit();
+        if (unit.destroyed()) {
+            return false;
+        }
         (0, ransack_1.default)(__classPrivateFieldGet(this, _RansackCity_city, "f"), unit.player(), __classPrivateFieldGet(this, _RansackCity_game, "f"));
         unit.destroy(null);
         return true;

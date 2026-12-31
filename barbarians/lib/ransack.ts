@@ -21,8 +21,10 @@ export const ransack = (
 ): void => {
   const owner = city.player(),
     sizeOf = (each: City): number => game.cityGrowth.getByCity(each).size(),
-    treasury = game.playerTreasuries.getByPlayerAndType(owner, Gold),
-    held = treasury.value(),
+    treasury = game.playerTreasuries
+      .getByPlayer(owner)
+      .find((treasury) => treasury.yield() === Gold),
+    held = treasury?.value() ?? 0,
     gold = Math.min(
       held,
       Math.max(
@@ -41,7 +43,7 @@ export const ransack = (
     takesGold = gold > 0 && (shields <= 0 || game.rng() < 0.5);
 
   if (takesGold) {
-    treasury.subtract(gold);
+    treasury!.subtract(gold);
   } else if (shields > 0) {
     progress.set(0);
   }
