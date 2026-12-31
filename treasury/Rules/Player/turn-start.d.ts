@@ -13,6 +13,7 @@ export declare const getRules: (
       | 'playerResearch'
       | 'playerTreasuries'
       | 'turn'
+      | 'units'
     >
 ) => TurnStart[];
 export default getRules;
