@@ -24,7 +24,6 @@ The numbers are read from the game's own rules file by
   (`civilization/registerPersonality`), but for what each leader favours.
 - How good a site is for a civilization to start on (`world/lib/siteValue`) is my own reckoning, as the game's isn't
   known. Civilizations of one culture always start near each other, which is a choice in the game.
-- A nuclear weapon kills every unit near where it goes off, not some of them.
 - A forest that's cleared leaves what it was planted on, with its shield if it had one. One that was always there leaves
   Plains, as the manual says, or Tundra if that's all the open land beside it: the game's maps say what's under each, and
   ours don't.

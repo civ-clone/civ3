@@ -61,7 +61,7 @@ describe('nuclear weapons', function (): void {
     expect(offered()).to.equal(true);
   });
 
-  it('should kill half of what is there, foul the land and be used up', async (): Promise<void> => {
+  it('should kill what is there, foul the land and be used up', async (): Promise<void> => {
     const { game, player, enemy, at, home, target, roll } = await cold(),
       missile = new Nuclear(home, player, at(2, 5), game.rules),
       there = [at(10, 5), at(11, 6)].map(
@@ -88,6 +88,22 @@ describe('nuclear weapons', function (): void {
             .some((improvement) => improvement instanceof Pollution)
         ).length
     ).to.equal(8);
+  });
+
+  it('should leave each unit there an even chance, and none to the weapon', async (): Promise<void> => {
+    const { game, player, enemy, at, home, target, rollEach } = await cold(),
+      missile = new Nuclear(home, player, at(2, 5), game.rules),
+      lucky = new Warrior(null, enemy, at(10, 5), game.rules),
+      unlucky = new Warrior(null, enemy, at(10, 5), game.rules),
+      own = new Warrior(null, player, at(11, 6), game.rules);
+
+    rollEach(0.5, 0.49, 0.5);
+    missile.action(strikeAt(missile, at(10, 5)));
+
+    expect(
+      [lucky, unlucky, own, missile].map((unit) => unit.destroyed())
+    ).to.deep.equal([false, true, false, true]);
+    expect(game.cityGrowth.getByCity(target).size()).to.equal(4);
   });
 
   it('should be stopped three times in four by a missile defence', async (): Promise<void> => {
