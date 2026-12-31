@@ -66,9 +66,8 @@ import {
 import { Land, Water } from '@civ-clone/core-terrain/Types';
 import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 import City from '@civ-clone/core-city/City';
-import { Electricity } from '../../../science/Advances';
 import { Game } from '@civ-clone/core-game';
-import hasFreshWater from '../../../world/lib/freshWater';
+import hasWater from '../../../world/lib/hasWater';
 import hasAbility from '../../lib/abilities';
 import RansackCity from '../../../barbarians/RansackCity';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
@@ -779,24 +778,13 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
           [
             Irrigation,
             BuildIrrigation,
-            // Fresh water on the tile or beside it, irrigation beside it, or Electricity, which needs neither.
-            new Criterion(
-              (unit: Unit, to: Tile): boolean =>
-                playerResearchRegistry
-                  .getByPlayer(unit.player())
-                  .completed(Electricity) ||
-                hasFreshWater(to, terrainFeatureRegistry) ||
-                to
-                  .getAdjacent()
-                  .some(
-                    (tile: Tile): boolean =>
-                      !tileHasCity(tile, cityRegistry) &&
-                      tileImprovementRegistry
-                        .getByTile(tile)
-                        .some(
-                          (improvement) => improvement instanceof Irrigation
-                        )
-                  )
+            new Criterion((unit: Unit, to: Tile): boolean =>
+              hasWater(to, unit.player(), {
+                cities: cityRegistry,
+                playerResearch: playerResearchRegistry,
+                terrainFeatures: terrainFeatureRegistry,
+                tileImprovements: tileImprovementRegistry,
+              })
             ),
           ],
           [Mine, BuildMine],

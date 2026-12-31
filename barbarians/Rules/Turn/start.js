@@ -13,6 +13,7 @@ const Uprising_1 = require("../../Uprising");
 const anyoneHas_1 = require("../../lib/anyoneHas");
 const era_1 = require("../../../science/lib/era");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
+const civilizations_1 = require("@civ-clone/base-game-end/lib/civilizations");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const spawnUnits_1 = require("../../lib/spawnUnits");
 const terrainTable_1 = require("../../../world/terrainTable");
@@ -70,9 +71,8 @@ const send = (camp, count, world, game) => {
 /** Whether two civilizations have reached an era that only one, or none, had before `turn`. */
 const eraReached = (game) => {
     var _a;
-    const eras = game.playerResearch
-        .filter((research) => !(0, isBarbarian_1.default)(research.player()))
-        .map(era_1.eraIndex)
+    const eras = (0, civilizations_1.default)(game.playerResearch.map((research) => research.player()), game.rules)
+        .map((player) => (0, era_1.eraIndex)(game.playerResearch.getByPlayer(player)))
         .sort((a, b) => b - a);
     return (_a = eras[1]) !== null && _a !== void 0 ? _a : 0;
 };

@@ -6,15 +6,18 @@ import {
   elected,
   standingOn,
 } from '../game-end/lib/victory';
+import { Contact } from '../diplomacy/Interactions';
+import Cost from '@civ-clone/core-science/Rules/Cost';
 import CountsForConquest from '@civ-clone/base-game-end/Rules/CountsForConquest';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import End from '@civ-clone/core-turn-based-game/Rules/End';
 import MutualProtectionTerm from '@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm';
+import { Pottery } from '../science/Advances';
 import Player from '@civ-clone/core-player/Player';
 import SettlersFirst from '@civ-clone/base-strategy-ai/Rules/SettlersFirst';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
-import { UnitedNations } from '../wonder/Wonders';
+import { GreatLibrary, UnitedNations } from '../wonder/Wonders';
 import { comeToAid } from '../diplomacy/lib/protection';
 import { atWar } from '../diplomacy/lib/standing';
 import { dependenciesOf } from '../diplomacy/registerRules';
@@ -27,7 +30,7 @@ type Setting = Awaited<ReturnType<typeof setUp>>;
 const keepOut = ({ game }: Setting, bystander: Player): void =>
   game.rules.register(
     new CountsForConquest(
-      'test:counts-for-conquest',
+      `test:counts-for-conquest/${bystander.id()}`,
       new Criterion((player: Player): boolean => player === bystander),
       new Effect((): boolean => false)
     )
@@ -57,7 +60,7 @@ describe('whoever an add-on keeps out of the contest for the world', function ()
     game.rules.unregister(
       ...game.rules
         .get(CountsForConquest)
-        .filter((rule) => rule.id() === 'test:counts-for-conquest')
+        .filter((rule) => rule.id()?.startsWith('test:counts-for-conquest'))
     );
     expect(winner() === enemy).to.equal(true);
   });
@@ -141,5 +144,47 @@ describe('whoever an add-on keeps out of the contest for the world', function ()
     expect(first()).to.equal(true);
     keepOut(setting, enemy);
     expect(first()).to.equal(false);
+  });
+
+  it('should not count among those who know an advance, nor those who could', async (): Promise<void> => {
+    const setting = await setUp(),
+      { game, player, enemy, addPlayer } = setting,
+      third = addPlayer(),
+      cost = (): number =>
+        game.rules
+          .process(Cost, Pottery, game.playerResearch.getByPlayer(player))
+          .reduce((total: number, value: number): number => total + value, 0);
+
+    game.interactions.register(new Contact(player, third, game.rules));
+    game.playerResearch.getByPlayer(enemy).addAdvance(Pottery);
+
+    const counted = cost();
+
+    keepOut(setting, third);
+
+    const without = cost();
+
+    expect(without).to.be.lessThan(counted);
+    game.playerResearch.getByPlayer(third).addAdvance(Pottery);
+    expect(cost()).to.equal(without);
+  });
+
+  it('should not count towards what the Great Library shares', async (): Promise<void> => {
+    const setting = await setUp(),
+      { game, player, enemy, addCity, addPlayer } = setting,
+      [third, fourth] = [addPlayer(), addPlayer()],
+      research = game.playerResearch.getByPlayer(player),
+      learn = (who: Player): void =>
+        game.playerResearch.getByPlayer(who).addAdvance(Pottery);
+
+    game.wonders.register(
+      new GreatLibrary(addCity(player, 3, 3), game.rules) as any
+    );
+    keepOut(setting, third);
+    learn(third);
+    learn(enemy);
+    expect(research.completed(Pottery)).to.equal(false);
+    learn(fourth);
+    expect(research.completed(Pottery)).to.equal(true);
   });
 });

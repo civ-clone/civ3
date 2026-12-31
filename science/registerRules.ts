@@ -30,6 +30,7 @@ export const register = (game: Game): void => {
       landMassRegistry: game.landMasses,
       playerRegistry: game.players,
       playerResearchRegistry: game.playerResearch,
+      ruleRegistry: game.rules,
     }),
     ...processYield(game.playerResearch, game.rules, game.playerGovernments)
   );

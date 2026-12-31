@@ -7,12 +7,13 @@ const InteractionRegistry_1 = require("@civ-clone/core-diplomacy/InteractionRegi
 const LandMassRegistry_1 = require("@civ-clone/core-world/LandMassRegistry");
 const PlayerRegistry_1 = require("@civ-clone/core-player/PlayerRegistry");
 const PlayerResearchRegistry_1 = require("@civ-clone/core-science/PlayerResearchRegistry");
+const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
 const advanceTable_1 = require("../advanceTable");
 const level_1 = require("../../difficulty/level");
 const currentWorld_1 = require("../../world/lib/currentWorld");
 const Contact_1 = require("@civ-clone/base-diplomacy-interaction-contact/Contact");
 const Negotiation_1 = require("@civ-clone/core-diplomacy/Negotiation");
-const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
+const civilizations_1 = require("@civ-clone/base-game-end/lib/civilizations");
 const isHuman_1 = require("../../difficulty/isHuman");
 const worldSize_1 = require("../../world/lib/worldSize");
 /** What each Future Technology costs, on the same scale as the rest. */
@@ -34,16 +35,17 @@ exports.defaultCostContext = {
     landMassRegistry: LandMassRegistry_1.instance,
     playerRegistry: PlayerRegistry_1.instance,
     playerResearchRegistry: PlayerResearchRegistry_1.instance,
+    ruleRegistry: RuleRegistry_1.instance,
 };
 /** What `advance` costs `playerResearch`'s player now. */
 const researchCost = (advance, playerResearch, context = exports.defaultCostContext) => {
     var _a;
-    const player = playerResearch.player(), civilizations = context.playerRegistry
-        .entries()
-        .filter((other) => !(0, isBarbarian_1.default)(other)), knownBy = context.playerResearchRegistry
+    const player = playerResearch.player(), 
+    // Not whoever an add-on keeps out of the contest, as its city states are.
+    counted = (0, civilizations_1.default)(context.playerRegistry.entries(), context.ruleRegistry), knownBy = context.playerResearchRegistry
         .entries()
         .filter((research) => research.player() !== player &&
-        civilizations.includes(research.player()) &&
+        counted.includes(research.player()) &&
         research.completed(advance) &&
         context.interactionRegistry
             .getByPlayers(player, research.player())
@@ -53,7 +55,7 @@ const researchCost = (advance, playerResearch, context = exports.defaultCostCont
         cost: (_a = costs.get(advance)) !== null && _a !== void 0 ? _a : exports.FUTURE_TECHNOLOGY_COST,
         techRate: (0, worldSize_1.default)((0, currentWorld_1.default)(context.landMassRegistry)).techRate,
         factor: (0, level_1.costFactor)(context.gameDifficultyRegistry, (0, isHuman_1.default)(player, context.clientRegistry)),
-        civilizations: civilizations.length,
+        civilizations: counted.length,
         knownBy,
     });
 };

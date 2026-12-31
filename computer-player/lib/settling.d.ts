@@ -29,7 +29,7 @@ export declare const mayMakeSettlers: (
   game: Pick<Game, 'cityGrowth'>
 ) => boolean;
 /** How many workers a computer player keeps for each of its cities. */
-export declare const WORKERS_PER_CITY = 1;
+export declare const WORKERS_PER_CITY = 1.5;
 /** Where and how fast the computer players settle, for one game. */
 export declare class Settling {
   #private;
@@ -40,6 +40,7 @@ export declare class Settling {
   site(player: Player, tile: Tile): CitySiteWorth | null;
   /** Whether `player` has fewer cities than the size of the world and the level allow for. */
   private roomToGrow;
+  /** Workers for each city, and one more for the next. */
   workersWanted(player: Player): number;
   /** Whether `city` builds Settlers before anything else: large enough, with few enough of them about already. */
   settlersFirst(city: City): boolean;

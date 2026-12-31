@@ -4,6 +4,7 @@ import { InteractionRegistry } from '@civ-clone/core-diplomacy/InteractionRegist
 import { LandMassRegistry } from '@civ-clone/core-world/LandMassRegistry';
 import { PlayerRegistry } from '@civ-clone/core-player/PlayerRegistry';
 import { PlayerResearchRegistry } from '@civ-clone/core-science/PlayerResearchRegistry';
+import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 import Advance from '@civ-clone/core-science/Advance';
 import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
 /** What each Future Technology costs, on the same scale as the rest. */
@@ -39,6 +40,7 @@ export type CostContext = {
   landMassRegistry: LandMassRegistry;
   playerRegistry: PlayerRegistry;
   playerResearchRegistry: PlayerResearchRegistry;
+  ruleRegistry: RuleRegistry;
 };
 export declare const defaultCostContext: CostContext;
 /** What `advance` costs `playerResearch`'s player now. */

@@ -11,18 +11,27 @@ import { TerrainJobValue } from '@civ-clone/base-strategy-terrain-work/lib/Unit/
 import Tile from '@civ-clone/core-world/Tile';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import { governmentTileYield } from '../../world/lib/governmentTileYield';
+import hasWater from '../../world/lib/hasWater';
 import hasRiver from '../../world/lib/river';
+import isHuman from '../../difficulty/isHuman';
 import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
+import { Workers } from '../../unit/Units';
+import { isRouteJob } from '@civ-clone/base-strategy-terrain-work/Rules/TerrainWorkSite';
 import { resourceEntry } from '../../resources/resourceTable';
+import { standsBeside } from '../../structures/lib/structures';
 import { terrainEntry } from '../../world/terrainTable';
 
 export type LandGame = Pick<
   Game,
   | 'cities'
+  | 'clients'
+  | 'landMasses'
   | 'playerGovernments'
+  | 'playerResearch'
   | 'terrainFeatures'
   | 'tileImprovements'
   | 'turn'
+  | 'units'
   | 'workedTiles'
 >;
 
@@ -130,6 +139,7 @@ export class LandWork {
   #game: LandGame;
   #turn: number | null = null;
   #weights: Map<City, Weights> = new Map();
+  #waiting: Map<City, [Player, boolean]> = new Map();
 
   constructor(game: LandGame) {
     this.#game = game;
@@ -153,13 +163,18 @@ export class LandWork {
     return city === undefined ? null : [city, false];
   }
 
-  private weights(city: City): Weights {
+  private forgetLastTurn(): void {
     const turn = this.#game.turn.value();
 
     if (this.#turn !== turn) {
       this.#turn = turn;
+      this.#waiting.clear();
       this.#weights.clear();
     }
+  }
+
+  private weights(city: City): Weights {
+    this.forgetLastTurn();
 
     const weights = this.#weights.get(city) ?? weightsOf(city);
 
@@ -168,13 +183,21 @@ export class LandWork {
     return weights;
   }
 
-  /** What irrigating or mining `tile` adds to what it makes, by what its city is short of: 0 where nothing. */
+  /**
+   * What irrigating or mining `tile` adds to what it makes, by what its city is short of: 0 where nothing, or where it
+   *  can't be done, for want of water or for a structure in the way.
+   */
   gain(tile: Tile, player: Player, kind: 'irrigated' | 'mined'): number {
     const works = worksOn(tile, this.#game),
       found = this.cityFor(tile, player);
 
     // One is never dug up for the other, or workers would go to and fro as the city's needs do.
-    if (found === null || works.irrigated || works.mined) {
+    if (
+      found === null ||
+      works.irrigated ||
+      works.mined ||
+      !standsBeside(tile, kind === 'mined' ? Mine : Irrigation, this.#game)
+    ) {
       return 0;
     }
 
@@ -186,9 +209,45 @@ export class LandWork {
           weights
         );
 
+    const gain =
+      (worthWith({ [kind]: true }) - worthWith({})) * (worked ? 1 : UNWORKED);
+
+    return kind === 'irrigated' &&
+      gain > 0 &&
+      !hasWater(tile, player, this.#game)
+      ? 0
+      : gain;
+  }
+
+  /** What a road adds to `tile`: what trade its citizens make with one, and more where it joins a resource to the cities. */
+  private roadGain(tile: Tile, player: Player): number {
+    const works = worksOn(tile, this.#game),
+      found = this.cityFor(tile, player);
+
+    if (found === null || works.road) {
+      return 0;
+    }
+
+    const [, , without] = wouldMake(tile, player, works, this.#game),
+      [, , commerce] = wouldMake(
+        tile,
+        player,
+        { ...works, road: true },
+        this.#game
+      );
+
     return (
-      (worthWith({ [kind]: true }) - worthWith({})) * (worked ? 1 : UNWORKED)
+      (commerce - without) * (found[1] ? 1 : UNWORKED) +
+      (this.isDeposit(tile) ? RESOURCE_ROAD : 0)
     );
+  }
+
+  private isDeposit(tile: Tile): boolean {
+    return this.#game.terrainFeatures
+      .getByTerrain(tile.terrain())
+      .some((feature) =>
+        ['luxury', 'strategic'].includes(resourceEntry(feature)?.kind ?? '')
+      );
   }
 
   /** The jobs on `tile` that the shared computer players, who know Civ1's land, don't see for themselves. */
@@ -216,17 +275,7 @@ export class LandWork {
         },
         {
           improvement: 'road',
-          value:
-            !worksOn(tile, this.#game).road &&
-            this.#game.terrainFeatures
-              .getByTerrain(tile.terrain())
-              .some((feature) =>
-                ['luxury', 'strategic'].includes(
-                  resourceEntry(feature)?.kind ?? ''
-                )
-              )
-              ? RESOURCE_ROAD
-              : 0,
+          value: this.roadGain(tile, player),
           turns: turnsFor(Road, tile),
         },
       ];
@@ -234,8 +283,68 @@ export class LandWork {
     return jobs.filter(({ value }) => value > 0);
   }
 
-  /** Whether a worker may do `job` on `tile` of its own accord: anything but water or a mine the tile has no use for. */
+  /**
+   * Whether a tile `city`'s citizens work wants a mine or water, and nobody is there to see to it: not one across the
+   *  water, which nobody can walk to.
+   */
+  private isWaiting(city: City): boolean {
+    this.forgetLastTurn();
+
+    const player = city.player(),
+      known = this.#waiting.get(city);
+
+    // One taken this turn is another's to judge.
+    if (known !== undefined && known[0] === player) {
+      return known[1];
+    }
+
+    const land = this.#game.landMasses.getByTile(city.tile()),
+      waiting = this.#game.workedTiles
+        .getByCity(city)
+        .map((worked) => worked.tile())
+        .some(
+          (tile) =>
+            tile !== city.tile() &&
+            tile.isLand() &&
+            this.#game.landMasses.getByTile(tile) === land &&
+            (this.gain(tile, player, 'mined') > 0 ||
+              this.gain(tile, player, 'irrigated') > 0) &&
+            !this.#game.units
+              .getByTile(tile)
+              .some((unit) => unit instanceof Workers)
+        );
+
+    this.#waiting.set(city, [player, waiting]);
+
+    return waiting;
+  }
+
+  /**
+   * Whether a route may be built on `tile` yet: the shared computer players, by Civ1's few turns for one, would have every
+   *  tile a city can reach joined up before the ones it works were any use. A person's Workers on Automate may, as one
+   *  with nothing it may do is handed back.
+   */
+  private allowsRoute(tile: Tile, player: Player): boolean {
+    const found = this.cityFor(tile, player);
+
+    return (
+      found === null ||
+      found[1] ||
+      isHuman(player, this.#game.clients) ||
+      this.isDeposit(tile) ||
+      !this.isWaiting(found[0])
+    );
+  }
+
+  /**
+   * Whether a worker may do `job` on `tile` of its own accord: anything but water or a mine the tile has no use for, or a
+   *  route before the land in use is seen to.
+   */
   allows(tile: Tile, player: Player, job: string): boolean {
+    if (isRouteJob(job)) {
+      return this.allowsRoute(tile, player);
+    }
+
     if (job !== 'irrigation' && job !== 'mine') {
       return true;
     }
