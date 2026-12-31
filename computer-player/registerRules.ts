@@ -9,11 +9,13 @@ import bombardment from './Rules/Player/bombardment';
 import emergency from './Rules/Player/emergency';
 import growth from './Rules/Player/growth';
 import patrols from './Rules/Player/patrols';
+import rearm from './Rules/Player/rearm';
 import rearrange from './Rules/Player/rearrange';
 import { High, Normal } from '@civ-clone/core-rule/Priorities';
 import NuclearWeapons from './Strategies/NuclearWeapons';
 import PlayerAction from '@civ-clone/core-player/PlayerAction';
 import Priority from '@civ-clone/core-strategy/Rules/Priority';
+import Stranded from './Strategies/Stranded';
 import Strategy from '@civ-clone/core-strategy/Strategy';
 import UpgradeUnits from '@civ-clone/base-unit-action-upgrade/Strategies/UpgradeUnits';
 import { RESERVE, RESERVE_PER_CITY } from './Rules/Player/growth';
@@ -48,6 +50,7 @@ export const register = (game: Game): void => {
     ...emergency(game),
     ...growth(game),
     ...patrols(game),
+    ...rearm(game),
     ...rearrange(game)
   );
   game.strategies.register(
@@ -55,6 +58,7 @@ export const register = (game: Game): void => {
     new Colonists(game),
     new Leaders(game),
     new NuclearWeapons(game),
+    new Stranded(game),
     new UpgradeUnits(
       game.rules,
       game.cities,
