@@ -4,11 +4,12 @@ import { setUp } from './lib/game';
 import { Client } from '@civ-clone/core-client/Client';
 import { ActiveUnit } from '@civ-clone/library-unit/PlayerActions';
 import BasePathFinder from '@civ-clone/simple-world-path/BasePathFinder';
-import Colonists, {
+import Colonists from '../computer-player/Strategies/Colonists';
+import {
+  GIVEN_UP_FOR,
   LOOKED_FOR_EVERY,
   TRIED_FOR,
-  GIVEN_UP_FOR,
-} from '../computer-player/Strategies/Colonists';
+} from '../computer-player/lib/Errands';
 import Colony from '../colonies/Colony';
 import { Harbour, Palace } from '../city-improvement/CityImprovements';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';

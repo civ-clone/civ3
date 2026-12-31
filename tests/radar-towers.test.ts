@@ -5,6 +5,15 @@ import BasePathFinder from '@civ-clone/simple-world-path/BasePathFinder';
 import { Client } from '@civ-clone/core-client/Client';
 import { Coast, Grassland } from '../world/Terrains';
 import { RadarTower } from '../structures/Structures';
+import {
+  LOOKED_FOR_EVERY,
+  TRIED_AT_ONCE,
+  TRIED_FOR,
+} from '../computer-player/lib/Errands';
+import StrategyNote, {
+  generateKey,
+} from '@civ-clone/core-strategy/StrategyNote';
+import Colonists from '../computer-player/Strategies/Colonists';
 import RadarTowers from '../computer-player/Strategies/RadarTowers';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import { Warrior, Workers } from '../unit/Units';
@@ -141,6 +150,165 @@ describe('computer players’ Radar Towers', function (): void {
 
     apart.workers(3, 15);
     expect(apart.act(apart.workers(3, 15))).to.equal(false);
+  });
+
+  it('should go up beside the nearest of several first', async (): Promise<void> => {
+    const { act, addCity, game, player, workers } = await atTheFront();
+
+    // Two tiles from the enemy's, where the other is six.
+    addCity(player, 9, 7);
+    drawBorders(game);
+    workers(5, 8);
+    act(workers(5, 7));
+
+    const [site] = game.strategyNotes
+      .entries()
+      .filter((note) => note.key().includes('radar-tower'))
+      .map((note) => note.value().site);
+
+    expect(site.distanceFrom(game.cities.entries()[3].tile())).to.be.below(2);
+  });
+
+  describe('on the way', (): void => {
+    // One set out from a few tiles off, who isn't there yet.
+    const underWay = async () => {
+      const setting = await atTheFront(),
+        { act, game, workers } = setting,
+        [one, other] = [workers(5, 8), workers(5, 8)],
+        errand = () =>
+          game.strategyNotes
+            .entries()
+            .filter((note) => note.key().includes('radar-tower'))
+            .map((note) => note.value())[0];
+
+      expect(act(one)).to.equal(true);
+      expect(one.busy()).not.to.equal(null);
+
+      return { ...setting, errand, one, other };
+    };
+
+    it('should be left when the war ends', async (): Promise<void> => {
+      const { act, enemy, errand, game, one, other, player } = await underWay();
+
+      makePeace(
+        {
+          interactionRegistry: game.interactions,
+          ruleRegistry: game.rules,
+        } as any,
+        player,
+        enemy
+      );
+      expect(act(other)).to.equal(false);
+      expect(errand()).to.equal(undefined);
+      expect(one.busy()).to.equal(null);
+    });
+
+    it('should be left when an enemy comes to the place', async (): Promise<void> => {
+      const { act, enemy, errand, game, one, other } = await underWay(),
+        { site } = errand();
+
+      new Warrior(null, enemy, site.getNeighbours()[0], game.rules);
+      expect(act(other)).to.equal(false);
+      expect(errand()).to.equal(undefined);
+      expect(one.busy()).to.equal(null);
+    });
+
+    it('should be left when it takes too long, and not tried again for a while', async (): Promise<void> => {
+      const { act, errand, game, other } = await underWay(),
+        { site } = errand();
+
+      for (let i = 0; i <= TRIED_FOR; i++) {
+        game.turn.increment();
+      }
+
+      act(other);
+      expect(errand()?.site === site).to.equal(false);
+    });
+
+    it('should not be broken off for a colony', async (): Promise<void> => {
+      const { game, one, player, workers } = await underWay(),
+        // Enough to stay behind.
+        rest = [workers(5, 8), workers(5, 8)],
+        colonists = game.strategies
+          .entries()
+          .find((strategy) => strategy instanceof Colonists)!;
+
+      Object.assign(colonists, {
+        follow: (): boolean => true,
+        sitesFor: (): unknown[] => [one.tile()],
+      });
+      expect(colonists.attempt(new ActiveUnit(player, one))).to.equal(false);
+      expect(colonists.attempt(new ActiveUnit(player, rest[0]))).to.equal(true);
+    });
+  });
+
+  it('should leave enough workers for the cities, not counting those away', async (): Promise<void> => {
+    const { act, addCity, game, player, workers } = await atTheFront(),
+      three = [workers(5, 8), workers(5, 8), workers(5, 8)];
+
+    // Six cities, which two workers see to.
+    [
+      [2, 11],
+      [6, 11],
+      [10, 11],
+      [7, 15],
+    ].forEach(([x, y]) => addCity(player, x, y));
+    drawBorders(game);
+    three[2].destroy();
+    expect(act(three[0])).to.equal(false);
+
+    const {
+        act: actAgain,
+        workers: more,
+        game: other,
+        player: them,
+      } = await atTheFront(),
+      [away, last] = [more(5, 8), more(5, 8)];
+
+    other.strategyNotes.register(
+      new StrategyNote(
+        generateKey('civ3-computer-player:errand/colony', them),
+        { site: away.tile(), since: other.turn.value(), workers: away }
+      )
+    );
+    expect(actAgain(last)).to.equal(false);
+  });
+
+  it('should be looked for only every few turns, and a few places at a time', async (): Promise<void> => {
+    const { act, addCity, game, player, workers } = await atTheFront((x) =>
+        x >= 14 ? Coast : Grassland
+      ),
+      strategy = game.strategies
+        .entries()
+        .find((one): one is RadarTowers => one instanceof RadarTowers)!;
+    let tried = 0;
+
+    [
+      [9, 7],
+      [9, 1],
+      [6, 9],
+      [6, 0],
+    ].forEach(([x, y]) => addCity(player, x, y));
+    drawBorders(game);
+    Object.assign(strategy, {
+      follow: (): boolean => {
+        tried++;
+
+        return false;
+      },
+    });
+
+    const units = [1, 2, 3, 4].map(() => workers(5, 8));
+
+    units.forEach((unit) => act(unit));
+    expect(tried).to.equal(TRIED_AT_ONCE);
+
+    for (let i = 0; i < LOOKED_FOR_EVERY; i++) {
+      game.turn.increment();
+    }
+
+    units.forEach((unit) => act(unit));
+    expect(tried).to.equal(2 * TRIED_AT_ONCE);
   });
 
   it('should be nothing a person’s workers do of their own accord', async (): Promise<void> => {

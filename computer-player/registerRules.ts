@@ -4,6 +4,7 @@ import Bombardment from './Strategies/Bombardment';
 import Colonists from './Strategies/Colonists';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
+import Errands from './lib/Errands';
 import Leaders from './Strategies/Leaders';
 import bombardment from './Rules/Player/bombardment';
 import emergency from './Rules/Player/emergency';
@@ -42,7 +43,7 @@ export const register = (game: Game): void => {
       'civ3-computer-player:strategy/priority/errands-first',
       new Criterion(
         (action: PlayerAction, strategy: Strategy): boolean =>
-          strategy instanceof Colonists || strategy instanceof RadarTowers
+          strategy instanceof Errands
       ),
       new Effect(() => new High())
     ),
