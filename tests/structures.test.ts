@@ -1,6 +1,7 @@
 import {
   AdvancedFlight,
   Construction,
+  Engineering,
   Flight,
   Masonry,
 } from '../science/Advances';
@@ -8,7 +9,13 @@ import { Airfield, Outpost, RadarTower } from '../structures/Structures';
 import { Airlift } from '@civ-clone/base-unit-action-airlift/Airlift';
 import { Airport } from '../city-improvement/CityImprovements';
 import { Attack, Defence } from '@civ-clone/core-unit/Yields';
-import { Barricade, Fortress, Mine, Road } from '../world/TileImprovements';
+import {
+  Barricade,
+  Fortress,
+  Mine,
+  Pollution,
+  Road,
+} from '../world/TileImprovements';
 import {
   Bomber,
   Cavalry,
@@ -31,12 +38,14 @@ import {
   BuildFortress,
   BuildMine,
   BuildRoad,
+  CleanPollution,
+  ClearForest,
   Fortify,
   Move,
   Pillage,
 } from '../unit/Actions';
 import Stowed from '@civ-clone/base-unit-action-embark/Busy/Stowed';
-import { FloodPlain, Grassland, Hills, Sea } from '../world/Terrains';
+import { FloodPlain, Forest, Grassland, Hills, Sea } from '../world/Terrains';
 import { canSee } from '../bombard/lib/sight';
 import CanEnter from '@civ-clone/core-unit/Rules/CanEnter';
 import City from '@civ-clone/core-city/City';
@@ -471,6 +480,31 @@ describe('work that takes turns', function (): void {
     expect(on(game, at(4, 5), Barricade)).to.equal(true);
     expect(on(game, at(13, 12), Mine)).to.equal(false);
     expect(game.pendingEffects.entries().length).to.equal(0);
+  });
+
+  it('should be so for whoever digs in, clears a forest or cleans up', async (): Promise<void> => {
+    const { game, player, at, addCity } = await setUp((x, y) =>
+        x >= 14 ? Sea : y === 6 ? Forest : Grassland
+      ),
+      known = defaultGame.pendingEffects.entries().length;
+
+    addCity(player, 5, 5);
+    drawBorders(game);
+    know(game, player, Engineering);
+    new Pollution(at(5, 4), game.rules);
+
+    const worker = (tile: Tile): Unit =>
+      new Workers(null, player, tile, game.rules);
+
+    (
+      [
+        [new Spearman(null, player, at(4, 5), game.rules), Fortify],
+        [worker(at(5, 6)), ClearForest],
+        [worker(at(5, 4)), CleanPollution],
+      ] as [Unit, any][]
+    ).forEach(([unit, Type]) => unit.action(order(unit, unit.tile(), Type)));
+    expect(game.pendingEffects.entries().length).to.equal(3);
+    expect(defaultGame.pendingEffects.entries().length).to.equal(known);
   });
 });
 

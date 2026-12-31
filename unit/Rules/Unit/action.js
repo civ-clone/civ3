@@ -323,12 +323,12 @@ const getRules = (game) => {
         {
             name: 'sneak-pillage',
             criteria: [...pillageCriteria, notInCity, pillagingPartnersLand],
-            effect: (unit, to, from = unit.tile()) => new Actions_1.SneakPillage(from, to, unit, pillagedPartnerOf(unit, to), ruleRegistry, tileImprovementRegistry, turn),
+            effect: (unit, to, from = unit.tile()) => new Actions_1.SneakPillage(from, to, unit, pillagedPartnerOf(unit, to), ruleRegistry, tileImprovementRegistry, turn, game.pendingEffects),
         },
         {
             name: 'fortify',
             criteria: [...fortifyCriteria],
-            effect: (unit, to, from = unit.tile()) => new Actions_1.Fortify(from, to, unit, ruleRegistry, turn, unitImprovementRegistry),
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Fortify(from, to, unit, ruleRegistry, turn, unitImprovementRegistry, game.pendingEffects),
         },
         // Not a land unit `Stowed` aboard a transport, as it is asleep aboard already. One woken at sea goes back to
         //  sleep `Stowed`.
@@ -422,12 +422,12 @@ const getRules = (game) => {
         ...exports.terrainConversions.map(([ActionType, ...terrains]) => ({
             conversion: ActionType,
             terrains,
-            effect: (unit, to, from = unit.tile()) => new ActionType(from, to, unit, ruleRegistry, terrainFeatureRegistry, turn),
+            effect: (unit, to, from = unit.tile()) => new ActionType(from, to, unit, ruleRegistry, terrainFeatureRegistry, turn, game.pendingEffects),
         })),
         {
             name: 'clean-pollution',
             criteria: (0, worker_1.cleanPollution)({ tileImprovementRegistry }, TileImprovements_1.Pollution),
-            effect: (unit, to, from = unit.tile()) => new Actions_1.CleanPollution(from, to, unit, ruleRegistry, tileImprovementRegistry, turn),
+            effect: (unit, to, from = unit.tile()) => new Actions_1.CleanPollution(from, to, unit, ruleRegistry, tileImprovementRegistry, turn, game.pendingEffects),
         },
         {
             name: 'embark',

@@ -10,8 +10,6 @@ import {
 } from '../world/Terrains';
 import { setUp, Setting } from './lib/game';
 import Action from '@civ-clone/core-unit/Action';
-import { COMPLETE } from '@civ-clone/base-unit-action-clear-forest/ClearForest';
-import { PendingEffect } from '@civ-clone/core-pending-effect';
 import { Airfield } from '../structures/Structures';
 import { Client } from '@civ-clone/core-client/Client';
 import { Settling } from '../computer-player/lib/settling';
@@ -148,10 +146,7 @@ describe('workers', function (): void {
 
     tile.setTerrain(new Forest());
     units.forEach((unit) => start(unit, ClearForest));
-    // The order keeps what's owed with the default game's, whichever game it's in.
-    setting.game.pendingEffects.register(
-      new PendingEffect(COMPLETE, units[0], { endTurn: '9' })
-    );
+    expect(setting.game.pendingEffects.length).to.equal(2);
     tile.setTerrain(new Grassland());
     expect(
       units.map((unit) => [unit.busy() === null, unit.active()])
