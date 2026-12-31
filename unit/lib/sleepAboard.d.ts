@@ -21,6 +21,6 @@ export declare const restow: (unit: Unit) => void;
  *  and the player gives this order with the same key.
  */
 export declare class Sleep extends BaseSleep {
-  perform(): void;
+    perform(): void;
 }
 export default Sleep;

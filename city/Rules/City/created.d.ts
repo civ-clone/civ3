@@ -10,17 +10,5 @@ import { WorkedTileRegistry } from '@civ-clone/core-city/WorkedTileRegistry';
 import Created from '@civ-clone/core-city/Rules/Created';
 import { AvailableSpecialistRegistry } from '@civ-clone/core-city/AvailableSpecialistRegistry';
 import { SpecialistRegistry } from '@civ-clone/core-city/SpecialistRegistry';
-export declare const getRules: (
-  tileImprovementRegistry?: TileImprovementRegistry,
-  cityBuildRegistry?: CityBuildRegistry,
-  cityGrowthRegistry?: CityGrowthRegistry,
-  cityRegistry?: CityRegistry,
-  playerWorldRegistry?: PlayerWorldRegistry,
-  ruleRegistry?: RuleRegistry,
-  availableBuildItemsRegistry?: AvailableCityBuildItemsRegistry,
-  engine?: Engine,
-  workedTileRegistry?: WorkedTileRegistry,
-  specialistRegistry?: SpecialistRegistry,
-  availableSpecialistRegistry?: AvailableSpecialistRegistry
-) => Created[];
+export declare const getRules: (tileImprovementRegistry?: TileImprovementRegistry, cityBuildRegistry?: CityBuildRegistry, cityGrowthRegistry?: CityGrowthRegistry, cityRegistry?: CityRegistry, playerWorldRegistry?: PlayerWorldRegistry, ruleRegistry?: RuleRegistry, availableBuildItemsRegistry?: AvailableCityBuildItemsRegistry, engine?: Engine, workedTileRegistry?: WorkedTileRegistry, specialistRegistry?: SpecialistRegistry, availableSpecialistRegistry?: AvailableSpecialistRegistry) => Created[];
 export default getRules;

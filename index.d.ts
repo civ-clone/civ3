@@ -3,6 +3,7 @@ import './city';
 import './city-happiness';
 import './city-improvement';
 import './civilization';
+import './computer-player';
 import './difficulty';
 import './diplomacy';
 import './game-end';

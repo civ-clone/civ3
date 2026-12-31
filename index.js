@@ -6,6 +6,7 @@ require("./city");
 require("./city-happiness");
 require("./city-improvement");
 require("./civilization");
+require("./computer-player");
 require("./difficulty");
 require("./diplomacy");
 require("./game-end");

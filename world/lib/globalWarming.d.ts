@@ -1,8 +1,7 @@
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
 /** The polluted tiles it takes for each of a turn's chances, and what each chance is. */
-export declare const TILES_PER_CHANCE = 10,
-  CHANCE = 0.1;
+export declare const TILES_PER_CHANCE = 10, CHANCE = 0.1;
 /** What each terrain drops to. A Forest or Jungle leaves what lies under it, which is Grassland here. */
 export declare const warmedTo: [typeof Terrain, typeof Terrain][];
 /** What `terrain` drops to, or `null` where it stays as it is. */

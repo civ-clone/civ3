@@ -1,10 +1,5 @@
-import { CityImprovementRegistry } from '@civ-clone/core-city-improvement/CityImprovementRegistry';
-import { CityRegistry } from '@civ-clone/core-city/CityRegistry';
-import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 import Created from '@civ-clone/core-city/Rules/Created';
-export declare const getRules: (
-  cityRegistry?: CityRegistry,
-  cityImprovementRegistry?: CityImprovementRegistry,
-  ruleRegistry?: RuleRegistry
-) => Created[];
+import { Game } from '@civ-clone/core-game';
+/** A player's first city has a Palace, and so has the first after losing every other. */
+export declare const getRules: ({ cityImprovements, rules, }: Pick<Game, "cityImprovements" | "rules">) => Created[];
 export default getRules;

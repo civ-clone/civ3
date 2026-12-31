@@ -1,3 +1,4 @@
+import BornContent from '@civ-clone/base-city-happiness/Rules/BornContent';
 import City from '@civ-clone/core-city/City';
 import CityYield from '@civ-clone/core-city/Rules/Yield';
 import Criterion from '@civ-clone/core-rule/Criterion';
@@ -10,7 +11,7 @@ import { levelNumbers } from '../../../difficulty/level';
 export const getRules = ({
   cityGrowth,
   difficulty,
-}: Pick<Game, 'cityGrowth' | 'difficulty'>): CityYield[] => {
+}: Pick<Game, 'cityGrowth' | 'difficulty'>): (BornContent | CityYield)[] => {
   // Every citizen past those the level has born content, whoever the player is, and however many cities they have.
   const bornUnhappy = (city: City): number =>
     Math.max(
@@ -19,6 +20,10 @@ export const getRules = ({
     );
 
   return [
+    new BornContent(
+      'civ3-city-happiness:city/born-content',
+      new Effect((): number => levelNumbers(difficulty).bornContent)
+    ),
     new CityYield(
       'civ3-city-happiness:city/yield/population',
       new Criterion((city: City): boolean => bornUnhappy(city) > 0),

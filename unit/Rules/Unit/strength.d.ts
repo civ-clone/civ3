@@ -3,11 +3,7 @@ import { Game } from '@civ-clone/core-game';
 import Strength from '@civ-clone/core-unit/Rules/Strength';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Unit from '@civ-clone/core-unit/Unit';
-export type StrengthGame = BuildingsGame &
-  Pick<
-    Game,
-    'cityGrowth' | 'terrainFeatures' | 'tileImprovements' | 'unitImprovements'
-  >;
+export type StrengthGame = BuildingsGame & Pick<Game, 'cityGrowth' | 'terrainFeatures' | 'tileImprovements' | 'unitImprovements'>;
 /** What a fortified unit, one in a Fortress and one attacked over a river add to their defence, in percent. */
 export declare const FORTIFIED = 25;
 export declare const FORTRESS = 50;
@@ -26,10 +22,6 @@ export declare const terrainDefence: [typeof Terrain, number][];
  *  tiles and not between them. With no `attacker`, for showing what the unit has, neither it nor what only stops ships
  *  counts.
  */
-export declare const defenceBonuses: (
-  defender: Unit,
-  attacker: Unit | null,
-  game: StrengthGame
-) => [name: string, percent: number][];
+export declare const defenceBonuses: (defender: Unit, attacker: Unit | null, game: StrengthGame) => [name: string, percent: number][];
 export declare const getRules: (game: StrengthGame) => Strength[];
 export default getRules;

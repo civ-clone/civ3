@@ -9,13 +9,8 @@ import Turn from '@civ-clone/core-turn-based-game/Turn';
  *  it for as long as the game lasts (`lib/clock`, civ-clone/web-renderer#1797).
  */
 export declare class DiplomatAudience extends Interaction {
-  private _negotiation;
-  constructor(
-    host: Player,
-    asker: Player,
-    negotiation: Negotiation,
-    ...args: (RuleRegistry | Turn)[]
-  );
-  negotiation(): Negotiation;
+    private _negotiation;
+    constructor(host: Player, asker: Player, negotiation: Negotiation, ...args: (RuleRegistry | Turn)[]);
+    negotiation(): Negotiation;
 }
 export default DiplomatAudience;

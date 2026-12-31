@@ -1,0 +1,163 @@
+import City from '@civ-clone/core-city/City';
+import { CitySiteWorth } from '@civ-clone/base-strategy-ai/Rules/CitySite';
+import FoundsCities from '@civ-clone/base-unit-trait-founds-cities/FoundsCities';
+import { Game } from '@civ-clone/core-game';
+import Player from '@civ-clone/core-player/Player';
+import { Settlers } from '../../unit/Units';
+import Terrain from '@civ-clone/core-terrain/Terrain';
+import Tile from '@civ-clone/core-world/Tile';
+import hasFreshWater from '../../world/lib/freshWater';
+import { holderOf } from '@civ-clone/core-territory/TileOwner';
+import { levelNumbers } from '../../difficulty/level';
+import { terrainEntry } from '../../world/terrainTable';
+import { tileWorth } from '../../world/lib/siteValue';
+import { worldSizeOf } from '../../world/lib/worldSize';
+
+export type SettlingGame = Pick<
+  Game,
+  | 'cities'
+  | 'cityBuilds'
+  | 'cityGrowth'
+  | 'difficulty'
+  | 'terrainFeatures'
+  | 'units'
+>;
+
+/** Nearer than this to any city, nobody settles. */
+export const CITY_DISTANCE = 3;
+
+/** How far a city's citizens go to work. */
+const REACH = 2;
+
+/** What a site's tiles come to, at the least: about eight good ones. */
+export const ENOUGH = 70;
+
+/** What fresh water adds to a site, without which a town needs an Aqueduct to grow past 6. */
+export const FRESH_WATER = 15;
+
+/** A tile that another city could work already is worth this much of what it would be. */
+export const SHARED = 0.4;
+
+/** How large a city is before it builds Settlers, who take two citizens with them. */
+export const SETTLING_SIZE = 3;
+
+/** How many workers a computer player keeps for each of its cities. */
+export const WORKERS_PER_CITY = 1;
+
+/** Where and how fast the computer players settle, for one game. */
+export class Settling {
+  // What a tile is worth to a city, with the terrain it was worked out from: it is asked of every tile a player knows.
+  #worth: WeakMap<Tile, [Terrain, number]> = new WeakMap();
+  #areas: WeakMap<Tile, [reach: Tile[], near: Tile[]]> = new WeakMap();
+  #game: SettlingGame;
+
+  constructor(game: SettlingGame) {
+    this.#game = game;
+  }
+
+  private tileWorth(tile: Tile): number {
+    const terrain = tile.terrain(),
+      known = this.#worth.get(tile);
+
+    if (known?.[0] === terrain) {
+      return known[1];
+    }
+
+    const worth = tileWorth(tile, this.#game.terrainFeatures);
+
+    this.#worth.set(tile, [terrain, worth]);
+
+    return worth;
+  }
+
+  private areaOf(tile: Tile): [Tile[], Tile[]] {
+    const known = this.#areas.get(tile);
+
+    if (known !== undefined) {
+      return known;
+    }
+
+    const area: [Tile[], Tile[]] = [
+      tile.getSurroundingArea(REACH).entries(),
+      tile.getSurroundingArea(2 * REACH).entries(),
+    ];
+
+    this.#areas.set(tile, area);
+
+    return area;
+  }
+
+  /** How good a place `tile` is for a city of `player`'s, or `null` for one no city should be. */
+  site(player: Player, tile: Tile): CitySiteWorth | null {
+    if (!terrainEntry(tile.terrain())?.city) {
+      return null;
+    }
+
+    const holder = holderOf(tile);
+
+    if (holder !== null && holder !== player) {
+      return null;
+    }
+
+    const [reach, near] = this.areaOf(tile),
+      cities = near.filter((other) => this.#game.cities.getByTile(other));
+
+    if (cities.some((city) => city.distanceFrom(tile) < CITY_DISTANCE)) {
+      return null;
+    }
+
+    const worth =
+      reach.reduce(
+        (total, other) =>
+          total +
+          this.tileWorth(other) *
+            (cities.some((city) => city.distanceFrom(other) <= REACH)
+              ? SHARED
+              : 1),
+        0
+      ) + (hasFreshWater(tile, this.#game.terrainFeatures) ? FRESH_WATER : 0);
+
+    return worth < ENOUGH ? null : { worth, crowded: false };
+  }
+
+  /** Whether `player` has fewer cities than the size of the world and the level allow for. */
+  private roomToGrow(player: Player): boolean {
+    const cities = this.#game.cities.getByPlayer(player);
+
+    return (
+      cities.length <
+      (worldSizeOf(cities[0]?.tile().map() ?? null).optimalCities *
+        levelNumbers(this.#game.difficulty).optimalCities) /
+        100
+    );
+  }
+
+  workersWanted(player: Player): number {
+    return this.#game.cities.getByPlayer(player).length * WORKERS_PER_CITY;
+  }
+
+  /** Whether `city` builds Settlers before anything else: large enough, with few enough of them about already. */
+  settlersFirst(city: City): boolean {
+    const player = city.player(),
+      cities = this.#game.cities.getByPlayer(player),
+      founders = this.#game.units
+        .getByPlayer(player)
+        .filter((unit) => unit.hasTrait(FoundsCities)).length,
+      onOrder = cities.filter(
+        (other) =>
+          other !== city &&
+          (this.#game.cityBuilds
+            .getByCity(other)
+            .building()
+            ?.item() as unknown) === Settlers
+      ).length;
+
+    return (
+      this.#game.cityGrowth.getByCity(city).size() >= SETTLING_SIZE &&
+      founders + onOrder < 1 + Math.floor(cities.length / 3) &&
+      this.roomToGrow(player)
+    );
+  }
+}
+
+export default Settling;

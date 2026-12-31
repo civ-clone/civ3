@@ -5,10 +5,5 @@
  * The terrain doesn't count here, except that a hut is never on water (civd `MAP.C` ~587 `has_hut`,
  * civ-clone/web-renderer#1630).
  */
-export declare const patternedHut: (
-  x: number,
-  y: number,
-  height: number,
-  seed: number
-) => boolean;
+export declare const patternedHut: (x: number, y: number, height: number, seed: number) => boolean;
 export default patternedHut;

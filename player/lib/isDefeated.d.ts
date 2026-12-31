@@ -12,12 +12,5 @@ import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
  * city yet isn't destroyed with the first unit it loses. Other units don't keep anyone in the game. Settlers are the units
  * that `FoundsCities`, asked of each unit, so of its own game's rules.
  */
-export declare const isDefeated: (
-  player: Player,
-  cityRegistry: CityRegistry,
-  unitRegistry: UnitRegistry,
-  clientRegistry: ClientRegistry,
-  leaving?: City | Unit | null,
-  settlersKeepAlive?: boolean
-) => boolean;
+export declare const isDefeated: (player: Player, cityRegistry: CityRegistry, unitRegistry: UnitRegistry, clientRegistry: ClientRegistry, leaving?: City | Unit | null, settlersKeepAlive?: boolean) => boolean;
 export default isDefeated;

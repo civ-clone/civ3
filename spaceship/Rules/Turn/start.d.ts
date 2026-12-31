@@ -9,16 +9,5 @@ import { SpaceshipRegistry } from '@civ-clone/core-spaceship/SpaceshipRegistry';
 import { Turn } from '@civ-clone/core-turn-based-game/Turn';
 import { Year } from '@civ-clone/core-game-year/Year';
 import Start from '@civ-clone/core-turn-based-game/Rules/Start';
-export declare const getRules: (
-  spaceshipRegistry?: SpaceshipRegistry,
-  layoutRegistry?: LayoutRegistry,
-  ruleRegistry?: RuleRegistry,
-  turn?: Turn,
-  year?: Year,
-  cityRegistry?: CityRegistry,
-  cityBuildRegistry?: CityBuildRegistry,
-  playerRegistry?: PlayerRegistry,
-  wonderRegistry?: WonderRegistry,
-  cityImprovementRegistry?: CityImprovementRegistry
-) => Start[];
+export declare const getRules: (spaceshipRegistry?: SpaceshipRegistry, layoutRegistry?: LayoutRegistry, ruleRegistry?: RuleRegistry, turn?: Turn, year?: Year, cityRegistry?: CityRegistry, cityBuildRegistry?: CityBuildRegistry, playerRegistry?: PlayerRegistry, wonderRegistry?: WonderRegistry, cityImprovementRegistry?: CityImprovementRegistry) => Start[];
 export default getRules;

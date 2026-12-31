@@ -8,8 +8,10 @@ import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
  * set allows what another refuses by superseding the refusal. With no rules, it may be built wherever it otherwise
  * could.
  */
-export declare class BuildOnCitySquare extends Rule<
-  [Tile, typeof TileImprovement, Player],
-  boolean
-> {}
+export declare class BuildOnCitySquare extends Rule<[
+    Tile,
+    typeof TileImprovement,
+    Player
+], boolean> {
+}
 export default BuildOnCitySquare;

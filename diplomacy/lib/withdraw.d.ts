@@ -11,19 +11,11 @@ import Unit from '@civ-clone/core-unit/Unit';
  * In a game with borders (core-territory, the Culture add-on), a unit on a square someone holds is withdrawn when the
  * person holds it, and left when anyone else does, however near a city it is: the borders say whose land it's on.
  */
-export declare const unitsToWithdraw: (
-  dependencies: Dependencies,
-  person: Player,
-  computer: Player
-) => Unit[];
+export declare const unitsToWithdraw: (dependencies: Dependencies, person: Player, computer: Player) => Unit[];
 /**
  * On Chieftain, a computer player that makes peace with a person withdraws its units from around that person's cities:
  * they're removed, lost to no one (civd `AUDIENCE.C` `make_peace`, civ-clone/web-renderer#174). Nothing happens above
  * Chieftain, between two computer players, or between two people.
  */
-export declare const withdrawOnPeace: (
-  dependencies: Dependencies,
-  player: Player,
-  other: Player
-) => void;
+export declare const withdrawOnPeace: (dependencies: Dependencies, player: Player, other: Player) => void;
 export default withdrawOnPeace;

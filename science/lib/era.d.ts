@@ -1,12 +1,7 @@
 import Advance from '@civ-clone/core-science/Advance';
 import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
 /** The four eras, in order: what the renderer calls each. */
-export declare const eras: readonly [
-  'ancient',
-  'medieval',
-  'industrial',
-  'modern'
-];
+export declare const eras: readonly ["ancient", "medieval", "industrial", "modern"];
 /** The advances a player needs to leave `era`: every one that isn't optional. */
 export declare const requiredToLeave: (era: number) => (typeof Advance)[];
 /**

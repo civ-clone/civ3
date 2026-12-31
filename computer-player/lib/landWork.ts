@@ -1,0 +1,256 @@
+import { Irrigation, Mine, Railroad, Road } from '../../world/TileImprovements';
+import { Food, Production, Trade } from '../../world/Yields';
+import {
+  jobTurns,
+  workerJobs,
+  WORKER_SPEED,
+} from '../../unit/Rules/Unit/movementCost';
+import City from '@civ-clone/core-city/City';
+import { Food as CityFood } from '@civ-clone/library-city/Yields';
+import { Game } from '@civ-clone/core-game';
+import Player from '@civ-clone/core-player/Player';
+import { Production as CityProduction } from '@civ-clone/library-city/Yields';
+import { Shield } from '@civ-clone/library-world/TerrainFeatures';
+import { TerrainJobValue } from '@civ-clone/base-strategy-terrain-work/lib/Unit/terrainWork';
+import Tile from '@civ-clone/core-world/Tile';
+import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
+import { governmentTileYield } from '../../world/lib/governmentTileYield';
+import hasRiver from '../../world/lib/river';
+import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
+import { resourceEntry } from '../../resources/resourceTable';
+import { terrainEntry } from '../../world/terrainTable';
+
+export type LandGame = Pick<
+  Game,
+  | 'cities'
+  | 'playerGovernments'
+  | 'terrainFeatures'
+  | 'tileImprovements'
+  | 'turn'
+  | 'workedTiles'
+>;
+
+/** What is on a tile. */
+export interface Works {
+  irrigated: boolean;
+  mined: boolean;
+  road: boolean;
+  railroad: boolean;
+}
+
+type Amounts = [food: number, shields: number, commerce: number];
+
+/** What a point of food, a shield and a point of commerce are worth to a city. */
+export type Weights = [food: number, shields: number, commerce: number];
+
+/** What a road to a resource is worth besides: the cities joined to it have it. */
+export const RESOURCE_ROAD = 4;
+
+/** What improving a tile no citizen works yet is worth, against one that is worked. */
+export const UNWORKED = 0.5;
+
+export const worksOn = (
+  tile: Tile,
+  { tileImprovements }: Pick<Game, 'tileImprovements'>
+): Works => {
+  const improvements = tileImprovements.getByTile(tile),
+    has = (Improvement: typeof TileImprovement): boolean =>
+      improvements.some((improvement) => improvement instanceof Improvement);
+
+  return {
+    irrigated: has(Irrigation),
+    mined: has(Mine),
+    road: has(Road) || has(Railroad),
+    railroad: has(Railroad),
+  };
+};
+
+/** What `tile` would make for `player` with `works` on it, by the same tables as `world/Rules/Tile/yield`. */
+export const wouldMake = (
+  tile: Tile,
+  player: Player,
+  works: Works,
+  game: Pick<Game, 'playerGovernments' | 'terrainFeatures'>
+): Amounts => {
+  const entry = terrainEntry(tile.terrain());
+
+  if (entry === null) {
+    return [0, 0, 0];
+  }
+
+  const irrigation = works.irrigated ? entry.irrigation : 0,
+    mine = works.mined ? entry.mine : 0;
+
+  let food =
+      entry.food + irrigation + (works.railroad && irrigation > 0 ? 1 : 0),
+    shields = entry.shields + mine + (works.railroad && mine > 0 ? 1 : 0),
+    commerce = entry.commerce + (works.road ? entry.road : 0);
+
+  game.terrainFeatures.getByTerrain(tile.terrain()).forEach((feature) => {
+    const resource = resourceEntry(feature);
+
+    food += resource?.food ?? 0;
+    shields += (resource?.shields ?? 0) + (feature instanceof Shield ? 1 : 0);
+    commerce += resource?.commerce ?? 0;
+  });
+
+  if (hasRiver(tile, game.terrainFeatures)) {
+    commerce += 1;
+  }
+
+  const government =
+    game.playerGovernments.filter(
+      (playerGovernment) => playerGovernment.player() === player
+    )[0] ?? null;
+
+  return [
+    governmentTileYield(Food, food, government),
+    governmentTileYield(Production, shields, government),
+    governmentTileYield(Trade, commerce, government),
+  ];
+};
+
+/** What `city` is short of: food while it hardly grows, and shields while it hardly builds. */
+export const weightsOf = (city: City): Weights => {
+  const yields = city.yields(),
+    food = reduceYield(yields, CityFood),
+    shields = reduceYield(yields, CityProduction);
+
+  return [food < 2 ? 3 : food < 4 ? 1.5 : 0.75, shields < 5 ? 2.5 : 1.75, 1];
+};
+
+export const worth = (made: Amounts, weights: Weights): number =>
+  made.reduce((total, amount, index) => total + amount * weights[index], 0);
+
+const turnsFor = (improvement: typeof TileImprovement, tile: Tile): number =>
+  jobTurns(
+    workerJobs.find(([, , Improvement]) => Improvement === improvement)![1],
+    tile.terrain(),
+    WORKER_SPEED
+  );
+
+/** The land work worth doing, for one game. What a city is short of is worked out once a turn. */
+export class LandWork {
+  #game: LandGame;
+  #turn: number | null = null;
+  #weights: Map<City, Weights> = new Map();
+
+  constructor(game: LandGame) {
+    this.#game = game;
+  }
+
+  /** The city of `player`'s that works `tile`, or else the nearest that could, and whether it is worked. */
+  private cityFor(tile: Tile, player: Player): [City, boolean] | null {
+    const worked = this.#game.workedTiles.getByTile(tile);
+
+    if (worked !== null) {
+      return worked.city().player() === player ? [worked.city(), true] : null;
+    }
+
+    const [city] = this.#game.cities
+      .getByPlayer(player)
+      .filter((city) => !city.destroyed() && city.tiles().includes(tile))
+      .sort(
+        (a, b) => a.tile().distanceFrom(tile) - b.tile().distanceFrom(tile)
+      );
+
+    return city === undefined ? null : [city, false];
+  }
+
+  private weights(city: City): Weights {
+    const turn = this.#game.turn.value();
+
+    if (this.#turn !== turn) {
+      this.#turn = turn;
+      this.#weights.clear();
+    }
+
+    const weights = this.#weights.get(city) ?? weightsOf(city);
+
+    this.#weights.set(city, weights);
+
+    return weights;
+  }
+
+  /** What irrigating or mining `tile` adds to what it makes, by what its city is short of: 0 where nothing. */
+  gain(tile: Tile, player: Player, kind: 'irrigated' | 'mined'): number {
+    const works = worksOn(tile, this.#game),
+      found = this.cityFor(tile, player);
+
+    // One is never dug up for the other, or workers would go to and fro as the city's needs do.
+    if (found === null || works.irrigated || works.mined) {
+      return 0;
+    }
+
+    const [city, worked] = found,
+      weights = this.weights(city),
+      worthWith = (more: Partial<Works>): number =>
+        worth(
+          wouldMake(tile, player, { ...works, ...more }, this.#game),
+          weights
+        );
+
+    return (
+      (worthWith({ [kind]: true }) - worthWith({})) * (worked ? 1 : UNWORKED)
+    );
+  }
+
+  /** The jobs on `tile` that the shared computer players, who know Civ1's land, don't see for themselves. */
+  jobs(tile: Tile, player: Player): TerrainJobValue[] {
+    if (
+      !tile.isLand() ||
+      this.#game.cities.getByTile(tile) !== null ||
+      this.cityFor(tile, player) === null
+    ) {
+      return [];
+    }
+
+    const mine = this.gain(tile, player, 'mined'),
+      irrigation = this.gain(tile, player, 'irrigated'),
+      jobs: TerrainJobValue[] = [
+        {
+          improvement: 'mine',
+          value: mine > irrigation ? mine : 0,
+          turns: turnsFor(Mine, tile),
+        },
+        {
+          improvement: 'irrigation',
+          value: irrigation >= mine ? irrigation : 0,
+          turns: turnsFor(Irrigation, tile),
+        },
+        {
+          improvement: 'road',
+          value:
+            !worksOn(tile, this.#game).road &&
+            this.#game.terrainFeatures
+              .getByTerrain(tile.terrain())
+              .some((feature) =>
+                ['luxury', 'strategic'].includes(
+                  resourceEntry(feature)?.kind ?? ''
+                )
+              )
+              ? RESOURCE_ROAD
+              : 0,
+          turns: turnsFor(Road, tile),
+        },
+      ];
+
+    return jobs.filter(({ value }) => value > 0);
+  }
+
+  /** Whether a worker may do `job` on `tile` of its own accord: anything but water or a mine the tile has no use for. */
+  allows(tile: Tile, player: Player, job: string): boolean {
+    if (job !== 'irrigation' && job !== 'mine') {
+      return true;
+    }
+
+    const mine = this.gain(tile, player, 'mined'),
+      irrigation = this.gain(tile, player, 'irrigated');
+
+    return job === 'mine'
+      ? mine > 0 && mine > irrigation
+      : irrigation > 0 && irrigation >= mine;
+  }
+}
+
+export default LandWork;

@@ -1,7 +1,4 @@
-import {
-  Condition,
-  Requirement,
-} from '@civ-clone/core-requirement/Requirement';
+import { Condition, Requirement } from '@civ-clone/core-requirement/Requirement';
 /**
  * Every part needs the Apollo Program built, by anyone: one rule, about all of them. Having built it is enough: it counts
  * even once lost with its city (civ-clone/web-renderer#971).

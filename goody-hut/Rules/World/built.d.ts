@@ -6,17 +6,10 @@ import Built from '@civ-clone/core-world/Rules/Built';
  * civ-clone/web-renderer#1630). It draws the seed if nothing has yet, and nothing else. Superseded by civ1-enhanced's
  * "huts at random", under which `getRandomRules` places them instead.
  */
-export declare const getRules: (
-  goodyHutRegistry?: GoodyHutRegistry,
-  ruleRegistry?: RuleRegistry,
-  randomNumberGenerator?: () => number
-) => Built[];
+export declare const getRules: (goodyHutRegistry?: GoodyHutRegistry, ruleRegistry?: RuleRegistry, randomNumberGenerator?: () => number) => Built[];
 /**
  * Huts at random, as the game has always placed them: on each square every `Distribution` rule allows
  * (`Rules/GoodyHut/distribution`). Not registered here: civ1-enhanced's "huts at random" set registers it.
  */
-export declare const getRandomRules: (
-  goodyHutRegistry?: GoodyHutRegistry,
-  ruleRegistry?: RuleRegistry
-) => Built[];
+export declare const getRandomRules: (goodyHutRegistry?: GoodyHutRegistry, ruleRegistry?: RuleRegistry) => Built[];
 export default getRules;
