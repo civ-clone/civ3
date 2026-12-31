@@ -15,7 +15,7 @@ const { readFileSync, writeFileSync } = require('fs'),
   pins = Object.entries(devDependencies).filter(([, spec]) =>
     spec.startsWith('github:')
   ),
-  unpinned = pins.filter(([, spec]) => !/#[0-9a-f]{40}$/.test(spec));
+  unpinned = pins.filter(([, spec]) => !/#[0-9a-f]{40}(&path:\/[\w/-]+)?$/.test(spec));
 
 if (unpinned.length > 0) {
   throw new Error(
@@ -31,7 +31,7 @@ writeFileSync(
     'minimumReleaseAgeExclude:',
     "  - '@civ-clone/*'",
     'overrides:',
-    ...pins.map(([name, spec]) => `  '${name}': ${spec}`),
+    ...pins.map(([name, spec]) => `  '${name}': '${spec}'`),
     '',
   ].join('\n')
 );

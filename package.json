@@ -386,7 +386,9 @@
     "ts:compile": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@civ-clone/base-yield-culture": "github:civ-clone/plugin-culture#e69baae0f486e24758ad6c949d7841efcbf68791&path:/packages/base-yield-culture",
     "@civ-clone/civ1-default-spaceship-layout": "github:civ-clone/civ1-default-spaceship-layout#40b18d0cca6fd1b9303cf3cbf1de326eac2df7d3",
+    "@civ-clone/core-save-game": "^0.1.28",
     "@civ-clone/simple-world-path": "github:civ-clone/simple-world-path#db7318bb5afbc00a59793cfe726ccc63b2b7239f",
     "@types/chai": "^4.0.0",
     "@types/mocha": "^10.0.0",
