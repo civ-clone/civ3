@@ -15,6 +15,7 @@ import { areAlliedAgainst } from '@civ-clone/base-deal-term-alliance-against/all
 import { attitudeReasons } from '../diplomacy/lib/attitude';
 import { brokenAgreements } from '@civ-clone/core-agreement/BrokenAgreement';
 import { carryOut } from '@civ-clone/core-deal/carryOut';
+import { NO_TALKS_FOR } from '../diplomacy/lib/war';
 import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
 import { register as registerAgreements } from '@civ-clone/core-agreement/registerRules';
@@ -244,6 +245,8 @@ describe('a military alliance', function (): void {
           .process(MayNegotiate, one, two)
           .every((answer: boolean) => answer);
 
+    // Past the turns nobody talks for.
+    Array.from({ length: NO_TALKS_FOR }, () => game.turn.increment());
     expect(mayTalk(friend, enemy)).to.equal(false);
     expect(mayTalk(enemy, friend)).to.equal(false);
     expect(mayTalk(friend, player)).to.equal(true);

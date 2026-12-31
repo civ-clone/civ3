@@ -14,7 +14,10 @@ import Low from '@civ-clone/core-rule/Priorities/Low';
 import Peace from '@civ-clone/base-diplomacy-declaration-peace/Peace';
 import Player from '@civ-clone/core-player/Player';
 import { atWar } from '../lib/standing';
+import Term from '@civ-clone/core-deal/Term';
+import TermAvailable from '@civ-clone/core-deal/Rules/TermAvailable';
 import { declareWar } from '../lib/declareWar';
+import { peaceHolds } from '../lib/war';
 import { endAgreement } from '@civ-clone/core-agreement/agreeing';
 
 /**
@@ -24,7 +27,7 @@ import { endAgreement } from '@civ-clone/core-agreement/agreeing';
 export const getRules = (
   game: Game,
   dependencies: Dependencies
-): (Created | DealRuns | MayNegotiate)[] => {
+): (Created | DealRuns | MayNegotiate | TermAvailable)[] => {
   const leave = (player: Player, enemy: Player): void =>
     alliancesAgainst(game, player, enemy).forEach((agreement) =>
       endAgreement(game, agreement, { brokenBy: player, reason: 'broken-off' })
@@ -72,6 +75,23 @@ export const getRules = (
             alliancesAgainst(game, other, player).length > 0)
       ),
       new Effect((): boolean => false)
+    ),
+    // Nor does one sign up to a war with somebody it signed a peace with lately.
+    new TermAvailable(
+      'civ3-diplomacy:term/available/keeps-its-peace',
+      new Criterion(
+        (term: Term): boolean =>
+          term instanceof AllianceAgainstTerm &&
+          !isHuman(term.from(), game.clients)
+      ),
+      new Effect(
+        (term: Term): boolean =>
+          !peaceHolds(
+            dependencies,
+            term.from(),
+            (term as AllianceAgainstTerm).against()
+          )
+      )
     ),
     new Created(
       'civ3-diplomacy:interaction/created/leaves-alliance',
