@@ -1,8 +1,10 @@
 // Every area's rules, in the order of their names: rules of the same priority run in the order they were registered.
 import './barbarians';
+import './bombard';
 import './city';
 import './city-happiness';
 import './city-improvement';
+import './city-orders';
 import './civilization';
 import './computer-player';
 import './culture';

@@ -1,7 +1,9 @@
 import './barbarians';
+import './bombard';
 import './city';
 import './city-happiness';
 import './city-improvement';
+import './city-orders';
 import './civilization';
 import './computer-player';
 import './culture';

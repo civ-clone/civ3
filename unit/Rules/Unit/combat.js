@@ -11,6 +11,8 @@ const Defeated_1 = require("@civ-clone/core-unit/Rules/Defeated");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const High_1 = require("@civ-clone/core-rule/Priorities/High");
 const Unit_1 = require("@civ-clone/core-unit/Unit");
+const freeShots_1 = require("../../../bombard/lib/freeShots");
+const retreat_1 = require("../../lib/retreat");
 const Yield_1 = require("@civ-clone/core-unit/Rules/Yield");
 const rounds_1 = require("../../lib/rounds");
 const promotions_1 = require("@civ-clone/core-unit-promotion/promotions");
@@ -33,12 +35,24 @@ const getRules = (game) => [
     new CombatResolver_1.default('civ3-unit:unit/combat-resolver/rounds', new Effect_1.default(
     // The moves an attacker has left make no difference to how it fights.
     (attacker, defender, attack, defence, power, random) => {
-        const { attackerWon, attackerDamage, defenderDamage } = (0, rounds_1.default)({ strength: attack.value(), hitPoints: attacker.hitPoints()[0] }, { strength: defence.value(), hitPoints: defender.hitPoints()[0] }, random);
+        const shot = (0, freeShots_1.freeShot)(attacker, defender, game), haven = (0, retreat_1.refuge)(defender, attacker.tile(), game), { attackerWon, attackerDamage, defenderDamage, gotAway } = (0, rounds_1.default)({
+            strength: attack.value(),
+            hitPoints: attacker.hitPoints()[0] - shot,
+        }, {
+            strength: defence.value(),
+            hitPoints: defender.hitPoints()[0],
+        }, random, {
+            attacker: (0, retreat_1.retreatChance)(attacker, defender, game),
+            defender: haven === null ? 0 : (0, retreat_1.retreatChance)(defender, attacker, game),
+        });
         return {
             winner: attackerWon ? attacker : defender,
             loser: attackerWon ? defender : attacker,
-            attackerDamage,
+            attackerDamage: attackerDamage + shot,
             defenderDamage,
+            ...(gotAway
+                ? { retreat: attackerWon ? haven : attacker.tile() }
+                : {}),
         };
     })),
     new Defeated_1.default('civ3-unit:unit/defeated/promotion', 
