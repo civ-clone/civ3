@@ -12,6 +12,14 @@ Civilization III.
 The numbers are read from the game's own rules file by
 [civ3-asset-extractor](https://github.com/civ-clone/civ3-asset-extractor). None of the game's text or pictures are here.
 
+## What isn't Civilization III's yet
+
+- How computer players meet and talk (`diplomacy`) is Civilization's, with its numbers: its comments say where each
+  comes from. So are where a civilization starts (`world/Rules/Player/pick-start-tile`) and a leader's personality
+  (`civilization/registerPersonality`), but for what each leader favours.
+- Not made yet: hurrying with citizens, drafting, retreat from battle, armies, bombardment from land and sea,
+  colonies and airfields, Policemen and Civil Engineers, and a person's own vote in the United Nations.
+
 ## Working on it
 
 ```sh

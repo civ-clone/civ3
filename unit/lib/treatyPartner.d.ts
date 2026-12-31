@@ -18,5 +18,12 @@ import { WorkedTileRegistry } from '@civ-clone/core-city/WorkedTileRegistry';
  * not, as v474.05's map meant, sea as well as land, and a ship trespasses on it
  * as a land unit does.
  */
-export declare const treatyPartner: (unit: Unit, tile: Tile, interactionRegistry: InteractionRegistry, tileImprovementRegistry: TileImprovementRegistry, workedTileRegistry: WorkedTileRegistry, holderOf?: (tile: Tile) => Player | null) => Player | null;
+export declare const treatyPartner: (
+  unit: Unit,
+  tile: Tile,
+  interactionRegistry: InteractionRegistry,
+  tileImprovementRegistry: TileImprovementRegistry,
+  workedTileRegistry: WorkedTileRegistry,
+  holderOf?: (tile: Tile) => Player | null
+) => Player | null;
 export default treatyPartner;

@@ -3,7 +3,15 @@ import { CitySiteWorth } from '@civ-clone/base-strategy-ai/Rules/CitySite';
 import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
-export type SettlingGame = Pick<Game, 'cities' | 'cityBuilds' | 'cityGrowth' | 'difficulty' | 'terrainFeatures' | 'units'>;
+export type SettlingGame = Pick<
+  Game,
+  | 'cities'
+  | 'cityBuilds'
+  | 'cityGrowth'
+  | 'difficulty'
+  | 'terrainFeatures'
+  | 'units'
+>;
 /** Nearer than this to any city, nobody settles. */
 export declare const CITY_DISTANCE = 3;
 /** What a site's tiles come to, at the least: about eight good ones. */
@@ -18,16 +26,16 @@ export declare const SETTLING_SIZE = 3;
 export declare const WORKERS_PER_CITY = 1;
 /** Where and how fast the computer players settle, for one game. */
 export declare class Settling {
-    #private;
-    constructor(game: SettlingGame);
-    private tileWorth;
-    private areaOf;
-    /** How good a place `tile` is for a city of `player`'s, or `null` for one no city should be. */
-    site(player: Player, tile: Tile): CitySiteWorth | null;
-    /** Whether `player` has fewer cities than the size of the world and the level allow for. */
-    private roomToGrow;
-    workersWanted(player: Player): number;
-    /** Whether `city` builds Settlers before anything else: large enough, with few enough of them about already. */
-    settlersFirst(city: City): boolean;
+  #private;
+  constructor(game: SettlingGame);
+  private tileWorth;
+  private areaOf;
+  /** How good a place `tile` is for a city of `player`'s, or `null` for one no city should be. */
+  site(player: Player, tile: Tile): CitySiteWorth | null;
+  /** Whether `player` has fewer cities than the size of the world and the level allow for. */
+  private roomToGrow;
+  workersWanted(player: Player): number;
+  /** Whether `city` builds Settlers before anything else: large enough, with few enough of them about already. */
+  settlersFirst(city: City): boolean;
 }
 export default Settling;

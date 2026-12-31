@@ -87,28 +87,31 @@ const beats = (claim: Claim, other: Claim): boolean =>
  * Which city each tile belongs to: the one it is fewest rings from, then the one with more culture, then the older. A
  *  tile nobody claims between two of one civilization's, across it from corner to corner, is theirs too.
  */
-export const claims = (game: BordersGame): Map<Tile, City> => {
+export const claims = (game: BordersGame, founded?: City): Map<Tile, City> => {
   const best = new Map<Tile, Claim>();
 
-  // The registry has them in the order they were founded.
-  game.cities
-    .filter((city) => !city.destroyed())
-    .forEach((city, order) => {
-      const culture = cultureOf(city, game);
+  // The registry has them in the order they were founded: but for one just `founded`, which may not be there yet.
+  [
+    ...new Set([
+      ...game.cities.filter((city) => !city.destroyed()),
+      ...(founded === undefined ? [] : [founded]),
+    ]),
+  ].forEach((city, order) => {
+    const culture = cultureOf(city, game);
 
-      claimedFrom(city.tile(), borderLevel(culture)).forEach(([tile, rank]) => {
-        if (rank > OCEAN_RANK && tile.terrain() instanceof Ocean) {
-          return;
-        }
+    claimedFrom(city.tile(), borderLevel(culture)).forEach(([tile, rank]) => {
+      if (rank > OCEAN_RANK && tile.terrain() instanceof Ocean) {
+        return;
+      }
 
-        const claim = { city, culture, order, rank },
-          other = best.get(tile);
+      const claim = { city, culture, order, rank },
+        other = best.get(tile);
 
-        if (other === undefined || beats(claim, other)) {
-          best.set(tile, claim);
-        }
-      });
+      if (other === undefined || beats(claim, other)) {
+        best.set(tile, claim);
+      }
     });
+  });
 
   const owned = new Map<Tile, City>(
       [...best].map(([tile, { city }]) => [tile, city])
@@ -182,9 +185,9 @@ export const releaseLostTiles = (game: BordersGame): void => {
 };
 
 /** Works out every border again, and has what changed take effect. */
-export const drawBorders = (game: BordersGame): void => {
+export const drawBorders = (game: BordersGame, founded?: City): void => {
   const owners = game.extension(tileOwners),
-    wanted = claims(game),
+    wanted = claims(game, founded),
     gained = new Map<Player, Tile[]>();
 
   owners

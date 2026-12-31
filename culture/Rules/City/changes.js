@@ -37,7 +37,7 @@ const getRules = (game) => {
     };
     return [
         // First, before the city's citizen is given a tile to work, which has to be one of its own.
-        new Created_1.default('civ3-culture:city/created/borders', new Priorities_1.High(), new Effect_1.default(() => (0, borders_1.drawBorders)(game))),
+        new Created_1.default('civ3-culture:city/created/borders', new Priorities_1.High(), new Effect_1.default((city) => (0, borders_1.drawBorders)(game, city))),
         new Destroyed_1.default('civ3-culture:city/destroyed/borders', new Effect_1.default((city) => {
             const heritage = game.extension(CityHeritage_1.cityHeritages).getByCity(city), people = game.extension(Foreigners_1.foreigners);
             if (heritage !== null) {

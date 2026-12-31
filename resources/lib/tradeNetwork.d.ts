@@ -10,17 +10,17 @@ import { TileImprovementRegistry } from '@civ-clone/core-tile-improvement/TileIm
 import Turn from '@civ-clone/core-turn-based-game/Turn';
 /** What a group of a player's joined cities shares: every strategic resource and luxury any of them is joined to. */
 export interface TradeGroup {
-    cities: Set<City>;
-    /** Each resource, and how many sources of it the group is joined to. */
-    resources: Map<typeof TerrainFeature, number>;
+  cities: Set<City>;
+  /** Each resource, and how many sources of it the group is joined to. */
+  resources: Map<typeof TerrainFeature, number>;
 }
 export interface TradeNetworkRegistries {
-    cityImprovementRegistry: CityImprovementRegistry;
-    cityRegistry: CityRegistry;
-    playerResearchRegistry: PlayerResearchRegistry;
-    terrainFeatureRegistry: TerrainFeatureRegistry;
-    tileImprovementRegistry: TileImprovementRegistry;
-    turn: Turn;
+  cityImprovementRegistry: CityImprovementRegistry;
+  cityRegistry: CityRegistry;
+  playerResearchRegistry: PlayerResearchRegistry;
+  terrainFeatureRegistry: TerrainFeatureRegistry;
+  tileImprovementRegistry: TileImprovementRegistry;
+  turn: Turn;
 }
 /**
  * Which of a player's cities are joined, and what they share. Two cities are joined by a road or railroad between them,
@@ -31,16 +31,19 @@ export interface TradeNetworkRegistries {
  *  over and over.
  */
 export declare class TradeNetwork {
-    private _registries;
-    private _mayCross;
-    private _known;
-    constructor(registries: TradeNetworkRegistries, mayCross?: (player: Player, tile: Tile) => boolean);
-    /** The group `city` is in: itself alone when it's joined to nothing. */
-    groupOf(city: City): TradeGroup;
-    /** The groups `player`'s cities make, each city in one. */
-    groups(player: Player): TradeGroup[];
-    /** How many sources of `Resource` `city` is joined to. */
-    sources(city: City, Resource: typeof TerrainFeature): number;
-    private work;
+  private _registries;
+  private _mayCross;
+  private _known;
+  constructor(
+    registries: TradeNetworkRegistries,
+    mayCross?: (player: Player, tile: Tile) => boolean
+  );
+  /** The group `city` is in: itself alone when it's joined to nothing. */
+  groupOf(city: City): TradeGroup;
+  /** The groups `player`'s cities make, each city in one. */
+  groups(player: Player): TradeGroup[];
+  /** How many sources of `Resource` `city` is joined to. */
+  sources(city: City, Resource: typeof TerrainFeature): number;
+  private work;
 }
 export default TradeNetwork;

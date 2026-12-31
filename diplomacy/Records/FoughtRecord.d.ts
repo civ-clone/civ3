@@ -8,9 +8,9 @@ import Turn from '@civ-clone/core-turn-based-game/Turn';
  *  civ-clone/web-renderer#1788). Kept in the `InteractionRegistry` so it's saved.
  */
 export declare class FoughtRecord extends RelationRecord {
-    constructor(fighter: Player, foe: Player, ...args: (RuleRegistry | Turn)[]);
-    fighter(): Player;
-    foe(): Player;
-    value(): number;
+  constructor(fighter: Player, foe: Player, ...args: (RuleRegistry | Turn)[]);
+  fighter(): Player;
+  foe(): Player;
+  value(): number;
 }
 export default FoughtRecord;

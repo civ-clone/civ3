@@ -49,7 +49,9 @@ export const getRules = ({ engine }: Pick<Game, 'engine'>): FlightRule[] => [
   ),
   new ChanceOfSuccess(
     'civ3-spaceship:spaceship/chance-of-success',
-    new Effect((spaceship: Spaceship): number => (isComplete(spaceship) ? 1 : 0))
+    new Effect((spaceship: Spaceship): number =>
+      isComplete(spaceship) ? 1 : 0
+    )
   ),
   new FlightTime(
     'civ3-spaceship:spaceship/flight-time',

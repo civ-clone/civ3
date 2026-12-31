@@ -10,15 +10,22 @@ import Turn from '@civ-clone/core-turn-based-game/Turn';
  *  in the `InteractionRegistry` so it's saved: the meeting clock reads it for as long as the game lasts (`lib/clock`).
  */
 export declare class WarCall extends RelationRecord {
-    private _against;
-    private _gold;
-    private _negotiation;
-    constructor(caller: Player, person: Player, against: Player, gold: number, negotiation: Negotiation | null, ...args: (RuleRegistry | Turn)[]);
-    against(): Player;
-    caller(): Player;
-    gold(): number;
-    negotiation(): Negotiation | null;
-    person(): Player;
-    value(): number;
+  private _against;
+  private _gold;
+  private _negotiation;
+  constructor(
+    caller: Player,
+    person: Player,
+    against: Player,
+    gold: number,
+    negotiation: Negotiation | null,
+    ...args: (RuleRegistry | Turn)[]
+  );
+  against(): Player;
+  caller(): Player;
+  gold(): number;
+  negotiation(): Negotiation | null;
+  person(): Player;
+  value(): number;
 }
 export default WarCall;

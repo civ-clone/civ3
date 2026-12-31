@@ -3,13 +3,21 @@ import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import { TerrainJobValue } from '@civ-clone/base-strategy-terrain-work/lib/Unit/terrainWork';
 import Tile from '@civ-clone/core-world/Tile';
-export type LandGame = Pick<Game, 'cities' | 'playerGovernments' | 'terrainFeatures' | 'tileImprovements' | 'turn' | 'workedTiles'>;
+export type LandGame = Pick<
+  Game,
+  | 'cities'
+  | 'playerGovernments'
+  | 'terrainFeatures'
+  | 'tileImprovements'
+  | 'turn'
+  | 'workedTiles'
+>;
 /** What is on a tile. */
 export interface Works {
-    irrigated: boolean;
-    mined: boolean;
-    road: boolean;
-    railroad: boolean;
+  irrigated: boolean;
+  mined: boolean;
+  road: boolean;
+  railroad: boolean;
 }
 type Amounts = [food: number, shields: number, commerce: number];
 /** What a point of food, a shield and a point of commerce are worth to a city. */
@@ -18,24 +26,32 @@ export type Weights = [food: number, shields: number, commerce: number];
 export declare const RESOURCE_ROAD = 4;
 /** What improving a tile no citizen works yet is worth, against one that is worked. */
 export declare const UNWORKED = 0.5;
-export declare const worksOn: (tile: Tile, { tileImprovements }: Pick<Game, "tileImprovements">) => Works;
+export declare const worksOn: (
+  tile: Tile,
+  { tileImprovements }: Pick<Game, 'tileImprovements'>
+) => Works;
 /** What `tile` would make for `player` with `works` on it, by the same tables as `world/Rules/Tile/yield`. */
-export declare const wouldMake: (tile: Tile, player: Player, works: Works, game: Pick<Game, "playerGovernments" | "terrainFeatures">) => Amounts;
+export declare const wouldMake: (
+  tile: Tile,
+  player: Player,
+  works: Works,
+  game: Pick<Game, 'playerGovernments' | 'terrainFeatures'>
+) => Amounts;
 /** What `city` is short of: food while it hardly grows, and shields while it hardly builds. */
 export declare const weightsOf: (city: City) => Weights;
 export declare const worth: (made: Amounts, weights: Weights) => number;
 /** The land work worth doing, for one game. What a city is short of is worked out once a turn. */
 export declare class LandWork {
-    #private;
-    constructor(game: LandGame);
-    /** The city of `player`'s that works `tile`, or else the nearest that could, and whether it is worked. */
-    private cityFor;
-    private weights;
-    /** What irrigating or mining `tile` adds to what it makes, by what its city is short of: 0 where nothing. */
-    gain(tile: Tile, player: Player, kind: 'irrigated' | 'mined'): number;
-    /** The jobs on `tile` that the shared computer players, who know Civ1's land, don't see for themselves. */
-    jobs(tile: Tile, player: Player): TerrainJobValue[];
-    /** Whether a worker may do `job` on `tile` of its own accord: anything but water or a mine the tile has no use for. */
-    allows(tile: Tile, player: Player, job: string): boolean;
+  #private;
+  constructor(game: LandGame);
+  /** The city of `player`'s that works `tile`, or else the nearest that could, and whether it is worked. */
+  private cityFor;
+  private weights;
+  /** What irrigating or mining `tile` adds to what it makes, by what its city is short of: 0 where nothing. */
+  gain(tile: Tile, player: Player, kind: 'irrigated' | 'mined'): number;
+  /** The jobs on `tile` that the shared computer players, who know Civ1's land, don't see for themselves. */
+  jobs(tile: Tile, player: Player): TerrainJobValue[];
+  /** Whether a worker may do `job` on `tile` of its own accord: anything but water or a mine the tile has no use for. */
+  allows(tile: Tile, player: Player, job: string): boolean;
 }
 export default LandWork;

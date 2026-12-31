@@ -5,6 +5,14 @@ import Unit from '@civ-clone/core-unit/Unit';
 /**
  * Each unit's attack, defence, movement and visibility before any modifier, as the unit table has them.
  */
-export declare const baseStats: [typeof Unit, (number | undefined)?, (number | undefined)?, (number | undefined)?, (number | undefined)?][];
-export declare const getRules: (transportRegistry?: TransportRegistry) => (UnitYield | BaseYield)[];
+export declare const baseStats: [
+  typeof Unit,
+  (number | undefined)?,
+  (number | undefined)?,
+  (number | undefined)?,
+  (number | undefined)?
+][];
+export declare const getRules: (
+  transportRegistry?: TransportRegistry
+) => (UnitYield | BaseYield)[];
 export default getRules;

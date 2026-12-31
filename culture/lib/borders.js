@@ -57,12 +57,15 @@ const beats = (claim, other) => claim.rank !== other.rank
  * Which city each tile belongs to: the one it is fewest rings from, then the one with more culture, then the older. A
  *  tile nobody claims between two of one civilization's, across it from corner to corner, is theirs too.
  */
-const claims = (game) => {
+const claims = (game, founded) => {
     const best = new Map();
-    // The registry has them in the order they were founded.
-    game.cities
-        .filter((city) => !city.destroyed())
-        .forEach((city, order) => {
+    // The registry has them in the order they were founded: but for one just `founded`, which may not be there yet.
+    [
+        ...new Set([
+            ...game.cities.filter((city) => !city.destroyed()),
+            ...(founded === undefined ? [] : [founded]),
+        ]),
+    ].forEach((city, order) => {
         const culture = (0, exports.cultureOf)(city, game);
         (0, exports.claimedFrom)(city.tile(), (0, exports.borderLevel)(culture)).forEach(([tile, rank]) => {
             if (rank > exports.OCEAN_RANK && tile.terrain() instanceof Terrains_1.Ocean) {
@@ -124,8 +127,8 @@ const releaseLostTiles = (game) => {
 };
 exports.releaseLostTiles = releaseLostTiles;
 /** Works out every border again, and has what changed take effect. */
-const drawBorders = (game) => {
-    const owners = game.extension(TileOwner_1.tileOwners), wanted = (0, exports.claims)(game), gained = new Map();
+const drawBorders = (game, founded) => {
+    const owners = game.extension(TileOwner_1.tileOwners), wanted = (0, exports.claims)(game, founded), gained = new Map();
     owners
         .filter((holding) => wanted.get(holding.tile()) !== holding.city())
         .forEach((holding) => owners.unregister(holding));

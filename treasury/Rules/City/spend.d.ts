@@ -7,5 +7,7 @@ export declare const EMPTY_BOX = 2;
  * Hurrying what a city builds with gold, under a government that does so: a unit or a building, never a Wonder of either
  *  kind or a part of the spaceship, and never in a city in disorder.
  */
-export declare const getRules: (game: Pick<Game, "pendingEffects" | "playerGovernments">) => Spend[];
+export declare const getRules: (
+  game: Pick<Game, 'pendingEffects' | 'playerGovernments'>
+) => Spend[];
 export default getRules;

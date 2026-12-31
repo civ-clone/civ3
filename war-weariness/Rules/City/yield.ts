@@ -5,7 +5,11 @@ import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import Yield from '@civ-clone/core-yield/Yield';
-import { activeBuildings, allBuildings, playerHas } from '../../../city-improvement/lib/buildings';
+import {
+  activeBuildings,
+  allBuildings,
+  playerHas,
+} from '../../../city-improvement/lib/buildings';
 import governmentOf from '../../../government/lib/governmentOf';
 import { percentFrom } from '../../lib/points';
 import { warWeariness } from '../../WarWeariness';

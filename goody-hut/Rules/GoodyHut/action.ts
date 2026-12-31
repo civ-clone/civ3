@@ -67,9 +67,7 @@ export const getRules = (game: Game): Action[] => {
       (hut) =>
         !game.terrainFeatures
           .getByTerrain(hut.tile().terrain())
-          .some(
-            (feature) => resourceEntry(feature) !== null
-          )
+          .some((feature) => resourceEntry(feature) !== null)
     ),
     offer(
       'advance',
@@ -107,10 +105,7 @@ export const getRules = (game: Game): Action[] => {
         );
       }
     ),
-    offer(
-      'warrior',
-      (hut, unit) => new Unit(hut, unit, game.rng, game.rules)
-    ),
+    offer('warrior', (hut, unit) => new Unit(hut, unit, game.rng, game.rules)),
     offer(
       'barbarians',
       (hut, unit) => new Barbarians(hut, unit, game.rules),

@@ -19,7 +19,7 @@ const getRules = ({ engine }) => [
     new Active_1.default('civ3-spaceship:spaceship/active', new Effect_1.default((slot) => slot.part() !== null)),
     new ChooseSlot_1.default('civ3-spaceship:spaceship/choose-slot', new Criterion_1.default((part, layout) => slotFor(part, layout) !== undefined), new Effect_1.default((part, layout) => slotFor(part, layout))),
     new Launchable_1.default('civ3-spaceship:spaceship/launchable', new Effect_1.default((spaceship) => (0, ship_1.isComplete)(spaceship))),
-    new ChanceOfSuccess_1.default('civ3-spaceship:spaceship/chance-of-success', new Effect_1.default((spaceship) => ((0, ship_1.isComplete)(spaceship) ? 1 : 0))),
+    new ChanceOfSuccess_1.default('civ3-spaceship:spaceship/chance-of-success', new Effect_1.default((spaceship) => (0, ship_1.isComplete)(spaceship) ? 1 : 0)),
     new FlightTime_1.default('civ3-spaceship:spaceship/flight-time', new Effect_1.default(() => 0)),
     new Built_1.default('civ3-spaceship:spaceship/built/emit', new Effect_1.default((part, spaceship) => {
         engine.emit('player:spaceship:part-built', spaceship.player());

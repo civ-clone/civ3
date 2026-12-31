@@ -69,7 +69,7 @@ export const getRules = (
     new Created(
       'civ3-culture:city/created/borders',
       new High(),
-      new Effect((): void => drawBorders(game))
+      new Effect((city: City): void => drawBorders(game, city))
     ),
     new Destroyed(
       'civ3-culture:city/destroyed/borders',

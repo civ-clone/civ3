@@ -10,5 +10,15 @@ type Need = [typeof CityImprovement, (needs: CityNeeds) => number];
 export declare const needs: Need[];
 export declare const everyday = 0.1;
 export declare const warPriority = 100;
-export declare const getRules: (game: Pick<Game, "cities" | "cityGrowth" | "cityImprovements" | "interactions" | "playerResearch" | "units">) => BuildPriority[];
+export declare const getRules: (
+  game: Pick<
+    Game,
+    | 'cities'
+    | 'cityGrowth'
+    | 'cityImprovements'
+    | 'interactions'
+    | 'playerResearch'
+    | 'units'
+  >
+) => BuildPriority[];
 export default getRules;

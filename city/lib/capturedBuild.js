@@ -1,5 +1,5 @@
-'use strict';
-Object.defineProperty(exports, '__esModule', { value: true });
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
 exports.clearCapturedBuild = void 0;
 /**
  * Clears what a captured city was building, so its new owner chooses: the item was its previous owner's choice, at
@@ -9,11 +9,11 @@ exports.clearCapturedBuild = void 0;
  * place of `KEEP_BUILD_RULE` (civ-clone/web-renderer#954).
  */
 const clearCapturedBuild = (cityBuild) => {
-  if (cityBuild.building() === null) {
-    cityBuild.setCleared('captured');
-    return;
-  }
-  cityBuild.cancel('captured');
+    if (cityBuild.building() === null) {
+        cityBuild.setCleared('captured');
+        return;
+    }
+    cityBuild.cancel('captured');
 };
 exports.clearCapturedBuild = clearCapturedBuild;
 exports.default = exports.clearCapturedBuild;
