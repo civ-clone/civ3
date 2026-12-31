@@ -48,7 +48,7 @@ export const register = (game: Game): void => {
     ...cityBuildingCancelled(game.rules, game.engine),
     ...cityBuildingComplete(game.engine, game.rules),
     ...cityBuildingHeld(game.engine),
-    ...cityCanBeWorked(game.cities, game.units, game.workedTiles),
+    ...cityCanBeWorked(game.cities, game.units, game.workedTiles, game.rules),
     ...cityCaptured(
       game.cityGrowth,
       game.cityBuilds,

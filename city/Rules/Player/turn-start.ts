@@ -27,6 +27,7 @@ import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
 import WorkedTile from '@civ-clone/core-city/WorkedTile';
 import { autoBuildAtTurnStart } from '@civ-clone/base-city-auto-build/lib/autoBuildRules';
+import { isSeenBy } from '@civ-clone/base-unit-seen/lib/seen';
 import { autoBuildable } from '../../lib/autoBuild';
 
 export const getRules = (
@@ -47,9 +48,12 @@ export const getRules = (
           .filter(
             (workedTile: WorkedTile): boolean =>
               workedTile.tile() !== city.tile() &&
-              unitRegistry
-                .getByTile(workedTile.tile())
-                .some((unit: Unit): boolean => unit.player() !== player)
+              unitRegistry.getByTile(workedTile.tile()).some(
+                (unit: Unit): boolean =>
+                  unit.player() !== player &&
+                  // One found since is in the way from now on.
+                  isSeenBy(unit, player, ruleRegistry)
+              )
           )
           .forEach((workedTile: WorkedTile): void => {
             workedTileRegistry.unregister(workedTile);

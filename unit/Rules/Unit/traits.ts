@@ -17,6 +17,7 @@ import { Air, Land } from '../../Types';
 import UnitTraits, { unitTraits } from '@civ-clone/core-unit/Rules/UnitTraits';
 import Carries from '@civ-clone/base-unit-trait-carries/Carries';
 import CoastBound from '@civ-clone/base-unit-trait-coast-bound/CoastBound';
+import DetectsSubmerged from '@civ-clone/base-unit-trait-detects-submerged/DetectsSubmerged';
 import Detonates from '@civ-clone/base-unit-trait-detonates/Detonates';
 import Fortifies from '@civ-clone/base-unit-trait-fortifies/Fortifies';
 import FoundsCities from '@civ-clone/base-unit-trait-founds-cities/FoundsCities';
@@ -45,7 +46,7 @@ const isLand = ({ unit }: UnitEntry): boolean =>
     [JetFighter, [Interceptor]],
     [F15, [Interceptor]],
     [StealthFighter, [Interceptor]],
-    // May not attack a tile of land.
+    // May not attack a tile of land, and is seen only by what detects it (`Seen`).
     [Submarine, [Submerged]],
     [NuclearSubmarine, [Submerged]],
   ]),
@@ -64,6 +65,7 @@ export const traitsOf = (entry: UnitEntry): Traits => [
   // An army's attack is its members'.
   ...(entry.attack === 0 && entry.unit !== ArmyUnit ? [NonCombatant] : []),
   ...(entry.abilities?.includes('sinksInSea') ? [CoastBound] : []),
+  ...(entry.abilities?.includes('detectsInvisible') ? [DetectsSubmerged] : []),
   ...(entry.carries === undefined
     ? []
     : [new Carries(carried.get(entry.unit) ?? Land)]),

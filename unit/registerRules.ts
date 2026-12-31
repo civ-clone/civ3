@@ -37,6 +37,7 @@ import retreated from './Rules/Unit/retreated';
 import zoneShots from './Rules/Unit/zoneShots';
 import healing from './Rules/Unit/healing';
 import strength from './Rules/Unit/strength';
+import { submergedRules } from '@civ-clone/base-unit-seen/lib/submerged';
 import traits from './Rules/Unit/traits';
 import transferred from './Rules/Unit/transferred';
 import turnEnd from './Rules/Player/turnEnd';
@@ -125,6 +126,8 @@ export const register = (game: Game): void => {
       pillageOrder
     ),
     ...stowed(game.rules, game.turn, game.units),
+    // Submarines, and the missiles they carry.
+    ...submergedRules('civ3-unit', game),
     ...transferred(game.unitImprovements, game.engine, game.rules),
     ...turnEnd(game),
     ...attacks(game),
