@@ -166,6 +166,32 @@ describe('nuclear weapons', function (): void {
     expect(nuclearWeaponsAllowed(game)).to.equal(true);
   });
 
+  it('should wrong nobody but whom it was sent at when it is stopped', async (): Promise<void> => {
+    const { game, player, enemy, at, home, target, addCity, addPlayer, roll } =
+        await cold(),
+      third = addPlayer(),
+      missile = new Nuclear(home, player, at(2, 5), game.rules);
+
+    addCity(third, 11, 6, 8);
+    game.cityImprovements.register(
+      new StrategicMissileDefence(target, game.rules) as any
+    );
+    game.interactions.register(
+      new Contact(player, third, game.rules),
+      new Peace(player, third, game.rules) as any
+    );
+    roll(0);
+    missile.action(strikeAt(missile, at(10, 5)));
+
+    expect(missile.destroyed()).to.equal(true);
+    expect(game.cityGrowth.getByCity(target).size()).to.equal(8);
+    expect(
+      atPeace({ interactionRegistry: game.interactions } as any, player, third)
+    ).to.equal(true);
+    expect(hasVendetta(third, player, game.interactions)).to.equal(false);
+    expect(hasVendetta(enemy, player, game.interactions)).to.equal(true);
+  });
+
   it('should bring war with everybody it hits, whom a computer player spares', async (): Promise<void> => {
     const { game, player, enemy, at, home, target, addCity, addPlayer } =
         await cold(),

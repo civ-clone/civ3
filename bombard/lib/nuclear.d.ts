@@ -25,3 +25,5 @@ export declare const stoppedChance: (
   tile: Tile,
   game: Game
 ) => number;
+/** Whether `unit`, a missile sent at `tile`, is stopped: the same answer for every rule that asks. */
+export declare const isStopped: (unit: Unit, tile: Tile, game: Game) => boolean;

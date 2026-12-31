@@ -13,7 +13,9 @@ import { hasVendetta } from '@civ-clone/library-diplomacy/lib/holds';
 
 export const getRules = (
   dependencies: Dependencies,
-  sparesUnits: (city: City) => boolean = (): boolean => false
+  sparesUnits: (city: City) => boolean = (): boolean => false,
+  // Whether the missile was stopped before it went off.
+  isStopped: (unit: Unit, tile: Tile) => boolean = (): boolean => false
 ): Detonated[] => [
   new Detonated(
     'civ3-diplomacy:unit/detonated/vendetta',
@@ -21,7 +23,8 @@ export const getRules = (
     new Effect((unit: Unit, tile: Tile): void => {
       const attacker = unit.player(),
         victims = new Set<Player>(
-          [tile, ...tile.getNeighbours()]
+          // One that is stopped was still sent at somebody, but did nothing to whoever is near them.
+          (isStopped(unit, tile) ? [tile] : [tile, ...tile.getNeighbours()])
             .filter((areaTile: Tile): boolean => {
               const city = dependencies.cityRegistry.getByTile(areaTile);
 
@@ -42,7 +45,7 @@ export const getRules = (
       victims.delete(attacker);
 
       victims.forEach((victim: Player) => {
-        // Whoever it was aimed at, everybody caught in it was attacked.
+        // Everybody caught in it was attacked, not only whoever it was aimed at.
         endPeace(attacker, victim, dependencies.interactionRegistry);
 
         if (!hasVendetta(victim, attacker, dependencies.interactionRegistry)) {

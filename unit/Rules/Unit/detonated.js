@@ -29,8 +29,7 @@ const getRules = (game) => [
         Pollution: TileImprovements_1.Pollution,
         falloutChance: exports.FALLOUT,
         vetoes: (unit, tile) => {
-            const chance = (0, nuclear_1.stoppedChance)(unit, tile, game);
-            if (chance === 0 || game.rng() >= chance) {
+            if (!(0, nuclear_1.isStopped)(unit, tile, game)) {
                 return false;
             }
             // Told before the detonation is, so that nobody hears of an attack that came to nothing.

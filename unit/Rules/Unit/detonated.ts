@@ -1,7 +1,4 @@
-import {
-  nuclearWeaponsAllowed,
-  stoppedChance,
-} from '../../../bombard/lib/nuclear';
+import { isStopped, nuclearWeaponsAllowed } from '../../../bombard/lib/nuclear';
 import { Build, IBuildCriterion } from '@civ-clone/core-city-build/Rules/Build';
 import City from '@civ-clone/core-city/City';
 import Criterion from '@civ-clone/core-rule/Criterion';
@@ -39,9 +36,7 @@ export const getRules = (game: Game): (Build | Detonated)[] => [
       Pollution,
       falloutChance: FALLOUT,
       vetoes: (unit: Unit, tile: Tile): boolean => {
-        const chance = stoppedChance(unit, tile, game);
-
-        if (chance === 0 || game.rng() >= chance) {
+        if (!isStopped(unit, tile, game)) {
           return false;
         }
 

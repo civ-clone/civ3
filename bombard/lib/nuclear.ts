@@ -96,3 +96,22 @@ export const stoppedChance = (unit: Unit, tile: Tile, game: Game): number => {
         0
       );
 };
+
+// Whether each missile fired was stopped: a missile is used up, so it is asked of once.
+const verdicts = new WeakMap<Unit, boolean>();
+
+/** Whether `unit`, a missile sent at `tile`, is stopped: the same answer for every rule that asks. */
+export const isStopped = (unit: Unit, tile: Tile, game: Game): boolean => {
+  const known = verdicts.get(unit);
+
+  if (known !== undefined) {
+    return known;
+  }
+
+  const chance = stoppedChance(unit, tile, game),
+    stopped = chance > 0 && game.rng() < chance;
+
+  verdicts.set(unit, stopped);
+
+  return stopped;
+};

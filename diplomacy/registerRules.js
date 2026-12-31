@@ -26,6 +26,7 @@ const created_3 = require("./Rules/Unit/created");
 const makes_contact_1 = require("./Rules/Unit/makes-contact");
 const moved_1 = require("./Rules/Unit/moved");
 const core_game_1 = require("@civ-clone/core-game");
+const nuclear_1 = require("../bombard/lib/nuclear");
 const standing_1 = require("./lib/standing");
 const dependenciesOf = (game) => ({
     cityRegistry: game.cities,
@@ -56,7 +57,7 @@ const register = (game) => {
         senateAccepts: (player) => (0, standing_1.republican)(dependencies, player),
     }), ...(0, government_changed_1.default)(dependencies), ...(0, may_negotiate_1.default)(dependencies), ...(0, turn_start_1.default)(dependencies, game.rng, game.engine), ...(0, visibility_changed_1.default)(sightingDependencies), ...(0, resolved_1.default)(dependencies, game.rng), ...(0, defeated_1.default)(dependencies, game.engine), 
     // A sham peace only marks a sneak attack where its holder dropped the peace.
-    ...(0, shamPeaceEnded_1.default)('civ3-diplomacy', dependencies), ...(0, leader_met_1.default)(dependencies), ...(0, detonated_1.default)(dependencies), ...(0, meets_1.default)(dependencies), ...(0, built_1.default)(dependencies), ...(0, created_3.default)(dependencies), ...(0, makes_contact_1.default)(dependencies), ...(0, moved_1.default)(dependencies));
+    ...(0, shamPeaceEnded_1.default)('civ3-diplomacy', dependencies), ...(0, leader_met_1.default)(dependencies), ...(0, detonated_1.default)(dependencies, undefined, (unit, tile) => (0, nuclear_1.isStopped)(unit, tile, game)), ...(0, meets_1.default)(dependencies), ...(0, built_1.default)(dependencies), ...(0, created_3.default)(dependencies), ...(0, makes_contact_1.default)(dependencies), ...(0, moved_1.default)(dependencies));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect. Until it passes

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.stoppedChance = exports.nuclearTargets = exports.isNuclearTarget = exports.nuclearRange = exports.nuclearWeaponsAllowed = void 0;
+exports.isStopped = exports.stoppedChance = exports.nuclearTargets = exports.isNuclearTarget = exports.nuclearRange = exports.nuclearWeaponsAllowed = void 0;
 const buildings_1 = require("../../city-improvement/lib/buildings");
 const sight_1 = require("./sight");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
@@ -60,4 +60,17 @@ const stoppedChance = (unit, tile, game) => {
             : Math.max(most, entry.missileDefencePercent / 100), 0);
 };
 exports.stoppedChance = stoppedChance;
+// Whether each missile fired was stopped: a missile is used up, so it is asked of once.
+const verdicts = new WeakMap();
+/** Whether `unit`, a missile sent at `tile`, is stopped: the same answer for every rule that asks. */
+const isStopped = (unit, tile, game) => {
+    const known = verdicts.get(unit);
+    if (known !== undefined) {
+        return known;
+    }
+    const chance = (0, exports.stoppedChance)(unit, tile, game), stopped = chance > 0 && game.rng() < chance;
+    verdicts.set(unit, stopped);
+    return stopped;
+};
+exports.isStopped = isStopped;
 //# sourceMappingURL=nuclear.js.map
