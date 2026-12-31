@@ -6,4 +6,8 @@ export declare const getRules: (
   table: BuildingEntry[],
   game: Pick<Game, 'playerResearch'>
 ) => BuildingComplete[];
+/** Once a civilization has a small Wonder, no other of its cities goes on building another. */
+export declare const oneEachRules: (
+  game: Pick<Game, 'cityBuilds'>
+) => BuildingComplete[];
 export default getRules;
