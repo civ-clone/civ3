@@ -24,6 +24,7 @@ require("./nature");
 require("./player");
 require("./power");
 require("./science");
+require("./resources");
 require("./score");
 require("./spaceship");
 require("./structures");

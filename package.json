@@ -93,6 +93,7 @@
     "@civ-clone/base-deal-term-peace": "^0.1.0",
     "@civ-clone/base-deal-term-alliance-against": "^0.1.0",
     "@civ-clone/base-deal-term-mutual-protection": "^0.1.0",
+    "@civ-clone/base-deal-term-resource": "^0.1.0",
     "@civ-clone/base-deal-term-right-of-passage": "^0.1.0",
     "@civ-clone/base-difficulty-chieftain": "^0.1.0",
     "@civ-clone/base-difficulty-emperor": "^0.1.0",

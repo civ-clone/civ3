@@ -1,5 +1,10 @@
-import { Harbour, Airport } from '../../city-improvement/CityImprovements';
+import {
+  Airport,
+  Harbour,
+  Palace,
+} from '../../city-improvement/CityImprovements';
 import { Railroad, Road } from '../../world/TileImprovements';
+import { Lendable } from '@civ-clone/base-deal-term-resource/ResourceTerm';
 import { colonyOn } from '../../colonies/lib/colonies';
 import City from '@civ-clone/core-city/City';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
@@ -21,6 +26,23 @@ export interface TradeGroup {
   cities: Set<City>;
   /** Each resource, and how many sources of it the group is joined to. */
   resources: Map<typeof TerrainFeature, number>;
+}
+
+/** A resource lent by one player to another. */
+export interface Loan {
+  amount(): number;
+  from(): Player;
+  resource(): Lendable;
+  to(): Player;
+}
+
+/** What a player has of their own, before anything is lent, and how far it reaches from their capital. */
+interface Reach {
+  capital: { city: City; group: TradeGroup } | null;
+  groups: TradeGroup[];
+  hasAirport: boolean;
+  land: Set<Tile>;
+  ports: City[];
 }
 
 export interface TradeNetworkRegistries {
@@ -46,15 +68,21 @@ export class TradeNetwork {
   private _registries: TradeNetworkRegistries;
   private _mayCross: (player: Player, tile: Tile) => boolean;
   private _closedTo: (player: Player) => Set<Tile>;
-  private _known = new Map<Player, [string, TradeGroup[]]>();
+  private _known = new Map<Player, [state: string, reach: Reach]>();
+  private _joined = new Map<Player, Map<Player, [string, boolean]>>();
+  private _lent = new Map<Player, [string, Reach, TradeGroup[]]>();
+  private _loansOf: (player: Player) => Loan[];
 
   constructor(
     registries: TradeNetworkRegistries,
     mayCross: (player: Player, tile: Tile) => boolean = () => true,
     // The water a player's trade can't pass, for its enemies' ships.
-    closedTo: (player: Player) => Set<Tile> = () => new Set()
+    closedTo: (player: Player) => Set<Tile> = () => new Set(),
+    // What a player lends and borrows.
+    loansOf: (player: Player) => Loan[] = () => []
   ) {
     this._closedTo = closedTo;
+    this._loansOf = loansOf;
     this._registries = registries;
     this._mayCross = mayCross;
   }
@@ -69,8 +97,110 @@ export class TradeNetwork {
     );
   }
 
-  /** The groups `player`'s cities make, each city in one. */
+  /** The groups `player`'s cities make, each city in one, with what is lent gone from the capital's and what is borrowed in it. */
   groups(player: Player): TradeGroup[] {
+    const loans = this._loansOf(player),
+      reach = this.reachOf(player),
+      { capital, groups } = reach;
+
+    if (loans.length === 0 || capital === null) {
+      return groups;
+    }
+
+    const state = loans
+        .map((loan) =>
+          [loan.from() === player, loan.amount(), loan.resource().name].join()
+        )
+        .join(';'),
+      known = this._lent.get(player);
+
+    if (known?.[0] === state && known[1] === reach) {
+      return known[2];
+    }
+
+    const resources = new Map(capital.group.resources);
+
+    loans.forEach((loan): void => {
+      const resource = loan.resource() as typeof TerrainFeature;
+
+      resources.set(
+        resource,
+        (resources.get(resource) ?? 0) +
+          (loan.to() === player ? loan.amount() : 0 - loan.amount())
+      );
+    });
+
+    resources.forEach((amount, resource): void => {
+      if (amount <= 0) {
+        resources.delete(resource);
+      }
+    });
+
+    const adjusted = groups.map((group) =>
+      group === capital.group ? { ...group, resources } : group
+    );
+
+    this._lent.set(player, [state, reach, adjusted]);
+
+    return adjusted;
+  }
+
+  /** How many sources of `Resource` of their own `player`'s capital is joined to, whatever they lend of them. */
+  supplied(player: Player, Resource: Lendable): number {
+    return (
+      this.reachOf(player).capital?.group.resources.get(
+        Resource as typeof TerrainFeature
+      ) ?? 0
+    );
+  }
+
+  /**
+   * Whether trade can go between two players' capitals: by road, by Airports joined to each, or between Harbors
+   *  joined to each, by water that the ships of either could sail and no enemy of either has a ship on.
+   */
+  areJoined(player: Player, other: Player): boolean {
+    const [ours, theirs] = [player, other].map((one) => this.reachOf(one)),
+      state = [player, other].map((one) => this._known.get(one)![0]).join(';'),
+      known = this._joined.get(player)?.get(other);
+
+    if (known?.[0] === state) {
+      return known[1];
+    }
+
+    const closed = new Set(
+        [player, other].flatMap((one) => [...this._closedTo(one)])
+      ),
+      joined =
+        ours.capital !== null &&
+        theirs.capital !== null &&
+        ((ours.hasAirport && theirs.hasAirport) ||
+          // Each has to be let through all of it.
+          (ours.land.has(theirs.capital.city.tile()) &&
+            theirs.land.has(ours.capital.city.tile())) ||
+          (ours.ports.length > 0 &&
+            theirs.ports.length > 0 &&
+            [player, other].some((sailor) =>
+              seaRange(
+                [...ours.ports, ...theirs.ports],
+                sailor,
+                this._registries.playerResearchRegistry.getByPlayer(sailor),
+                closed
+              ).some((cities) =>
+                [ours, theirs].every(({ ports }) =>
+                  ports.some((port) => cities.includes(port))
+                )
+              )
+            )));
+
+    this._joined.set(
+      player,
+      (this._joined.get(player) ?? new Map()).set(other, [state, joined])
+    );
+
+    return joined;
+  }
+
+  private reachOf(player: Player): Reach {
     const {
         cityImprovementRegistry,
         cityRegistry,
@@ -98,11 +228,11 @@ export class TradeNetwork {
       return known[1];
     }
 
-    const groups = this.work(player, cities);
+    const reach = this.work(player, cities);
 
-    this._known.set(player, [state, groups]);
+    this._known.set(player, [state, reach]);
 
-    return groups;
+    return reach;
   }
 
   /** How many sources of `Resource` `city` is joined to. */
@@ -110,7 +240,7 @@ export class TradeNetwork {
     return this.groupOf(city).resources.get(Resource) ?? 0;
   }
 
-  private work(player: Player, cities: City[]): TradeGroup[] {
+  private work(player: Player, cities: City[]): Reach {
     const {
         cityImprovementRegistry,
         playerResearchRegistry,
@@ -186,9 +316,10 @@ export class TradeNetwork {
           );
         });
 
-    join(with_(Airport));
+    const airports = with_(Airport),
+      ports = with_(Harbour);
 
-    const ports = with_(Harbour);
+    join(airports);
 
     if (ports.length > 1) {
       seaRange(ports, player, research, this._closedTo(player)).forEach(join);
@@ -241,7 +372,21 @@ export class TradeNetwork {
       });
     });
 
-    return [...groups.values()];
+    const [capital = null] = with_(Palace),
+      isWithCapital = (index: number): boolean =>
+        capital !== null && root(index) === root(groupOf.get(capital)!),
+      isJoinedTo = (city: City): boolean => isWithCapital(groupOf.get(city)!);
+
+    return {
+      capital:
+        capital === null
+          ? null
+          : { city: capital, group: groups.get(root(groupOf.get(capital)!))! },
+      groups: [...groups.values()],
+      hasAirport: airports.some(isJoinedTo),
+      land: new Set(byLand.filter((_, index) => isWithCapital(index)).flat()),
+      ports: ports.filter(isJoinedTo),
+    };
   }
 }
 
