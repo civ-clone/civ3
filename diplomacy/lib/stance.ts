@@ -30,7 +30,7 @@ export const stance = (
 ): Stance =>
   baseStance(
     dependencies,
-    readers(dependencies),
+    readers(dependencies, other),
     stanceNumbers,
     player,
     other,

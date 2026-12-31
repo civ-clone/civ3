@@ -12,6 +12,12 @@ export type CivilizationTrait =
   | 'religious'
   | 'scientific'
   | 'seafaring';
+export type CultureGroup =
+  | 'american'
+  | 'asian'
+  | 'european'
+  | 'mediterranean'
+  | 'middle-eastern';
 /** A civilization as the rules list it. */
 export interface CivilizationEntry {
   civilization: typeof Civilization;
@@ -24,6 +30,8 @@ export interface CivilizationEntry {
   shuns: typeof Government;
   /** How ready its computer player is to fight, from -2 to 2. */
   aggression: number;
+  /** Those of its own culture group think a little better of it. */
+  cultureGroup: CultureGroup;
 }
 /** Every civilization, in the order the game lists them. */
 export declare const civilizationTable: CivilizationEntry[];

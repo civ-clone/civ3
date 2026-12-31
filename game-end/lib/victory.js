@@ -1,12 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.elected = exports.electedBy = exports.voteOf = exports.candidates = exports.winsByCulture = exports.dominates = exports.sharesOf = exports.contenders = exports.TURNS_BETWEEN_ELECTIONS = exports.STANDS_WITH = exports.CITY_CULTURE = exports.DOMINATION = void 0;
-const treatyLevel_1 = require("@civ-clone/base-diplomacy/lib/treatyLevel");
+const attitude_1 = require("../../diplomacy/lib/attitude");
 const Wonders_1 = require("../../wonder/Wonders");
-const standing_1 = require("../../diplomacy/lib/standing");
 const borders_1 = require("../../culture/lib/borders");
 const currentWorld_1 = require("../../world/lib/currentWorld");
-const standing_2 = require("../../culture/lib/standing");
+const standing_1 = require("../../culture/lib/standing");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const score_1 = require("../../score/Rules/Player/score");
 const worldSize_1 = require("../../world/lib/worldSize");
@@ -57,7 +56,7 @@ exports.dominates = dominates;
 const winsByCulture = (player, game) => game.cities
     .getByPlayer(player)
     .some((city) => (0, borders_1.cultureOf)(city, game) >= exports.CITY_CULTURE) ||
-    (0, standing_2.empireCulture)(player, game) >=
+    (0, standing_1.empireCulture)(player, game) >=
         (0, worldSize_1.worldSizeOf)((0, currentWorld_1.default)(game.landMasses)).cultureToWin;
 exports.winsByCulture = winsByCulture;
 /**
@@ -77,25 +76,22 @@ const candidates = (host, game) => {
 };
 exports.candidates = candidates;
 /**
- * Whom `voter` votes for: itself if it stands, or whoever it has the best treaty with, or failing that whoever it isn't at
- *  war with has the most culture. Nobody, at war with them all.
+ * Whom `voter` votes for: itself if it stands, or whichever it thinks the best of, if it's at least polite to them; between
+ *  two it thinks as well of, whoever has the most culture. Nobody, if it's no warmer than cautious to them all.
  */
 const voteOf = (voter, standing, game) => {
     var _a, _b;
     if (standing.includes(voter)) {
         return voter;
     }
-    const dependencies = {
-        interactionRegistry: game.interactions,
-    };
     return ((_b = (_a = standing
-        .filter((player) => !(0, standing_1.atWar)(dependencies, voter, player))
         .map((player) => [
         player,
-        (0, treatyLevel_1.treatyLevel)(dependencies, voter, player),
-        (0, standing_2.empireCulture)(player, game),
+        (0, attitude_1.attitudeOf)(game, voter, player),
+        (0, standing_1.empireCulture)(player, game),
     ])
-        .sort(([, treaty, culture], [, otherTreaty, otherCulture]) => otherTreaty - treaty || otherCulture - culture)[0]) === null || _a === void 0 ? void 0 : _a[0]) !== null && _b !== void 0 ? _b : null);
+        .filter(([, attitude]) => attitude < 0)
+        .sort(([, attitude, culture], [, otherAttitude, otherCulture]) => attitude - otherAttitude || otherCulture - culture)[0]) === null || _a === void 0 ? void 0 : _a[0]) !== null && _b !== void 0 ? _b : null);
 };
 exports.voteOf = voteOf;
 /** Who `votes` elect: whoever has more than half of all there could be. */

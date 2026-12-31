@@ -1,12 +1,8 @@
-import {
-  TreatyLevel,
-  treatyLevel,
-} from '@civ-clone/base-diplomacy/lib/treatyLevel';
+import { AttitudeGame, attitudeOf } from '../../diplomacy/lib/attitude';
 import { Game } from '@civ-clone/core-game';
 import LandMassRegistry from '@civ-clone/core-world/LandMassRegistry';
 import Player from '@civ-clone/core-player/Player';
 import { UnitedNations } from '../../wonder/Wonders';
-import { atWar } from '../../diplomacy/lib/standing';
 import { cultureOf } from '../../culture/lib/borders';
 import currentWorld from '../../world/lib/currentWorld';
 import { empireCulture } from '../../culture/lib/standing';
@@ -14,17 +10,18 @@ import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { landHeld } from '../../score/Rules/Player/score';
 import { worldSizeOf } from '../../world/lib/worldSize';
 
-export type VictoryGame = Pick<
-  Game,
-  | 'cities'
-  | 'cityGrowth'
-  | 'extension'
-  | 'interactions'
-  | 'landMasses'
-  | 'players'
-  | 'playerWorlds'
-  | 'wonders'
->;
+export type VictoryGame = AttitudeGame &
+  Pick<
+    Game,
+    | 'cities'
+    | 'cityGrowth'
+    | 'extension'
+    | 'interactions'
+    | 'landMasses'
+    | 'players'
+    | 'playerWorlds'
+    | 'wonders'
+  >;
 
 /** How much of the world's land, and of its people, a civilization needs to dominate it. */
 export const DOMINATION = 0.66;
@@ -125,8 +122,8 @@ export const candidates = (host: Player, game: VictoryGame): Player[] => {
 };
 
 /**
- * Whom `voter` votes for: itself if it stands, or whoever it has the best treaty with, or failing that whoever it isn't at
- *  war with has the most culture. Nobody, at war with them all.
+ * Whom `voter` votes for: itself if it stands, or whichever it thinks the best of, if it's at least polite to them; between
+ *  two it thinks as well of, whoever has the most culture. Nobody, if it's no warmer than cautious to them all.
  */
 export const voteOf = (
   voter: Player,
@@ -137,21 +134,17 @@ export const voteOf = (
     return voter;
   }
 
-  const dependencies = {
-    interactionRegistry: game.interactions,
-  } as Parameters<typeof atWar>[0];
-
   return (
     standing
-      .filter((player) => !atWar(dependencies, voter, player))
-      .map((player): [Player, TreatyLevel, number] => [
+      .map((player): [Player, number, number] => [
         player,
-        treatyLevel(dependencies, voter, player),
+        attitudeOf(game, voter, player),
         empireCulture(player, game),
       ])
+      .filter(([, attitude]) => attitude < 0)
       .sort(
-        ([, treaty, culture], [, otherTreaty, otherCulture]) =>
-          otherTreaty - treaty || otherCulture - culture
+        ([, attitude, culture], [, otherAttitude, otherCulture]) =>
+          attitude - otherAttitude || otherCulture - culture
       )[0]?.[0] ?? null
   );
 };

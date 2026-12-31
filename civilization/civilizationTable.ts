@@ -98,6 +98,13 @@ export type CivilizationTrait =
   | 'scientific'
   | 'seafaring';
 
+export type CultureGroup =
+  | 'american'
+  | 'asian'
+  | 'european'
+  | 'mediterranean'
+  | 'middle-eastern';
+
 /** A civilization as the rules list it. */
 export interface CivilizationEntry {
   civilization: typeof Civilization;
@@ -110,6 +117,8 @@ export interface CivilizationEntry {
   shuns: typeof Government;
   /** How ready its computer player is to fight, from -2 to 2. */
   aggression: number;
+  /** Those of its own culture group think a little better of it. */
+  cultureGroup: CultureGroup;
 }
 
 /** Every civilization, in the order the game lists them. */
@@ -122,6 +131,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: RepublicGovernment,
     shuns: CommunismGovernment,
     aggression: 1,
+    cultureGroup: 'mediterranean',
   },
   {
     civilization: Egyptian,
@@ -131,6 +141,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: DespotismGovernment,
     shuns: RepublicGovernment,
     aggression: 0,
+    cultureGroup: 'mediterranean',
   },
   {
     civilization: Greek,
@@ -140,6 +151,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: DemocracyGovernment,
     shuns: DespotismGovernment,
     aggression: 0,
+    cultureGroup: 'mediterranean',
   },
   {
     civilization: Babylonian,
@@ -149,6 +161,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: MonarchyGovernment,
     shuns: DespotismGovernment,
     aggression: 0,
+    cultureGroup: 'middle-eastern',
   },
   {
     civilization: German,
@@ -158,6 +171,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: RepublicGovernment,
     shuns: CommunismGovernment,
     aggression: 2,
+    cultureGroup: 'european',
   },
   {
     civilization: Russian,
@@ -167,6 +181,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: CommunismGovernment,
     shuns: DemocracyGovernment,
     aggression: 1,
+    cultureGroup: 'european',
   },
   {
     civilization: Chinese,
@@ -176,6 +191,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: CommunismGovernment,
     shuns: FeudalismGovernment,
     aggression: -1,
+    cultureGroup: 'asian',
   },
   {
     civilization: American,
@@ -185,6 +201,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: DemocracyGovernment,
     shuns: CommunismGovernment,
     aggression: 0,
+    cultureGroup: 'american',
   },
   {
     civilization: Japanese,
@@ -194,6 +211,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: FeudalismGovernment,
     shuns: RepublicGovernment,
     aggression: 1,
+    cultureGroup: 'asian',
   },
   {
     civilization: French,
@@ -203,6 +221,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: RepublicGovernment,
     shuns: FascismGovernment,
     aggression: -2,
+    cultureGroup: 'european',
   },
   {
     civilization: Indian,
@@ -212,6 +231,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: DemocracyGovernment,
     shuns: DespotismGovernment,
     aggression: -2,
+    cultureGroup: 'asian',
   },
   {
     civilization: Persian,
@@ -221,6 +241,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: MonarchyGovernment,
     shuns: RepublicGovernment,
     aggression: 1,
+    cultureGroup: 'middle-eastern',
   },
   {
     civilization: Aztec,
@@ -230,6 +251,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: DespotismGovernment,
     shuns: MonarchyGovernment,
     aggression: 1,
+    cultureGroup: 'american',
   },
   {
     civilization: Zulu,
@@ -239,6 +261,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: DespotismGovernment,
     shuns: RepublicGovernment,
     aggression: 2,
+    cultureGroup: 'middle-eastern',
   },
   {
     civilization: Iroquois,
@@ -248,6 +271,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: CommunismGovernment,
     shuns: MonarchyGovernment,
     aggression: -1,
+    cultureGroup: 'american',
   },
   {
     civilization: English,
@@ -257,6 +281,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: DemocracyGovernment,
     shuns: FascismGovernment,
     aggression: 0,
+    cultureGroup: 'european',
   },
   {
     civilization: Mongol,
@@ -266,6 +291,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: DespotismGovernment,
     shuns: DemocracyGovernment,
     aggression: 2,
+    cultureGroup: 'asian',
   },
   {
     civilization: Spanish,
@@ -275,6 +301,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: MonarchyGovernment,
     shuns: DespotismGovernment,
     aggression: 0,
+    cultureGroup: 'european',
   },
   {
     civilization: Viking,
@@ -284,6 +311,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: MonarchyGovernment,
     shuns: RepublicGovernment,
     aggression: 1,
+    cultureGroup: 'european',
   },
   {
     civilization: Ottoman,
@@ -293,6 +321,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: RepublicGovernment,
     shuns: DespotismGovernment,
     aggression: 0,
+    cultureGroup: 'middle-eastern',
   },
   {
     civilization: Celtic,
@@ -302,6 +331,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: DespotismGovernment,
     shuns: FeudalismGovernment,
     aggression: 1,
+    cultureGroup: 'european',
   },
   {
     civilization: Arabian,
@@ -311,6 +341,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: RepublicGovernment,
     shuns: DespotismGovernment,
     aggression: 1,
+    cultureGroup: 'middle-eastern',
   },
   {
     civilization: Carthaginian,
@@ -320,6 +351,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: RepublicGovernment,
     shuns: CommunismGovernment,
     aggression: -1,
+    cultureGroup: 'mediterranean',
   },
   {
     civilization: Korean,
@@ -329,6 +361,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: MonarchyGovernment,
     shuns: RepublicGovernment,
     aggression: -1,
+    cultureGroup: 'asian',
   },
   {
     civilization: Sumerian,
@@ -338,6 +371,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: MonarchyGovernment,
     shuns: RepublicGovernment,
     aggression: -1,
+    cultureGroup: 'middle-eastern',
   },
   {
     civilization: Hittite,
@@ -347,6 +381,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: FascismGovernment,
     shuns: RepublicGovernment,
     aggression: 1,
+    cultureGroup: 'middle-eastern',
   },
   {
     civilization: Dutch,
@@ -356,6 +391,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: MonarchyGovernment,
     shuns: DespotismGovernment,
     aggression: 0,
+    cultureGroup: 'european',
   },
   {
     civilization: Portuguese,
@@ -365,6 +401,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: DemocracyGovernment,
     shuns: FascismGovernment,
     aggression: 0,
+    cultureGroup: 'european',
   },
   {
     civilization: Byzantine,
@@ -374,6 +411,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: RepublicGovernment,
     shuns: FeudalismGovernment,
     aggression: 0,
+    cultureGroup: 'mediterranean',
   },
   {
     civilization: Inca,
@@ -383,6 +421,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: CommunismGovernment,
     shuns: RepublicGovernment,
     aggression: 0,
+    cultureGroup: 'american',
   },
   {
     civilization: Mayan,
@@ -392,6 +431,7 @@ export const civilizationTable: CivilizationEntry[] = [
     favours: FeudalismGovernment,
     shuns: DemocracyGovernment,
     aggression: 0,
+    cultureGroup: 'american',
   },
 ];
 

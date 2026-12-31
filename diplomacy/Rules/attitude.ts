@@ -1,0 +1,175 @@
+import {
+  AttitudeGame,
+  forget,
+  remember,
+  remembers,
+  witnesses,
+} from '../lib/attitude';
+import Accept from '@civ-clone/core-diplomacy/Proposal/Accept';
+import City from '@civ-clone/core-city/City';
+import Criterion from '@civ-clone/core-rule/Criterion';
+import Declaration from '@civ-clone/core-diplomacy/Declaration';
+import Decline from '@civ-clone/core-diplomacy/Proposal/Decline';
+import Defeated from '@civ-clone/core-unit/Rules/Defeated';
+import DemandTribute from '@civ-clone/library-diplomacy/Proposals/DemandTribute';
+import Dependencies from '../lib/Dependencies';
+import Effect from '@civ-clone/core-rule/Effect';
+import Expired from '@civ-clone/core-diplomacy/Rules/Declaration/Expired';
+import Gift from '@civ-clone/library-diplomacy/Proposals/Gift';
+import { Gold } from '@civ-clone/library-city/Yields';
+import { IProposal } from '@civ-clone/core-diplomacy/Negotiation/Proposal';
+import { IResolution } from '@civ-clone/core-diplomacy/Proposal/Resolution';
+import Lost from '@civ-clone/core-city/Rules/Lost';
+import OfferPeaceWithGift from '@civ-clone/library-diplomacy/Proposals/OfferPeaceWithGift';
+import Peace from '@civ-clone/base-diplomacy-declaration-peace/Peace';
+import Player from '@civ-clone/core-player/Player';
+import Resolved from '@civ-clone/core-diplomacy/Rules/Proposal/Resolved';
+import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
+import Unit from '@civ-clone/core-unit/Unit';
+import { atWar } from '../lib/standing';
+import { hidesNationality } from '../../unit/lib/nationality';
+
+// What computer players come to hold for or against each other, and against a person (`lib/attitude`).
+export const getRules = (
+  game: AttitudeGame
+): (Defeated | Expired | Lost | Resolved | TurnStart)[] => {
+  const atWarWith = (player: Player, other: Player): boolean =>
+      atWar(
+        { interactionRegistry: game.interactions } as Dependencies,
+        player,
+        other
+      ),
+    // Whoever is at war with `victim` thinks the better of `player` for hurting them.
+    enemiesOf = (victim: Player, player: Player): Player[] =>
+      witnesses(game, player, victim).filter((other) =>
+        atWarWith(other, victim)
+      );
+
+  return [
+    new TurnStart(
+      'civ3-diplomacy:player/turn-start/attitude-fades',
+      new Effect((player: Player): void => forget(game, player))
+    ),
+
+    // The peace two civilizations meet in counts for half what one they signed after a war does.
+    new Expired(
+      'civ3-diplomacy:declaration/expired/broke-peace',
+      new Criterion(
+        (declaration: Declaration, by: Player | null = null): boolean =>
+          declaration instanceof Peace && by !== null
+      ),
+      new Effect((declaration: Declaration, by: Player | null): void => {
+        const victim = declaration.players().find((player) => player !== by);
+
+        if (by === null || victim === undefined) {
+          return;
+        }
+
+        const signed =
+          game.interactions
+            .getByPlayers(by, victim)
+            .filter((interaction) => interaction instanceof Peace).length > 1;
+
+        if (remembers(game, victim, by, 'broke-peace')) {
+          remember(game, victim, by, 'war-again', 4);
+        }
+
+        remember(game, victim, by, 'broke-peace', signed ? 8 : 4);
+        witnesses(game, by, victim).forEach((other) =>
+          remember(game, other, by, 'broke-peace-with-another', signed ? 2 : 1)
+        );
+      })
+    ),
+
+    new Lost(
+      'civ3-diplomacy:city/lost/razed',
+      new Criterion(
+        (
+          city: City,
+          player: Player,
+          by: Player | null,
+          cause: unknown,
+          destroyed: boolean
+        ): boolean => destroyed && by !== null && by !== player
+      ),
+      new Effect((city: City, player: Player, by: Player | null): void => {
+        remember(game, player, by!, 'razed-our-city', 12);
+        witnesses(game, by!, player).forEach((other) =>
+          remember(game, other, by!, 'razed-a-city', 1)
+        );
+        enemiesOf(player, by!).forEach((other) =>
+          remember(game, other, by!, 'fought-our-enemy', -7)
+        );
+      })
+    ),
+
+    new Defeated(
+      'civ3-diplomacy:unit/defeated/fought-our-enemy',
+      new Criterion(
+        (loser: Unit, winner: Unit | null): boolean =>
+          winner !== null &&
+          winner.player() !== loser.player() &&
+          !hidesNationality(loser) &&
+          !hidesNationality(winner)
+      ),
+      new Effect((loser: Unit, winner: Unit): void =>
+        enemiesOf(loser.player(), winner.player()).forEach((other) =>
+          remember(game, other, winner.player(), 'fought-our-enemy', -1)
+        )
+      )
+    ),
+
+    new Resolved(
+      'civ3-diplomacy:proposal/resolved/tribute-remembered',
+      new Criterion(
+        (resolution: IResolution, proposal: IProposal): boolean =>
+          proposal instanceof DemandTribute &&
+          (resolution instanceof Accept || resolution instanceof Decline)
+      ),
+      new Effect(
+        async (resolution: IResolution, proposal: IProposal): Promise<void> => {
+          const [demanding, asked] = [proposal.by(), resolution.by()];
+
+          remember(game, asked, demanding, 'demanded-tribute', 2);
+          remember(
+            game,
+            demanding,
+            asked,
+            'tribute',
+            resolution instanceof Accept ? -1 : 1
+          );
+        }
+      )
+    ),
+
+    new Resolved(
+      'civ3-diplomacy:proposal/resolved/gifts-remembered',
+      new Criterion(
+        (resolution: IResolution, proposal: IProposal): boolean =>
+          resolution instanceof Accept &&
+          (proposal instanceof OfferPeaceWithGift || proposal instanceof Gift)
+      ),
+      new Effect(
+        async (resolution: IResolution, proposal: IProposal): Promise<void> => {
+          const gifts =
+              proposal instanceof OfferPeaceWithGift
+                ? proposal.gifts()
+                : [(proposal as Gift).gift()],
+            gold = gifts
+              .filter((gift): gift is Gold => gift instanceof Gold)
+              .reduce((total, gift) => total + gift.value(), 0);
+
+          remember(
+            game,
+            resolution.by(),
+            proposal.by(),
+            'gifts',
+            -Math.floor(gold / 10)
+          );
+        }
+      )
+    ),
+  ];
+};
+
+export default getRules;

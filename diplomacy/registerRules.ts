@@ -1,3 +1,6 @@
+import AttitudeEntry from './Records/AttitudeEntry';
+import attitude from './Rules/attitude';
+import { attitudeOf, rememberStrike } from './lib/attitude';
 import cityCaptured from './Rules/City/captured';
 import cityCreated from './Rules/City/created';
 import cityTransferred from './Rules/City/transferred';
@@ -43,6 +46,8 @@ export const dependenciesOf = (game: Game): Dependencies => ({
   traitRegistry: game.traits,
   turn: game.turn,
   unitRegistry: game.units,
+  attitude: (holder: Player, toward: Player): number =>
+    attitudeOf(game, holder, toward),
 });
 
 export const register = (game: Game): void => {
@@ -55,9 +60,12 @@ export const register = (game: Game): void => {
       turn: game.turn,
     };
 
+  game.classes.register(AttitudeEntry);
+
   registerDealTerms(game, dependencies);
 
   game.rules.register(
+    ...attitude(game),
     ...cityCaptured(game.interactions, sightingDependencies),
     ...cityCreated(sightingDependencies),
     ...cityTransferred(sightingDependencies),
@@ -79,8 +87,11 @@ export const register = (game: Game): void => {
     // A sham peace only marks a sneak attack where its holder dropped the peace.
     ...shamPeaceEndedRules('civ3-diplomacy', dependencies),
     ...unitLeaderMet(dependencies),
-    ...unitDetonated(dependencies, undefined, (unit, tile) =>
-      isStopped(unit, tile, game)
+    ...unitDetonated(
+      dependencies,
+      undefined,
+      (unit, tile) => isStopped(unit, tile, game),
+      (attacker, victims) => rememberStrike(game, attacker, victims)
     ),
     ...unitMeets(dependencies),
     ...tileImprovementBuilt(dependencies),
