@@ -1,6 +1,12 @@
 import Game from '@civ-clone/core-game/Game';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
+/** Everybody `player` is helping in a war with `enemy`, by a pact. */
+export declare const helpedAgainst: (
+  game: Game,
+  player: Player,
+  enemy: Player
+) => Player[];
 /** Whether `player` was called into a war with `enemy` by a pact, and is to stay in it for now. */
 export declare const isHelpingAgainst: (
   game: Game,

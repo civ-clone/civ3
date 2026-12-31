@@ -30,15 +30,22 @@ const aidGiven = (game: Game, player: Player): AidGiven[] =>
       (interaction): interaction is AidGiven => interaction instanceof AidGiven
     );
 
+/** Everybody `player` is helping in a war with `enemy`, by a pact. */
+export const helpedAgainst = (
+  game: Game,
+  player: Player,
+  enemy: Player
+): Player[] =>
+  aidGiven(game, player)
+    .filter((aid) => aid.helper() === player && aid.against() === enemy)
+    .map((aid) => aid.helped());
+
 /** Whether `player` was called into a war with `enemy` by a pact, and is to stay in it for now. */
 export const isHelpingAgainst = (
   game: Game,
   player: Player,
   enemy: Player
-): boolean =>
-  aidGiven(game, player).some(
-    (aid) => aid.helper() === player && aid.against() === enemy
-  );
+): boolean => helpedAgainst(game, player, enemy).length > 0;
 
 /** Forgets what was asked under a pact between two that is over: the next one asks nothing for it. */
 export const forgetAid = (game: Game, player: Player, other: Player): void => {

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.leaveWar = exports.comeToAid = exports.callsForAid = exports.forgetEnemy = exports.forgetAid = exports.isHelpingAgainst = void 0;
+exports.leaveWar = exports.comeToAid = exports.callsForAid = exports.forgetEnemy = exports.forgetAid = exports.isHelpingAgainst = exports.helpedAgainst = void 0;
 const protectors_1 = require("@civ-clone/base-deal-term-mutual-protection/protectors");
 const AidGiven_1 = require("../Records/AidGiven");
 const Interactions_1 = require("../Interactions");
@@ -18,8 +18,13 @@ const dependenciesFor = (game) => ({
 const aidGiven = (game, player) => game.interactions
     .getByPlayer(player)
     .filter((interaction) => interaction instanceof AidGiven_1.default);
+/** Everybody `player` is helping in a war with `enemy`, by a pact. */
+const helpedAgainst = (game, player, enemy) => aidGiven(game, player)
+    .filter((aid) => aid.helper() === player && aid.against() === enemy)
+    .map((aid) => aid.helped());
+exports.helpedAgainst = helpedAgainst;
 /** Whether `player` was called into a war with `enemy` by a pact, and is to stay in it for now. */
-const isHelpingAgainst = (game, player, enemy) => aidGiven(game, player).some((aid) => aid.helper() === player && aid.against() === enemy);
+const isHelpingAgainst = (game, player, enemy) => (0, exports.helpedAgainst)(game, player, enemy).length > 0;
 exports.isHelpingAgainst = isHelpingAgainst;
 /** Forgets what was asked under a pact between two that is over: the next one asks nothing for it. */
 const forgetAid = (game, player, other) => {
