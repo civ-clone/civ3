@@ -40,7 +40,7 @@ export interface TradeNetworkRegistries {
  *  another player's land counts, unless the player is kept out of it (`mayCross`).
  *
  * Worked out when first asked for, and again once anything it depends on has changed: what a city may build asks for it
- *  over and over. Borders that move and ships that sail within a turn count from the next.
+ *  over and over. Borders that move, ships that sail and buildings that are lost within a turn count from the next.
  */
 export declare class TradeNetwork {
   private _registries;

@@ -41,7 +41,8 @@ interface Reach {
   capital: { city: City; group: TradeGroup } | null;
   groups: TradeGroup[];
   hasAirport: boolean;
-  land: Set<Tile>;
+  /** Every stretch of road their capital's group is on, and where its cities are along it. */
+  land: { cities: Tile[]; tiles: Set<Tile> }[];
   ports: City[];
 }
 
@@ -62,7 +63,7 @@ export interface TradeNetworkRegistries {
  *  another player's land counts, unless the player is kept out of it (`mayCross`).
  *
  * Worked out when first asked for, and again once anything it depends on has changed: what a city may build asks for it
- *  over and over. Borders that move and ships that sail within a turn count from the next.
+ *  over and over. Borders that move, ships that sail and buildings that are lost within a turn count from the next.
  */
 export class TradeNetwork {
   private _registries: TradeNetworkRegistries;
@@ -179,9 +180,14 @@ export class TradeNetwork {
         ours.capital !== null &&
         theirs.capital !== null &&
         ((ours.hasAirport && theirs.hasAirport) ||
-          // Each has to be let through all of it.
-          (ours.land.has(theirs.capital.city.tile()) &&
-            theirs.land.has(ours.capital.city.tile())) ||
+          // Between any two cities joined to each, which both have to be let through to.
+          ours.land.some(({ cities, tiles }) =>
+            theirs.land.some(
+              (road) =>
+                road.cities.some((tile) => tiles.has(tile)) &&
+                cities.some((tile) => road.tiles.has(tile))
+            )
+          ) ||
           (ours.ports.length > 0 &&
             theirs.ports.length > 0 &&
             [player, other].some((sailor) =>
@@ -217,7 +223,7 @@ export class TradeNetwork {
       cities = cityRegistry
         .getByPlayer(player)
         .filter((city: City): boolean => !city.destroyed()),
-      // Every one of these goes up or down as something that could join or part cities is built or lost.
+      // Each of these changes as something that could join or part cities is built, or most of them as it's lost.
       state = [
         turn.value(),
         cities.length,
@@ -389,7 +395,12 @@ export class TradeNetwork {
           : { city: capital, group: groups.get(root(groupOf.get(capital)!))! },
       groups: [...groups.values()],
       hasAirport: airports.some(isJoinedTo),
-      land: new Set(byLand.filter((_, index) => isWithCapital(index)).flat()),
+      land: byLand
+        .filter((_, index) => isWithCapital(index))
+        .map((tiles) => ({
+          cities: tiles.filter((tile) => cityAt.has(tile)),
+          tiles: new Set(tiles),
+        })),
       ports: ports.filter(isJoinedTo),
     };
   }

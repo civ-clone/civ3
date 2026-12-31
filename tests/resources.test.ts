@@ -8,7 +8,7 @@ import {
 import { Astronomy, BronzeWorking, IronWorking } from '../science/Advances';
 import { Contact } from '../diplomacy/Interactions';
 import { Coast, Grassland, Sea } from '../world/Terrains';
-import { Dyes, Furs, Iron, Oil, Wine } from '../world/TerrainFeatures';
+import { Coal, Dyes, Furs, Iron, Oil, Wine } from '../world/TerrainFeatures';
 import { choicesOf } from '@civ-clone/core-deal/terms';
 import { declareWar, makePeace } from '../diplomacy/lib/declareWar';
 import City from '@civ-clone/core-city/City';
@@ -31,7 +31,7 @@ import { luxuriesOf } from '../city-happiness/lib/luxuries';
 import { cityHas } from '../city/lib/deriveBuildRules';
 import { networkOf } from '../resources/lib/network';
 import { register as registerAgreements } from '@civ-clone/core-agreement/registerRules';
-import { worthOf } from '../resources/lib/worth';
+import { valueTo, worthOf } from '../resources/lib/worth';
 import { setUp } from './lib/game';
 
 describe('resources lent between civilizations', function (): void {
@@ -274,8 +274,76 @@ describe('resources lent between civilizations', function (): void {
     expect(spare()).to.eql({ Iron: 1, Wine: 2 });
   });
 
+  it('should go by road from any city that is joined to the capital some other way', async (): Promise<void> => {
+    const { addCity, at, far, game, home, player, spare } = await start({
+        road: false,
+      }),
+      outpost = addCity(player, 7, 12);
+
+    [8, 9].forEach((x) => new Road(at(x, 12), game.rules));
+    [6, 7, 8, 9, 10, 11].forEach((y) => new Road(at(10, y), game.rules));
+    drawBorders(game);
+    game.turn.increment();
+    expect(spare()).to.eql({});
+    // They have none themselves.
+    [home, outpost].forEach((city) => new Airport(city, game.rules));
+    expect(spare()).to.eql({ Iron: 1, Wine: 2 });
+    expect(far.player()).not.to.equal(player);
+  });
+
+  it('should know what is lent as it changes, and which of the two can sail', async (): Promise<void> => {
+    const { enemy, game, has, home, lend, player, theirs } = await start(),
+      end = (agreement: Agreement): void =>
+        game.extension(agreements).unregister(agreement),
+      counts = () => [Wine, Iron].map((Resource) => has(home, Resource));
+
+    game.terrainFeatures.register(new Wine(theirs.tile().terrain()));
+    game.turn.increment();
+    expect(counts()).to.eql([2, 1]);
+
+    for (const [loan, expected] of [
+      [() => lend(Wine), [1, 1]],
+      [() => lend(Wine, 2), [0, 1]],
+      [() => lend(Wine), [1, 1]],
+      [() => lend(Iron), [2, 0]],
+      [() => lend(Wine), [1, 1]],
+      [() => lend(Wine, 1, enemy, player), [3, 1]],
+    ] as [() => Agreement, number[]][]) {
+      const agreement = loan();
+
+      expect(counts()).to.eql(expected);
+      end(agreement);
+    }
+
+    for (const which of ['player', 'enemy'] as const) {
+      const sea = await start({
+        road: false,
+        terrain: (x) =>
+          x === 5 || x === 8 ? Coast : x === 6 || x === 7 ? Sea : Grassland,
+      });
+
+      [sea.addCity(sea.player, 4, 5), sea.addCity(sea.enemy, 9, 5)].forEach(
+        (city) => new Harbour(city, sea.game.rules)
+      );
+      expect(sea.spare()).to.eql({});
+      // The same turn.
+      sea.game.playerResearch.getByPlayer(sea[which]).addAdvance(Astronomy);
+      expect(sea.spare()).to.eql({ Iron: 1, Wine: 2 });
+    }
+  });
+
+  it('should not be lent to an enemy, even by air', async (): Promise<void> => {
+    const { dependencies, enemy, game, home, player, spare, theirs } =
+      await start({ road: false });
+
+    [home, theirs].forEach((city) => new Airport(city, game.rules));
+    expect(spare()).to.eql({ Iron: 1, Wine: 2 });
+    declareWar(dependencies, player, enemy);
+    expect(spare()).to.eql({});
+  });
+
   it('should be worth the citizens it would make happy, or the cities that could build with it', async (): Promise<void> => {
-    const { at, enemy, far, game, lend, player, theirs } = await start(),
+    const { at, enemy, far, game, home, lend, player, theirs } = await start(),
       worth = (Resource: typeof TerrainFeature, whose: Player = enemy) =>
         worthOf(game, whose, Resource);
 
@@ -286,6 +354,9 @@ describe('resources lent between civilizations', function (): void {
     expect(worth(Iron)).to.equal(2);
     // They can't build anything with it yet, nor would the player have any use for more of what they have.
     expect(worth(Oil)).to.equal(0);
+    // Nor with Coal, which the Iron Works has to have by it.
+    expect(worth(Coal)).to.equal(0);
+    expect(valueTo(game, enemy, Oil)).to.equal(2);
     expect(worth(Wine, player)).to.equal(0);
 
     // With a Marketplace the third kind makes two happy.
@@ -299,7 +370,15 @@ describe('resources lent between civilizations', function (): void {
 
     lend(Wine);
     expect(worth(Wine)).to.equal(0);
+    // Which would be asked for another all the same.
+    expect(valueTo(game, enemy, Wine)).to.equal(3);
     expect(far.player()).to.equal(enemy);
+
+    // Their second kind of two, not a third.
+    game.terrainFeatures.register(new Dyes(home.tile().terrain()));
+    new Marketplace(home, game.rules);
+    game.turn.increment();
+    expect(valueTo(game, player, Wine)).to.equal(1);
   });
 
   it('should not be lent, or borrowed, under an embargo, but for what is lent already', async (): Promise<void> => {
