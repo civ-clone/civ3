@@ -3,6 +3,7 @@ import { Game } from '@civ-clone/core-game';
 import { Land } from '../../unit/Types';
 import { ArmyUnit } from '../../unit/Units';
 import Unit from '@civ-clone/core-unit/Unit';
+import governmentOf from '../../government/lib/governmentOf';
 import isEnemy from '../../bombard/lib/enemies';
 import { unitEntry } from '../../unit/unitTable';
 
@@ -27,12 +28,16 @@ export const isGuard = (unit: Unit): boolean => {
 
 /**
  * Whether `unit` can leave `city`: nobody near is about to attack it, and enough guards stay. They are as many as the shared
- *  computer player keeps, one and another for each four citizens, or it would only send for them to come back.
+ *  computer player keeps, one and another for each four citizens, and all that martial law has a use for, or it would only
+ *  send for them to come back.
  */
 export const canLeave = (
   unit: Unit,
   city: City,
-  game: Pick<Game, 'cityGrowth' | 'interactions' | 'units'>
+  game: Pick<
+    Game,
+    'cityGrowth' | 'interactions' | 'playerGovernments' | 'units'
+  >
 ): boolean =>
   game.units
     .getByTile(city.tile())
@@ -40,7 +45,8 @@ export const canLeave = (
     .length >=
     Math.max(
       FEWEST_GUARDS,
-      Math.floor(game.cityGrowth.getByCity(city).size() / 4) + 1
+      Math.floor(game.cityGrowth.getByCity(city).size() / 4) + 1,
+      governmentOf(city.player(), game).militaryPolice
     ) &&
   !city
     .tile()
@@ -52,7 +58,7 @@ export const canLeave = (
         .some(
           (other) =>
             !other.destroyed() &&
-            (unitEntry(other)?.attack ?? 0) > 0 &&
+            other.attack().value() > 0 &&
             isEnemy(unit.player(), other.player(), game)
         )
     );

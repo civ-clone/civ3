@@ -52,7 +52,7 @@ export class ColonyGuards extends Strategy {
       !isHuman(action.player(), this._game.clients) &&
       (this.coloniesOf(action.player()).length > 0 ||
         // To call off somebody on their way to the last one.
-        this._game.strategyNotes.getByKey(keyOf(action.player())) !== null)
+        this._game.strategyNotes.getByKey(keyOf(action.player())) !== undefined)
     );
   }
 

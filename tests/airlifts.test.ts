@@ -5,6 +5,7 @@ import { Airport } from '../city-improvement/CityImprovements';
 import Client from '@civ-clone/core-client/Client';
 import { membersOf } from '../unit/lib/army';
 import { Normal } from '@civ-clone/core-rule/Priorities';
+import { Monarchy } from '../government/Governments';
 import Priority from '@civ-clone/core-strategy/Rules/Priority';
 import Unit from '@civ-clone/core-unit/Unit';
 import { expect } from 'chai';
@@ -82,6 +83,21 @@ describe('computer players’ airlifts', function (): void {
       const large = await atWar({ citizens: 8, guards });
 
       expect(large.act(large.unitOf(Swordman))).to.equal(goes);
+    }
+  });
+
+  it('should leave a city as many as keep order in it by martial law', async (): Promise<void> => {
+    for (const [guards, goes] of [
+      [2, false],
+      [3, true],
+    ] as [number, boolean][]) {
+      const { act, game, player, unitOf } = await atWar({
+        citizens: 7,
+        guards,
+      });
+
+      game.playerGovernments.getByPlayer(player).set(new Monarchy());
+      expect(act(unitOf(Swordman))).to.equal(goes);
     }
   });
 

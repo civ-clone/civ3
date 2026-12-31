@@ -31,7 +31,7 @@ class ColonyGuards extends Strategy_1.default {
             !(0, isHuman_1.default)(action.player(), this._game.clients) &&
             (this.coloniesOf(action.player()).length > 0 ||
                 // To call off somebody on their way to the last one.
-                this._game.strategyNotes.getByKey(keyOf(action.player())) !== null));
+                this._game.strategyNotes.getByKey(keyOf(action.player())) !== undefined));
     }
     attempt(action) {
         const unit = action.value(), player = unit.player(), here = unit.tile(), posting = this.postingOf(player);

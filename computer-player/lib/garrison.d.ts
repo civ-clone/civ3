@@ -5,10 +5,14 @@ import Unit from '@civ-clone/core-unit/Unit';
 export declare const isGuard: (unit: Unit) => boolean;
 /**
  * Whether `unit` can leave `city`: nobody near is about to attack it, and enough guards stay. They are as many as the shared
- *  computer player keeps, one and another for each four citizens, or it would only send for them to come back.
+ *  computer player keeps, one and another for each four citizens, and all that martial law has a use for, or it would only
+ *  send for them to come back.
  */
 export declare const canLeave: (
   unit: Unit,
   city: City,
-  game: Pick<Game, 'cityGrowth' | 'interactions' | 'units'>
+  game: Pick<
+    Game,
+    'cityGrowth' | 'interactions' | 'playerGovernments' | 'units'
+  >
 ) => boolean;
