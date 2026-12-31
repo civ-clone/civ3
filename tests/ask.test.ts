@@ -287,12 +287,20 @@ describe('what a person is asked', function (): void {
     expect(asked.map(({ key }) => key)).to.deep.equal([
       'united-nations.hold-election',
     ]);
-    expect(asked[0].choices).to.deep.equal([true, false]);
+    expect(asked[0].choices).to.deep.equal([false, true]);
 
     // Not twice at once, and there's no election until they say so.
     await start(6);
     expect(asked).to.have.length(1);
     expect(heldOn(6) || heldOn(7)).to.equal(false);
+
+    // Nobody there to say: they're asked on their next turn, and refuse.
+    asked[0].answer(null);
+    await settle();
+    expect(asked).to.have.length(1);
+    await start(6);
+    expect(asked).to.have.length(2);
+    asked.shift();
 
     asked[0].answer(false);
     await settle();

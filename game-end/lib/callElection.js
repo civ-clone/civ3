@@ -47,7 +47,9 @@ const callElection = async (player, game) => {
         }
         asking.set(current, player);
         try {
-            hold = await client.chooseFromList(new ChoiceMeta_1.default([true, false], 'united-nations.hold-election'));
+            hold = await client.chooseFromList(new ChoiceMeta_1.default(
+            // Not now first, as calling one could have somebody else win.
+            [false, true], 'united-nations.hold-election'));
         }
         finally {
             if (asking.get(current) === player) {
@@ -61,6 +63,10 @@ const callElection = async (player, game) => {
             game.turn.value() < current.due()) {
             return;
         }
+    }
+    // Asked again at the start of their next turn.
+    if (hold === null) {
+        return;
     }
     const turn = game.turn.value();
     if (hold) {

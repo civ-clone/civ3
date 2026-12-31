@@ -2,7 +2,7 @@ import { VictoryGame } from './victory';
 import Player from '@civ-clone/core-player/Player';
 declare global {
   interface ChoiceMetaDataMap {
-    'united-nations.hold-election': boolean;
+    'united-nations.hold-election': boolean | null;
   }
 }
 /**

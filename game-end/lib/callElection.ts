@@ -12,7 +12,8 @@ import isHuman from '../../difficulty/isHuman';
 
 declare global {
   interface ChoiceMetaDataMap {
-    'united-nations.hold-election': boolean;
+    // Not a choice offered, but `null` is the answer for somebody who isn't there to give one.
+    'united-nations.hold-election': boolean | null;
   }
 }
 
@@ -64,7 +65,7 @@ export const callElection = async (
   }
 
   const [client] = game.clients.getBy('player', player);
-  let hold = true;
+  let hold: boolean | null = true;
 
   if (client !== undefined && isHuman(player, game.clients)) {
     if (asking.get(current) === player) {
@@ -76,7 +77,8 @@ export const callElection = async (
     try {
       hold = await client.chooseFromList(
         new ChoiceMeta<'united-nations.hold-election'>(
-          [true, false],
+          // Not now first, as calling one could have somebody else win.
+          [false, true],
           'united-nations.hold-election'
         )
       );
@@ -95,6 +97,11 @@ export const callElection = async (
     ) {
       return;
     }
+  }
+
+  // Asked again at the start of their next turn.
+  if (hold === null) {
+    return;
   }
 
   const turn = game.turn.value();
