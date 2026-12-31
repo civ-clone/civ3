@@ -10,7 +10,11 @@ export declare const eruptionChance: (turn: number) => number;
 /** Buries what is around `tile`: the units, and all that was built there, under what leaves the land polluted. */
 export declare const erupt: (tile: Tile, game: Game) => Tile[];
 /** A turn of the world's volcanoes: those that smoke come nearer to erupting, and others may begin to. */
-export declare const stirVolcanoes: (world: World, turn: number, game: Game) => {
-    smoking: Tile[];
-    erupted: Tile[];
+export declare const stirVolcanoes: (
+  world: World,
+  turn: number,
+  game: Game
+) => {
+  smoking: Tile[];
+  erupted: Tile[];
 };

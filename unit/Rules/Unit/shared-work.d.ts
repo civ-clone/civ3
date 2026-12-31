@@ -10,5 +10,7 @@ export declare const sharedJobs: (typeof Busy)[];
  *  rapidly as one, and three can accomplish a task in one-third the standard time" (the manual). What's done stays with
  *  whoever is still at it.
  */
-export declare const getRules: (game: Game) => (SharedJob | SharedWork | WorkRate)[];
+export declare const getRules: (
+  game: Game
+) => (SharedJob | SharedWork | WorkRate)[];
 export default getRules;

@@ -6,5 +6,10 @@ import Unit from '@civ-clone/core-unit/Unit';
 import { Target } from './targets';
 export declare const wasShotAt: (improvement: TileImprovement) => boolean;
 /** Fires each of `unit`'s shots at `tile`, and returns what was hit. */
-export declare const strike: (unit: Unit, tile: Tile, action: Action, game: Game) => Target[];
+export declare const strike: (
+  unit: Unit,
+  tile: Tile,
+  action: Action,
+  game: Game
+) => Target[];
 export default strike;

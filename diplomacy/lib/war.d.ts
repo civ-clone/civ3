@@ -16,12 +16,24 @@ export declare const STRONG_ENOUGH_TO_START: Record<AttitudeLevel, number>;
 export declare const STRONG_ENOUGH_TO_CARRY_ON = 2;
 type Registries = Pick<Dependencies, 'interactionRegistry' | 'turn'>;
 /** How many turns the two have been at war: from when they met, if they met at it. `null` if they aren't. */
-export declare const turnsAtWar: (dependencies: Dependencies, player: Player, other: Player) => number | null;
+export declare const turnsAtWar: (
+  dependencies: Dependencies,
+  player: Player,
+  other: Player
+) => number | null;
 /** Whether the war the two are at has only just begun, too soon to talk about. One they met at isn't. */
-export declare const tooSoonToTalk: (dependencies: Dependencies, player: Player, other: Player) => boolean;
+export declare const tooSoonToTalk: (
+  dependencies: Dependencies,
+  player: Player,
+  other: Player
+) => boolean;
 /**
  * Whether the two signed a peace, to end a war rather than as they met, so lately that a computer player still keeps it. Two
  *  who met at war, by a pact kept, had none before it.
  */
-export declare const peaceHolds: ({ interactionRegistry, turn }: Registries, player: Player, other: Player) => boolean;
+export declare const peaceHolds: (
+  { interactionRegistry, turn }: Registries,
+  player: Player,
+  other: Player
+) => boolean;
 export {};

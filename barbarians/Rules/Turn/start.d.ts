@@ -4,7 +4,16 @@ import Start from '@civ-clone/core-turn-based-game/Rules/Start';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import World from '@civ-clone/core-world/World';
-export type CampsGame = BarbarianPlayerGame & Pick<Game, 'cities' | 'extension' | 'goodyHuts' | 'playerResearch' | 'tileImprovements' | 'units'>;
+export type CampsGame = BarbarianPlayerGame &
+  Pick<
+    Game,
+    | 'cities'
+    | 'extension'
+    | 'goodyHuts'
+    | 'playerResearch'
+    | 'tileImprovements'
+    | 'units'
+  >;
 /** How likely a camp is to appear each turn for each 1,000 tiles of land, and each camp to send somebody out. */
 export declare const CAMP_CHANCE = 0.08;
 export declare const PARTY_CHANCE = 0.1;

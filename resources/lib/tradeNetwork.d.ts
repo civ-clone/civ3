@@ -11,28 +11,28 @@ import { TileImprovementRegistry } from '@civ-clone/core-tile-improvement/TileIm
 import Turn from '@civ-clone/core-turn-based-game/Turn';
 /** What a group of a player's joined cities shares: every strategic resource and luxury any of them is joined to. */
 export interface TradeGroup {
-    cities: Set<City>;
-    /** Each resource, and how many sources of it the group is joined to. */
-    resources: Map<typeof TerrainFeature, number>;
+  cities: Set<City>;
+  /** Each resource, and how many sources of it the group is joined to. */
+  resources: Map<typeof TerrainFeature, number>;
 }
 /** A resource lent by one player to another. */
 export interface Loan {
-    amount(): number;
-    from(): Player;
-    resource(): Lendable;
-    to(): Player;
+  amount(): number;
+  from(): Player;
+  resource(): Lendable;
+  to(): Player;
 }
 export interface TradeNetworkRegistries {
-    cityImprovementRegistry: CityImprovementRegistry;
-    cityRegistry: CityRegistry;
-    /** Wars, embassies and all else between players, which open and close their roads. */
-    interactionRegistry: {
-        length: number;
-    };
-    playerResearchRegistry: PlayerResearchRegistry;
-    terrainFeatureRegistry: TerrainFeatureRegistry;
-    tileImprovementRegistry: TileImprovementRegistry;
-    turn: Turn;
+  cityImprovementRegistry: CityImprovementRegistry;
+  cityRegistry: CityRegistry;
+  /** Wars, embassies and all else between players, which open and close their roads. */
+  interactionRegistry: {
+    length: number;
+  };
+  playerResearchRegistry: PlayerResearchRegistry;
+  terrainFeatureRegistry: TerrainFeatureRegistry;
+  tileImprovementRegistry: TileImprovementRegistry;
+  turn: Turn;
 }
 /**
  * Which of a player's cities are joined, and what they share. Two cities are joined by a road or railroad between them,
@@ -43,32 +43,37 @@ export interface TradeNetworkRegistries {
  *  over and over. Borders that move, ships that sail and buildings that are lost within a turn count from the next.
  */
 export declare class TradeNetwork {
-    private _registries;
-    private _mayCross;
-    private _closedTo;
-    private _known;
-    private _joined;
-    private _lent;
-    private _loansOf;
-    constructor(registries: TradeNetworkRegistries, mayCross?: (player: Player, tile: Tile) => boolean, closedTo?: (player: Player) => Set<Tile>, loansOf?: (player: Player) => Loan[]);
-    /** The group `city` is in: itself alone when it's joined to nothing. */
-    groupOf(city: City): TradeGroup;
-    /** The groups `player`'s cities make, each city in one, with what is lent gone from the capital's and what is borrowed in it. */
-    groups(player: Player): TradeGroup[];
-    /** The city `player`'s Palace is in, or `null` while they have none. */
-    capitalOf(player: Player): City | null;
-    /** Whether a road joins `tile` to `player`'s capital, or to any city that is joined to it. */
-    reaches(player: Player, tile: Tile): boolean;
-    /** How many sources of `Resource` of their own `player`'s capital is joined to, whatever they lend of them. */
-    supplied(player: Player, Resource: Lendable): number;
-    /**
-     * Whether trade can go between two players' capitals: by road, by Airports joined to each, or between Harbors
-     *  joined to each, by water that the ships of either could sail and no enemy of either has a ship on.
-     */
-    areJoined(player: Player, other: Player): boolean;
-    private reachOf;
-    /** How many sources of `Resource` `city` is joined to. */
-    sources(city: City, Resource: typeof TerrainFeature): number;
-    private work;
+  private _registries;
+  private _mayCross;
+  private _closedTo;
+  private _known;
+  private _joined;
+  private _lent;
+  private _loansOf;
+  constructor(
+    registries: TradeNetworkRegistries,
+    mayCross?: (player: Player, tile: Tile) => boolean,
+    closedTo?: (player: Player) => Set<Tile>,
+    loansOf?: (player: Player) => Loan[]
+  );
+  /** The group `city` is in: itself alone when it's joined to nothing. */
+  groupOf(city: City): TradeGroup;
+  /** The groups `player`'s cities make, each city in one, with what is lent gone from the capital's and what is borrowed in it. */
+  groups(player: Player): TradeGroup[];
+  /** The city `player`'s Palace is in, or `null` while they have none. */
+  capitalOf(player: Player): City | null;
+  /** Whether a road joins `tile` to `player`'s capital, or to any city that is joined to it. */
+  reaches(player: Player, tile: Tile): boolean;
+  /** How many sources of `Resource` of their own `player`'s capital is joined to, whatever they lend of them. */
+  supplied(player: Player, Resource: Lendable): number;
+  /**
+   * Whether trade can go between two players' capitals: by road, by Airports joined to each, or between Harbors
+   *  joined to each, by water that the ships of either could sail and no enemy of either has a ship on.
+   */
+  areJoined(player: Player, other: Player): boolean;
+  private reachOf;
+  /** How many sources of `Resource` `city` is joined to. */
+  sources(city: City, Resource: typeof TerrainFeature): number;
+  private work;
 }
 export default TradeNetwork;

@@ -9,5 +9,16 @@ import { PlayerWorldRegistry } from '@civ-clone/core-player-world/PlayerWorldReg
 import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 import { TraitRegistry } from '@civ-clone/core-civilization/TraitRegistry';
 import Built from '@civ-clone/core-world/Rules/Built';
-export declare const getRules: (civilizationRegistry?: CivilizationRegistry, clientRegistry?: ClientRegistry, engine?: Engine, playerRegistry?: PlayerRegistry, playerWorldRegistry?: PlayerWorldRegistry, ruleRegistry?: RuleRegistry, leaderRegistry?: LeaderRegistry, attributeRegistry?: AttributeRegistry, cityNameRegistry?: CityNameRegistry, traitRegistry?: TraitRegistry) => Built[];
+export declare const getRules: (
+  civilizationRegistry?: CivilizationRegistry,
+  clientRegistry?: ClientRegistry,
+  engine?: Engine,
+  playerRegistry?: PlayerRegistry,
+  playerWorldRegistry?: PlayerWorldRegistry,
+  ruleRegistry?: RuleRegistry,
+  leaderRegistry?: LeaderRegistry,
+  attributeRegistry?: AttributeRegistry,
+  cityNameRegistry?: CityNameRegistry,
+  traitRegistry?: TraitRegistry
+) => Built[];
 export default getRules;

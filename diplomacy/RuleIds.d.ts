@@ -1,16 +1,21 @@
 /** Notes a person's Diplomat's request for an audience (`Rules/Unit/leader-met`). */
-export declare const DIPLOMAT_AUDIENCE_RULE = "civ3-diplomacy:unit/leader-met/audience";
+export declare const DIPLOMAT_AUDIENCE_RULE =
+  'civ3-diplomacy:unit/leader-met/audience';
 /** Has a land unit on land meet only the owners of units beside it on land, not aircraft (`Rules/Unit/meets`). */
-export declare const MEETS_ON_LAND_RULE = "civ3-diplomacy:unit/meets-beside/on-land";
+export declare const MEETS_ON_LAND_RULE =
+  'civ3-diplomacy:unit/meets-beside/on-land';
 /** Has each unit meet the owners of the units beside it where it stands, each turn (`Rules/Unit/meets`). */
-export declare const MEETS_NEIGHBOURS_RULE = "civ3-diplomacy:unit/meets/neighbours";
+export declare const MEETS_NEIGHBOURS_RULE =
+  'civ3-diplomacy:unit/meets/neighbours';
 /** Has a Diplomat's audience leave the meeting clock as it was (`Rules/Negotiation/restarts-clock`, #1797). */
-export declare const RESTARTS_CLOCK_RULE = "civ3-diplomacy:negotiation/restarts-clock/not-an-audience";
+export declare const RESTARTS_CLOCK_RULE =
+  'civ3-diplomacy:negotiation/restarts-clock/not-an-audience';
 /** Has a land unit on land make contact only with the players it meets beside it (`Rules/Unit/makes-contact`). */
-export declare const CONTACT_RULE = "civ3-diplomacy:unit/makes-contact/nearby";
+export declare const CONTACT_RULE = 'civ3-diplomacy:unit/makes-contact/nearby';
 /**
  * The steps of a meeting a computer player leads (`Rules/Negotiation/step`): one rule for each of `meetingSteps`' rows, in
  *  their order, with its place among them after this and a `/`, from 0. How many there are, and so which is where, may
  *  change: they are all of those whose id starts with this.
  */
-export declare const MEETING_STEP_RULE = "civ3-diplomacy:negotiation/step/meeting";
+export declare const MEETING_STEP_RULE =
+  'civ3-diplomacy:negotiation/step/meeting';
