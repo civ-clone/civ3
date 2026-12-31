@@ -35,6 +35,7 @@ import { IResolution } from '@civ-clone/core-diplomacy/Proposal/Resolution';
 import Lost from '@civ-clone/core-city/Rules/Lost';
 import OfferPeaceWithGift from '@civ-clone/library-diplomacy/Proposals/OfferPeaceWithGift';
 import Peace from '@civ-clone/base-diplomacy-declaration-peace/Peace';
+import { haveSignedPeace } from '../lib/signedPeace';
 import Player from '@civ-clone/core-player/Player';
 import Resolved from '@civ-clone/core-diplomacy/Rules/Proposal/Resolved';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
@@ -83,10 +84,7 @@ export const getRules = (
           return;
         }
 
-        const signed =
-          game.interactions
-            .getByPlayers(by, victim)
-            .filter((interaction) => interaction instanceof Peace).length > 1;
+        const signed = haveSignedPeace(game, by, victim);
 
         if (remembers(game, victim, by, 'broke-peace')) {
           remember(game, victim, by, 'war-again', 4);

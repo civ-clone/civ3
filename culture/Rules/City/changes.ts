@@ -1,5 +1,6 @@
 import { cultureOf } from '../../lib/borders';
-import { BordersGame, drawBorders, tellOfTiles } from '../../lib/borders';
+import { BordersGame, drawBorders } from '../../lib/borders';
+import { tellOfTiles } from '@civ-clone/base-territory/territory';
 import { High, Low } from '@civ-clone/core-rule/Priorities';
 import CanBeWorked from '@civ-clone/core-city/Rules/CanBeWorked';
 import CanFoundCity from '@civ-clone/core-city/Rules/CanFoundCity';
@@ -101,7 +102,7 @@ export const getRules = (
       new Effect((city: City, player: Player, loser: Player): void => {
         handOver(city, player, loser);
         drawBorders(game);
-        tellOfTiles(city, game);
+        tellOfTiles(game, city);
       })
     ),
     // Last, once the city is the size its capture leaves it.
@@ -161,7 +162,7 @@ export const getRules = (
           .forPlayer(city, loser)
           .setCitizens(size(city));
         drawBorders(game);
-        tellOfTiles(city, game);
+        tellOfTiles(game, city);
       })
     ),
     // Of a city's people, those who resist die first.

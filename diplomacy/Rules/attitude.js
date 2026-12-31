@@ -20,6 +20,7 @@ const Yields_1 = require("@civ-clone/library-city/Yields");
 const Lost_1 = require("@civ-clone/core-city/Rules/Lost");
 const OfferPeaceWithGift_1 = require("@civ-clone/library-diplomacy/Proposals/OfferPeaceWithGift");
 const Peace_1 = require("@civ-clone/base-diplomacy-declaration-peace/Peace");
+const signedPeace_1 = require("../lib/signedPeace");
 const Resolved_1 = require("@civ-clone/core-diplomacy/Rules/Proposal/Resolved");
 const TurnStart_1 = require("@civ-clone/core-player/Rules/TurnStart");
 const standing_1 = require("../lib/standing");
@@ -39,9 +40,7 @@ const getRules = (game) => {
             if (by === null || victim === undefined) {
                 return;
             }
-            const signed = game.interactions
-                .getByPlayers(by, victim)
-                .filter((interaction) => interaction instanceof Peace_1.default).length > 1;
+            const signed = (0, signedPeace_1.haveSignedPeace)(game, by, victim);
             if ((0, attitude_1.remembers)(game, victim, by, 'broke-peace')) {
                 (0, attitude_1.remember)(game, victim, by, 'war-again', 4);
             }

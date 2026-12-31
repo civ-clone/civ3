@@ -1,6 +1,5 @@
 import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
-import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 export type BordersGame = Pick<
   Game,
@@ -39,16 +38,6 @@ export declare const claims: (
   game: BordersGame,
   founded?: City
 ) => Map<Tile, City>;
-/** `player` sees `tiles`, and those beside them. */
-export declare const reveal: (
-  { playerWorlds }: Pick<Game, 'playerWorlds'>,
-  player: Player,
-  tiles: Tile[]
-) => void;
-/** No city goes on working a tile that is no longer its player's: it chooses another. */
-export declare const releaseLostTiles: (game: BordersGame) => void;
 /** Works out every border again, and has what changed take effect. */
 export declare const drawBorders: (game: BordersGame, founded?: City) => void;
-/** A city that changed hands took its tiles with it, which changes none of what is held: so they are told of again. */
-export declare const tellOfTiles: (city: City, game: BordersGame) => void;
 export default drawBorders;

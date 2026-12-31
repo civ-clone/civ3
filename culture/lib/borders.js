@@ -1,9 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.tellOfTiles = exports.drawBorders = exports.releaseLostTiles = exports.reveal = exports.claims = exports.claimedFrom = exports.cultureOf = exports.nextExpansion = exports.borderLevel = exports.OCEAN_RANK = exports.HIGHEST_LEVEL = exports.BORDER_FACTOR = exports.FIRST_EXPANSION = void 0;
+exports.drawBorders = exports.claims = exports.claimedFrom = exports.cultureOf = exports.nextExpansion = exports.borderLevel = exports.OCEAN_RANK = exports.HIGHEST_LEVEL = exports.BORDER_FACTOR = exports.FIRST_EXPANSION = void 0;
 const Terrains_1 = require("../../world/Terrains");
-const TileReassigned_1 = require("@civ-clone/core-city/Rules/TileReassigned");
 const civ1Distance_1 = require("../../world/lib/civ1Distance");
+const territory_1 = require("@civ-clone/base-territory/territory");
 const CultureStore_1 = require("@civ-clone/base-yield-culture/CultureStore");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 /** What a city's borders first grow at, and how many times more each time after. */
@@ -108,30 +108,6 @@ const claims = (game, founded) => {
     return owned;
 };
 exports.claims = claims;
-/** `player` sees `tiles`, and those beside them. */
-const reveal = ({ playerWorlds }, player, tiles) => playerWorlds
-    .filter((playerWorld) => playerWorld.player() === player)
-    .forEach((playerWorld) => {
-    const unseen = [
-        ...new Set(tiles.flatMap((tile) => [tile, ...tile.getNeighbours()])),
-    ].filter((tile) => !playerWorld.includes(tile));
-    if (unseen.length > 0) {
-        playerWorld.register(...unseen);
-    }
-});
-exports.reveal = reveal;
-/** No city goes on working a tile that is no longer its player's: it chooses another. */
-const releaseLostTiles = (game) => {
-    const owners = game.extension(TileOwner_1.tileOwners);
-    game.workedTiles
-        .filter((workedTile) => workedTile.tile() !== workedTile.city().tile() &&
-        owners.ownerOf(workedTile.tile()) !== workedTile.city().player())
-        .forEach((workedTile) => {
-        game.workedTiles.unregister(workedTile);
-        game.rules.process(TileReassigned_1.default, workedTile.city(), workedTile.tile());
-    });
-};
-exports.releaseLostTiles = releaseLostTiles;
 /** Works out every border again, and has what changed take effect. */
 const drawBorders = (game, founded) => {
     const owners = game.extension(TileOwner_1.tileOwners), wanted = (0, exports.claims)(game, founded), gained = new Map();
@@ -146,17 +122,9 @@ const drawBorders = (game, founded) => {
         owners.claim(tile, city);
         gained.set(city.player(), [...((_a = gained.get(city.player())) !== null && _a !== void 0 ? _a : []), tile]);
     });
-    gained.forEach((tiles, player) => (0, exports.reveal)(game, player, tiles));
-    (0, exports.releaseLostTiles)(game);
+    gained.forEach((tiles, player) => (0, territory_1.reveal)(game, player, tiles));
+    (0, territory_1.releaseLostTiles)(game);
 };
 exports.drawBorders = drawBorders;
-/** A city that changed hands took its tiles with it, which changes none of what is held: so they are told of again. */
-const tellOfTiles = (city, game) => game
-    .extension(TileOwner_1.tileOwners)
-    .tilesOf(city)
-    .forEach((tile) => {
-    game.engine.emit('territory:changed', tile);
-});
-exports.tellOfTiles = tellOfTiles;
 exports.default = exports.drawBorders;
 //# sourceMappingURL=borders.js.map
