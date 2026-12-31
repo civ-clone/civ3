@@ -16,7 +16,7 @@ import Strategy from '@civ-clone/core-strategy/Strategy';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { Workers } from '../../unit/Units';
-import isEnemy from '../../bombard/lib/enemies';
+import { isDangerous } from '../lib/danger';
 import isHuman from '../../difficulty/isHuman';
 import isUnitAction from '@civ-clone/base-strategy-ai/Strategies/lib/isUnitAction';
 import networkOf from '../../resources/lib/network';
@@ -116,7 +116,7 @@ export class Colonists extends Strategy {
     }
 
     if (
-      this.isDangerous(player, errand.site) ||
+      isDangerous(player, errand.site, this._game) ||
       this._game.turn.value() - errand.since > TRIED_FOR
     ) {
       this.giveUp(player, errand.site);
@@ -214,7 +214,7 @@ export class Colonists extends Strategy {
           maySettle(player, tile, game) &&
           world.includes(tile) &&
           land.hasTile(tile) &&
-          !this.isDangerous(player, tile)
+          !isDangerous(player, tile, game)
       )
       .map((tile): [Tile, number] => {
         const distance = Math.min(
@@ -251,15 +251,6 @@ export class Colonists extends Strategy {
             .getByTerrain(improvement.tile().terrain())
             .some((feature) => feature instanceof (resource as any))
       );
-  }
-
-  /** Whether an enemy, or the barbarians, are on `tile` or next to it. */
-  private isDangerous(player: Player, tile: Tile): boolean {
-    return [tile, ...tile.getNeighbours()].some((near) =>
-      this._game.units
-        .getByTile(near)
-        .some((unit: Unit) => isEnemy(player, unit.player(), this._game))
-    );
   }
 
   /** The cities on `land` that a road would join a colony of `player`'s to: those joined to the capital, by whatever way. */

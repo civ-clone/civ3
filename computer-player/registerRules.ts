@@ -18,6 +18,7 @@ import Priority from '@civ-clone/core-strategy/Rules/Priority';
 import Stranded from './Strategies/Stranded';
 import Strategy from '@civ-clone/core-strategy/Strategy';
 import UpgradeUnits from '@civ-clone/base-unit-action-upgrade/Strategies/UpgradeUnits';
+import RadarTowers from './Strategies/RadarTowers';
 import { RESERVE, RESERVE_PER_CITY } from './Rules/Player/growth';
 import playerSettling from './Rules/Player/settling';
 
@@ -38,10 +39,10 @@ export const register = (game: Game): void => {
     ),
     // Before the work on the land that any other worker does.
     new Priority(
-      'civ3-computer-player:strategy/priority/colonists-first',
+      'civ3-computer-player:strategy/priority/errands-first',
       new Criterion(
         (action: PlayerAction, strategy: Strategy): boolean =>
-          strategy instanceof Colonists
+          strategy instanceof Colonists || strategy instanceof RadarTowers
       ),
       new Effect(() => new High())
     ),
@@ -58,6 +59,7 @@ export const register = (game: Game): void => {
     new Colonists(game),
     new Leaders(game),
     new NuclearWeapons(game),
+    new RadarTowers(game),
     new Stranded(game),
     new UpgradeUnits(
       game.rules,

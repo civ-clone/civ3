@@ -9,7 +9,7 @@ const Colony_1 = require("../../colonies/Colony");
 const FoundColony_1 = require("../../colonies/FoundColony");
 const Strategy_1 = require("@civ-clone/core-strategy/Strategy");
 const Units_1 = require("../../unit/Units");
-const enemies_1 = require("../../bombard/lib/enemies");
+const danger_1 = require("../lib/danger");
 const isHuman_1 = require("../../difficulty/isHuman");
 const isUnitAction_1 = require("@civ-clone/base-strategy-ai/Strategies/lib/isUnitAction");
 const network_1 = require("../../resources/lib/network");
@@ -73,7 +73,7 @@ class Colonists extends Strategy_1.default {
             this.forget(player);
             return null;
         }
-        if (this.isDangerous(player, errand.site) ||
+        if ((0, danger_1.isDangerous)(player, errand.site, this._game) ||
             this._game.turn.value() - errand.since > exports.TRIED_FOR) {
             this.giveUp(player, errand.site);
             // Or they'd go on with the road they were told to lay.
@@ -138,7 +138,7 @@ class Colonists extends Strategy_1.default {
                 (0, colonies_1.maySettle)(player, tile, game) &&
                 world.includes(tile) &&
                 land.hasTile(tile) &&
-                !this.isDangerous(player, tile);
+                !(0, danger_1.isDangerous)(player, tile, game);
         })
             .map((tile) => {
             const distance = Math.min(...cities.map((city) => city.distanceFrom(tile)));
@@ -163,12 +163,6 @@ class Colonists extends Strategy_1.default {
             game.terrainFeatures
                 .getByTerrain(improvement.tile().terrain())
                 .some((feature) => feature instanceof resource));
-    }
-    /** Whether an enemy, or the barbarians, are on `tile` or next to it. */
-    isDangerous(player, tile) {
-        return [tile, ...tile.getNeighbours()].some((near) => this._game.units
-            .getByTile(near)
-            .some((unit) => (0, enemies_1.default)(player, unit.player(), this._game)));
     }
     /** The cities on `land` that a road would join a colony of `player`'s to: those joined to the capital, by whatever way. */
     homesOf(player, land) {

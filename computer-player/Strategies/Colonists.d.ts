@@ -31,8 +31,6 @@ export declare class Colonists extends Strategy {
   /** The best of what `workers`' player knows of and lacks on `land`: what it would be worth to them, for how far it is. */
   private sitesFor;
   private hasColonyOn;
-  /** Whether an enemy, or the barbarians, are on `tile` or next to it. */
-  private isDangerous;
   /** The cities on `land` that a road would join a colony of `player`'s to: those joined to the capital, by whatever way. */
   private homesOf;
   /** Does the next thing towards a colony, and says whether there was one to do. */

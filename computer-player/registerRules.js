@@ -19,6 +19,7 @@ const NuclearWeapons_1 = require("./Strategies/NuclearWeapons");
 const Priority_1 = require("@civ-clone/core-strategy/Rules/Priority");
 const Stranded_1 = require("./Strategies/Stranded");
 const UpgradeUnits_1 = require("@civ-clone/base-unit-action-upgrade/Strategies/UpgradeUnits");
+const RadarTowers_1 = require("./Strategies/RadarTowers");
 const growth_2 = require("./Rules/Player/growth");
 const settling_1 = require("./Rules/Player/settling");
 /** The most units a computer player pays to upgrade in a turn. */
@@ -29,8 +30,8 @@ const register = (game) => {
     //  have one, and in the order they were registered in, which would put these first.
     new Priority_1.default('civ3-computer-player:strategy/priority/upgrades-last', new Criterion_1.default((action, strategy) => action instanceof AfterTurn_1.default && !(strategy instanceof UpgradeUnits_1.default)), new Effect_1.default(() => new Priorities_1.Normal())), 
     // Before the work on the land that any other worker does.
-    new Priority_1.default('civ3-computer-player:strategy/priority/colonists-first', new Criterion_1.default((action, strategy) => strategy instanceof Colonists_1.default), new Effect_1.default(() => new Priorities_1.High())), ...(0, settling_1.default)(game), ...(0, bombardment_1.default)(), ...(0, emergency_1.default)(game), ...(0, growth_1.default)(game), ...(0, patrols_1.default)(game), ...(0, rearm_1.default)(game), ...(0, rearrange_1.default)(game));
-    game.strategies.register(new Bombardment_1.default(game), new Colonists_1.default(game), new Leaders_1.default(game), new NuclearWeapons_1.default(game), new Stranded_1.default(game), new UpgradeUnits_1.default(game.rules, game.cities, game.units, game.playerTreasuries, {
+    new Priority_1.default('civ3-computer-player:strategy/priority/errands-first', new Criterion_1.default((action, strategy) => strategy instanceof Colonists_1.default || strategy instanceof RadarTowers_1.default), new Effect_1.default(() => new Priorities_1.High())), ...(0, settling_1.default)(game), ...(0, bombardment_1.default)(), ...(0, emergency_1.default)(game), ...(0, growth_1.default)(game), ...(0, patrols_1.default)(game), ...(0, rearm_1.default)(game), ...(0, rearrange_1.default)(game));
+    game.strategies.register(new Bombardment_1.default(game), new Colonists_1.default(game), new Leaders_1.default(game), new NuclearWeapons_1.default(game), new RadarTowers_1.default(game), new Stranded_1.default(game), new UpgradeUnits_1.default(game.rules, game.cities, game.units, game.playerTreasuries, {
         reserve: (cities) => growth_2.RESERVE + growth_2.RESERVE_PER_CITY * cities,
         aTurn: exports.UPGRADES_A_TURN,
     }));
