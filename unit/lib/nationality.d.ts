@@ -7,8 +7,4 @@ export declare const hidesNationality: (unit: Unit) => boolean;
  * Whether `unit` can attack who is on `tile` without a war, as nobody could say who began it: it is one that hides whose
  *  it is, or each of those there does. An attack on a city is never overlooked.
  */
-export declare const attacksUnnoticed: (
-  unit: Unit,
-  tile: Tile,
-  { cities, units }: Pick<Game, 'cities' | 'units'>
-) => boolean;
+export declare const attacksUnnoticed: (unit: Unit, tile: Tile, { cities, units }: Pick<Game, "cities" | "units">) => boolean;

@@ -11,23 +11,13 @@ import { Deriver } from '@civ-clone/core-requirement/RequirementRegistry';
  * that passes), so each entry is one way to build it, needing all of its targets. An entry this can't play (`any` of
  * its targets, or a target that is neither a tile improvement nor an advance) is refused rather than played wrongly.
  */
-export declare const availableRulesFor: (
-  entry: Requirement,
-  playerResearchRegistry?: PlayerResearchRegistry,
-  tileImprovementRegistry?: TileImprovementRegistry
-) => Available[];
+export declare const availableRulesFor: (entry: Requirement, playerResearchRegistry?: PlayerResearchRegistry, tileImprovementRegistry?: TileImprovementRegistry) => Available[];
 /** What `registerRules` gives the game's `requirements` to make each entry's rule with. */
-export declare const deriveAvailableRules: (
-  playerResearchRegistry: PlayerResearchRegistry,
-  tileImprovementRegistry: TileImprovementRegistry
-) => Deriver;
+export declare const deriveAvailableRules: (playerResearchRegistry: PlayerResearchRegistry, tileImprovementRegistry: TileImprovementRegistry) => Deriver;
 /**
  * Every rule about where tile improvements can go, as `registerRules` registers them: one for each of `Requirements`'
  * entries. For a rule registry without a game's `requirements` (tests): a game's are registered through
  * `game.requirements`, so a plugin can change an entry and its rule together.
  */
-export declare const getRules: (
-  playerResearchRegistry?: PlayerResearchRegistry,
-  tileImprovementRegistry?: TileImprovementRegistry
-) => Available[];
+export declare const getRules: (playerResearchRegistry?: PlayerResearchRegistry, tileImprovementRegistry?: TileImprovementRegistry) => Available[];
 export default getRules;

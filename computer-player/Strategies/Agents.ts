@@ -37,7 +37,7 @@ export const DIPS_INTO = 0.5;
 type Plan = { mission: MissionEntry; city: City; caution: Caution };
 
 /**
- * What a computer player does with some of the gold it keeps back, while all its cities are guarded: opens an embassy with
+ * What a computer player does with some of the gold it keeps back, while its cities are guarded if it is at war: opens an embassy with
  *  everybody it can, one a turn. One that is rich enough now and then sends an agent instead, which few are: a theft costs
  *  hundreds. It goes against somebody it is at war with, or whom it doesn't like, isn't weaker than and has no agreement
  *  with, as one who is caught may bring a war. City states neither send any nor are sent any. Ours, as how the original's
@@ -74,11 +74,14 @@ export class Agents extends Strategy {
           upkeepOf(player, game)
         );
 
-    // A city with nobody to hold it has the first call on the gold.
+    // In a war, a city with nobody to hold it has the first call on the gold.
     if (
       spare <= 0 ||
       civilizations([player], game.rules).length === 0 ||
-      cities.some((city) => !isGuarded(city.tile(), player, game))
+      (this.rivals(player).some((rival) =>
+        atWar(dependenciesOf(game), player, rival)
+      ) &&
+        cities.some((city) => !isGuarded(city.tile(), player, game)))
     ) {
       return false;
     }

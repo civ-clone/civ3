@@ -8,15 +8,15 @@ import Unit from '@civ-clone/core-unit/Unit';
 export declare const FRONT = 8;
 /** How a computer player at war puts up Radar Towers: beside its cities nearest the enemy, one at a time. */
 export declare class RadarTowers extends Errands {
-  protected kind(): 'radar-tower';
-  protected kept(player: Player): number;
-  handles(action: PlayerAction): boolean;
-  protected isWorthwhile(player: Player, site: Tile): boolean;
-  private isSite;
-  /** The cities of `player`'s near an enemy's that no Radar Tower helps, the nearest first. */
-  private front;
-  /** The nearest place to `workers` beside each city at the front. */
-  protected sitesFor(workers: Unit, land: LandMass): Tile[];
-  protected follow({ site, workers }: Errand): boolean;
+    protected kind(): 'radar-tower';
+    protected kept(player: Player): number;
+    handles(action: PlayerAction): boolean;
+    protected isWorthwhile(player: Player, site: Tile): boolean;
+    private isSite;
+    /** The cities of `player`'s near an enemy's that no Radar Tower helps, the nearest first. */
+    private front;
+    /** The nearest place to `workers` beside each city at the front. */
+    protected sitesFor(workers: Unit, land: LandMass): Tile[];
+    protected follow({ site, workers }: Errand): boolean;
 }
 export default RadarTowers;

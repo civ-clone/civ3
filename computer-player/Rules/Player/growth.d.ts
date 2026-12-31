@@ -14,7 +14,5 @@ export declare const RESERVE = 30;
 export declare const RESERVE_PER_CITY = 5;
 /** All `player` pays in a turn for buildings and units, which with no tax comes out of what they have. */
 export declare const upkeepOf: (player: Player, game: Game) => number;
-export declare const getRules: (
-  game: Game
-) => (AdvanceGrade | Build | BuildWeight | ScienceRateWanted)[];
+export declare const getRules: (game: Game) => (AdvanceGrade | Build | BuildWeight | ScienceRateWanted)[];
 export default getRules;

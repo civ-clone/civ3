@@ -24,7 +24,7 @@ exports.LIKELY = 75;
 /** How much of what is otherwise kept back it may spend, though never what the next turn's upkeep takes. */
 exports.DIPS_INTO = 0.5;
 /**
- * What a computer player does with some of the gold it keeps back, while all its cities are guarded: opens an embassy with
+ * What a computer player does with some of the gold it keeps back, while its cities are guarded if it is at war: opens an embassy with
  *  everybody it can, one a turn. One that is rich enough now and then sends an agent instead, which few are: a theft costs
  *  hundreds. It goes against somebody it is at war with, or whom it doesn't like, isn't weaker than and has no agreement
  *  with, as one who is caught may bring a war. City states neither send any nor are sent any. Ours, as how the original's
@@ -46,10 +46,11 @@ class Agents extends Strategy_1.default {
         }
         const game = this._game, player = action.player(), cities = game.cities.getByPlayer(player), spare = ((_b = (_a = (0, gold_1.goldOf)(game.playerTreasuries, player)) === null || _a === void 0 ? void 0 : _a.value()) !== null && _b !== void 0 ? _b : 0) -
             Math.max((1 - exports.DIPS_INTO) * (growth_1.RESERVE + growth_1.RESERVE_PER_CITY * cities.length), (0, growth_1.upkeepOf)(player, game));
-        // A city with nobody to hold it has the first call on the gold.
+        // In a war, a city with nobody to hold it has the first call on the gold.
         if (spare <= 0 ||
             (0, civilizations_1.default)([player], game.rules).length === 0 ||
-            cities.some((city) => !(0, garrison_1.isGuarded)(city.tile(), player, game))) {
+            (this.rivals(player).some((rival) => (0, standing_1.atWar)((0, registerRules_1.dependenciesOf)(game), player, rival)) &&
+                cities.some((city) => !(0, garrison_1.isGuarded)(city.tile(), player, game)))) {
             return false;
         }
         const plan = (_c = this.embassy(player, spare)) !== null && _c !== void 0 ? _c : (game.rng() * exports.TURNS_BETWEEN < 1 ? this.mission(player, spare) : null);

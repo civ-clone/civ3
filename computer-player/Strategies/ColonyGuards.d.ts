@@ -9,19 +9,19 @@ export declare const ON_THE_WAY_FOR = 30;
  *  a city that can spare one, one at a time, and has them stay.
  */
 export declare class ColonyGuards extends Strategy {
-  private _colonies;
-  private _game;
-  private _unreached;
-  constructor(game: Game);
-  handles(action: PlayerAction): boolean;
-  attempt(action: PlayerAction): boolean;
-  /** Looked for once a turn, as there can be thousands of improvements to look through. */
-  private coloniesOf;
-  private canBeSpared;
-  private isGivenUp;
-  private giveUp;
-  private forget;
-  /** Whoever is on their way, while there's still a colony for them to go to. */
-  private postingOf;
+    private _colonies;
+    private _game;
+    private _unreached;
+    constructor(game: Game);
+    handles(action: PlayerAction): boolean;
+    attempt(action: PlayerAction): boolean;
+    /** Looked for once a turn, as there can be thousands of improvements to look through. */
+    private coloniesOf;
+    private canBeSpared;
+    private isGivenUp;
+    private giveUp;
+    private forget;
+    /** Whoever is on their way, while there's still a colony for them to go to. */
+    private postingOf;
 }
 export default ColonyGuards;

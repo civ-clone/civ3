@@ -12,6 +12,10 @@ import { Mathematics, Writing } from '../science/Advances';
 import UpgradeUnits from '@civ-clone/base-unit-action-upgrade/Strategies/UpgradeUnits';
 import { Spearman, Swordman } from '../unit/Units';
 import Unit from '@civ-clone/core-unit/Unit';
+import CountsForConquest from '@civ-clone/base-game-end/Rules/CountsForConquest';
+import Criterion from '@civ-clone/core-rule/Criterion';
+import Effect from '@civ-clone/core-rule/Effect';
+import { Contact } from '../diplomacy/Interactions';
 import Client from '@civ-clone/core-client/Client';
 import { Agreement, agreements } from '@civ-clone/core-agreement/Agreement';
 import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
@@ -151,7 +155,8 @@ describe("computer players' agents", function (): void {
   });
 
   it('should pay its units and guard its cities first', async (): Promise<void> => {
-    const { game, player, at, guard, hold, turn } = await computer(),
+    const { game, player, addPlayer, at, guard, hold, turn } = await computer(),
+      other = addPlayer(),
       more = Array.from(
         { length: 40 },
         () => new Spearman(null, player, at(1, 5), game.rules)
@@ -162,9 +167,33 @@ describe("computer players' agents", function (): void {
     expect(turn()).to.deep.equal([]);
     more.forEach((unit) => game.units.unregister(unit));
     game.units.unregister(guard);
+    game.interactions.register(new Contact(player, other, game.rules));
+    declareWar(dependenciesOf(game), player, other);
     expect(turn()).to.deep.equal([]);
     game.units.register(guard);
     expect(turn()).to.deep.equal(['embassy']);
+  });
+
+  it('should wait for no guard at peace', async (): Promise<void> => {
+    const { game, guard, hold, turn } = await computer();
+
+    hold(60);
+    game.units.unregister(guard);
+    expect(turn()).to.deep.equal(['embassy']);
+  });
+
+  it('should have nothing to do with whoever is kept out of the contest', async (): Promise<void> => {
+    const { game, enemy, hold, turn } = await computer();
+
+    hold(1000);
+    game.rules.register(
+      new CountsForConquest(
+        'test:counts-for-conquest',
+        new Criterion((player: Player): boolean => player === enemy),
+        new Effect((): boolean => false)
+      )
+    );
+    expect(turn()).to.deep.equal([]);
   });
 
   it('should leave a person’s gold, and whoever has none, alone', async (): Promise<void> => {

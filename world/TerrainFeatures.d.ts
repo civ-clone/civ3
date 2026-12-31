@@ -16,15 +16,4 @@ export { Spice } from '@civ-clone/base-terrain-feature-spice/Spice';
 export { Whales } from '@civ-clone/base-terrain-feature-whales/Whales';
 export { Wheat } from '@civ-clone/base-terrain-feature-wheat/Wheat';
 export { Wine } from '@civ-clone/base-terrain-feature-wine/Wine';
-export {
-  Aluminium,
-  Cattle,
-  Dyes,
-  Incense,
-  Rubber,
-  Saltpeter,
-  Sugar,
-  Tobacco,
-  TropicalFruit,
-  Uranium,
-} from './NewTerrainFeatures';
+export { Aluminium, Cattle, Dyes, Incense, Rubber, Saltpeter, Sugar, Tobacco, TropicalFruit, Uranium, } from './NewTerrainFeatures';

@@ -6,9 +6,5 @@ import Player from '@civ-clone/core-player/Player';
  *  isn't stronger than, by more the better it likes them; and after `LONG_WAR` turns it has had enough
  *  of one it isn't winning easily.
  */
-export declare const wouldGoToWar: (
-  dependencies: Dependencies,
-  player: Player,
-  other: Player
-) => boolean;
+export declare const wouldGoToWar: (dependencies: Dependencies, player: Player, other: Player) => boolean;
 export default wouldGoToWar;
