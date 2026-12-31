@@ -5,6 +5,7 @@ import './city-happiness';
 import './city-improvement';
 import './civilization';
 import './computer-player';
+import './culture';
 import './difficulty';
 import './diplomacy';
 import './game-end';

@@ -50,6 +50,8 @@ export interface GovernmentEntry {
   draft: number;
   /** How fast its workers work, against the usual. */
   workRate: number;
+  /** The chance, in percent, that each foreign citizen of a city takes its nationality in a turn. */
+  assimilation: number;
   /** One more commerce on a tile that has any. */
   commerceBonus?: boolean;
   /** One less of anything a tile makes over 2 of. */
@@ -69,6 +71,7 @@ export const governmentTable: GovernmentEntry[] = [
     militaryPolice: 0,
     draft: 0,
     workRate: 0.5,
+    assimilation: 1,
     tilePenalty: true,
   },
   {
@@ -81,6 +84,7 @@ export const governmentTable: GovernmentEntry[] = [
     militaryPolice: 2,
     draft: 2,
     workRate: 1,
+    assimilation: 1,
     tilePenalty: true,
   },
   {
@@ -94,6 +98,7 @@ export const governmentTable: GovernmentEntry[] = [
     militaryPolice: 3,
     draft: 2,
     workRate: 1,
+    assimilation: 2,
   },
   {
     government: Communism,
@@ -106,6 +111,7 @@ export const governmentTable: GovernmentEntry[] = [
     militaryPolice: 4,
     draft: 2,
     workRate: 1,
+    assimilation: 4,
   },
   {
     government: Republic,
@@ -118,6 +124,7 @@ export const governmentTable: GovernmentEntry[] = [
     militaryPolice: 0,
     draft: 1,
     workRate: 1,
+    assimilation: 2,
     commerceBonus: true,
   },
   {
@@ -131,6 +138,7 @@ export const governmentTable: GovernmentEntry[] = [
     militaryPolice: 0,
     draft: 1,
     workRate: 1.5,
+    assimilation: 4,
     commerceBonus: true,
   },
   {
@@ -144,6 +152,7 @@ export const governmentTable: GovernmentEntry[] = [
     militaryPolice: 4,
     draft: 2,
     workRate: 2,
+    assimilation: 2,
   },
   {
     government: Feudalism,
@@ -156,6 +165,7 @@ export const governmentTable: GovernmentEntry[] = [
     militaryPolice: 3,
     draft: 2,
     workRate: 1,
+    assimilation: 3,
   },
 ];
 
