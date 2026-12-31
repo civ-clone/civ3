@@ -1,8 +1,22 @@
-import { LONG_WAR, NO_TALKS_FOR, PEACE_HOLDS_FOR } from '../diplomacy/lib/war';
+import {
+  LONG_WAR,
+  NO_TALKS_FOR,
+  PEACE_HOLDS_FOR,
+  peaceHolds,
+  turnsAtWar,
+} from '../diplomacy/lib/war';
 import { Setting, setUp } from './lib/game';
 import { Spearman, Swordman } from '../unit/Units';
 import { atPeace, atWar } from '../diplomacy/lib/standing';
-import { declareWar, makePeace } from '../diplomacy/lib/declareWar';
+import {
+  activeDeclarations,
+  declareWar,
+  makePeace,
+} from '../diplomacy/lib/declareWar';
+import AidGiven from '../diplomacy/Records/AidGiven';
+import MutualProtectionTerm from '@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm';
+import { Peace } from '../diplomacy/Declarations';
+import TermAvailable from '@civ-clone/core-deal/Rules/TermAvailable';
 import AllianceAgainstTerm from '@civ-clone/base-deal-term-alliance-against/AllianceAgainstTerm';
 import { Agreement, agreements } from '@civ-clone/core-agreement/Agreement';
 import Client from '@civ-clone/core-client/Client';
@@ -138,6 +152,41 @@ describe('wars between computer players', function (): void {
     allied.later(LONG_WAR);
     allied.startTurn();
     expect(atWar(allied.dependencies, player, enemy)).to.equal(true);
+
+    // Whichever of the two it asks.
+    game.rules.process(TurnStart, enemy);
+    expect(atWar(allied.dependencies, player, enemy)).to.equal(true);
+
+    // Nor one a pact called somebody into.
+    const pact = await start(),
+      helped = pact.addPlayer();
+
+    pact.game
+      .extension(agreements)
+      .register(
+        new Agreement(
+          pact.player,
+          helped,
+          [
+            new MutualProtectionTerm(pact.player, helped),
+            new MutualProtectionTerm(helped, pact.player),
+          ],
+          40,
+          pact.game.turn.value()
+        )
+      );
+    pact.game.interactions.register(
+      new AidGiven(
+        pact.player,
+        helped,
+        pact.enemy,
+        pact.game.rules,
+        pact.game.turn
+      )
+    );
+    pact.later(LONG_WAR);
+    pact.startTurn();
+    expect(atWar(pact.dependencies, pact.player, pact.enemy)).to.equal(true);
   });
 
   it('should be started with somebody they’re strong enough to take on, the stronger the more they like them', async (): Promise<void> => {
@@ -206,5 +255,62 @@ describe('wars between computer players', function (): void {
     expect(wants()).to.equal(true);
     declareWar(dependencies, player, enemy);
     expect(wants()).to.equal(true);
+  });
+
+  it('should be dated from the last peace, or from its start for those who never had one', async (): Promise<void> => {
+    const { addPlayer, dependencies, enemy, game, later, player } =
+        await start(),
+      since = (other: Player): number | null =>
+        turnsAtWar(dependencies, player, other);
+
+    later(7);
+    expect(since(enemy)).to.equal(7);
+    // Declared again in the middle of it.
+    declareWar(dependencies, player, enemy);
+    expect(since(enemy)).to.equal(7);
+
+    // By an attack, which declares nothing.
+    makePeace(dependencies, player, enemy);
+    expect(since(enemy)).to.equal(null);
+    turnInstance.increment();
+    activeDeclarations(dependencies, Peace, player, enemy).forEach((peace) =>
+      peace.expire(player)
+    );
+    expect(since(enemy)).to.equal(6);
+
+    // Those who met at war, by a pact: what ends that is a peace signed.
+    const stranger = addPlayer();
+
+    declareWar(dependencies, player, stranger);
+    game.interactions.register(new Contact(player, stranger, game.rules));
+    expect(since(stranger)).to.equal(6);
+    expect(peaceHolds(dependencies, player, stranger)).to.equal(false);
+    makePeace(dependencies, player, stranger);
+    expect(peaceHolds(dependencies, player, stranger)).to.equal(true);
+  });
+
+  it('should not be joined by an alliance against somebody they signed a peace with lately', async (): Promise<void> => {
+    const { addPlayer, dependencies, enemy, game, later, player } =
+        await start(),
+      friend = addPlayer(),
+      mayJoin = (): boolean =>
+        game.rules
+          .process(
+            TermAvailable,
+            new AllianceAgainstTerm(player, friend, enemy)
+          )
+          .every((answer: unknown) => answer === true);
+
+    expect(mayJoin()).to.equal(true);
+    makePeace(dependencies, player, enemy);
+    expect(mayJoin()).to.equal(false);
+
+    const person = new Client(player);
+
+    game.clients.register(person);
+    expect(mayJoin()).to.equal(true);
+    game.clients.unregister(person);
+    later(PEACE_HOLDS_FOR);
+    expect(mayJoin()).to.equal(true);
   });
 });

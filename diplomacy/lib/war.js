@@ -12,7 +12,7 @@ const War_1 = require("@civ-clone/base-diplomacy-declaration-war/War");
 exports.NO_TALKS_FOR = 5;
 /** From how many turns a computer player only carries on with a war it is winning easily. */
 exports.LONG_WAR = 20;
-/** How many turns a computer player keeps a peace that was signed. */
+/** How many turns a computer player keeps a peace that was signed, but for a pact that calls on it. */
 exports.PEACE_HOLDS_FOR = 20;
 /**
  * How many times as strong as somebody a computer player has to be to start a war with them, by how it feels about them. The
@@ -27,26 +27,27 @@ exports.STRONG_ENOUGH_TO_START = {
 };
 /** How many times as strong as the other side a computer player has to be to carry on with a long war. */
 exports.STRONG_ENOUGH_TO_CARRY_ON = 2;
-const latest = (turns) => turns.length === 0 ? null : Math.max(...turns);
-/** The turn the war the two are at began: as it was declared, or a peace between them was broken. */
-const warBegan = ({ interactionRegistry }, player, other) => latest(interactionRegistry
-    .getByPlayers(player, other)
-    .flatMap((interaction) => interaction instanceof War_1.default
-    ? [interaction.when()]
-    : interaction instanceof Peace_1.default && !interaction.active()
-        ? [interaction.expiry().expiry()]
-        : []));
+/**
+ * The turn the war the two are at began: as the last peace between them ended, or for two who never had one, as it was first
+ *  declared, or else as they met. War declared again in the middle of one starts nothing.
+ */
+const warBegan = ({ interactionRegistry }, player, other) => {
+    const between = interactionRegistry.getByPlayers(player, other), ended = between
+        .filter((interaction) => interaction instanceof Peace_1.default && !interaction.active())
+        .map((peace) => peace.expiry().expiry()), [first = null] = [War_1.default, Contact_1.default].flatMap((Type) => between.filter((interaction) => interaction instanceof Type));
+    return ended.length > 0
+        ? { declared: true, turn: Math.max(...ended) }
+        : first === null
+            ? null
+            : { declared: first instanceof War_1.default, turn: first.when() };
+};
 /** How many turns the two have been at war: from when they met, if they met at it. `null` if they aren't. */
 const turnsAtWar = (dependencies, player, other) => {
-    var _a;
     if (!(0, standing_1.atWar)(dependencies, player, other)) {
         return null;
     }
-    const began = (_a = warBegan(dependencies, player, other)) !== null && _a !== void 0 ? _a : latest(dependencies.interactionRegistry
-        .getByPlayers(player, other)
-        .filter((interaction) => interaction instanceof Contact_1.default)
-        .map((interaction) => interaction.when()));
-    return began === null ? 0 : dependencies.turn.value() - began;
+    const began = warBegan(dependencies, player, other);
+    return began === null ? 0 : dependencies.turn.value() - began.turn;
 };
 exports.turnsAtWar = turnsAtWar;
 /** Whether the war the two are at has only just begun, too soon to talk about. One they met at isn't. */
@@ -54,16 +55,20 @@ const tooSoonToTalk = (dependencies, player, other) => {
     const began = (0, standing_1.atWar)(dependencies, player, other)
         ? warBegan(dependencies, player, other)
         : null;
-    return began !== null && dependencies.turn.value() - began < exports.NO_TALKS_FOR;
+    return (began !== null &&
+        began.declared &&
+        dependencies.turn.value() - began.turn < exports.NO_TALKS_FOR);
 };
 exports.tooSoonToTalk = tooSoonToTalk;
-/** Whether the two signed a peace, to end a war rather than as they met, so lately that a computer player still keeps it. */
+/**
+ * Whether the two signed a peace, to end a war rather than as they met, so lately that a computer player still keeps it. Two
+ *  who met at war, by a pact kept, had none before it.
+ */
 const peaceHolds = ({ interactionRegistry, turn }, player, other) => {
-    const signed = interactionRegistry
-        .getByPlayers(player, other)
-        .filter((interaction) => interaction instanceof Peace_1.default), current = signed.find((peace) => peace.active());
-    return (signed.length > 1 &&
-        current !== undefined &&
+    const between = interactionRegistry.getByPlayers(player, other), current = between.find((interaction) => interaction instanceof Peace_1.default && interaction.active());
+    return (current !== undefined &&
+        between.some((interaction) => interaction !== current &&
+            (interaction instanceof Peace_1.default || interaction instanceof War_1.default)) &&
         turn.value() - current.when() < exports.PEACE_HOLDS_FOR);
 };
 exports.peaceHolds = peaceHolds;

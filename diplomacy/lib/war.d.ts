@@ -5,7 +5,7 @@ import Player from '@civ-clone/core-player/Player';
 export declare const NO_TALKS_FOR = 5;
 /** From how many turns a computer player only carries on with a war it is winning easily. */
 export declare const LONG_WAR = 20;
-/** How many turns a computer player keeps a peace that was signed. */
+/** How many turns a computer player keeps a peace that was signed, but for a pact that calls on it. */
 export declare const PEACE_HOLDS_FOR = 20;
 /**
  * How many times as strong as somebody a computer player has to be to start a war with them, by how it feels about them. The
@@ -27,7 +27,10 @@ export declare const tooSoonToTalk: (
   player: Player,
   other: Player
 ) => boolean;
-/** Whether the two signed a peace, to end a war rather than as they met, so lately that a computer player still keeps it. */
+/**
+ * Whether the two signed a peace, to end a war rather than as they met, so lately that a computer player still keeps it. Two
+ *  who met at war, by a pact kept, had none before it.
+ */
 export declare const peaceHolds: (
   { interactionRegistry, turn }: Registries,
   player: Player,
