@@ -11,6 +11,7 @@ import './computer-player';
 import './culture';
 import './difficulty';
 import './diplomacy';
+import './espionage';
 import './game-end';
 import './game-year';
 import './golden-age';

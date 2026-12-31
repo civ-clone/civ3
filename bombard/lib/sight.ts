@@ -6,13 +6,15 @@ import Unit from '@civ-clone/core-unit/Unit';
 import { outpostSight, outpostsOf } from '../../structures/lib/structures';
 import { RECONNAISSANCE_SIGHT, reconnoitred } from './reconnaissance';
 import stepsBetween from '../../unit/lib/steps';
+import { tilesInPlans } from '../../espionage/lib/plans';
 
 type SightGame = Pick<
   Game,
   'cities' | 'strategyNotes' | 'tileImprovements' | 'turn' | 'units'
 >;
 
-/** The tiles `player` sees now: those in sight of its units and Outposts, those its aircraft looked at this turn, and those next to its cities. */
+/** The tiles `player` sees now: those in sight of its units and Outposts, those its aircraft looked at this turn, those of the
+ *  units in plans it stole this turn, and those next to its cities. */
 export const inSight = (
   player: Player,
   { cities, strategyNotes, tileImprovements, turn, units }: SightGame
@@ -30,6 +32,7 @@ export const inSight = (
     ...reconnoitred(player, { strategyNotes, turn }).flatMap((tile): Tile[] =>
       tile.getSurroundingArea(RECONNAISSANCE_SIGHT).entries()
     ),
+    ...tilesInPlans(player, { strategyNotes, turn, units }),
     ...cities
       .getByPlayer(player)
       .filter((city: City): boolean => !city.destroyed())
@@ -61,6 +64,7 @@ export const canSee = (
   ) ||
   reconnoitred(player, { strategyNotes, turn }).some(
     (looked) => stepsBetween(looked, tile) <= RECONNAISSANCE_SIGHT
-  );
+  ) ||
+  tilesInPlans(player, { strategyNotes, turn, units }).includes(tile);
 
 export default inSight;
