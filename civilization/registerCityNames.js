@@ -32,7 +32,6 @@ exports.spareNames = [
     'Valletta',
     'Wellington',
     'Canberra',
-    'Quito',
     'Lima',
     'La Paz',
     'Montevideo',

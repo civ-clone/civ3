@@ -105,20 +105,25 @@ export type CultureGroup =
   | 'mediterranean'
   | 'middle-eastern';
 
-/** A civilization as the rules list it. */
-export interface CivilizationEntry {
+/** What the rules need to know of a civilization. */
+export interface CivilizationProfile {
   civilization: typeof Civilization;
-  leader: typeof Leader;
   traits: [CivilizationTrait, CivilizationTrait];
   /** The advances it starts with. */
   advances: (typeof Advance)[];
-  /** The government its computer player prefers, and the one it never takes. */
+  /** The government its computer player likes to see others have, and share, and the one it can't abide in them. */
   favours: typeof Government;
   shuns: typeof Government;
-  /** How ready its computer player is to fight, from -2 to 2. */
-  aggression: number;
+  /** How ready its computer player is to fight, from -2 to 2: as its leader is, where this doesn't say. */
+  aggression?: number;
   /** Those of its own culture group think a little better of it. */
   cultureGroup: CultureGroup;
+}
+
+/** A civilization as the rules list it. */
+export interface CivilizationEntry extends CivilizationProfile {
+  leader: typeof Leader;
+  aggression: number;
 }
 
 /** Every civilization, in the order the game lists them. */
@@ -435,13 +440,22 @@ export const civilizationTable: CivilizationEntry[] = [
   },
 ];
 
-const byCivilization = new Map<typeof Civilization, CivilizationEntry>(
+const byCivilization = new Map<typeof Civilization, CivilizationProfile>(
   civilizationTable.map((entry) => [entry.civilization, entry])
 );
 
-/** What the rules say of `civilization`, or `null` for one from another set. */
+/**
+ * Tells the rules what they need to know of an add-on's civilizations, which it registers with a game itself. The rules'
+ *  own stay as they are.
+ */
+export const addCivilizations = (profiles: CivilizationProfile[]): void =>
+  profiles
+    .filter(({ civilization }) => !byCivilization.has(civilization))
+    .forEach((profile) => byCivilization.set(profile.civilization, profile));
+
+/** What the rules say of `civilization`, or `null` for one they've not been told of. */
 export const civilizationEntry = (
   civilization: typeof Civilization
-): CivilizationEntry | null => byCivilization.get(civilization) ?? null;
+): CivilizationProfile | null => byCivilization.get(civilization) ?? null;
 
 export default civilizationTable;

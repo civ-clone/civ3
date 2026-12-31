@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.civilizationEntry = exports.civilizationTable = void 0;
+exports.civilizationEntry = exports.addCivilizations = exports.civilizationTable = void 0;
 const Civilizations_1 = require("./Civilizations");
 const Leaders_1 = require("./Leaders");
 const Advances_1 = require("../science/Advances");
@@ -319,7 +319,15 @@ exports.civilizationTable = [
     },
 ];
 const byCivilization = new Map(exports.civilizationTable.map((entry) => [entry.civilization, entry]));
-/** What the rules say of `civilization`, or `null` for one from another set. */
+/**
+ * Tells the rules what they need to know of an add-on's civilizations, which it registers with a game itself. The rules'
+ *  own stay as they are.
+ */
+const addCivilizations = (profiles) => profiles
+    .filter(({ civilization }) => !byCivilization.has(civilization))
+    .forEach((profile) => byCivilization.set(profile.civilization, profile));
+exports.addCivilizations = addCivilizations;
+/** What the rules say of `civilization`, or `null` for one they've not been told of. */
 const civilizationEntry = (civilization) => { var _a; return (_a = byCivilization.get(civilization)) !== null && _a !== void 0 ? _a : null; };
 exports.civilizationEntry = civilizationEntry;
 exports.default = exports.civilizationTable;
