@@ -1,6 +1,7 @@
 import { Game, defaultGame } from '@civ-clone/core-game';
 import AfterTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn';
 import Airlifts from './Strategies/Airlifts';
+import Barricades from './Strategies/Barricades';
 import Bombardment from './Strategies/Bombardment';
 import Colonists from './Strategies/Colonists';
 import ColonyGuards from './Strategies/ColonyGuards';
@@ -73,6 +74,8 @@ export const register = (game: Game): void => {
     new Leaders(game),
     new NuclearWeapons(game),
     new RadarTowers(game),
+    // After the other errands: they are asked in this order, and a new colony or a Radar Tower is worth more.
+    new Barricades(game),
     new Stranded(game),
     new UpgradeUnits(
       game.rules,

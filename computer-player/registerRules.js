@@ -4,6 +4,7 @@ exports.register = exports.UPGRADES_A_TURN = void 0;
 const core_game_1 = require("@civ-clone/core-game");
 const AfterTurn_1 = require("@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn");
 const Airlifts_1 = require("./Strategies/Airlifts");
+const Barricades_1 = require("./Strategies/Barricades");
 const Bombardment_1 = require("./Strategies/Bombardment");
 const Colonists_1 = require("./Strategies/Colonists");
 const ColonyGuards_1 = require("./Strategies/ColonyGuards");
@@ -36,7 +37,9 @@ const register = (game) => {
     new Priority_1.default('civ3-computer-player:strategy/priority/errands-first', new Criterion_1.default((action, strategy) => [ColonyGuards_1.default, Errands_1.default].some((Type) => strategy instanceof Type)), new Effect_1.default(() => new Priorities_1.High())), 
     // After whoever an army waits for has joined it.
     new Priority_1.default('civ3-computer-player:strategy/priority/airlifts', new Criterion_1.default((action, strategy) => strategy instanceof Airlifts_1.default && !(action instanceof AfterTurn_1.default)), new Effect_1.default(() => new Priorities_1.Normal())), ...(0, settling_1.default)(game), ...(0, bombardment_1.default)(), ...(0, emergency_1.default)(game), ...(0, growth_1.default)(game), ...(0, patrols_1.default)(game), ...(0, rearm_1.default)(game), ...(0, rearrange_1.default)(game));
-    game.strategies.register(new Airlifts_1.default(game), new Bombardment_1.default(game), new Colonists_1.default(game), new ColonyGuards_1.default(game), new Leaders_1.default(game), new NuclearWeapons_1.default(game), new RadarTowers_1.default(game), new Stranded_1.default(game), new UpgradeUnits_1.default(game.rules, game.cities, game.units, game.playerTreasuries, {
+    game.strategies.register(new Airlifts_1.default(game), new Bombardment_1.default(game), new Colonists_1.default(game), new ColonyGuards_1.default(game), new Leaders_1.default(game), new NuclearWeapons_1.default(game), new RadarTowers_1.default(game), 
+    // After the other errands: they are asked in this order, and a new colony or a Radar Tower is worth more.
+    new Barricades_1.default(game), new Stranded_1.default(game), new UpgradeUnits_1.default(game.rules, game.cities, game.units, game.playerTreasuries, {
         reserve: (cities) => growth_2.RESERVE + growth_2.RESERVE_PER_CITY * cities,
         aTurn: exports.UPGRADES_A_TURN,
     }));

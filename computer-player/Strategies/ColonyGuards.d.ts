@@ -17,7 +17,6 @@ export declare class ColonyGuards extends Strategy {
   attempt(action: PlayerAction): boolean;
   /** Looked for once a turn, as there can be thousands of improvements to look through. */
   private coloniesOf;
-  private isGuarded;
   private canBeSpared;
   private isGivenUp;
   private giveUp;

@@ -11,6 +11,12 @@ export declare const GIVEN_UP_FOR = 40;
 export declare const LOOKED_FOR_EVERY = 5;
 /** How many are tried, best first, for one that can be reached: a way that isn't there takes longest to look for. */
 export declare const TRIED_AT_ONCE = 3;
+/** How many cities each of the workers a player keeps has to see to, at the most, while others are away. */
+export declare const CITIES_PER_WORKER = 4;
+export declare const keptFor: (
+  player: Player,
+  { cities }: Pick<Game, 'cities'>
+) => number;
 /** What a player's workers are about: who goes, where, and since when. */
 export interface Errand {
   site: Tile;
@@ -18,9 +24,9 @@ export interface Errand {
   workers: Unit;
 }
 /** The errands one of `player`'s workers can be away on, of whatever kind. */
-type Kind = 'colony' | 'radar-tower';
+type Kind = 'barricade' | 'colony' | 'radar-tower';
 /**
- * What a computer player sends one of its workers away to do, one at a time of each kind, and which uses them up: so it
+ * What a computer player sends one of its workers away to do, one at a time of each kind, and which may use them up: so it
  *  never sends those it can't spare, nor any that are away already.
  */
 export declare abstract class Errands<

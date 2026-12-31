@@ -20,6 +20,14 @@ export const LOOKED_FOR_EVERY = 5;
 /** How many are tried, best first, for one that can be reached: a way that isn't there takes longest to look for. */
 export const TRIED_AT_ONCE = 3;
 
+/** How many cities each of the workers a player keeps has to see to, at the most, while others are away. */
+export const CITIES_PER_WORKER = 4;
+
+export const keptFor = (
+  player: Player,
+  { cities }: Pick<Game, 'cities'>
+): number => Math.ceil(cities.getByPlayer(player).length / CITIES_PER_WORKER);
+
 /** What a player's workers are about: who goes, where, and since when. */
 export interface Errand {
   site: Tile;
@@ -30,14 +38,14 @@ export interface Errand {
 const KEYS = 'civ3-computer-player:errand';
 
 /** The errands one of `player`'s workers can be away on, of whatever kind. */
-type Kind = 'colony' | 'radar-tower';
+type Kind = 'barricade' | 'colony' | 'radar-tower';
 
-const kinds: Kind[] = ['colony', 'radar-tower'];
+const kinds: Kind[] = ['barricade', 'colony', 'radar-tower'];
 
 const keyOf = (kind: Kind, player: Player): string =>
   generateKey(`${KEYS}/${kind}`, player);
 
-/** Which of `player`'s workers are to be used up at the end of an errand. */
+/** Which of `player`'s workers are away on an errand. */
 const awayOf = (
   player: Player,
   { strategyNotes }: Pick<Game, 'strategyNotes'>
@@ -47,7 +55,7 @@ const awayOf = (
     .flatMap((note) => (note ? [note.value().workers] : []));
 
 /**
- * What a computer player sends one of its workers away to do, one at a time of each kind, and which uses them up: so it
+ * What a computer player sends one of its workers away to do, one at a time of each kind, and which may use them up: so it
  *  never sends those it can't spare, nor any that are away already.
  */
 export abstract class Errands<E extends Errand = Errand> extends Strategy {

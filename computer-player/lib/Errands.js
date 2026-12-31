@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Errands = exports.TRIED_AT_ONCE = exports.LOOKED_FOR_EVERY = exports.GIVEN_UP_FOR = exports.TRIED_FOR = void 0;
+exports.Errands = exports.keptFor = exports.CITIES_PER_WORKER = exports.TRIED_AT_ONCE = exports.LOOKED_FOR_EVERY = exports.GIVEN_UP_FOR = exports.TRIED_FOR = void 0;
 const StrategyNote_1 = require("@civ-clone/core-strategy/StrategyNote");
 const Strategy_1 = require("@civ-clone/core-strategy/Strategy");
 const Units_1 = require("../../unit/Units");
@@ -12,15 +12,19 @@ exports.GIVEN_UP_FOR = 40;
 exports.LOOKED_FOR_EVERY = 5;
 /** How many are tried, best first, for one that can be reached: a way that isn't there takes longest to look for. */
 exports.TRIED_AT_ONCE = 3;
+/** How many cities each of the workers a player keeps has to see to, at the most, while others are away. */
+exports.CITIES_PER_WORKER = 4;
+const keptFor = (player, { cities }) => Math.ceil(cities.getByPlayer(player).length / exports.CITIES_PER_WORKER);
+exports.keptFor = keptFor;
 const KEYS = 'civ3-computer-player:errand';
-const kinds = ['colony', 'radar-tower'];
+const kinds = ['barricade', 'colony', 'radar-tower'];
 const keyOf = (kind, player) => (0, StrategyNote_1.generateKey)(`${KEYS}/${kind}`, player);
-/** Which of `player`'s workers are to be used up at the end of an errand. */
+/** Which of `player`'s workers are away on an errand. */
 const awayOf = (player, { strategyNotes }) => kinds
     .map((kind) => strategyNotes.getByKey(keyOf(kind, player)))
     .flatMap((note) => (note ? [note.value().workers] : []));
 /**
- * What a computer player sends one of its workers away to do, one at a time of each kind, and which uses them up: so it
+ * What a computer player sends one of its workers away to do, one at a time of each kind, and which may use them up: so it
  *  never sends those it can't spare, nor any that are away already.
  */
 class Errands extends Strategy_1.default {

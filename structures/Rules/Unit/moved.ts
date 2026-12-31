@@ -7,10 +7,14 @@ import { Land } from '../../../unit/Types';
 import Low from '@civ-clone/core-rule/Priorities/Low';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
 import Unit from '@civ-clone/core-unit/Unit';
+import { builderOn } from '../../lib/structures';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import isEnemy from '../../../bombard/lib/enemies';
 
-/** A Barricade stops the land units of whoever is at war with those whose land it is in, whether or not anybody is there. */
+/**
+ * A Barricade stops the land units of whoever is at war with those whose land it is in, or whose colony it is on, whether
+ *  or not anybody is there.
+ */
 export const getRules = (game: Game): Moved[] => [
   new Moved(
     'civ3-structures:unit/moved/barricade-stops',
@@ -22,7 +26,7 @@ export const getRules = (game: Game): Moved[] => [
         unit.tile() === action.to()
     ),
     new Criterion((unit: Unit, action: Action): boolean => {
-      const holder = holderOf(action.to());
+      const holder = holderOf(action.to()) ?? builderOn(action.to(), game);
 
       return (
         holder !== null &&

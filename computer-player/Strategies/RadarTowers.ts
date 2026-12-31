@@ -1,4 +1,4 @@
-import Errands, { Errand } from '../lib/Errands';
+import Errands, { Errand, keptFor } from '../lib/Errands';
 import { enemyCities, nearest } from '../lib/front';
 import { goTo, order } from '../lib/orders';
 import {
@@ -19,9 +19,6 @@ import { isDangerous } from '../lib/danger';
 /** A city this near one of an enemy's, in tiles, is at the front. */
 export const FRONT = 8;
 
-/** How many cities each of the workers a player keeps has to see to, at the most. */
-export const CITIES_PER_WORKER = 4;
-
 const [entry] = structureTable.filter(
   ({ structure }) => structure === RadarTower
 );
@@ -33,9 +30,7 @@ export class RadarTowers extends Errands {
   }
 
   protected kept(player: Player): number {
-    return Math.ceil(
-      this._game.cities.getByPlayer(player).length / CITIES_PER_WORKER
-    );
+    return keptFor(player, this._game);
   }
 
   handles(action: PlayerAction): boolean {
