@@ -17,14 +17,13 @@ The numbers are read from the game's own rules file by
 - How computer players meet and talk (`diplomacy`) is Civilization's, with its numbers. So are where a civilization
   starts (`world/Rules/Player/pick-start-tile`) and a leader's personality (`civilization/registerPersonality`), but for
   what each leader favours.
-- Nuclear weapons, and what defends against them: nobody can build one, so the Wonders and buildings about them do nothing.
-  Nor can anybody build a Helicopter, which would carry troops. Aircraft don't scout, or strike at one thing rather than
-  another.
-- In battle: units that hide whose they are, and armies that pillage without losing their turn.
+- A nuclear weapon kills every unit near where it goes off, not some of them. Nobody can build a Helicopter, which would
+  carry troops. Aircraft don't scout, or strike at one thing rather than another.
+- In battle: units that hide whose they are, armies that pillage without losing their turn, and units resting on land that
+  breeds disease who fall ill.
 - In cities: Policemen and Civil Engineers, and unhappiness at war with one's own people, or beyond a city's size.
-- On the map: colonies, airfields, radar towers, outposts and barricades, strategic resources running out, volcanoes
-  erupting and disease.
-- Upgrading units, a person's choice of the advance that comes free, and a person's own vote in the United Nations.
+- On the map: airfields, radar towers, outposts and barricades. Computer players found no colonies.
+- A person's choice of the advance that comes free, and a person's own vote in the United Nations.
 
 ## Working on it
 

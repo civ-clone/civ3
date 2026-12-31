@@ -1,5 +1,6 @@
 import { Harbour, Airport } from '../../city-improvement/CityImprovements';
 import { Railroad, Road } from '../../world/TileImprovements';
+import { colonyOn } from '../../colonies/lib/colonies';
 import City from '@civ-clone/core-city/City';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import CityImprovementRegistry from '@civ-clone/core-city-improvement/CityImprovementRegistry';
@@ -208,7 +209,13 @@ export class TradeNetwork {
           group.cities.add(city);
         }
 
-        if (city === undefined && holderOf(tile) !== player) {
+        if (
+          city === undefined &&
+          holderOf(tile) !== player &&
+          colonyOn(tile, {
+            tileImprovements: tileImprovementRegistry,
+          })?.player() !== player
+        ) {
           return;
         }
 

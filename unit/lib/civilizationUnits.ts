@@ -1,16 +1,11 @@
 import { UnitEntry, unitEntry, unitTable } from '../unitTable';
 import Civilization from '@civ-clone/core-civilization/Civilization';
 import Unit from '@civ-clone/core-unit/Unit';
-import { Air } from '../Types';
-import { Scout } from '../Units';
+import { Helicopter, Scout } from '../Units';
 import { civilizationEntry } from '../../civilization/civilizationTable';
 
-/**
- * Whether what `entry`'s unit is for isn't made yet: nuclear weapons, and the Helicopter, which carries troops. Nobody
- *  builds one until it is.
- */
-export const isWaiting = ({ unit, bombard }: UnitEntry): boolean =>
-  Object.prototype.isPrototypeOf.call(Air, unit) && bombard === undefined;
+/** Whether what `entry`'s unit is for isn't made yet: the Helicopter, which carries troops. Nobody builds one until it is. */
+export const isWaiting = ({ unit }: UnitEntry): boolean => unit === Helicopter;
 
 /** Whether `civilization` may build `UnitType` at all: not another's own unit, nor one its own stands in for, nor
  *  a Scout, but for an Expansionist one. */

@@ -5,6 +5,14 @@ import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 export declare const UNIT_UPKEEP = 'unit-upkeep';
 /** After the cities' gold is in (the trade rates' `TurnStart` is `High`), a player pays for the units they keep. */
 export declare const getRules: (
-  game: UnitUpkeepGame & Pick<Game, 'engine' | 'playerTreasuries'>
+  game: UnitUpkeepGame &
+    Pick<
+      Game,
+      | 'cityImprovements'
+      | 'engine'
+      | 'playerResearch'
+      | 'playerTreasuries'
+      | 'turn'
+    >
 ) => TurnStart[];
 export default getRules;

@@ -37,13 +37,14 @@ const pillage_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/pillag
 const move_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/move");
 const CanEnter_1 = require("@civ-clone/core-unit/Rules/CanEnter");
 const landing_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/landing");
-const nuclear_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/nuclear");
 const partners_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/partners");
 const peace_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/peace");
 const worker_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/worker");
 const orders_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/orders");
 const transport_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/transport");
 const actionRules_1 = require("@civ-clone/base-unit-action-rules/lib/actionRules");
+const Colony_1 = require("../../../colonies/Colony");
+const colonies_1 = require("../../../colonies/lib/colonies");
 const Description_1 = require("@civ-clone/core-rule/Description");
 const describedRule_1 = require("../../lib/describedRule");
 /** The terrain each conversion changes, in the order its action rules are offered. */
@@ -62,6 +63,7 @@ const terrainConversionDescription = ([ActionType, ...terrains]) => new Descript
 exports.terrainConversionDescription = terrainConversionDescription;
 /** What a pillage takes, and in what order: nothing else on a tile, such as pollution, is pillaged. */
 exports.pillageOrder = [
+    Colony_1.default,
     TileImprovements_1.Fortress,
     TileImprovements_1.Irrigation,
     TileImprovements_1.Mine,
@@ -103,8 +105,6 @@ const getRules = (game) => {
     });
     // An army with nobody in it takes no city.
     captureCityCriteria.push(new Criterion_1.default((unit) => unit.attack().value() > 0));
-    // The players a nuclear unit would attack on `to`: those with a unit there, and the owner of a city there.
-    const { nuclearTargets, nuclearAttackCriteria, noNuclearTargetAtPeace, anyNuclearTargetAtPeace, } = (0, nuclear_1.default)({ cityRegistry, unitRegistry }, atPeace);
     // A treaty partner's land (`treatyPartner`).
     const partnerOf = (unit, tile) => (0, treatyPartner_1.default)(unit, tile, interactionRegistry, tileImprovementRegistry, workedTileRegistry), 
     // Whether `tile` is a partner's land that a rule lets `unit` onto (`MayEnterLand`).
@@ -127,7 +127,19 @@ const getRules = (game) => {
     //  was let in (`MayEnterLand`), its peace unbroken, would pillage it as nobody's: it's still the land of whoever
     //  let it in, where one of their cities could work it and no one else's could.
     pillagedPartnerOf = (unit, tile) => {
-        const partner = partnerOf(unit, tile);
+        var _a, _b;
+        const partner = partnerOf(unit, tile), colonist = partner === null
+            ? (_b = (_a = (0, colonies_1.colonyOn)(tile, {
+                tileImprovements: tileImprovementRegistry,
+            })) === null || _a === void 0 ? void 0 : _a.player()) !== null && _b !== void 0 ? _b : null
+            : null;
+        // A colony is a partner's own, though the land round it is nobody's.
+        if (colonist !== null &&
+            colonist !== unit.player() &&
+            !unit.hasTrait(NonCombatant_1.default) &&
+            (0, treatyLevel_1.hasTreatyLevel)({ interactionRegistry }, unit.player(), colonist, treatyLevel_1.TreatyLevel.Peace)) {
+            return colonist;
+        }
         if (partner !== null ||
             (0, TileOwner_1.holderOf)(tile) !== null ||
             unit.hasTrait(NonCombatant_1.default) ||
@@ -264,19 +276,6 @@ const getRules = (game) => {
                     console.warn('core-unit/Rules/Unit/action.ts');
                 }
                 return new Actions_1.SneakAttack(from, to, unit, enemies[0], ruleRegistry, unitRegistry);
-            },
-        },
-        {
-            name: 'nuclear-attack',
-            criteria: [...nuclearAttackCriteria, noNuclearTargetAtPeace],
-            effect: (unit, to, from = unit.tile()) => new Actions_1.NuclearAttack(from, to, unit, ruleRegistry),
-        },
-        {
-            name: 'sneak-nuclear-attack',
-            criteria: [...nuclearAttackCriteria, anyNuclearTargetAtPeace],
-            effect: (unit, to, from = unit.tile()) => {
-                const [enemy] = nuclearTargets(unit, to).filter((player) => atPeace(unit.player(), player));
-                return new Actions_1.SneakNuclearAttack(from, to, unit, enemy, ruleRegistry);
             },
         },
         // From a ship, an empty city is taken whatever the treaty.

@@ -266,13 +266,7 @@ export const getRules = (
       // Any action with an enemy: a sneak attack or capture, or a Diplomat stealing or inciting at peace.
       new Criterion((unit: Unit, action: Action) => hasEnemy(action)),
       new Effect((unit: Unit, action: Action) =>
-        breakPeace(
-          unit,
-          action,
-          interactionRegistry,
-          ruleRegistry,
-          unitRegistry
-        )
+        breakPeace(unit, action, interactionRegistry, ruleRegistry)
       )
     ),
   ];

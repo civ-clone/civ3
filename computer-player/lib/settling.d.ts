@@ -20,8 +20,13 @@ export declare const ENOUGH = 70;
 export declare const FRESH_WATER = 15;
 /** A tile that another city could work already is worth this much of what it would be. */
 export declare const SHARED = 0.4;
-/** How large a city is before it builds Settlers, who take two citizens with them. */
+/** How large a city is before Settlers can leave it, as they take two citizens with them. */
 export declare const SETTLING_SIZE = 3;
+/** Whether `city` has the people for Settlers, or will have by the time they are built. */
+export declare const mayMakeSettlers: (
+  city: City,
+  game: Pick<Game, 'cityGrowth'>
+) => boolean;
 /** How many workers a computer player keeps for each of its cities. */
 export declare const WORKERS_PER_CITY = 1;
 /** Where and how fast the computer players settle, for one game. */

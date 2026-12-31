@@ -215,6 +215,8 @@ export interface UnitEntry {
   civilization?: typeof Civilization;
   replaces?: (typeof Unit)[];
   bombard?: Bombard;
+  /** How far, in tiles, its nuclear warhead reaches. It is used up. */
+  nuclearRange?: number;
   /** How many units it carries. */
   carries?: number;
   /** Its strength against aircraft. */
@@ -513,6 +515,7 @@ export const unitTable: UnitEntry[] = [
     movement: 1,
     advance: SpaceFlight,
     resources: [Aluminium, Uranium],
+    nuclearRange: 6,
   },
   {
     unit: Nuclear,
@@ -522,6 +525,7 @@ export const unitTable: UnitEntry[] = [
     movement: 1,
     advance: Satellites,
     resources: [Aluminium, Uranium],
+    nuclearRange: Infinity,
   },
   {
     unit: Galley,

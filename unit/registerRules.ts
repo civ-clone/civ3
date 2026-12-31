@@ -11,6 +11,7 @@ import deriveBuildRules from '../city/lib/deriveBuildRules';
 import buildCost from './Rules/City/buildCost';
 import buildingComplete from './Rules/City/buildingComplete';
 import canJoinCity from './Rules/Unit/canJoinCity';
+import joined from './Rules/Unit/joined';
 import canStow from './Rules/Unit/canStow';
 import cityCaptured from './Rules/City/captured';
 import cityCreated from './Rules/City/created';
@@ -40,6 +41,8 @@ import traits from './Rules/Unit/traits';
 import transferred from './Rules/Unit/transferred';
 import turnEnd from './Rules/Player/turnEnd';
 import unitYield from './Rules/Unit/yield';
+import upgrade from './Rules/Unit/upgrade';
+import { registerUpgradedEmit } from '@civ-clone/base-unit-upgrade/lib/upgradedRules';
 import unsupported from './Rules/Unit/unsupported';
 import { unitTable } from './unitTable';
 import validateMove from './Rules/Unit/validateMove';
@@ -79,6 +82,7 @@ export const register = (game: Game): void => {
       game.tileImprovements
     ),
     ...canJoinCity(game),
+    ...joined(game),
     ...canStow(),
     ...cityCaptured(game),
     ...created(game.units, game.engine),
@@ -90,16 +94,7 @@ export const register = (game: Game): void => {
       game.transports,
       game.unitLosses
     ),
-    ...detonated(
-      game.cities,
-      game.cityImprovements,
-      game.cityGrowth,
-      game.rules,
-      game.units,
-      game.engine,
-      game.rng,
-      game.tileImprovements
-    ),
+    ...detonated(game),
     ...expectedMovementCost(),
     ...shortStepChance(),
     ...impassable(
@@ -141,8 +136,11 @@ export const register = (game: Game): void => {
     ...unitYield(game.transports),
     ...army(game),
     ...unsupported(game.engine),
+    ...upgrade(game),
     ...validateMove()
   );
+
+  registerUpgradedEmit(game.rules, game.engine, 'civ3-unit:unit/upgraded/emit');
 };
 
 // The plugin loader imports each package for this side effect. Until it passes

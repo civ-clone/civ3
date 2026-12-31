@@ -8,11 +8,14 @@ import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import Vendetta from '@civ-clone/library-diplomacy/Declarations/Vendetta';
+import { endPeace } from '../../../unit/lib/breakPeace';
 import { hasVendetta } from '@civ-clone/library-diplomacy/lib/holds';
 
 export const getRules = (
   dependencies: Dependencies,
-  sparesUnits: (city: City) => boolean = (): boolean => false
+  sparesUnits: (city: City) => boolean = (): boolean => false,
+  // Whether the missile was stopped before it went off.
+  isStopped: (unit: Unit, tile: Tile) => boolean = (): boolean => false
 ): Detonated[] => [
   new Detonated(
     'civ3-diplomacy:unit/detonated/vendetta',
@@ -20,22 +23,31 @@ export const getRules = (
     new Effect((unit: Unit, tile: Tile): void => {
       const attacker = unit.player(),
         victims = new Set<Player>(
-          [tile, ...tile.getNeighbours()]
+          // One that is stopped was still sent at somebody, but did nothing to whoever is near them.
+          (isStopped(unit, tile) ? [tile] : [tile, ...tile.getNeighbours()])
             .filter((areaTile: Tile): boolean => {
               const city = dependencies.cityRegistry.getByTile(areaTile);
 
               return city === null || !sparesUnits(city);
             })
-            .flatMap((areaTile: Tile) =>
-              dependencies.unitRegistry
-                .getByTile(areaTile)
-                .map((victim: Unit) => victim.player())
-            )
+            .flatMap((areaTile: Tile): Player[] => {
+              const city = dependencies.cityRegistry.getByTile(areaTile);
+
+              return [
+                ...(city === null ? [] : [city.player()]),
+                ...dependencies.unitRegistry
+                  .getByTile(areaTile)
+                  .map((victim: Unit) => victim.player()),
+              ];
+            })
         );
 
       victims.delete(attacker);
 
       victims.forEach((victim: Player) => {
+        // Everybody caught in it was attacked, not only whoever it was aimed at.
+        endPeace(attacker, victim, dependencies.interactionRegistry);
+
         if (!hasVendetta(victim, attacker, dependencies.interactionRegistry)) {
           dependencies.interactionRegistry.register(
             new Vendetta(
