@@ -6,6 +6,7 @@ const Interactions_1 = require("../../diplomacy/Interactions");
 const standing_1 = require("../../diplomacy/lib/standing");
 const agents_1 = require("./agents");
 const propaganda_1 = require("./propaganda");
+const City_1 = require("@civ-clone/core-city/City");
 const Embassy_1 = require("@civ-clone/base-unit-action-establish-embassy/Embassy");
 const Yields_1 = require("../../city/Yields");
 const PlantedSpy_1 = require("../Records/PlantedSpy");
@@ -72,6 +73,9 @@ const citiesFor = (mission, player, rival, game) => {
         (0, isBarbarian_1.default)(player) ||
         (0, isBarbarian_1.default)(rival) ||
         capital === null ||
+        // Embassies, spies and gold all outlive a defeat.
+        !game.players.includes(player) ||
+        !game.players.includes(rival) ||
         !haveMet(player, rival, game)) {
         return [];
     }
@@ -117,6 +121,10 @@ const carryOut = (mission, city, player, game) => {
     switch (mission) {
         case 'embassy':
             game.interactions.register(new Embassy_1.default(player, rival, ...records));
+            // It's there, so it can be seen, and sent to.
+            if (!game.playerWorlds.getByPlayer(player).includes(city.tile())) {
+                game.playerWorlds.getByPlayer(player).register(city.tile());
+            }
             break;
         case 'plant-spy':
             game.interactions.register(new PlantedSpy_1.default(player, rival, ...records));
@@ -178,17 +186,23 @@ const caughtBy = (rival, player, game) => {
 };
 /**
  * Has `player`'s agent carry out a mission in `city`, and pays for it. Everything is checked here, whoever asks: `null` if
- *  there is no such mission to be had there, or not the gold for it.
+ *  there is no such mission to be had there, or not the gold for it. All but whose turn it is, as for any other order: that's
+ *  for whoever takes them. Its event says all of how it went, for the one who sent the agent: the rival only knows of one
+ *  that was `caught`.
  */
 const sendAgent = (player, name, city, caution, game) => {
     var _a;
+    if (!(city instanceof City_1.default) || !missions_1.cautions.includes(caution)) {
+        return null;
+    }
     const mission = (0, missions_1.missionEntry)(name), rival = city.player();
     if (mission === null ||
         !(0, exports.citiesFor)(mission, player, rival, game).includes(city)) {
         return null;
     }
     const gold = (0, price_1.missionPrice)(mission, city, player, caution, game), treasury = goldOf(player, game);
-    if (treasury.value() < gold) {
+    // Not `<`, which nothing that isn't a number is.
+    if (!(treasury.value() >= gold)) {
         return null;
     }
     const agent = (_a = (0, exports.agentAgainst)(player, rival, game)) !== null && _a !== void 0 ? _a : 'diplomat', 

@@ -48,7 +48,9 @@ export declare const chanceOfSuccess: (
 ) => number | null;
 /**
  * Has `player`'s agent carry out a mission in `city`, and pays for it. Everything is checked here, whoever asks: `null` if
- *  there is no such mission to be had there, or not the gold for it.
+ *  there is no such mission to be had there, or not the gold for it. All but whose turn it is, as for any other order: that's
+ *  for whoever takes them. Its event says all of how it went, for the one who sent the agent: the rival only knows of one
+ *  that was `caught`.
  */
 export declare const sendAgent: (
   player: Player,

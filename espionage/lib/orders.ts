@@ -5,6 +5,7 @@ import {
   CHANCE_TO_PLANT,
   MissionEntry,
   MissionName,
+  cautions,
   chanceOfGettingAway,
   missionEntry,
   missionTable,
@@ -139,6 +140,9 @@ export const citiesFor = (
     isBarbarian(player) ||
     isBarbarian(rival) ||
     capital === null ||
+    // Embassies, spies and gold all outlive a defeat.
+    !game.players.includes(player) ||
+    !game.players.includes(rival) ||
     !haveMet(player, rival, game)
   ) {
     return [];
@@ -218,6 +222,10 @@ const carryOut = (
   switch (mission) {
     case 'embassy':
       game.interactions.register(new Embassy(player, rival, ...records));
+      // It's there, so it can be seen, and sent to.
+      if (!game.playerWorlds.getByPlayer(player).includes(city.tile())) {
+        game.playerWorlds.getByPlayer(player).register(city.tile());
+      }
       break;
 
     case 'plant-spy':
@@ -308,7 +316,9 @@ const caughtBy = (rival: Player, player: Player, game: Game): boolean => {
 
 /**
  * Has `player`'s agent carry out a mission in `city`, and pays for it. Everything is checked here, whoever asks: `null` if
- *  there is no such mission to be had there, or not the gold for it.
+ *  there is no such mission to be had there, or not the gold for it. All but whose turn it is, as for any other order: that's
+ *  for whoever takes them. Its event says all of how it went, for the one who sent the agent: the rival only knows of one
+ *  that was `caught`.
  */
 export const sendAgent = (
   player: Player,
@@ -317,6 +327,10 @@ export const sendAgent = (
   caution: Caution,
   game: Game
 ): MissionOutcome | null => {
+  if (!(city instanceof City) || !cautions.includes(caution)) {
+    return null;
+  }
+
   const mission = missionEntry(name),
     rival = city.player();
 
@@ -330,7 +344,8 @@ export const sendAgent = (
   const gold = missionPrice(mission, city, player, caution, game),
     treasury = goldOf(player, game);
 
-  if (treasury.value() < gold) {
+  // Not `<`, which nothing that isn't a number is.
+  if (!(treasury.value() >= gold)) {
     return null;
   }
 

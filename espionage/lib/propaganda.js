@@ -50,7 +50,10 @@ const persuasion = (city, player, game) => {
         ((0, flips_1.capitalOf)(owner, game) === city ? CAPITAL : 0));
 };
 exports.persuasion = persuasion;
-/** Whether `player` wins over enough of `city`'s people for it to come over. */
+/**
+ * Whether `player` wins over enough of `city`'s people for it to come over. In the original, those won over in vain are
+ *  unhappy for a while, which isn't done here: nothing says for how long.
+ */
 const isWonOver = (city, player, game) => {
     var _a, _b;
     const size = game.cityGrowth.getByCity(city).size(), ownPeople = Math.min(size, (_b = (_a = game.extension(Foreigners_1.foreigners).of(city, player)) === null || _a === void 0 ? void 0 : _a.citizens()) !== null && _b !== void 0 ? _b : 0), chance = (0, exports.persuasion)(city, player, game);

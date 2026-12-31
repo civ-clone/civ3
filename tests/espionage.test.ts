@@ -1,4 +1,9 @@
-import { Communism, Democracy } from '../government/Governments';
+import {
+  Communism,
+  Democracy,
+  Monarchy,
+  Republic,
+} from '../government/Governments';
 import { Courthouse, Palace } from '../city-improvement/CityImprovements';
 import { Mathematics, Writing } from '../science/Advances';
 import { Setting, setUp } from './lib/game';
@@ -11,7 +16,6 @@ import { MissionName, missionEntry } from '../espionage/lib/missions';
 import PlantedSpy from '../espionage/Records/PlantedSpy';
 import Player from '@civ-clone/core-player/Player';
 import SendAgent from '../espionage/PlayerActions/SendAgent';
-
 import SpiesWatchedFor from '../espionage/Records/SpiesWatchedFor';
 import { Spearman, Swordman } from '../unit/Units';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
@@ -23,6 +27,7 @@ import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
 import { hasOwnEmbassy } from '@civ-clone/base-diplomacy/lib/embassy';
 import { missionPrice } from '../espionage/lib/price';
+import { persuasion } from '../espionage/lib/propaganda';
 import { spyOf, watchFor } from '../espionage/lib/agents';
 
 type Spying = Setting & {
@@ -55,7 +60,6 @@ const spying = async (): Promise<Spying> => {
   makePeace(dependenciesOf(game), player, enemy);
   treasury.set(10000);
   game.playerResearch.getByPlayer(player).addAdvance(Writing);
-  game.playerWorlds.getByPlayer(player).register(capital.tile());
 
   const send: Spying['send'] = (
     name,
@@ -109,8 +113,65 @@ describe('espionage', function (): void {
     expect(gold()).to.equal(10000 - 34);
     expect(outcome.succeeded).to.equal(true);
     expect(has()).to.equal(true);
+    // Nobody had been there, and now it can be sent to.
+    expect(open('investigate')).to.deep.equal([capital]);
     // One is enough.
     expect(send('embassy')).to.equal(null);
+  });
+
+  it('should open none in a war, nor without Writing', async (): Promise<void> => {
+    const { game, player, enemy, open } = await spying();
+
+    declareWar(dependenciesOf(game), player, enemy);
+    expect(open('embassy')).to.deep.equal([]);
+    // They haven't learnt it.
+    makePeace(dependenciesOf(game), player, enemy);
+    expect(
+      citiesFor(missionEntry('embassy')!, enemy, player, game)
+    ).to.deep.equal([]);
+  });
+
+  it('should refuse what makes no sense, and take nothing for it', async (): Promise<void> => {
+    const { player, capital, game, gold, send, settle } = await spying();
+
+    settle(true);
+
+    const before = gold();
+
+    [undefined, null, 'recklessly', '__proto__', 'constructor'].forEach(
+      (caution) => {
+        expect(
+          sendAgent(player, 'steal-map', capital, caution as any, game)
+        ).to.equal(null);
+        expect(
+          sendAgent(player, 'investigate', capital, caution as any, game)
+        ).to.equal(null);
+      }
+    );
+    [undefined, null, {}, 'City-1'].forEach((city) =>
+      expect(
+        sendAgent(player, 'investigate', city as any, 'immediately', game)
+      ).to.equal(null)
+    );
+    expect(send('assassinate' as any)).to.equal(null);
+    expect(gold()).to.equal(before);
+  });
+
+  it('should send nobody for, or against, a player who is out of the game', async (): Promise<void> => {
+    const { game, player, enemy, home, open, settle } = await spying(),
+      theirs = (): City[] =>
+        citiesFor(missionEntry('investigate')!, enemy, player, game);
+
+    settle(true);
+    game.interactions.register(
+      new PlantedSpy(enemy, player, game.rules, game.turn)
+    );
+    game.playerWorlds.getByPlayer(enemy).register(home.tile());
+    expect(theirs()).to.deep.equal([home]);
+
+    game.players.unregister(enemy);
+    expect(theirs()).to.deep.equal([]);
+    expect(open('investigate')).to.deep.equal([]);
   });
 
   it('should send nobody without the gold, nor to somebody at war without a spy there', async (): Promise<void> => {
@@ -150,7 +211,7 @@ describe('espionage', function (): void {
   });
 
   it('should cost more the more careful it is, for what can go wrong', async (): Promise<void> => {
-    const { game, player, capital, settle } = await spying();
+    const { game, player, enemy, at, capital, settle } = await spying();
 
     settle();
 
@@ -161,6 +222,52 @@ describe('espionage', function (): void {
     expect(price('expose-spy', 'carefully')).to.equal(135);
     expect(price('expose-spy', 'safely')).to.equal(180);
     expect(price('investigate', 'safely')).to.equal(50);
+    // By how many units they have, and by how large the city is.
+    game.units.register(
+      new Spearman(null, enemy, at(8, 15), game.rules),
+      new Spearman(null, enemy, at(8, 15), game.rules)
+    );
+    expect(price('steal-plans', 'immediately')).to.equal(10 + 2 * 10);
+    expect(price('propaganda', 'immediately')).to.equal(10 + 100 * 4);
+    // By the map's width and height.
+    expect(price('steal-map', 'immediately')).to.equal(10 + 20);
+  });
+
+  it('should be likelier to get away with it the more careful it is', async (): Promise<void> => {
+    const { game, player, enemy, settle } = await spying(),
+      chances = (): (number | null)[] =>
+        (['immediately', 'carefully', 'safely'] as const).map((caution) =>
+          chanceOfSuccess(
+            missionEntry('steal-technology')!,
+            player,
+            enemy,
+            caution,
+            game
+          )
+        );
+
+    settle();
+    // Eight in ten of 40, 55 and 65, and of a spy's 60, 75 and 85.
+    expect(chances()).to.deep.equal([32, 44, 52]);
+    settle(true);
+    expect(chances()).to.deep.equal([48, 60, 68]);
+  });
+
+  it('should be listened to by its own people, and those with a worse government, and less in a capital', async (): Promise<void> => {
+    const { game, player, enemy, capital, addCity, govern } = await spying(),
+      town = addCity(enemy, 7, 12, 4);
+
+    // 3 for neither having any culture, throughout.
+    govern(player, Republic);
+    govern(enemy, Monarchy);
+    expect(persuasion(town, player, game)).to.equal(3 + 10);
+    // Not the same the other way round.
+    govern(player, Monarchy);
+    govern(enemy, Republic);
+    expect(persuasion(town, player, game)).to.equal(3 - 10);
+    govern(enemy, Monarchy);
+    expect(persuasion(town, player, game)).to.equal(3);
+    expect(persuasion(capital, player, game)).to.equal(3 - 40);
   });
 
   it('should steal an advance that could be learnt next, or be caught at it', async (): Promise<void> => {
@@ -250,6 +357,9 @@ describe('espionage', function (): void {
     govern(player, Communism);
     expect(chance()).to.equal(56);
 
+    // An ordinary one would be, by this.
+    roll(0.65);
+    expect(send('steal-map')!.caught).to.equal(false);
     roll(0.7);
     expect(send('steal-map')!.caught).to.equal(true);
     expect(spyOf(player, enemy, game)).to.equal(null);
@@ -367,16 +477,26 @@ describe('espionage', function (): void {
     expect(atWar(dependencies, player, enemy)).to.equal(false);
 
     Array.from({ length: 30 }).forEach(() => game.turn.increment());
-    game.units.register(
-      ...Array.from(
-        { length: 12 },
-        () => new Swordman(null, enemy, at(11, 5), game.rules)
-      )
-    );
-    game.interactions.register(
-      new PlantedSpy(player, enemy, game.rules, game.turn)
-    );
-    expect(send('steal-map')!.war).to.equal(true);
+
+    const army = (owner: Player, x: number): Swordman[] =>
+        Array.from(
+          { length: 12 },
+          () => new Swordman(null, owner, at(x, 5), game.rules)
+        ),
+      caughtAgain = (): boolean | undefined => {
+        game.interactions.register(
+          new PlantedSpy(player, enemy, game.rules, game.turn)
+        );
+
+        return send('steal-map')!.war;
+      };
+
+    // Not with somebody stronger than they are.
+    game.units.register(...army(player, 1));
+    expect(caughtAgain()).to.equal(false);
+
+    game.units.register(...army(enemy, 11), ...army(enemy, 11));
+    expect(caughtAgain()).to.equal(true);
     expect(atWar(dependencies, player, enemy)).to.equal(true);
   });
 
