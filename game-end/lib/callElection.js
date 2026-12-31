@@ -5,8 +5,11 @@ const Elections_1 = require("../Elections");
 const victory_1 = require("./victory");
 const ChoiceMeta_1 = require("@civ-clone/core-client/ChoiceMeta");
 const isHuman_1 = require("../../difficulty/isHuman");
-/** Who is being asked now: not again while they think about it. A saved game asks afresh. */
-const asking = new WeakSet();
+/**
+ * Who is being asked now: not again while they think about it. A game saved with the question open asks afresh, at the
+ *  start of their next turn.
+ */
+const asking = new WeakMap();
 /** The elections of the United Nations, while they stand: whoever has them first is their founder. */
 const electionsIn = (game) => {
     const wonder = (0, victory_1.unitedNationsIn)(game), registry = game.extension(Elections_1.elections);
@@ -33,22 +36,29 @@ const callElection = async (player, game) => {
     const current = electionsIn(game);
     if (current === null ||
         current.founder() !== player ||
-        game.turn.value() < current.due() ||
-        asking.has(current)) {
+        game.turn.value() < current.due()) {
         return;
     }
     const [client] = game.clients.getBy('player', player);
     let hold = true;
     if (client !== undefined && (0, isHuman_1.default)(player, game.clients)) {
-        asking.add(current);
+        if (asking.get(current) === player) {
+            return;
+        }
+        asking.set(current, player);
         try {
             hold = await client.chooseFromList(new ChoiceMeta_1.default([true, false], 'united-nations.hold-election'));
         }
         finally {
-            asking.delete(current);
+            if (asking.get(current) === player) {
+                asking.delete(current);
+            }
         }
         // They were lost while their founder thought about it, or are somebody else's to speak for.
-        if (electionsIn(game) !== current || current.founder() !== player) {
+        if (electionsIn(game) !== current ||
+            current.founder() !== player ||
+            // Or the computer called one in their place, while they were away.
+            game.turn.value() < current.due()) {
             return;
         }
     }

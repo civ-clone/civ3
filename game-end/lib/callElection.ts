@@ -16,8 +16,11 @@ declare global {
   }
 }
 
-/** Who is being asked now: not again while they think about it. A saved game asks afresh. */
-const asking = new WeakSet<Elections>();
+/**
+ * Who is being asked now: not again while they think about it. A game saved with the question open asks afresh, at the
+ *  start of their next turn.
+ */
+const asking = new WeakMap<Elections, Player>();
 
 /** The elections of the United Nations, while they stand: whoever has them first is their founder. */
 const electionsIn = (game: VictoryGame): Elections | null => {
@@ -55,8 +58,7 @@ export const callElection = async (
   if (
     current === null ||
     current.founder() !== player ||
-    game.turn.value() < current.due() ||
-    asking.has(current)
+    game.turn.value() < current.due()
   ) {
     return;
   }
@@ -65,7 +67,11 @@ export const callElection = async (
   let hold = true;
 
   if (client !== undefined && isHuman(player, game.clients)) {
-    asking.add(current);
+    if (asking.get(current) === player) {
+      return;
+    }
+
+    asking.set(current, player);
 
     try {
       hold = await client.chooseFromList(
@@ -75,11 +81,18 @@ export const callElection = async (
         )
       );
     } finally {
-      asking.delete(current);
+      if (asking.get(current) === player) {
+        asking.delete(current);
+      }
     }
 
     // They were lost while their founder thought about it, or are somebody else's to speak for.
-    if (electionsIn(game) !== current || current.founder() !== player) {
+    if (
+      electionsIn(game) !== current ||
+      current.founder() !== player ||
+      // Or the computer called one in their place, while they were away.
+      game.turn.value() < current.due()
+    ) {
       return;
     }
   }

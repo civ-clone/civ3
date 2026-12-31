@@ -195,13 +195,20 @@ export const unitedNationsIn = ({
 
 /** Who stands for election on `turn`: nobody, when none was called for then or the United Nations are lost. */
 export const standingOn = (turn: number, game: VictoryGame): Player[] => {
-  const [current] = game.extension(elections).entries();
+  const [current] = game.extension(elections).entries(),
+    wonder = unitedNationsIn(game);
 
-  if (current?.held() !== turn || unitedNationsIn(game) === null) {
+  if (current?.held() !== turn || wonder === null) {
     return [];
   }
 
-  return candidates(current.founder(), game);
+  // Their founder can have been put out of the game since it was called.
+  return candidates(
+    contenders(game).includes(current.founder())
+      ? current.founder()
+      : wonder.city().player(),
+    game
+  );
 };
 
 /** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */

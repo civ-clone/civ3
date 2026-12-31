@@ -129,11 +129,14 @@ const unitedNationsIn = ({ wonders, }) => {
 exports.unitedNationsIn = unitedNationsIn;
 /** Who stands for election on `turn`: nobody, when none was called for then or the United Nations are lost. */
 const standingOn = (turn, game) => {
-    const [current] = game.extension(Elections_1.elections).entries();
-    if ((current === null || current === void 0 ? void 0 : current.held()) !== turn || (0, exports.unitedNationsIn)(game) === null) {
+    const [current] = game.extension(Elections_1.elections).entries(), wonder = (0, exports.unitedNationsIn)(game);
+    if ((current === null || current === void 0 ? void 0 : current.held()) !== turn || wonder === null) {
         return [];
     }
-    return (0, exports.candidates)(current.founder(), game);
+    // Their founder can have been put out of the game since it was called.
+    return (0, exports.candidates)((0, exports.contenders)(game).includes(current.founder())
+        ? current.founder()
+        : wonder.city().player(), game);
 };
 exports.standingOn = standingOn;
 /** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */
