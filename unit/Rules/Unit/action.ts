@@ -31,7 +31,6 @@ import {
   LandAircraft,
   Move,
   NoOrders,
-  NuclearAttack,
   Pillage,
   PlantForest,
   RailroadTo,
@@ -41,7 +40,6 @@ import {
   SneakAttack,
   SneakCaptureCity,
   SneakMove,
-  SneakNuclearAttack,
   SneakPillage,
   Unload,
 } from '../../Actions';
@@ -107,7 +105,6 @@ import { pillageCriteria as buildPillageCriteria } from '@civ-clone/base-unit-ac
 import domainMoveCriteria from '@civ-clone/base-unit-action-rules/lib/criteria/move';
 import { canEnterCriterion } from '@civ-clone/core-unit/Rules/CanEnter';
 import landing from '@civ-clone/base-unit-action-rules/lib/criteria/landing';
-import nuclearCriteria from '@civ-clone/base-unit-action-rules/lib/criteria/nuclear';
 import partnerCriteria from '@civ-clone/base-unit-action-rules/lib/criteria/partners';
 import peaceCriteria from '@civ-clone/base-unit-action-rules/lib/criteria/peace';
 import {
@@ -120,6 +117,7 @@ import actionRules, {
   ActionRow,
   actionId,
 } from '@civ-clone/base-unit-action-rules/lib/actionRules';
+import Colony from '../../../colonies/Colony';
 import Description from '@civ-clone/core-rule/Description';
 import describedRule from '../../lib/describedRule';
 
@@ -157,6 +155,7 @@ export const terrainConversionDescription = ([
 
 /** What a pillage takes, and in what order: nothing else on a tile, such as pollution, is pillaged. */
 export const pillageOrder: (typeof TileImprovement)[] = [
+  Colony as unknown as typeof TileImprovement,
   Fortress,
   Irrigation,
   Mine,
@@ -233,14 +232,6 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
   captureCityCriteria.push(
     new Criterion((unit: Unit): boolean => unit.attack().value() > 0)
   );
-
-  // The players a nuclear unit would attack on `to`: those with a unit there, and the owner of a city there.
-  const {
-    nuclearTargets,
-    nuclearAttackCriteria,
-    noNuclearTargetAtPeace,
-    anyNuclearTargetAtPeace,
-  } = nuclearCriteria({ cityRegistry, unitRegistry }, atPeace);
 
   // A treaty partner's land (`treatyPartner`).
   const partnerOf = (unit: Unit, tile: Tile): Player | null =>
@@ -556,35 +547,6 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
             enemies[0],
             ruleRegistry,
             unitRegistry
-          ) as UnitAction;
-        },
-      },
-
-      {
-        name: 'nuclear-attack',
-        criteria: [...nuclearAttackCriteria, noNuclearTargetAtPeace],
-        effect: (unit: Unit, to: Tile, from: Tile = unit.tile()): UnitAction =>
-          new NuclearAttack(from, to, unit, ruleRegistry) as UnitAction,
-      },
-
-      {
-        name: 'sneak-nuclear-attack',
-        criteria: [...nuclearAttackCriteria, anyNuclearTargetAtPeace],
-        effect: (
-          unit: Unit,
-          to: Tile,
-          from: Tile = unit.tile()
-        ): UnitAction => {
-          const [enemy] = nuclearTargets(unit, to).filter(
-            (player: Player): boolean => atPeace(unit.player(), player)
-          );
-
-          return new SneakNuclearAttack(
-            from,
-            to,
-            unit,
-            enemy,
-            ruleRegistry
           ) as UnitAction;
         },
       },

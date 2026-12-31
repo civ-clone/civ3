@@ -1,0 +1,92 @@
+import City from '@civ-clone/core-city/City';
+import { Game } from '@civ-clone/core-game';
+import NuclearAttack from '@civ-clone/base-unit-action-nuclear-attack/NuclearAttack';
+import Player from '@civ-clone/core-player/Player';
+import PlayerAction from '@civ-clone/core-player/PlayerAction';
+import Strategy from '@civ-clone/core-strategy/Strategy';
+import Tile from '@civ-clone/core-world/Tile';
+import Unit from '@civ-clone/core-unit/Unit';
+import { hasVendetta } from '@civ-clone/library-diplomacy/lib/holds';
+import isUnitAction from '@civ-clone/base-strategy-ai/Strategies/lib/isUnitAction';
+import {
+  nuclearRange,
+  nuclearTargets,
+  stoppedChance,
+} from '../../bombard/lib/nuclear';
+import stepsBetween from '../../unit/lib/steps';
+
+/** The least people a city must have to be worth one. */
+export const WORTH_A_MISSILE = 5;
+
+/**
+ * What a computer player does with a nuclear weapon: sends it at the biggest city in reach of an enemy that has such
+ *  weapons too, or that has wronged it, away from its own cities and units. With no such city, it keeps it.
+ */
+export class NuclearWeapons extends Strategy {
+  private _game: Game;
+
+  constructor(game: Game) {
+    super(game.rules);
+
+    this._game = game;
+  }
+
+  handles(action: PlayerAction): boolean {
+    return isUnitAction(action) && nuclearRange(action.value() as Unit) > 0;
+  }
+
+  attempt(action: PlayerAction): boolean {
+    const unit = action.value() as Unit,
+      game = this._game,
+      player = unit.player(),
+      own = [
+        ...game.cities.getByPlayer(player),
+        ...game.units.getByPlayer(player),
+      ]
+        .filter((item) => item !== unit && !item.destroyed())
+        .map((item): Tile => item.tile()),
+      worth = (tile: Tile): number => {
+        const city = game.cities.getByTile(tile);
+
+        return city === null ||
+          !this.wouldStrike(player, city.player()) ||
+          own.some((tileOfOwn) => stepsBetween(tileOfOwn, tile) <= 1)
+          ? 0
+          : this.sizeOf(city) * (1 - stoppedChance(unit, tile, game));
+      },
+      [target] = nuclearTargets(unit, game)
+        .map((tile): [Tile, number] => [tile, worth(tile)])
+        .filter(([, value]) => value > 0)
+        .sort(([, a], [, b]) => b - a),
+      strike =
+        target &&
+        unit
+          .actions(target[0])
+          .find((candidate) => candidate instanceof NuclearAttack);
+
+    if (!strike) {
+      return false;
+    }
+
+    unit.action(strike);
+
+    return true;
+  }
+
+  private sizeOf(city: City): number {
+    const size = this._game.cityGrowth.getByCity(city).size();
+
+    return size < WORTH_A_MISSILE ? 0 : size;
+  }
+
+  private wouldStrike(player: Player, enemy: Player): boolean {
+    return (
+      hasVendetta(player, enemy, this._game.interactions) ||
+      this._game.units
+        .getByPlayer(enemy)
+        .some((unit) => !unit.destroyed() && nuclearRange(unit) > 0)
+    );
+  }
+}
+
+export default NuclearWeapons;

@@ -1,5 +1,6 @@
 import City from '@civ-clone/core-city/City';
 import { CitySiteWorth } from '@civ-clone/base-strategy-ai/Rules/CitySite';
+import { Food } from '../../world/Yields';
 import FoundsCities from '@civ-clone/base-unit-trait-founds-cities/FoundsCities';
 import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
@@ -9,6 +10,7 @@ import Tile from '@civ-clone/core-world/Tile';
 import hasFreshWater from '../../world/lib/freshWater';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import { levelNumbers } from '../../difficulty/level';
+import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
 import { terrainEntry } from '../../world/terrainTable';
 import { tileWorth } from '../../world/lib/siteValue';
 import { worldSizeOf } from '../../world/lib/worldSize';
@@ -38,8 +40,21 @@ export const FRESH_WATER = 15;
 /** A tile that another city could work already is worth this much of what it would be. */
 export const SHARED = 0.4;
 
-/** How large a city is before it builds Settlers, who take two citizens with them. */
+/** How large a city is before Settlers can leave it, as they take two citizens with them. */
 export const SETTLING_SIZE = 3;
+
+/** Whether `city` has the people for Settlers, or will have by the time they are built. */
+export const mayMakeSettlers = (
+  city: City,
+  game: Pick<Game, 'cityGrowth'>
+): boolean => {
+  const size = game.cityGrowth.getByCity(city).size();
+
+  return (
+    size >= SETTLING_SIZE ||
+    (size === SETTLING_SIZE - 1 && reduceYield(city.yields(), Food) > 0)
+  );
+};
 
 /** How many workers a computer player keeps for each of its cities. */
 export const WORKERS_PER_CITY = 1;
@@ -153,8 +168,8 @@ export class Settling {
       ).length;
 
     return (
-      this.#game.cityGrowth.getByCity(city).size() >= SETTLING_SIZE &&
-      founders + onOrder < 1 + Math.floor(cities.length / 3) &&
+      founders + onOrder < 1 + Math.ceil(cities.length / 2) &&
+      mayMakeSettlers(city, this.#game) &&
       this.roomToGrow(player)
     );
   }

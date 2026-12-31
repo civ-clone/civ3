@@ -9,6 +9,8 @@ import { Game } from '@civ-clone/core-game';
 import { canRebase } from '../../lib/bases';
 import { canSee } from '../../lib/sight';
 import carrierFor from '../../lib/carrier';
+import NuclearAttack from '@civ-clone/base-unit-action-nuclear-attack/NuclearAttack';
+import { isNuclearTarget } from '../../lib/nuclear';
 import Patrolling from '../../Patrolling';
 import Rebase from '../../Rebase';
 import Tile from '@civ-clone/core-world/Tile';
@@ -43,6 +45,17 @@ export const getRules = (game: Game): Action[] => {
       new Effect(
         (unit: Unit, to: Tile, from: Tile = unit.tile()) =>
           new Bombard(from, to, unit, game.rules)
+      )
+    ),
+    new Action(
+      'civ3-bombard:unit/action/nuclear-attack',
+      hasMovesLeft,
+      new Criterion((unit: Unit, to: Tile): boolean =>
+        isNuclearTarget(unit, to, game)
+      ),
+      new Effect(
+        (unit: Unit, to: Tile, from: Tile = unit.tile()) =>
+          new NuclearAttack(from, to, unit, game.rules)
       )
     ),
     new Action(

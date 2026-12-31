@@ -1,14 +1,15 @@
 import { Air, Naval } from '../../unit/Types';
-import { CruiseMissile } from '../../unit/Units';
+import { CruiseMissile, TacticalNuclear } from '../../unit/Units';
 import Unit from '@civ-clone/core-unit/Unit';
 import { unitEntry } from '../../unit/unitTable';
 
 /** How many times as far as it flies on a mission an aircraft flies to a new base. */
 export const REBASES = 6;
 
-/** Whether `unit` flies missions from a base. A Cruise Missile is driven to where it's fired from. */
+/** Whether `unit` flies missions from a base. A Cruise Missile and a Tactical Nuke are driven to where they're fired from. */
 export const isAircraft = (unit: Unit): boolean =>
-  unit instanceof Air && !(unit instanceof CruiseMissile);
+  unit instanceof Air &&
+  !(unit instanceof CruiseMissile || unit instanceof TacticalNuclear);
 
 /** How far, in tiles, `unit` bombards: 0 for one that can't, or only in defence. */
 export const bombardRange = (unit: Unit): number => {

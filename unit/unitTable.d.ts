@@ -42,6 +42,8 @@ export interface UnitEntry {
   civilization?: typeof Civilization;
   replaces?: (typeof Unit)[];
   bombard?: Bombard;
+  /** How far, in tiles, its nuclear warhead reaches. It is used up. */
+  nuclearRange?: number;
   /** How many units it carries. */
   carries?: number;
   /** Its strength against aircraft. */

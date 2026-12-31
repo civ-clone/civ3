@@ -129,7 +129,7 @@ describe('shields a city is given', function (): void {
 
   it('should be a quarter of a unit disbanded there', async (): Promise<void> => {
     const { game, player, addCity } = await setUp(),
-      city = addCity(player, 5, 5),
+      city = addCity(player, 5, 5, 3),
       cityBuild = build(game, city, Settlers),
       unit = new Swordman(null, player, city.tile(), game.rules),
       order = unit
@@ -145,7 +145,7 @@ describe('shields a city is given', function (): void {
     const { game, player, addCity, at } = await setUp((x, y) =>
         x === 7 && y === 5 ? Forest : Plains
       ),
-      city = addCity(player, 5, 5),
+      city = addCity(player, 5, 5, 3),
       cityBuild = build(game, city, Settlers),
       tile = at(7, 5);
 

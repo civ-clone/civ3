@@ -1,21 +1,11 @@
-import { CityGrowthRegistry } from '@civ-clone/core-city-growth/CityGrowthRegistry';
-import { CityImprovementRegistry } from '@civ-clone/core-city-improvement/CityImprovementRegistry';
-import { CityRegistry } from '@civ-clone/core-city/CityRegistry';
-import { Engine } from '@civ-clone/core-engine/Engine';
-import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
-import { TileImprovementRegistry } from '@civ-clone/core-tile-improvement/TileImprovementRegistry';
-import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
+import { Build } from '@civ-clone/core-city-build/Rules/Build';
 import Detonated from '@civ-clone/base-unit-action-nuclear-attack/Rules/Detonated';
-/** How likely each unit near where a nuclear weapon goes off is to be destroyed. */
-export declare const UNITS_KILLED: number;
-export declare const getRules: (
-  cityRegistry?: CityRegistry,
-  cityImprovementRegistry?: CityImprovementRegistry,
-  cityGrowthRegistry?: CityGrowthRegistry,
-  ruleRegistry?: RuleRegistry,
-  unitRegistry?: UnitRegistry,
-  engine?: Engine,
-  randomNumberGenerator?: () => number,
-  tileImprovementRegistry?: TileImprovementRegistry
-) => Detonated[];
+import { Game } from '@civ-clone/core-game';
+/** How likely each tile of land there without a city is to be polluted. */
+export declare const FALLOUT: number;
+/**
+ * A nuclear weapon kills the units on its tile and those around it, and half the people of any city there, and
+ *  pollutes the land. A missile defence may stop it. Nobody makes one before the Manhattan Project, and then everybody can.
+ */
+export declare const getRules: (game: Game) => (Build | Detonated)[];
 export default getRules;

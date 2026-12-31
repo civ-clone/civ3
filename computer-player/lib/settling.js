@@ -12,12 +12,14 @@ var __classPrivateFieldGet = (this && this.__classPrivateFieldGet) || function (
 };
 var _Settling_worth, _Settling_areas, _Settling_game;
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Settling = exports.WORKERS_PER_CITY = exports.SETTLING_SIZE = exports.SHARED = exports.FRESH_WATER = exports.ENOUGH = exports.CITY_DISTANCE = void 0;
+exports.Settling = exports.WORKERS_PER_CITY = exports.mayMakeSettlers = exports.SETTLING_SIZE = exports.SHARED = exports.FRESH_WATER = exports.ENOUGH = exports.CITY_DISTANCE = void 0;
+const Yields_1 = require("../../world/Yields");
 const FoundsCities_1 = require("@civ-clone/base-unit-trait-founds-cities/FoundsCities");
 const Units_1 = require("../../unit/Units");
 const freshWater_1 = require("../../world/lib/freshWater");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const level_1 = require("../../difficulty/level");
+const reduceYields_1 = require("@civ-clone/core-yield/lib/reduceYields");
 const terrainTable_1 = require("../../world/terrainTable");
 const siteValue_1 = require("../../world/lib/siteValue");
 const worldSize_1 = require("../../world/lib/worldSize");
@@ -31,8 +33,15 @@ exports.ENOUGH = 70;
 exports.FRESH_WATER = 15;
 /** A tile that another city could work already is worth this much of what it would be. */
 exports.SHARED = 0.4;
-/** How large a city is before it builds Settlers, who take two citizens with them. */
+/** How large a city is before Settlers can leave it, as they take two citizens with them. */
 exports.SETTLING_SIZE = 3;
+/** Whether `city` has the people for Settlers, or will have by the time they are built. */
+const mayMakeSettlers = (city, game) => {
+    const size = game.cityGrowth.getByCity(city).size();
+    return (size >= exports.SETTLING_SIZE ||
+        (size === exports.SETTLING_SIZE - 1 && (0, reduceYields_1.reduceYield)(city.yields(), Yields_1.Food) > 0));
+};
+exports.mayMakeSettlers = mayMakeSettlers;
 /** How many workers a computer player keeps for each of its cities. */
 exports.WORKERS_PER_CITY = 1;
 /** Where and how fast the computer players settle, for one game. */
@@ -109,8 +118,8 @@ class Settling {
                     .getByCity(other)
                     .building()) === null || _a === void 0 ? void 0 : _a.item()) === Units_1.Settlers;
         }).length;
-        return (__classPrivateFieldGet(this, _Settling_game, "f").cityGrowth.getByCity(city).size() >= exports.SETTLING_SIZE &&
-            founders + onOrder < 1 + Math.floor(cities.length / 3) &&
+        return (founders + onOrder < 1 + Math.ceil(cities.length / 2) &&
+            (0, exports.mayMakeSettlers)(city, __classPrivateFieldGet(this, _Settling_game, "f")) &&
             this.roomToGrow(player));
     }
 }

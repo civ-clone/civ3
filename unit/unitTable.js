@@ -288,6 +288,7 @@ exports.unitTable = [
         movement: 1,
         advance: Advances_1.SpaceFlight,
         resources: [TerrainFeatures_1.Aluminium, TerrainFeatures_1.Uranium],
+        nuclearRange: 6,
     },
     {
         unit: Units_1.Nuclear,
@@ -297,6 +298,7 @@ exports.unitTable = [
         movement: 1,
         advance: Advances_1.Satellites,
         resources: [TerrainFeatures_1.Aluminium, TerrainFeatures_1.Uranium],
+        nuclearRange: Infinity,
     },
     {
         unit: Units_1.Galley,

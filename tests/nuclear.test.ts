@@ -1,0 +1,144 @@
+import { Aluminium, Uranium } from '../world/TerrainFeatures';
+import { Nuclear, Settlers, TacticalNuclear, Warrior } from '../unit/Units';
+import { Setting, setUp } from './lib/game';
+import City from '@civ-clone/core-city/City';
+import { ManhattanProject } from '../wonder/Wonders';
+import NuclearAttack from '@civ-clone/base-unit-action-nuclear-attack/NuclearAttack';
+import NuclearWeapons from '../computer-player/Strategies/NuclearWeapons';
+import { ActiveUnit } from '@civ-clone/library-unit/PlayerActions';
+import { Pollution } from '../world/TileImprovements';
+import { Fission, Rocketry, Satellites } from '../science/Advances';
+import { StrategicMissileDefence } from '../wonder/SmallWonders';
+import Tile from '@civ-clone/core-world/Tile';
+import Unit from '@civ-clone/core-unit/Unit';
+import { expect } from 'chai';
+import { nuclearTargets } from '../bombard/lib/nuclear';
+
+describe('nuclear weapons', function (): void {
+  this.timeout(20000);
+
+  const strikeAt = (unit: Unit, to: Tile): any =>
+      unit.actions(to).find((action) => action instanceof NuclearAttack),
+    /** An enemy city of eight at 10, 5, and one of the player's at 2, 5. */
+    cold = async (): Promise<Setting & { home: City; target: City }> => {
+      const setting = await setUp(),
+        { player, enemy, at, addCity, game } = setting,
+        home = addCity(player, 2, 5),
+        target = addCity(enemy, 10, 5, 8);
+
+      new Settlers(null, enemy, at(1, 15), game.rules);
+      game.playerWorlds.getByPlayer(player).register(at(10, 5));
+
+      return { ...setting, home, target };
+    };
+
+  it('should be made by nobody before the Manhattan Project, and then by all', async (): Promise<void> => {
+    const { game, player, home, target } = await cold(),
+      offered = (): boolean =>
+        game.cityBuilds
+          .getByCity(home)
+          .available()
+          .some((item) => (item.item() as unknown) === Nuclear);
+
+    // The last two show where the resources are.
+    [Satellites, Fission, Rocketry].forEach((advance) =>
+      game.playerResearch.getByPlayer(player).addAdvance(advance)
+    );
+    [Aluminium, Uranium].forEach((Resource) =>
+      game.terrainFeatures.register(new Resource(home.tile().terrain()))
+    );
+
+    expect(offered()).to.equal(false);
+
+    // The enemy's.
+    game.cityImprovements.register(
+      new ManhattanProject(target, game.rules) as any
+    );
+
+    expect(offered()).to.equal(true);
+  });
+
+  it('should kill half of what is there, foul the land and be used up', async (): Promise<void> => {
+    const { game, player, enemy, at, home, target, roll } = await cold(),
+      missile = new Nuclear(home, player, at(2, 5), game.rules),
+      there = [at(10, 5), at(11, 6)].map(
+        (tile) => new Warrior(null, enemy, tile, game.rules)
+      ),
+      beyond = new Warrior(null, enemy, at(12, 5), game.rules);
+
+    roll(0);
+    missile.action(strikeAt(missile, at(10, 5)));
+
+    expect(missile.destroyed()).to.equal(true);
+    expect([...there, beyond].map((unit) => unit.destroyed())).to.deep.equal([
+      true,
+      true,
+      false,
+    ]);
+    expect(game.cityGrowth.getByCity(target).size()).to.equal(4);
+    expect(
+      at(10, 5)
+        .getNeighbours()
+        .filter((tile) =>
+          game.tileImprovements
+            .getByTile(tile)
+            .some((improvement) => improvement instanceof Pollution)
+        ).length
+    ).to.equal(8);
+  });
+
+  it('should be stopped three times in four by a missile defence', async (): Promise<void> => {
+    const { game, player, at, home, target, roll } = await cold(),
+      strike = (): void => {
+        const missile = new Nuclear(home, player, at(2, 5), game.rules);
+
+        missile.action(strikeAt(missile, at(10, 5)));
+        expect(missile.destroyed()).to.equal(true);
+      },
+      size = (): number => game.cityGrowth.getByCity(target).size();
+
+    game.cityImprovements.register(
+      new StrategicMissileDefence(target, game.rules) as any
+    );
+
+    roll(0.74);
+    strike();
+    expect(size()).to.equal(8);
+
+    roll(0.76);
+    strike();
+    expect(size()).to.equal(4);
+  });
+
+  it('should reach the whole world, or six tiles', async (): Promise<void> => {
+    const { game, player, at, home, target } = await cold(),
+      far = new TacticalNuclear(home, player, at(3, 5), game.rules),
+      near = new TacticalNuclear(home, player, at(4, 5), game.rules),
+      missile = new Nuclear(home, player, at(2, 5), game.rules),
+      reaches = (unit: Unit): boolean =>
+        nuclearTargets(unit, game).includes(target.tile());
+
+    expect([far, near, missile].map(reaches)).to.deep.equal([
+      false,
+      true,
+      true,
+    ]);
+    expect(strikeAt(far, target.tile()) === undefined).to.equal(true);
+  });
+
+  it('should be sent by a computer player only at one who could answer', async (): Promise<void> => {
+    const { game, player, enemy, at, home, target } = await cold(),
+      strategy = new NuclearWeapons(game),
+      missile = new Nuclear(home, player, at(2, 5), game.rules),
+      attempt = (): boolean =>
+        strategy.attempt(new ActiveUnit(player, missile) as any);
+
+    expect(attempt()).to.equal(false);
+    expect(missile.destroyed()).to.equal(false);
+
+    new Nuclear(target, enemy, at(10, 5), game.rules);
+
+    expect(attempt()).to.equal(true);
+    expect(missile.destroyed()).to.equal(true);
+  });
+});

@@ -25,7 +25,6 @@ import unitMoved from './Rules/Unit/moved';
 import City from '@civ-clone/core-city/City';
 import Dependencies from './lib/Dependencies';
 import Player from '@civ-clone/core-player/Player';
-import { SdiDefence } from '@civ-clone/library-city/CityImprovements';
 import { Game, defaultGame } from '@civ-clone/core-game';
 import { republican } from './lib/standing';
 
@@ -79,11 +78,7 @@ export const register = (game: Game): void => {
     // A sham peace only marks a sneak attack where its holder dropped the peace.
     ...shamPeaceEndedRules('civ3-diplomacy', dependencies),
     ...unitLeaderMet(dependencies),
-    ...unitDetonated(dependencies, (city: City): boolean =>
-      game.cityImprovements
-        .getByCity(city)
-        .some((improvement): boolean => improvement instanceof SdiDefence)
-    ),
+    ...unitDetonated(dependencies),
     ...unitMeets(dependencies),
     ...tileImprovementBuilt(dependencies),
     ...unitCreated(dependencies),

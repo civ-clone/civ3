@@ -6,13 +6,11 @@ import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import { IConstructor } from '@civ-clone/core-registry/Registry';
-import { Naval } from '../../Types';
 import Player from '@civ-clone/core-player/Player';
 import Unit from '@civ-clone/core-unit/Unit';
-import { cityHas } from '../../../city/lib/deriveBuildRules';
+import cityCanBuild from '../../lib/cityCanBuild';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { navalNeedsCoastRule } from '@civ-clone/base-unit-build/lib/buildRules';
-import { unitEntry } from '../../unitTable';
 
 const extendsType = (Type: Function, BuildItem: object): boolean =>
     Object.prototype.isPrototypeOf.call(Type, BuildItem),
@@ -31,16 +29,7 @@ const extendsType = (Type: Function, BuildItem: object): boolean =>
  *  way up: Warriors go once either Swordsmen or what those become can be built, but stay for a city with no iron.
  */
 export const getRules = (game: Game): Build[] => {
-  const has = cityHas(game),
-    canBuild = (city: City, UnitType: typeof Unit): boolean => {
-      const { advance, resources = [] } = unitEntry(UnitType)!;
-
-      return (
-        (advance === undefined || has(city, advance, 'player')) &&
-        resources.every((resource) => has(city, resource, 'city')) &&
-        (!extendsType(Naval, UnitType) || city.tile().isCoast())
-      );
-    };
+  const canBuild = cityCanBuild(game);
 
   return [
     navalNeedsCoastRule('civ3-unit'),

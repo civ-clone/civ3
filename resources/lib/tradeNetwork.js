@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.TradeNetwork = void 0;
 const CityImprovements_1 = require("../../city-improvement/CityImprovements");
 const TileImprovements_1 = require("../../world/TileImprovements");
+const colonies_1 = require("../../colonies/lib/colonies");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const resourceTable_1 = require("../resourceTable");
 const seaRange_1 = require("./seaRange");
@@ -107,11 +108,16 @@ class TradeNetwork {
             const key = root(index), group = (_a = groups.get(key)) !== null && _a !== void 0 ? _a : { cities: new Set(), resources: new Map() };
             groups.set(key, group);
             tiles.forEach((tile) => {
+                var _a;
                 const city = cityAt.get(tile);
                 if (city !== undefined) {
                     group.cities.add(city);
                 }
-                if (city === undefined && (0, TileOwner_1.holderOf)(tile) !== player) {
+                if (city === undefined &&
+                    (0, TileOwner_1.holderOf)(tile) !== player &&
+                    ((_a = (0, colonies_1.colonyOn)(tile, {
+                        tileImprovements: tileImprovementRegistry,
+                    })) === null || _a === void 0 ? void 0 : _a.player()) !== player) {
                     return;
                 }
                 terrainFeatureRegistry
