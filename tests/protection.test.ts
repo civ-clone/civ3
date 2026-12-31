@@ -32,6 +32,7 @@ import PlayerDefeated from '@civ-clone/core-player/Rules/Defeated';
 import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
 import { comeToAid } from '../diplomacy/lib/protection';
 import { NO_TALKS_FOR } from '../diplomacy/lib/war';
+import { desertedBy } from '../diplomacy/lib/desertedBy';
 import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
@@ -345,7 +346,10 @@ describe('a mutual protection pact', function (): void {
       }
 
       attack(setting);
+      expect(desertedBy(game, friend, player).includes(enemy)).equal(true);
+      expect(desertedBy(game, enemy, player)).length(0);
       makePeace(dependencies, friend, player);
+      expect(desertedBy(game, friend, player)).length(0);
 
       expect(atPeace(dependencies, friend, player)).to.equal(true);
       expect(protects(game, friend, enemy)).to.equal(false);

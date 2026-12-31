@@ -16,6 +16,7 @@ import { attitudeReasons } from '../diplomacy/lib/attitude';
 import { brokenAgreements } from '@civ-clone/core-agreement/BrokenAgreement';
 import { carryOut } from '@civ-clone/core-deal/carryOut';
 import { NO_TALKS_FOR } from '../diplomacy/lib/war';
+import { desertedBy } from '../diplomacy/lib/desertedBy';
 import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
 import { register as registerAgreements } from '@civ-clone/core-agreement/registerRules';
@@ -73,6 +74,24 @@ describe('a military alliance', function (): void {
       other,
     };
   };
+
+  it('says beforehand whom a peace would break it with', async (): Promise<void> => {
+    const { ally, enemy, friend, game, other, player } = await start(),
+      deserted = (one: Player): boolean[] =>
+        [friend, other, player].map((whom) =>
+          desertedBy(game, one, enemy).includes(whom)
+        );
+
+    await ally(player, other, enemy);
+    expect(deserted(player)).eql([true, true, false]);
+    expect(deserted(friend)).eql([false, false, true]);
+    // Nor a peace with one it isn't against.
+    expect(desertedBy(game, player, friend)).length(0);
+
+    makePeace(dependenciesOf(game), player, enemy);
+    expect(deserted(player)).eql([false, false, false]);
+    expect(deserted(friend)).eql([false, false, false]);
+  });
 
   it('is told of once, before the war it brings', async (): Promise<void> => {
     const { ally, enemy, friend, game, player } = await start(false),
