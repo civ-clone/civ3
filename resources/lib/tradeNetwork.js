@@ -65,6 +65,11 @@ class TradeNetwork {
         this._lent.set(player, [state, reach, adjusted]);
         return adjusted;
     }
+    /** The city `player`'s Palace is in, or `null` while they have none. */
+    capitalOf(player) {
+        var _a, _b;
+        return (_b = (_a = this.reachOf(player).capital) === null || _a === void 0 ? void 0 : _a.city) !== null && _b !== void 0 ? _b : null;
+    }
     /** How many sources of `Resource` of their own `player`'s capital is joined to, whatever they lend of them. */
     supplied(player, Resource) {
         var _a, _b;

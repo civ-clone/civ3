@@ -1,9 +1,14 @@
 import { Agreement, agreements } from '@civ-clone/core-agreement/Agreement';
-import { Airport, Harbour, Palace } from '../city-improvement/CityImprovements';
+import {
+  Airport,
+  Harbour,
+  Marketplace,
+  Palace,
+} from '../city-improvement/CityImprovements';
 import { Astronomy, BronzeWorking, IronWorking } from '../science/Advances';
 import { Contact } from '../diplomacy/Interactions';
 import { Coast, Grassland, Sea } from '../world/Terrains';
-import { Iron, Wine } from '../world/TerrainFeatures';
+import { Dyes, Furs, Iron, Oil, Wine } from '../world/TerrainFeatures';
 import { choicesOf } from '@civ-clone/core-deal/terms';
 import { declareWar, makePeace } from '../diplomacy/lib/declareWar';
 import City from '@civ-clone/core-city/City';
@@ -23,6 +28,7 @@ import { luxuriesOf } from '../city-happiness/lib/luxuries';
 import { cityHas } from '../city/lib/deriveBuildRules';
 import { networkOf } from '../resources/lib/network';
 import { register as registerAgreements } from '@civ-clone/core-agreement/registerRules';
+import { worthOf } from '../resources/lib/worth';
 import { setUp } from './lib/game';
 
 describe('resources lent between civilizations', function (): void {
@@ -263,6 +269,34 @@ describe('resources lent between civilizations', function (): void {
     expect(spare()).to.eql({});
     new Airport(theirs, game.rules);
     expect(spare()).to.eql({ Iron: 1, Wine: 2 });
+  });
+
+  it('should be worth the citizens it would make happy, or the cities that could build with it', async (): Promise<void> => {
+    const { at, enemy, far, game, lend, player, theirs } = await start(),
+      worth = (Resource: typeof TerrainFeature, whose: Player = enemy) =>
+        worthOf(game, whose, Resource);
+
+    expect(worth(Wine)).to.equal(1);
+    expect(worth(Iron)).to.equal(1);
+    [6, 7, 8, 9, 10, 11].forEach((y) => new Road(at(10, y), game.rules));
+    expect(worth(Wine)).to.equal(2);
+    expect(worth(Iron)).to.equal(2);
+    // They can't build anything with it yet, nor would the player have any use for more of what they have.
+    expect(worth(Oil)).to.equal(0);
+    expect(worth(Wine, player)).to.equal(0);
+
+    // With a Marketplace the third kind makes two happy.
+    [Dyes, Furs].forEach((Luxury) =>
+      game.terrainFeatures.register(new Luxury(at(10, 5).terrain()))
+    );
+    game.turn.increment();
+    expect(worth(Wine)).to.equal(2);
+    new Marketplace(theirs, game.rules);
+    expect(worth(Wine)).to.equal(3);
+
+    lend(Wine);
+    expect(worth(Wine)).to.equal(0);
+    expect(far.player()).to.equal(enemy);
   });
 
   it('should warm the two to each other, once', async (): Promise<void> => {

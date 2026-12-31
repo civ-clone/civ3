@@ -145,6 +145,11 @@ export class TradeNetwork {
     return adjusted;
   }
 
+  /** The city `player`'s Palace is in, or `null` while they have none. */
+  capitalOf(player: Player): City | null {
+    return this.reachOf(player).capital?.city ?? null;
+  }
+
   /** How many sources of `Resource` of their own `player`'s capital is joined to, whatever they lend of them. */
   supplied(player: Player, Resource: Lendable): number {
     return (

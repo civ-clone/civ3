@@ -60,6 +60,8 @@ export declare class TradeNetwork {
   groupOf(city: City): TradeGroup;
   /** The groups `player`'s cities make, each city in one, with what is lent gone from the capital's and what is borrowed in it. */
   groups(player: Player): TradeGroup[];
+  /** The city `player`'s Palace is in, or `null` while they have none. */
+  capitalOf(player: Player): City | null;
   /** How many sources of `Resource` of their own `player`'s capital is joined to, whatever they lend of them. */
   supplied(player: Player, Resource: Lendable): number;
   /**
