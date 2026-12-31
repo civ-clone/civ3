@@ -5,6 +5,7 @@ const AidGiven_1 = require("./Records/AidGiven");
 const AttitudeEntry_1 = require("./Records/AttitudeEntry");
 const alliance_1 = require("./Rules/alliance");
 const attitude_1 = require("./Rules/attitude");
+const war_1 = require("./Rules/war");
 const contact_1 = require("./Rules/contact");
 const embargo_1 = require("./Rules/embargo");
 const protection_1 = require("./Rules/protection");
@@ -73,7 +74,7 @@ const register = (game) => {
         victims
             .filter((victim) => (0, protection_2.callsForAid)(victim, tiles))
             .forEach((victim) => (0, protection_2.comeToAid)(game, attacker, victim, victims));
-    }), ...(0, meets_1.default)(dependencies), ...(0, built_1.default)(dependencies), ...(0, created_3.default)(dependencies), ...(0, makes_contact_1.default)(dependencies), ...(0, moved_1.default)(dependencies));
+    }), ...(0, meets_1.default)(dependencies), ...(0, built_1.default)(dependencies), ...(0, created_3.default)(dependencies), ...(0, makes_contact_1.default)(dependencies), ...(0, moved_1.default)(dependencies), ...(0, war_1.default)(game, dependencies));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect. Until it passes

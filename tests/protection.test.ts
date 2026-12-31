@@ -31,6 +31,7 @@ import MayNegotiate from '@civ-clone/library-diplomacy/Rules/Player/MayNegotiate
 import PlayerDefeated from '@civ-clone/core-player/Rules/Defeated';
 import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
 import { comeToAid } from '../diplomacy/lib/protection';
+import { NO_TALKS_FOR } from '../diplomacy/lib/war';
 import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
@@ -490,6 +491,8 @@ describe('a mutual protection pact', function (): void {
       true,
     ]);
     attackAtHome(setting);
+    // Past the turns nobody talks for.
+    Array.from({ length: NO_TALKS_FOR }, () => game.turn.increment());
     expect([mayTalk(friend, player), mayTalk(player, friend)]).to.eql([
       false,
       false,

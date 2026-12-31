@@ -2,6 +2,7 @@ import AidGiven from './Records/AidGiven';
 import AttitudeEntry from './Records/AttitudeEntry';
 import alliance from './Rules/alliance';
 import attitude from './Rules/attitude';
+import war from './Rules/war';
 import contact from './Rules/contact';
 import embargo from './Rules/embargo';
 import protection from './Rules/protection';
@@ -112,7 +113,8 @@ export const register = (game: Game): void => {
     ...tileImprovementBuilt(dependencies),
     ...unitCreated(dependencies),
     ...unitMakesContact(dependencies),
-    ...unitMoved(dependencies)
+    ...unitMoved(dependencies),
+    ...war(game, dependencies)
   );
 };
 
