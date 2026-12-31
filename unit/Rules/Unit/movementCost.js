@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.jobTurns = exports.workerSpeed = exports.WITH_REPLACEABLE_PARTS = exports.INDUSTRIOUS = exports.WORKER_SPEED = exports.workerJobs = exports.ROAD_SQUARES_PER_MOVE = exports.terrainMovementCost = void 0;
+exports.getRules = exports.jobTurns = exports.jobWork = exports.workerSpeed = exports.WITH_REPLACEABLE_PARTS = exports.INDUSTRIOUS = exports.WORKER_SPEED = exports.workerJobs = exports.ROAD_SQUARES_PER_MOVE = exports.terrainMovementCost = void 0;
 const Types_1 = require("../../Types");
 const Actions_1 = require("../../Actions");
 const Description_1 = require("@civ-clone/core-rule/Description");
@@ -46,11 +46,11 @@ const workerSpeed = (unit, game) => exports.WORKER_SPEED *
         ? exports.WITH_REPLACEABLE_PARTS
         : 1);
 exports.workerSpeed = workerSpeed;
-/** The turns a job of `length` takes on `terrain` at `speed`: longer where the going is harder. */
-const jobTurns = (length, terrain, speed) => {
-    var _a;
-    return Math.max(1, Math.ceil((length * ((_a = (0, exports.terrainMovementCost)(terrain)) !== null && _a !== void 0 ? _a : 1)) / speed));
-};
+/** The work a job of `length` is on `terrain`: more where the going is harder. */
+const jobWork = (length, terrain) => { var _a; return length * ((_a = (0, exports.terrainMovementCost)(terrain)) !== null && _a !== void 0 ? _a : 1); };
+exports.jobWork = jobWork;
+/** The turns a job of `length` takes on `terrain` at `speed`. */
+const jobTurns = (length, terrain, speed) => Math.max(1, Math.ceil((0, exports.jobWork)(length, terrain) / speed));
 exports.jobTurns = jobTurns;
 const isLandUnit = new Criterion_1.default((unit) => unit instanceof Types_1.Land), isMove = new Criterion_1.default((unit, action) => action instanceof Actions_1.Move);
 /** The turns each job's improvement takes an ordinary worker on each terrain it can be built on, for the Civilopedia. */
@@ -105,7 +105,9 @@ const getRules = (game) => {
         ].map(([ActionType, moves]) => new MovementCost_1.default(`civ3-unit:unit/movement-cost/action/${ActionType.name}`, new Criterion_1.default((unit, action) => action instanceof ActionType), new Effect_1.default(() => moves))),
         ...exports.workerJobs.map(([Job, length, Improvement]) => {
             const descriptions = jobDescriptions(length, Improvement);
-            return new MovementCost_1.default(`civ3-unit:unit/movement-cost/action/${Job.name}`, new Criterion_1.default((unit, action) => action instanceof Job), new Effect_1.default((unit) => (0, exports.jobTurns)(length, unit.tile().terrain(), (0, exports.workerSpeed)(unit, game))), ...(descriptions.length > 0 ? [new Description_1.default(...descriptions)] : []));
+            return new MovementCost_1.default(`civ3-unit:unit/movement-cost/action/${Job.name}`, new Criterion_1.default((unit, action) => action instanceof Job), new Effect_1.default((unit) => 
+            // What there is to do, whoever does it: how much of it they do in a turn is their `WorkRate`.
+            (0, exports.jobWork)(length, unit.tile().terrain())), ...(descriptions.length > 0 ? [new Description_1.default(...descriptions)] : []));
         }),
     ];
 };

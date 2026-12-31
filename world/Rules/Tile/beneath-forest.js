@@ -6,6 +6,8 @@ const PlantedForest_1 = require("../../PlantedForest");
 const Before_1 = require("@civ-clone/core-rule/Priorities/Before");
 const TerrainFeatures_1 = require("../../TerrainFeatures");
 const beneath_1 = require("../../lib/beneath");
+const ClearForest_1 = require("@civ-clone/base-unit-action-clear-forest/ClearForest");
+const ClearingForest_1 = require("@civ-clone/base-unit-action-clear-forest/Rules/ClearingForest");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Terrains_1 = require("../../Terrains");
@@ -24,6 +26,19 @@ const getRules = (game) => [
             .getByTerrain(from)
             .some((feature) => feature instanceof TerrainFeatures_1.Shield)));
     })),
+    new TerrainChanged_1.default('civ3-world:terrain-changed/stop-clearing', new Criterion_1.default((tile, from, to) => from instanceof Terrains_1.Forest && !(to instanceof Terrains_1.Forest)), 
+    // A warmer world can take a forest before they're done with it: they'd make Plains of whatever is there now. Whoever has
+    //  just cleared it isn't busy by now.
+    new Effect_1.default((tile) => game.units
+        .getByTile(tile)
+        .filter((unit) => unit.busy() instanceof ClearingForest_1.default)
+        .forEach((unit) => {
+        game.pendingEffects.unregister(...game.pendingEffects
+            .getByTarget(unit)
+            .filter((effect) => effect.handler() === ClearForest_1.COMPLETE));
+        unit.setBusy();
+        unit.setActive();
+    }))),
     new TerrainChanged_1.default('civ3-world:terrain-changed/beneath-forest', 
     // Once everything else has followed the first change.
     new Low_1.default(), new Criterion_1.default((tile, from, to) => from instanceof Terrains_1.Forest && (0, beneath_1.groundOf)(to) !== null), new Effect_1.default((tile, from, to) => {

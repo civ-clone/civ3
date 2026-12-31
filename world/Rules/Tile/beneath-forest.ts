@@ -3,6 +3,8 @@ import PlantedForest, { plantedForests } from '../../PlantedForest';
 import Before from '@civ-clone/core-rule/Priorities/Before';
 import { Shield } from '../../TerrainFeatures';
 import { beneathForest, groundOf } from '../../lib/beneath';
+import { COMPLETE } from '@civ-clone/base-unit-action-clear-forest/ClearForest';
+import ClearingForest from '@civ-clone/base-unit-action-clear-forest/Rules/ClearingForest';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Forest } from '../../Terrains';
@@ -40,6 +42,30 @@ export const getRules = (game: Game): TerrainChanged[] => [
         )
       );
     })
+  ),
+
+  new TerrainChanged(
+    'civ3-world:terrain-changed/stop-clearing',
+    new Criterion(
+      (tile: Tile, from: Terrain, to: Terrain): boolean =>
+        from instanceof Forest && !(to instanceof Forest)
+    ),
+    // A warmer world can take a forest before they're done with it: they'd make Plains of whatever is there now. Whoever has
+    //  just cleared it isn't busy by now.
+    new Effect((tile: Tile): void =>
+      game.units
+        .getByTile(tile)
+        .filter((unit) => unit.busy() instanceof ClearingForest)
+        .forEach((unit) => {
+          game.pendingEffects.unregister(
+            ...game.pendingEffects
+              .getByTarget(unit)
+              .filter((effect) => effect.handler() === COMPLETE)
+          );
+          unit.setBusy();
+          unit.setActive();
+        })
+    )
   ),
 
   new TerrainChanged(

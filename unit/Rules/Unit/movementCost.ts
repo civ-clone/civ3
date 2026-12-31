@@ -88,16 +88,16 @@ export const workerSpeed = (
     ? WITH_REPLACEABLE_PARTS
     : 1);
 
-/** The turns a job of `length` takes on `terrain` at `speed`: longer where the going is harder. */
+/** The work a job of `length` is on `terrain`: more where the going is harder. */
+export const jobWork = (length: number, terrain: Terrain): number =>
+  length * (terrainMovementCost(terrain) ?? 1);
+
+/** The turns a job of `length` takes on `terrain` at `speed`. */
 export const jobTurns = (
   length: number,
   terrain: Terrain,
   speed: number
-): number =>
-  Math.max(
-    1,
-    Math.ceil((length * (terrainMovementCost(terrain) ?? 1)) / speed)
-  );
+): number => Math.max(1, Math.ceil(jobWork(length, terrain) / speed));
 
 const isLandUnit = new Criterion((unit: Unit) => unit instanceof Land),
   isMove = new Criterion(
@@ -266,7 +266,8 @@ export const getRules = (
           (unit: Unit, action: Action): boolean => action instanceof Job
         ),
         new Effect((unit: Unit): number =>
-          jobTurns(length, unit.tile().terrain(), workerSpeed(unit, game))
+          // What there is to do, whoever does it: how much of it they do in a turn is their `WorkRate`.
+          jobWork(length, unit.tile().terrain())
         ),
         ...(descriptions.length > 0 ? [new Description(...descriptions)] : [])
       );

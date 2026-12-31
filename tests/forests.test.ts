@@ -77,7 +77,9 @@ describe('what a forest leaves', function (): void {
         while (tile.terrain() instanceof Forest && turns < 20) {
           turns++;
           game.turn.increment();
-          units.forEach((unit) => unit.busy()?.process());
+          units.forEach(
+            (unit) => unit.busy()?.validate() && unit.busy()!.process()
+          );
         }
 
         const done = units.every((unit) => unit.busy() === null);
@@ -85,7 +87,9 @@ describe('what a forest leaves', function (): void {
         // Whoever was still at it would end here.
         for (let more = 0; more < 5; more++) {
           game.turn.increment();
-          units.forEach((unit) => unit.busy()?.process());
+          units.forEach(
+            (unit) => unit.busy()?.validate() && unit.busy()!.process()
+          );
         }
 
         return [turns, name(tile), done];

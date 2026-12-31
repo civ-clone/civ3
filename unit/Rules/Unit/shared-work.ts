@@ -14,6 +14,10 @@ import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import PlantingForest from '@civ-clone/base-unit-action-plant-forest/Rules/PlantingForest';
+import Unit from '@civ-clone/core-unit/Unit';
+import WorkRate from '@civ-clone/core-unit/Rules/WorkRate';
+import { Workers } from '../../Units';
+import { workerSpeed } from './movementCost';
 import SharedJob from '@civ-clone/core-unit/Rules/SharedJob';
 
 /** What a worker does that takes it turns, by the busy rule of each. */
@@ -36,7 +40,7 @@ export const sharedJobs: (typeof Busy)[] = [
  *  rapidly as one, and three can accomplish a task in one-third the standard time" (the manual). What's done stays with
  *  whoever is still at it.
  */
-export const getRules = (game: Game): (SharedJob | SharedWork)[] => [
+export const getRules = (game: Game): (SharedJob | SharedWork | WorkRate)[] => [
   new SharedJob(
     'civ3-unit:unit/shared-job/worker-jobs',
     new Criterion((BusyRule: typeof Busy): boolean =>
@@ -47,6 +51,11 @@ export const getRules = (game: Game): (SharedJob | SharedWork)[] => [
   new SharedWork(
     'civ3-unit:unit/shared-work',
     new Effect((): WorkSharing => ({ keepsWork: false, units: game.units }))
+  ),
+  new WorkRate(
+    'civ3-unit:unit/work-rate',
+    new Criterion((unit: Unit): boolean => unit instanceof Workers),
+    new Effect((unit: Unit): number => workerSpeed(unit, game))
   ),
 ];
 

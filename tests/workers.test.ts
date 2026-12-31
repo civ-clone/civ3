@@ -1,0 +1,133 @@
+import { BuildMine, ClearForest } from '../unit/Actions';
+import { Forest, Grassland, Hills, Tundra } from '../world/Terrains';
+import { setUp, Setting } from './lib/game';
+import Action from '@civ-clone/core-unit/Action';
+import { ReplaceableParts } from '../science/Advances';
+import Terrain from '@civ-clone/core-terrain/Terrain';
+import Unit from '@civ-clone/core-unit/Unit';
+import { Workers } from '../unit/Units';
+import { expect } from 'chai';
+import { sharedJobs } from '../unit/Rules/Unit/shared-work';
+import { workerJobs } from '../unit/Rules/Unit/movementCost';
+
+describe('workers', function (): void {
+  this.timeout(20000);
+
+  const start = (unit: Unit, Job: typeof Action): void =>
+      unit.action(
+        unit
+          .actions(unit.tile())
+          .find((action) => action instanceof (Job as any))!
+      ),
+    turn = ({ game }: Setting, ...units: Unit[]): void => {
+      game.turn.increment();
+      units.forEach((unit) => {
+        if (unit.busy()?.validate()) {
+          unit.busy()!.process();
+        }
+      });
+    },
+    /** How many turns until they're all done. */
+    turnsLeft = (setting: Setting, ...units: Unit[]): number => {
+      let turns = 0;
+
+      while (units.some((unit) => unit.busy() !== null) && turns < 50) {
+        turns++;
+        turn(setting, ...units);
+      }
+
+      return turns;
+    },
+    on = async (TerrainType: typeof Terrain) => {
+      const setting = await setUp((x, y) =>
+        x === 7 && y === 7 ? TerrainType : Grassland
+      );
+
+      setting.addCity(setting.player, 3, 3);
+
+      return {
+        setting,
+        tile: setting.at(7, 7),
+        worker: () =>
+          new Workers(
+            null,
+            setting.player,
+            setting.at(7, 7),
+            setting.game.rules
+          ),
+      };
+    };
+
+  it('should share every job they have', (): void => {
+    expect(sharedJobs.map(({ name }) => name).sort()).to.deep.equal(
+      workerJobs
+        .map(([{ name }]) =>
+          name.replace(/^(Build|Clean|Clear|Plant)/, '$1ing')
+        )
+        .sort()
+    );
+  });
+
+  it('should be done sooner for each other one there', async (): Promise<void> => {
+    const turns = [];
+
+    for (const workers of [1, 2, 3]) {
+      const { setting, worker } = await on(Hills),
+        units = Array.from({ length: workers }, worker);
+
+      units.forEach((unit) => start(unit, BuildMine));
+      turns.push(turnsLeft(setting, ...units));
+    }
+
+    expect(turns).to.deep.equal([12, 6, 4]);
+  });
+
+  it('should be twice as fast from when their player learns how, whether or not they are told again', async (): Promise<void> => {
+    const turns = [];
+
+    for (const again of [false, true]) {
+      const { setting, worker } = await on(Hills),
+        unit = worker();
+
+      start(unit, BuildMine);
+
+      for (let i = 0; i < 5; i++) {
+        turn(setting, unit);
+      }
+
+      setting.game.playerResearch
+        .getByPlayer(setting.player)
+        .addAdvance(ReplaceableParts);
+
+      if (again) {
+        unit.activate();
+        unit.moves().set(unit.movement().value());
+        start(unit, BuildMine);
+      }
+
+      turns.push(turnsLeft(setting, unit));
+    }
+
+    // Of the 24 there were to do, and the 2 as they were told to, 14 are left; 4 of it goes each turn. Told again, it's
+    //  less this turn's, which is done already.
+    turns.forEach((left) => expect(left).to.be.within(3, 5));
+  });
+
+  it('should stop clearing a forest the world has lost meanwhile', async (): Promise<void> => {
+    const { setting, tile, worker } = await on(Tundra),
+      units = [worker(), worker()];
+
+    tile.setTerrain(new Forest());
+    units.forEach((unit) => start(unit, ClearForest));
+    tile.setTerrain(new Grassland());
+    expect(
+      units.map((unit) => [unit.busy() === null, unit.active()])
+    ).to.deep.equal([
+      [true, true],
+      [true, true],
+    ]);
+    expect(setting.game.pendingEffects.length).to.equal(0);
+    turn(setting, ...units);
+    expect(tile.terrain() instanceof Tundra).to.equal(true);
+  });
+});

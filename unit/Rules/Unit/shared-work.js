@@ -15,6 +15,9 @@ const ClearingSwamp_1 = require("@civ-clone/base-unit-action-clear-swamp/Rules/C
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const PlantingForest_1 = require("@civ-clone/base-unit-action-plant-forest/Rules/PlantingForest");
+const WorkRate_1 = require("@civ-clone/core-unit/Rules/WorkRate");
+const Units_1 = require("../../Units");
+const movementCost_1 = require("./movementCost");
 const SharedJob_1 = require("@civ-clone/core-unit/Rules/SharedJob");
 /** What a worker does that takes it turns, by the busy rule of each. */
 exports.sharedJobs = [
@@ -38,6 +41,7 @@ exports.sharedJobs = [
 const getRules = (game) => [
     new SharedJob_1.default('civ3-unit:unit/shared-job/worker-jobs', new Criterion_1.default((BusyRule) => exports.sharedJobs.includes(BusyRule)), new Effect_1.default(() => true)),
     new SharedWork_1.default('civ3-unit:unit/shared-work', new Effect_1.default(() => ({ keepsWork: false, units: game.units }))),
+    new WorkRate_1.default('civ3-unit:unit/work-rate', new Criterion_1.default((unit) => unit instanceof Units_1.Workers), new Effect_1.default((unit) => (0, movementCost_1.workerSpeed)(unit, game))),
 ];
 exports.getRules = getRules;
 exports.default = exports.getRules;
