@@ -13,6 +13,7 @@ const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Errands_1 = require("./lib/Errands");
 const Leaders_1 = require("./Strategies/Leaders");
 const bombardment_1 = require("./Rules/Player/bombardment");
+const budget_1 = require("./Rules/Player/budget");
 const emergency_1 = require("./Rules/Player/emergency");
 const growth_1 = require("./Rules/Player/growth");
 const patrols_1 = require("./Rules/Player/patrols");
@@ -36,7 +37,7 @@ const register = (game) => {
     // Before the work on the land that any other worker does, and whatever else a unit in a city would be told to.
     new Priority_1.default('civ3-computer-player:strategy/priority/errands-first', new Criterion_1.default((action, strategy) => [ColonyGuards_1.default, Errands_1.default].some((Type) => strategy instanceof Type)), new Effect_1.default(() => new Priorities_1.High())), 
     // After whoever an army waits for has joined it.
-    new Priority_1.default('civ3-computer-player:strategy/priority/airlifts', new Criterion_1.default((action, strategy) => strategy instanceof Airlifts_1.default && !(action instanceof AfterTurn_1.default)), new Effect_1.default(() => new Priorities_1.Normal())), ...(0, settling_1.default)(game), ...(0, bombardment_1.default)(), ...(0, emergency_1.default)(game), ...(0, growth_1.default)(game), ...(0, patrols_1.default)(game), ...(0, rearm_1.default)(game), ...(0, rearrange_1.default)(game));
+    new Priority_1.default('civ3-computer-player:strategy/priority/airlifts', new Criterion_1.default((action, strategy) => strategy instanceof Airlifts_1.default && !(action instanceof AfterTurn_1.default)), new Effect_1.default(() => new Priorities_1.Normal())), ...(0, settling_1.default)(game), ...(0, bombardment_1.default)(), ...(0, budget_1.default)(game), ...(0, emergency_1.default)(game), ...(0, growth_1.default)(game), ...(0, patrols_1.default)(game), ...(0, rearm_1.default)(game), ...(0, rearrange_1.default)(game));
     game.strategies.register(new Airlifts_1.default(game), new Bombardment_1.default(game), new Colonists_1.default(game), new ColonyGuards_1.default(game), new Leaders_1.default(game), new NuclearWeapons_1.default(game), new RadarTowers_1.default(game), 
     // After the other errands: they are asked in this order, and a new colony or a Radar Tower is worth more.
     new Barricades_1.default(game), new Stranded_1.default(game), new UpgradeUnits_1.default(game.rules, game.cities, game.units, game.playerTreasuries, {

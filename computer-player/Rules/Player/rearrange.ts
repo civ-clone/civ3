@@ -1,7 +1,6 @@
 import City from '@civ-clone/core-city/City';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
-import { Food } from '../../../world/Yields';
 import { Game } from '@civ-clone/core-game';
 import Priority from '@civ-clone/core-rule/Priority';
 import { Low } from '@civ-clone/core-rule/Priorities';
@@ -9,15 +8,11 @@ import Player from '@civ-clone/core-player/Player';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isHuman from '../../../difficulty/isHuman';
-import { reassignWorkers } from '../../../city/lib/assignWorkers';
-import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
-
-/** A city with less food than this to spare looks for better tiles to work. */
-export const HUNGRY = 2;
+import workTiles from '../../lib/workTiles';
 
 /**
- * The shared computer players find work for a new citizen, and never move one: here, a city that hardly grows places
- *  them all afresh, as better tiles have been found or made since.
+ * The shared computer players find work for a new citizen, and never move one: here, every city places them afresh as its
+ *  player's turn starts, for what it needs now and by the tiles found or worked on since.
  */
 export const getRules = (game: Game): TurnStart[] => [
   new TurnStart(
@@ -31,18 +26,7 @@ export const getRules = (game: Game): TurnStart[] => [
     new Effect((player: Player): void =>
       game.cities
         .getByPlayer(player)
-        .filter((city: City) => reduceYield(city.yields(), Food) < HUNGRY)
-        .forEach((city: City): void =>
-          reassignWorkers(
-            city,
-            game.playerWorlds,
-            game.cityGrowth,
-            game.workedTiles,
-            game.specialists,
-            game.availableSpecialists,
-            game.rules
-          )
-        )
+        .forEach((city: City): void => workTiles(city, game))
     )
   ),
 ];

@@ -43,7 +43,14 @@ export interface Setting {
   enemy: Player;
   at: (x: number, y: number) => Tile;
   addPlayer: () => Player;
-  addCity: (player: Player, x: number, y: number, citizens?: number) => City;
+  /** `lives` has it live on what its citizens work: it has nothing from the land otherwise, and goes hungry. */
+  addCity: (
+    player: Player,
+    x: number,
+    y: number,
+    citizens?: number,
+    lives?: boolean
+  ) => City;
   /** Decides what `game.rng` gives from now on. */
   roll: (value: number) => void;
   /** The same, one after another, and then the last for ever. */
@@ -113,8 +120,14 @@ export const setUp = async (
     enemy,
     at: (x, y) => world.get(x, y),
     addPlayer: () => addPlayer(game, world),
-    addCity: (owner, x, y, citizens = 1) => {
-      const city = new City(owner, world.get(x, y), `${x}-${y}`, game.rules);
+    addCity: (owner, x, y, citizens = 1, lives = false) => {
+      const city = new City(
+        owner,
+        world.get(x, y),
+        `${x}-${y}`,
+        game.rules,
+        ...(lives ? [game.workedTiles] : [])
+      );
 
       if (!game.cities.entries().includes(city)) {
         game.cities.register(city);
