@@ -11,7 +11,7 @@ import { cultureOf } from '../../culture/lib/borders';
 import currentWorld from '../../world/lib/currentWorld';
 import { elections } from '../Elections';
 import { empireCulture } from '../../culture/lib/standing';
-import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
+import civilizations from '@civ-clone/base-game-end/lib/civilizations';
 import { landHeld } from '../../score/Rules/Player/score';
 import { votes } from '../Vote';
 import { worldSizeOf } from '../../world/lib/worldSize';
@@ -26,6 +26,7 @@ export type VictoryGame = AttitudeGame &
     | 'landMasses'
     | 'players'
     | 'playerWorlds'
+    | 'rules'
     | 'wonders'
   >;
 
@@ -42,17 +43,16 @@ export const STANDS_WITH = 0.25;
 export const TURNS_BETWEEN_ELECTIONS = 11;
 export const TURNS_AFTER_DECLINING = 20;
 
-/** The civilizations still in the game. */
+/**
+ * The civilizations still in the game that could win it, and vote. One an add-on keeps out of it (`CountsForConquest`), as
+ *  a city state, does neither.
+ */
 export const contenders = (
-  game: Pick<Game, 'players' | 'playerWorlds'>
+  game: Pick<Game, 'players' | 'playerWorlds' | 'rules'>
 ): Player[] =>
-  game.players
-    .entries()
-    .filter(
-      (player) =>
-        !isBarbarian(player) &&
-        game.playerWorlds.some((world) => world.player() === player)
-    );
+  civilizations(game.players.entries(), game.rules).filter((player) =>
+    game.playerWorlds.some((world) => world.player() === player)
+  );
 
 const landTotals = new WeakMap<object, number>();
 

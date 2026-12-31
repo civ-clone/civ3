@@ -10,7 +10,7 @@ const standing_1 = require("./standing");
 const declareWar_1 = require("./declareWar");
 const agreeing_1 = require("@civ-clone/core-agreement/agreeing");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
-const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
+const civilizations_1 = require("@civ-clone/base-game-end/lib/civilizations");
 const dependenciesFor = (game) => ({
     interactionRegistry: game.interactions,
     ruleRegistry: game.rules,
@@ -53,7 +53,9 @@ exports.callsForAid = callsForAid;
  *  have broken a peace, or anything else agreed, with an attacker for it. `struck` is everybody hit by the one attack.
  */
 const comeToAid = (game, attacker, victim, struck = [victim]) => {
-    if (attacker === victim || [attacker, victim].some(isBarbarian_1.default)) {
+    // Nor does a fight with whoever an add-on keeps out of the contest for the world, as a city state, bring others in.
+    if (attacker === victim ||
+        (0, civilizations_1.default)([attacker, victim], game.rules).length < 2) {
         return;
     }
     const dependencies = dependenciesFor(game);

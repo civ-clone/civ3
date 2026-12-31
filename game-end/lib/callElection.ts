@@ -59,6 +59,8 @@ export const callElection = async (
   if (
     current === null ||
     current.founder() !== player ||
+    // Whoever can't win holds none: there are none until somebody else has the city.
+    !contenders(game).includes(player) ||
     game.turn.value() < current.due()
   ) {
     return;
