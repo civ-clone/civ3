@@ -73,6 +73,27 @@ describe('a military alliance', function (): void {
     };
   };
 
+  it('is told of once, before the war it brings', async (): Promise<void> => {
+    const { ally, enemy, friend, game, player } = await start(false),
+      told: unknown[][] = [];
+
+    game.engine.on('player:allied-against', (...args: unknown[]) =>
+      told.push([...args, atWar(dependenciesOf(game), friend, enemy)])
+    );
+
+    await ally(player, friend, enemy);
+
+    expect(told).eql([[player, friend, enemy, false]]);
+    expect(atWar(dependenciesOf(game), friend, enemy)).true;
+
+    // Nothing else that is agreed is an alliance.
+    await carryOut(
+      new Deal(player, friend, new RightOfPassageTerm(player, friend)),
+      game.rules
+    );
+    expect(told).length(1);
+  });
+
   it('should bring whoever signs it into the war, as a war of their own', async (): Promise<void> => {
     const { causes, dependencies, enemy, friend, game, other, player } =
       await start();
