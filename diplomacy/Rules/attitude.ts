@@ -17,6 +17,9 @@ import Defeated from '@civ-clone/core-unit/Rules/Defeated';
 import DemandTribute from '@civ-clone/library-diplomacy/Proposals/DemandTribute';
 import Dependencies from '../lib/Dependencies';
 import Game from '@civ-clone/core-game/Game';
+import AllianceAgainstTerm from '@civ-clone/base-deal-term-alliance-against/AllianceAgainstTerm';
+import { TermType } from '@civ-clone/core-deal/Term';
+import { areAlliedAgainst } from '@civ-clone/base-deal-term-alliance-against/allies';
 import MutualProtectionTerm from '@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm';
 import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
@@ -84,7 +87,11 @@ export const getRules = (
         remember(game, victim, by, 'broke-peace', signed ? 8 : 4);
         // Whoever is fighting the victim is glad of it, and may well have asked for it.
         witnesses(game, by, victim)
-          .filter((other) => !atWarWith(other, victim))
+          .filter(
+            (other) =>
+              !atWarWith(other, victim) &&
+              !areAlliedAgainst(game, by, other, victim)
+          )
           .forEach((other) =>
             remember(
               game,
@@ -133,38 +140,38 @@ export const getRules = (
       )
     ),
 
-    // A pact of mutual protection gone back on is as bad as an alliance.
-    new AgreementEnded(
-      'civ3-diplomacy:agreement/ended/broke-protection',
-      new Criterion(
-        (
-          agreement: Agreement,
-          { brokenBy, reason }: AgreementEnding
-        ): boolean =>
-          brokenBy !== null &&
-          reason !== 'not-given' &&
-          agreement
-            .running()
-            .some((term) => term instanceof MutualProtectionTerm)
-      ),
-      new Effect(
-        (agreement: Agreement, { brokenBy }: AgreementEnding): void => {
-          const other = agreement
-            .players()
-            .find((player) => player !== brokenBy)!;
+    // An alliance gone back on, and a pact of mutual protection as much.
+    ...(
+      [
+        ['broke-alliance', AllianceAgainstTerm],
+        ['broke-protection', MutualProtectionTerm],
+      ] as [string, TermType][]
+    ).map(
+      ([cause, Type]) =>
+        new AgreementEnded(
+          `civ3-diplomacy:agreement/ended/${cause}`,
+          new Criterion(
+            (
+              agreement: Agreement,
+              { brokenBy, reason }: AgreementEnding
+            ): boolean =>
+              brokenBy !== null &&
+              reason !== 'not-given' &&
+              agreement.running().some((term) => term instanceof Type)
+          ),
+          new Effect(
+            (agreement: Agreement, { brokenBy }: AgreementEnding): void => {
+              const other = agreement
+                .players()
+                .find((player) => player !== brokenBy)!;
 
-          remember(game, other, brokenBy!, 'broke-protection', 12);
-          witnesses(game, brokenBy!, other).forEach((witness) =>
-            remember(
-              game,
-              witness,
-              brokenBy!,
-              'broke-protection-with-another',
-              2
-            )
-          );
-        }
-      )
+              remember(game, other, brokenBy!, cause, 12);
+              witnesses(game, brokenBy!, other).forEach((witness) =>
+                remember(game, witness, brokenBy!, `${cause}-with-another`, 2)
+              );
+            }
+          )
+        )
     ),
 
     new Lost(

@@ -1,0 +1,64 @@
+import { alliancesAgainst } from '@civ-clone/base-deal-term-alliance-against/allies';
+import AllianceAgainstTerm from '@civ-clone/base-deal-term-alliance-against/AllianceAgainstTerm';
+import Created from '@civ-clone/core-diplomacy/Rules/Interaction/Created';
+import Criterion from '@civ-clone/core-rule/Criterion';
+import Deal from '@civ-clone/core-deal/Deal';
+import DealRuns from '@civ-clone/core-deal/Rules/DealRuns';
+import Dependencies from '../lib/Dependencies';
+import Effect from '@civ-clone/core-rule/Effect';
+import Game from '@civ-clone/core-game/Game';
+import Interaction from '@civ-clone/core-diplomacy/Interaction';
+import Low from '@civ-clone/core-rule/Priorities/Low';
+import Peace from '@civ-clone/base-diplomacy-declaration-peace/Peace';
+import Player from '@civ-clone/core-player/Player';
+import { atWar } from '../lib/standing';
+import { declareWar } from '../lib/declareWar';
+import { endAgreement } from '@civ-clone/core-agreement/agreeing';
+
+/**
+ * A military alliance against somebody: whichever of the two isn't at war with them yet goes to war as it is signed, and
+ *  whoever makes peace with them while it runs has broken it.
+ */
+export const getRules = (
+  game: Game,
+  dependencies: Dependencies
+): (Created | DealRuns)[] => {
+  const leave = (player: Player, enemy: Player): void =>
+    alliancesAgainst(game, player, enemy).forEach((agreement) =>
+      endAgreement(game, agreement, { brokenBy: player, reason: 'broken-off' })
+    );
+
+  return [
+    new DealRuns(
+      'civ3-diplomacy:deal/runs/alliance-goes-to-war',
+      // After the agreement is made, so that each knows what the other's war is for (`lib/attitude`).
+      new Low(),
+      new Effect((deal: Deal): void =>
+        deal
+          .terms()
+          .filter(
+            (term): term is AllianceAgainstTerm =>
+              term instanceof AllianceAgainstTerm
+          )
+          .filter((term) => !atWar(dependencies, term.from(), term.against()))
+          .forEach((term) =>
+            declareWar(dependencies, term.from(), term.against())
+          )
+      )
+    ),
+    new Created(
+      'civ3-diplomacy:interaction/created/leaves-alliance',
+      new Criterion(
+        (interaction: Interaction): boolean => interaction instanceof Peace
+      ),
+      new Effect((interaction: Interaction): void => {
+        const [player, other] = interaction.players();
+
+        leave(player, other);
+        leave(other, player);
+      })
+    ),
+  ];
+};
+
+export default getRules;

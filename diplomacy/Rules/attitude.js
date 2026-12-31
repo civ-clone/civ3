@@ -8,6 +8,8 @@ const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Decline_1 = require("@civ-clone/core-diplomacy/Proposal/Decline");
 const Defeated_1 = require("@civ-clone/core-unit/Rules/Defeated");
 const DemandTribute_1 = require("@civ-clone/library-diplomacy/Proposals/DemandTribute");
+const AllianceAgainstTerm_1 = require("@civ-clone/base-deal-term-alliance-against/AllianceAgainstTerm");
+const allies_1 = require("@civ-clone/base-deal-term-alliance-against/allies");
 const MutualProtectionTerm_1 = require("@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm");
 const RightOfPassageTerm_1 = require("@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
@@ -44,7 +46,8 @@ const getRules = (game) => {
             (0, attitude_1.remember)(game, victim, by, 'broke-peace', signed ? 8 : 4);
             // Whoever is fighting the victim is glad of it, and may well have asked for it.
             (0, attitude_1.witnesses)(game, by, victim)
-                .filter((other) => !atWarWith(other, victim))
+                .filter((other) => !atWarWith(other, victim) &&
+                !(0, allies_1.areAlliedAgainst)(game, by, other, victim))
                 .forEach((other) => (0, attitude_1.remember)(game, other, by, 'broke-peace-with-another', signed ? 2 : 1));
         })),
         // A right of passage broken off, by either side, is worse with an army let in by it. Each one broken counts.
@@ -60,18 +63,19 @@ const getRules = (game) => {
             (0, attitude_1.remember)(game, other, brokenBy, 'broke-passage', isInside ? 6 : 4);
             (0, attitude_1.witnesses)(game, brokenBy, other).forEach((witness) => (0, attitude_1.remember)(game, witness, brokenBy, 'broke-passage-with-another', isInside ? 2 : 1));
         })),
-        // A pact of mutual protection gone back on is as bad as an alliance.
-        new AgreementEnded_1.default('civ3-diplomacy:agreement/ended/broke-protection', new Criterion_1.default((agreement, { brokenBy, reason }) => brokenBy !== null &&
+        // An alliance gone back on, and a pact of mutual protection as much.
+        ...[
+            ['broke-alliance', AllianceAgainstTerm_1.default],
+            ['broke-protection', MutualProtectionTerm_1.default],
+        ].map(([cause, Type]) => new AgreementEnded_1.default(`civ3-diplomacy:agreement/ended/${cause}`, new Criterion_1.default((agreement, { brokenBy, reason }) => brokenBy !== null &&
             reason !== 'not-given' &&
-            agreement
-                .running()
-                .some((term) => term instanceof MutualProtectionTerm_1.default)), new Effect_1.default((agreement, { brokenBy }) => {
+            agreement.running().some((term) => term instanceof Type)), new Effect_1.default((agreement, { brokenBy }) => {
             const other = agreement
                 .players()
                 .find((player) => player !== brokenBy);
-            (0, attitude_1.remember)(game, other, brokenBy, 'broke-protection', 12);
-            (0, attitude_1.witnesses)(game, brokenBy, other).forEach((witness) => (0, attitude_1.remember)(game, witness, brokenBy, 'broke-protection-with-another', 2));
-        })),
+            (0, attitude_1.remember)(game, other, brokenBy, cause, 12);
+            (0, attitude_1.witnesses)(game, brokenBy, other).forEach((witness) => (0, attitude_1.remember)(game, witness, brokenBy, `${cause}-with-another`, 2));
+        }))),
         new Lost_1.default('civ3-diplomacy:city/lost/razed', new Criterion_1.default((city, player, by, cause, destroyed) => destroyed && by !== null && by !== player), new Effect_1.default((city, player, by) => {
             (0, attitude_1.remember)(game, player, by, 'razed-our-city', 12);
             (0, attitude_1.witnesses)(game, by, player).forEach((other) => (0, attitude_1.remember)(game, other, by, 'razed-a-city', 1));

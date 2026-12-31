@@ -27,7 +27,9 @@ The numbers are read from the game's own rules file by
   question open.
 - A mutual protection pact is called on by an attack on its holder's own land, wherever the war began. The game's manual
   only says "attacked"; players report that a declaration of war isn't enough, and most that a battle elsewhere isn't.
-- A right of passage or a mutual protection pact only ends when war is declared if `base-agreement-ends-at-war` is loaded, as it is with the Deals
+- A military alliance takes both its members to war as it's signed, and each of them breaks their own peace to do it. It's
+  broken by whoever makes peace first, though the other side asked for it, as the manual has it.
+- A right of passage, a military alliance or a mutual protection pact only ends when war is declared if `base-agreement-ends-at-war` is loaded, as it is with the Deals
   add-on, the only place either can be agreed.
 
 ## Working on it
