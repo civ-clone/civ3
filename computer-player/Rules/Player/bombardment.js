@@ -1,0 +1,15 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getRules = void 0;
+const Bombardment_1 = require("../../Strategies/Bombardment");
+const Criterion_1 = require("@civ-clone/core-rule/Criterion");
+const Effect_1 = require("@civ-clone/core-rule/Effect");
+const Priority_1 = require("@civ-clone/core-rule/Priority");
+const Priority_2 = require("@civ-clone/core-strategy/Rules/Priority");
+/** What bombards is given its orders before anything asks whether it should move or fight. */
+const getRules = () => [
+    new Priority_2.default('civ3-computer-player:strategy/priority/bombardment', new Criterion_1.default((action, strategy) => strategy instanceof Bombardment_1.default), new Effect_1.default(() => new Priority_1.default(1000))),
+];
+exports.getRules = getRules;
+exports.default = exports.getRules;
+//# sourceMappingURL=bombardment.js.map

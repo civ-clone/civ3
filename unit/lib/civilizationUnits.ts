@@ -6,12 +6,11 @@ import { Scout } from '../Units';
 import { civilizationEntry } from '../../civilization/civilizationTable';
 
 /**
- * Whether what `entry`'s unit is for isn't made yet: aircraft and missiles, which fly missions rather than move, and
- *  artillery, which only bombards. Nobody builds one until it is.
+ * Whether what `entry`'s unit is for isn't made yet: nuclear weapons, and the Helicopter, which carries troops. Nobody
+ *  builds one until it is.
  */
-export const isWaiting = ({ unit, attack, bombard }: UnitEntry): boolean =>
-  Object.prototype.isPrototypeOf.call(Air, unit) ||
-  (attack === 0 && bombard !== undefined);
+export const isWaiting = ({ unit, bombard }: UnitEntry): boolean =>
+  Object.prototype.isPrototypeOf.call(Air, unit) && bombard === undefined;
 
 /** Whether `civilization` may build `UnitType` at all: not another's own unit, nor one its own stands in for, nor
  *  a Scout, but for an Expansionist one. */

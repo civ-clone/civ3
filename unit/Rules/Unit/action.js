@@ -93,6 +93,8 @@ const getRules = (game) => {
     attackCriteria = [
         ...(0, attack_1.attackCriteria)({ cityRegistry, unitRegistry }),
         new Criterion_1.default((unit) => (0, attacks_1.mayAttackAgain)(unit, game)),
+        // Aircraft only bomb, and fight what comes to bomb.
+        new Criterion_1.default((unit) => !(unit instanceof Types_1.Air)),
     ], captureCityCriteria = (0, attack_1.captureCityCriteria)({
         cityRegistry,
         ruleRegistry,

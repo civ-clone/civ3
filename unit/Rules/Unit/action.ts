@@ -3,7 +3,7 @@ import {
   hasMovesLeft,
   isNeighbouringTile,
 } from '@civ-clone/core-unit/Rules/Action';
-import { Land as LandUnit, NavalTransport } from '../../Types';
+import { Air, Land as LandUnit, NavalTransport } from '../../Types';
 import { heldBy, holderOf } from '@civ-clone/core-territory/TileOwner';
 import {
   AbortMove,
@@ -220,6 +220,8 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
     attackCriteria = [
       ...buildAttackCriteria({ cityRegistry, unitRegistry }),
       new Criterion((unit: Unit): boolean => mayAttackAgain(unit, game)),
+      // Aircraft only bomb, and fight what comes to bomb.
+      new Criterion((unit: Unit): boolean => !(unit instanceof Air)),
     ],
     captureCityCriteria = buildCaptureCityCriteria({
       cityRegistry,

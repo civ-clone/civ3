@@ -1,4 +1,5 @@
 import './barbarians';
+import './bombard';
 import './city';
 import './city-happiness';
 import './city-improvement';

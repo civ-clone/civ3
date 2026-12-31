@@ -7,7 +7,7 @@ import Unit from '@civ-clone/core-unit/Unit';
 export type BattlesGame = Pick<Game, 'strategyNotes' | 'turn'>;
 
 /** How often a unit has done something this turn. Kept in a note, so that a save has it. */
-const counted = (what: string) => {
+export const counted = (what: string) => {
   const keyFor = (unit: Unit): string => generateKey(`civ3-unit:${what}`, unit);
 
   return {
