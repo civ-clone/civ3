@@ -21,6 +21,7 @@ import './nature';
 import './player';
 import './power';
 import './science';
+import './resources';
 import './score';
 import './spaceship';
 import './structures';

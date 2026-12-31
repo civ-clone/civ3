@@ -31,6 +31,9 @@ The numbers are read from the game's own rules file by
 - A military alliance takes both its members to war as it's signed, and each of them breaks their own peace to do it. It's
   broken by whoever makes peace first, though the other side asked for it, as the manual has it, and by whoever stops
   paying for it. A computer player in one makes no peace of its own with the enemy while it runs.
+- A resource is lent for as long as the two capitals are joined and its lender still has it. When that stops, it ends with
+  nobody blamed for it, where the game is said to blame the lender. What a luxury or a strategic resource is worth
+  (`resources/lib/worth`) is my own reckoning, from what players say of the prices they were asked.
 - A right of passage, a military alliance or a mutual protection pact only ends when war is declared if `base-agreement-ends-at-war` is loaded, as it is with the Deals
   add-on, the only place any of them can be agreed.
 

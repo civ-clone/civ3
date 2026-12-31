@@ -6,6 +6,7 @@ const Agreement_1 = require("@civ-clone/core-agreement/Agreement");
 const embassy_1 = require("@civ-clone/base-diplomacy/lib/embassy");
 const AllianceAgainstTerm_1 = require("@civ-clone/base-deal-term-alliance-against/AllianceAgainstTerm");
 const MutualProtectionTerm_1 = require("@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm");
+const ResourceTerm_1 = require("@civ-clone/base-deal-term-resource/ResourceTerm");
 const RightOfPassageTerm_1 = require("@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm");
 const AttitudeEntry_1 = require("../Records/AttitudeEntry");
 const civilizationTable_1 = require("../../civilization/civilizationTable");
@@ -27,7 +28,7 @@ const remembered = {
     gifts: { fades: 1, least: -10 },
 };
 /** What each thing that runs between the two counts for, each for once however many of it there are. */
-const ALLIANCE = -2, MUTUAL_PROTECTION = -10, RIGHT_OF_PASSAGE = -5, TRADE = -1;
+const ALLIANCE = -2, MUTUAL_PROTECTION = -10, RESOURCE = -5, RIGHT_OF_PASSAGE = -5, TRADE = -1;
 /** How a leader's readiness to fight counts, the readiest first, by how hard the game is. */
 const aggressionAt = (level) => level < 2
     ? [2, 1, 0, -1, -1]
@@ -150,8 +151,15 @@ const attitudeReasons = (game, holder, toward) => {
                 : 0,
         },
         {
+            cause: 'resource',
+            value: running.some((term) => term instanceof ResourceTerm_1.default)
+                ? RESOURCE
+                : 0,
+        },
+        {
             cause: 'trade',
             value: running.some((term) => !(term instanceof AllianceAgainstTerm_1.default) &&
+                !(term instanceof ResourceTerm_1.default) &&
                 !(term instanceof RightOfPassageTerm_1.default) &&
                 !(term instanceof MutualProtectionTerm_1.default))
                 ? TRADE

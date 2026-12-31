@@ -3,6 +3,7 @@ import { agreements } from '@civ-clone/core-agreement/Agreement';
 import { hasEmbassy } from '@civ-clone/base-diplomacy/lib/embassy';
 import AllianceAgainstTerm from '@civ-clone/base-deal-term-alliance-against/AllianceAgainstTerm';
 import MutualProtectionTerm from '@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm';
+import ResourceTerm from '@civ-clone/base-deal-term-resource/ResourceTerm';
 import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
 import AttitudeEntry from '../Records/AttitudeEntry';
 import Dependencies from './Dependencies';
@@ -17,7 +18,7 @@ import { levelOf } from '../../difficulty/level';
 
 // How a computer player feels about another civilization: everything it knows of them, each counting below 0 for them or
 //  above it against. The numbers are what players found by testing (the CivFanatics "AI Attitude Study"), not the game's
-//  own. Left out until there's something to count: resources lent.
+//  own.
 
 export type AttitudeGame = Pick<
   Game,
@@ -71,6 +72,7 @@ const remembered: Record<string, Remembered> = {
 /** What each thing that runs between the two counts for, each for once however many of it there are. */
 const ALLIANCE = -2,
   MUTUAL_PROTECTION = -10,
+  RESOURCE = -5,
   RIGHT_OF_PASSAGE = -5,
   TRADE = -1;
 
@@ -276,10 +278,17 @@ export const attitudeReasons = (
         : 0,
     },
     {
+      cause: 'resource',
+      value: running.some((term) => term instanceof ResourceTerm)
+        ? RESOURCE
+        : 0,
+    },
+    {
       cause: 'trade',
       value: running.some(
         (term) =>
           !(term instanceof AllianceAgainstTerm) &&
+          !(term instanceof ResourceTerm) &&
           !(term instanceof RightOfPassageTerm) &&
           !(term instanceof MutualProtectionTerm)
       )

@@ -3,6 +3,7 @@ import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { Game } from '@civ-clone/core-game';
 import { atWar } from '../../diplomacy/lib/standing';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
+import { loansOf } from '@civ-clone/base-deal-term-resource/lending';
 import TradeNetwork from './tradeNetwork';
 
 const networks = new WeakMap<Game, TradeNetwork>();
@@ -53,7 +54,8 @@ export const networkOf = (game: Game): TradeNetwork => {
                   ))
             )
             .map((unit) => unit.tile())
-        )
+        ),
+      (player) => loansOf(game, player)
     );
 
   networks.set(game, network);

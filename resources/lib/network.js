@@ -5,6 +5,7 @@ const Types_1 = require("../../unit/Types");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const standing_1 = require("../../diplomacy/lib/standing");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
+const lending_1 = require("@civ-clone/base-deal-term-resource/lending");
 const tradeNetwork_1 = require("./tradeNetwork");
 const networks = new WeakMap();
 /** `game`'s trade network: one for all the rules that ask. */
@@ -34,7 +35,7 @@ const networkOf = (game) => {
         unit.tile().isWater() &&
         ((0, isBarbarian_1.default)(unit.player()) ||
             (0, standing_1.atWar)({ interactionRegistry: game.interactions }, player, unit.player())))
-        .map((unit) => unit.tile())));
+        .map((unit) => unit.tile())), (player) => (0, lending_1.loansOf)(game, player));
     networks.set(game, network);
     return network;
 };
