@@ -1,9 +1,11 @@
 import { Barricade, Fortress } from '../world/TileImprovements';
-import { Spearman, Warrior, Workers } from '../unit/Units';
+import { Cavalry, Spearman, Warrior, Workers } from '../unit/Units';
 import { ActiveUnit } from '@civ-clone/library-unit/PlayerActions';
 import Barricades from '../computer-player/Strategies/Barricades';
 import BasePathFinder from '@civ-clone/simple-world-path/BasePathFinder';
 import { Client } from '@civ-clone/core-client/Client';
+import Errands from '../computer-player/lib/Errands';
+import { Move } from '../unit/Actions';
 import Colony from '../colonies/Colony';
 import { Construction } from '../science/Advances';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
@@ -128,6 +130,63 @@ describe('barricades on computer players’ colonies', function (): void {
       turn();
       expect(act(workers[1])).to.equal(false);
       expect(first.busy()).to.equal(null);
+    }
+  });
+
+  it('should be on the nearest of their own colonies on the same land', async (): Promise<void> => {
+    const { act, addPlayer, at, game, player, turn, workers } =
+        await withColony(),
+      [first] = workers,
+      other = addPlayer(),
+      // Nearer, but another's; and one of their own, further away.
+      colonyOf = (owner: typeof player, x: number, y: number): void => {
+        game.tileImprovements.register(new Colony(at(x, y), owner, game.rules));
+        new Spearman(null, owner, at(x, y), game.rules);
+      };
+
+    // Registered before theirs at (7, 5), so that order alone doesn't choose.
+    game.tileImprovements
+      .getByTile(at(7, 5))
+      .forEach((work) => game.tileImprovements.unregister(work));
+    colonyOf(player, 11, 5);
+    colonyOf(player, 7, 5);
+    colonyOf(other, 5, 5);
+
+    expect(act(first)).to.equal(true);
+
+    for (let i = 0; i < 12; i++) {
+      turn();
+    }
+
+    expect([first.tile().x(), first.tile().y()]).to.eql([7, 5]);
+  });
+
+  it('should wait for the other errands', async (): Promise<void> => {
+    const { game } = await withColony(),
+      names = game.strategies
+        .entries()
+        .filter((strategy) => strategy instanceof Errands)
+        .map((strategy) => strategy.constructor.name);
+
+    expect(names.length).to.equal(3);
+    expect(names[2]).to.equal('Barricades');
+  });
+
+  it('should stop an enemy’s land units on a colony, though its land is nobody’s', async (): Promise<void> => {
+    for (const works of [true, false]) {
+      const { at, enemy, game } = await withColony({ guarded: false }),
+        rider = new Cavalry(null, enemy, at(8, 5), game.rules);
+
+      if (works) {
+        new Fortress(at(7, 5), game.rules);
+        new Barricade(at(7, 5), game.rules);
+      }
+
+      rider.moves().set(3);
+      rider.action(
+        rider.actions(at(7, 5)).find((action) => action instanceof Move)!
+      );
+      expect([rider.tile().x(), rider.moves().value() > 0]).to.eql([7, !works]);
     }
   });
 });

@@ -68,13 +68,14 @@ export const register = (game: Game): void => {
   );
   game.strategies.register(
     new Airlifts(game),
-    new Barricades(game),
     new Bombardment(game),
     new Colonists(game),
     new ColonyGuards(game),
     new Leaders(game),
     new NuclearWeapons(game),
     new RadarTowers(game),
+    // After the other errands: they are asked in this order, and a new colony or a Radar Tower is worth more.
+    new Barricades(game),
     new Stranded(game),
     new UpgradeUnits(
       game.rules,
