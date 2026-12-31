@@ -677,7 +677,8 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
             pillagedPartnerOf(unit, to)!,
             ruleRegistry,
             tileImprovementRegistry,
-            turn
+            turn,
+            game.pendingEffects
           ) as UnitAction,
       },
 
@@ -691,7 +692,8 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
             unit,
             ruleRegistry,
             turn,
-            unitImprovementRegistry
+            unitImprovementRegistry,
+            game.pendingEffects
           ),
       },
 
@@ -864,7 +866,8 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
               unit,
               ruleRegistry,
               terrainFeatureRegistry,
-              turn
+              turn,
+              game.pendingEffects
             ),
         })
       ),
@@ -879,7 +882,8 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
             unit,
             ruleRegistry,
             tileImprovementRegistry,
-            turn
+            turn,
+            game.pendingEffects
           ),
       },
 
