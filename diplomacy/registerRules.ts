@@ -99,7 +99,7 @@ export const register = (game: Game): void => {
         rememberStrike(game, attacker, victims);
         victims
           .filter((victim) => callsForAid(victim, tiles))
-          .forEach((victim) => comeToAid(game, attacker, victim));
+          .forEach((victim) => comeToAid(game, attacker, victim, victims));
       }
     ),
     ...unitMeets(dependencies),

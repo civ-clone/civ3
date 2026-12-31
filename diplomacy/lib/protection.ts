@@ -1,6 +1,7 @@
 import {
   pactsOf,
   protectorsOf,
+  protects,
 } from '@civ-clone/base-deal-term-mutual-protection/protectors';
 import AidGiven from '../Records/AidGiven';
 import { Contact } from '../Interactions';
@@ -29,6 +30,35 @@ const aidGiven = (game: Game, player: Player): AidGiven[] =>
       (interaction): interaction is AidGiven => interaction instanceof AidGiven
     );
 
+/** Whether `player` was called into a war with `enemy` by a pact, and is to stay in it for now. */
+export const isHelpingAgainst = (
+  game: Game,
+  player: Player,
+  enemy: Player
+): boolean =>
+  aidGiven(game, player).some(
+    (aid) => aid.helper() === player && aid.against() === enemy
+  );
+
+/** Forgets what was asked under a pact between two that is over: the next one asks nothing for it. */
+export const forgetAid = (game: Game, player: Player, other: Player): void => {
+  if (!protects(game, player, other)) {
+    aidGiven(game, player)
+      .filter((aid) => aid.players().includes(other))
+      .forEach((aid) => game.interactions.unregister(aid));
+  }
+};
+
+/** `enemy` is defeated, so nobody can leave a war with them. */
+export const forgetEnemy = (game: Game, enemy: Player): void =>
+  game.interactions
+    .entries()
+    .filter(
+      (interaction): interaction is AidGiven =>
+        interaction instanceof AidGiven && interaction.against() === enemy
+    )
+    .forEach((aid) => game.interactions.unregister(aid));
+
 /**
  * Whether an attack on `victim`, at `tiles`, brings in whoever protects them: only one on their own land does. An army of
  *  theirs beaten in somebody else's is their own affair.
@@ -39,12 +69,13 @@ export const callsForAid = (victim: Player, tiles: Tile[]): boolean =>
 /**
  * `attacker` attacked `victim` at home: whoever has a mutual protection pact with `victim` goes to war with `attacker`,
  *  asked or not. It matters neither who of the two began their war, nor what `attacker` is to them: nobody is held to
- *  have broken a peace, or anything else agreed, with an attacker for it.
+ *  have broken a peace, or anything else agreed, with an attacker for it. `struck` is everybody hit by the one attack.
  */
 export const comeToAid = (
   game: Game,
   attacker: Player,
-  victim: Player
+  victim: Player,
+  struck: Player[] = [victim]
 ): void => {
   if (attacker === victim || [attacker, victim].some(isBarbarian)) {
     return;
@@ -54,11 +85,13 @@ export const comeToAid = (
 
   protectorsOf(game, victim)
     .filter((protector) => protector !== attacker)
-    // One already at war with them has a pact to keep all the same.
+    // One already at war with them has a pact to keep all the same. But whoever is hit first is the one who is helped,
+    //  whatever comes to the other in that war after, and two hit at once help each other out of nothing.
     .filter((protector) => {
       if (
+        !struck.includes(protector) &&
         !aidGiven(game, protector).some(
-          (aid) => aid.helped() === victim && aid.against() === attacker
+          (aid) => aid.players().includes(victim) && aid.against() === attacker
         )
       ) {
         game.interactions.register(

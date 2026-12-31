@@ -2,6 +2,10 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = void 0;
 const protection_1 = require("../lib/protection");
+const AgreementEnded_1 = require("@civ-clone/core-agreement/Rules/AgreementEnded");
+const Defeated_1 = require("@civ-clone/core-player/Rules/Defeated");
+const MayNegotiate_1 = require("@civ-clone/library-diplomacy/Rules/Player/MayNegotiate");
+const isHuman_1 = require("../../difficulty/isHuman");
 const BattleFought_1 = require("@civ-clone/base-unit-action-attack/Rules/BattleFought");
 const Bombarded_1 = require("../../bombard/Rules/Bombarded");
 const Lost_1 = require("@civ-clone/core-city/Rules/Lost");
@@ -35,17 +39,18 @@ const getRules = (game) => {
         new Retreated_1.default('civ3-diplomacy:unit/retreated/protection', new Effect_1.default((unit, from, to, action) => battle(unit, from, action))),
         // Whatever comes of it, and before anything on the tile is lost.
         new Bombarded_1.default('civ3-diplomacy:unit/bombarded/protection', new High_1.default(), new Effect_1.default((unit, tile) => {
-            const city = game.cities.getByTile(tile), there = [
+            const city = game.cities.getByTile(tile), units = game.units.getByTile(tile), there = [
                 ...(city === null ? [] : [city.player()]),
-                ...game.units
-                    .getByTile(tile)
+                ...units
                     .filter((other) => !(0, nationality_1.hidesNationality)(other))
                     .map((other) => other.player()),
             ], 
             // With nobody there, it's what they've built that is hit.
             holder = (0, TileOwner_1.holderOf)(tile);
             if (city !== null || !(0, nationality_1.hidesNationality)(unit)) {
-                new Set(there.length > 0 ? there : holder === null ? [] : [holder]).forEach((victim) => attacked(unit.player(), victim, tile));
+                new Set(city === null && units.length === 0 && holder !== null
+                    ? [holder]
+                    : there).forEach((victim) => attacked(unit.player(), victim, tile));
             }
         })),
         // One with nobody in it falls, or is destroyed, without a battle.
@@ -55,6 +60,16 @@ const getRules = (game) => {
             (0, protection_1.leaveWar)(game, player, other);
             (0, protection_1.leaveWar)(game, other, player);
         })),
+        // A computer player stays in a war it was called into for as long as its pact asks. A person may still talk one of
+        //  them out of it.
+        new MayNegotiate_1.default('civ3-diplomacy:player/may-negotiate/keeps-its-pact', new Criterion_1.default((player, other) => ![player, other].some((one) => (0, isHuman_1.default)(one, game.clients)) &&
+            ((0, protection_1.isHelpingAgainst)(game, player, other) ||
+                (0, protection_1.isHelpingAgainst)(game, other, player))), new Effect_1.default(() => false)),
+        new AgreementEnded_1.default('civ3-diplomacy:agreement/ended/forget-aid', new Effect_1.default((agreement) => {
+            const [player, other] = agreement.players();
+            (0, protection_1.forgetAid)(game, player, other);
+        })),
+        new Defeated_1.default('civ3-diplomacy:player/defeated/forget-aid', new Effect_1.default((player) => (0, protection_1.forgetEnemy)(game, player))),
     ];
 };
 exports.getRules = getRules;

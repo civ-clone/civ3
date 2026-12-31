@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.leaveWar = exports.comeToAid = exports.callsForAid = void 0;
+exports.leaveWar = exports.comeToAid = exports.callsForAid = exports.forgetEnemy = exports.forgetAid = exports.isHelpingAgainst = void 0;
 const protectors_1 = require("@civ-clone/base-deal-term-mutual-protection/protectors");
 const AidGiven_1 = require("../Records/AidGiven");
 const Interactions_1 = require("../Interactions");
@@ -18,6 +18,24 @@ const dependenciesFor = (game) => ({
 const aidGiven = (game, player) => game.interactions
     .getByPlayer(player)
     .filter((interaction) => interaction instanceof AidGiven_1.default);
+/** Whether `player` was called into a war with `enemy` by a pact, and is to stay in it for now. */
+const isHelpingAgainst = (game, player, enemy) => aidGiven(game, player).some((aid) => aid.helper() === player && aid.against() === enemy);
+exports.isHelpingAgainst = isHelpingAgainst;
+/** Forgets what was asked under a pact between two that is over: the next one asks nothing for it. */
+const forgetAid = (game, player, other) => {
+    if (!(0, protectors_1.protects)(game, player, other)) {
+        aidGiven(game, player)
+            .filter((aid) => aid.players().includes(other))
+            .forEach((aid) => game.interactions.unregister(aid));
+    }
+};
+exports.forgetAid = forgetAid;
+/** `enemy` is defeated, so nobody can leave a war with them. */
+const forgetEnemy = (game, enemy) => game.interactions
+    .entries()
+    .filter((interaction) => interaction instanceof AidGiven_1.default && interaction.against() === enemy)
+    .forEach((aid) => game.interactions.unregister(aid));
+exports.forgetEnemy = forgetEnemy;
 /**
  * Whether an attack on `victim`, at `tiles`, brings in whoever protects them: only one on their own land does. An army of
  *  theirs beaten in somebody else's is their own affair.
@@ -27,18 +45,20 @@ exports.callsForAid = callsForAid;
 /**
  * `attacker` attacked `victim` at home: whoever has a mutual protection pact with `victim` goes to war with `attacker`,
  *  asked or not. It matters neither who of the two began their war, nor what `attacker` is to them: nobody is held to
- *  have broken a peace, or anything else agreed, with an attacker for it.
+ *  have broken a peace, or anything else agreed, with an attacker for it. `struck` is everybody hit by the one attack.
  */
-const comeToAid = (game, attacker, victim) => {
+const comeToAid = (game, attacker, victim, struck = [victim]) => {
     if (attacker === victim || [attacker, victim].some(isBarbarian_1.default)) {
         return;
     }
     const dependencies = dependenciesFor(game);
     (0, protectors_1.protectorsOf)(game, victim)
         .filter((protector) => protector !== attacker)
-        // One already at war with them has a pact to keep all the same.
+        // One already at war with them has a pact to keep all the same. But whoever is hit first is the one who is helped,
+        //  whatever comes to the other in that war after, and two hit at once help each other out of nothing.
         .filter((protector) => {
-        if (!aidGiven(game, protector).some((aid) => aid.helped() === victim && aid.against() === attacker)) {
+        if (!struck.includes(protector) &&
+            !aidGiven(game, protector).some((aid) => aid.players().includes(victim) && aid.against() === attacker)) {
             game.interactions.register(new AidGiven_1.default(protector, victim, attacker, game.rules, game.turn));
         }
         return !(0, standing_1.atWar)(dependencies, protector, attacker);

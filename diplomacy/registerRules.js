@@ -69,7 +69,7 @@ const register = (game) => {
         (0, attitude_2.rememberStrike)(game, attacker, victims);
         victims
             .filter((victim) => (0, protection_2.callsForAid)(victim, tiles))
-            .forEach((victim) => (0, protection_2.comeToAid)(game, attacker, victim));
+            .forEach((victim) => (0, protection_2.comeToAid)(game, attacker, victim, victims));
     }), ...(0, meets_1.default)(dependencies), ...(0, built_1.default)(dependencies), ...(0, created_3.default)(dependencies), ...(0, makes_contact_1.default)(dependencies), ...(0, moved_1.default)(dependencies));
 };
 exports.register = register;
