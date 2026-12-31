@@ -13,15 +13,19 @@ import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import { governmentTileYield } from '../../world/lib/governmentTileYield';
 import hasWater from '../../world/lib/hasWater';
 import hasRiver from '../../world/lib/river';
+import isHuman from '../../difficulty/isHuman';
 import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
 import { Workers } from '../../unit/Units';
 import { isRouteJob } from '@civ-clone/base-strategy-terrain-work/Rules/TerrainWorkSite';
 import { resourceEntry } from '../../resources/resourceTable';
+import { standsBeside } from '../../structures/lib/structures';
 import { terrainEntry } from '../../world/terrainTable';
 
 export type LandGame = Pick<
   Game,
   | 'cities'
+  | 'clients'
+  | 'landMasses'
   | 'playerGovernments'
   | 'playerResearch'
   | 'terrainFeatures'
@@ -135,7 +139,7 @@ export class LandWork {
   #game: LandGame;
   #turn: number | null = null;
   #weights: Map<City, Weights> = new Map();
-  #waiting: Map<City, boolean> = new Map();
+  #waiting: Map<City, [Player, boolean]> = new Map();
 
   constructor(game: LandGame) {
     this.#game = game;
@@ -181,7 +185,7 @@ export class LandWork {
 
   /**
    * What irrigating or mining `tile` adds to what it makes, by what its city is short of: 0 where nothing, or where it
-   *  can't be done for want of water.
+   *  can't be done, for want of water or for a structure in the way.
    */
   gain(tile: Tile, player: Player, kind: 'irrigated' | 'mined'): number {
     const works = worksOn(tile, this.#game),
@@ -192,7 +196,7 @@ export class LandWork {
       found === null ||
       works.irrigated ||
       works.mined ||
-      (kind === 'irrigated' && !hasWater(tile, player, this.#game))
+      !standsBeside(tile, kind === 'mined' ? Mine : Irrigation, this.#game)
     ) {
       return 0;
     }
@@ -205,9 +209,14 @@ export class LandWork {
           weights
         );
 
-    return (
-      (worthWith({ [kind]: true }) - worthWith({})) * (worked ? 1 : UNWORKED)
-    );
+    const gain =
+      (worthWith({ [kind]: true }) - worthWith({})) * (worked ? 1 : UNWORKED);
+
+    return kind === 'irrigated' &&
+      gain > 0 &&
+      !hasWater(tile, player, this.#game)
+      ? 0
+      : gain;
   }
 
   /** What a road adds to `tile`: what trade its citizens make with one, and more where it joins a resource to the cities. */
@@ -274,17 +283,22 @@ export class LandWork {
     return jobs.filter(({ value }) => value > 0);
   }
 
-  /** Whether a tile `city`'s citizens work wants a mine or water, and nobody is there to see to it. */
+  /**
+   * Whether a tile `city`'s citizens work wants a mine or water, and nobody is there to see to it: not one across the
+   *  water, which nobody can walk to.
+   */
   private isWaiting(city: City): boolean {
     this.forgetLastTurn();
 
-    const known = this.#waiting.get(city);
+    const player = city.player(),
+      known = this.#waiting.get(city);
 
-    if (known !== undefined) {
-      return known;
+    // One taken this turn is another's to judge.
+    if (known !== undefined && known[0] === player) {
+      return known[1];
     }
 
-    const player = city.player(),
+    const land = this.#game.landMasses.getByTile(city.tile()),
       waiting = this.#game.workedTiles
         .getByCity(city)
         .map((worked) => worked.tile())
@@ -292,6 +306,7 @@ export class LandWork {
           (tile) =>
             tile !== city.tile() &&
             tile.isLand() &&
+            this.#game.landMasses.getByTile(tile) === land &&
             (this.gain(tile, player, 'mined') > 0 ||
               this.gain(tile, player, 'irrigated') > 0) &&
             !this.#game.units
@@ -299,14 +314,15 @@ export class LandWork {
               .some((unit) => unit instanceof Workers)
         );
 
-    this.#waiting.set(city, waiting);
+    this.#waiting.set(city, [player, waiting]);
 
     return waiting;
   }
 
   /**
    * Whether a route may be built on `tile` yet: the shared computer players, by Civ1's few turns for one, would have every
-   *  tile a city can reach joined up before the ones it works were any use.
+   *  tile a city can reach joined up before the ones it works were any use. A person's Workers on Automate may, as one
+   *  with nothing it may do is handed back.
    */
   private allowsRoute(tile: Tile, player: Player): boolean {
     const found = this.cityFor(tile, player);
@@ -314,6 +330,7 @@ export class LandWork {
     return (
       found === null ||
       found[1] ||
+      isHuman(player, this.#game.clients) ||
       this.isDeposit(tile) ||
       !this.isWaiting(found[0])
     );

@@ -7,8 +7,13 @@ const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Description_1 = require("@civ-clone/core-rule/Description");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Obsolete_1 = require("@civ-clone/core-wonder/Rules/Obsolete");
+const civilizations_1 = require("@civ-clone/base-game-end/lib/civilizations");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const isStanding_1 = require("@civ-clone/base-wonder/lib/isStanding");
+/** How many civilizations know `AdvanceType`: not whoever an add-on keeps out of the contest, as its city states are. */
+const knownBy = (AdvanceType, { playerResearch, rules }) => (0, civilizations_1.default)(playerResearch
+    .filter((research) => research.completed(AdvanceType))
+    .map((research) => research.player()), rules).length;
 /** Gives `player`, once, all that `entry`'s Wonder brings and enough others know: what they knew before it was built. */
 const learnShared = (player, { building, obsoleteWith, sharedAdvances }, game) => {
     const research = game.playerResearch.getByPlayer(player);
@@ -22,7 +27,7 @@ const learnShared = (player, { building, obsoleteWith, sharedAdvances }, game) =
     game.advances
         .entries()
         .filter((advance) => !research.completed(advance) &&
-        game.playerResearch.filter((known) => !(0, isBarbarian_1.default)(known.player()) && known.completed(advance)).length >= sharedAdvances)
+        knownBy(advance, game) >= sharedAdvances)
         .forEach((advance) => research.addAdvance(advance));
 };
 /** The same at the start of each of its owner's turns: for one just built, or just taken with its city. */
@@ -44,8 +49,7 @@ const getRules = (table, game) => [
         .forEach((wonder) => game.rules.process(Obsolete_1.default, wonder, wonder.city())))),
     ...table
         .filter(({ sharedAdvances }) => sharedAdvances !== undefined)
-        .map(({ building, obsoleteWith, sharedAdvances }) => new Complete_1.default(`civ3-wonder:player/research-complete/${building.name}`, new Criterion_1.default((playerResearch, advance) => game.playerResearch.filter((known) => !(0, isBarbarian_1.default)(known.player()) &&
-        known.completed(advance.sourceClass())).length >= sharedAdvances), new Effect_1.default((playerResearch, advance) => game.wonders
+        .map(({ building, obsoleteWith, sharedAdvances }) => new Complete_1.default(`civ3-wonder:player/research-complete/${building.name}`, new Criterion_1.default((playerResearch, advance) => knownBy(advance.sourceClass(), game) >= sharedAdvances), new Effect_1.default((playerResearch, advance) => game.wonders
         .filter((wonder) => wonder instanceof building && (0, isStanding_1.default)(wonder))
         .map((wonder) => game.playerResearch.getByPlayer(wonder.city().player()))
         .filter((research) => !(0, isBarbarian_1.default)(research.player()) &&

@@ -9,6 +9,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import Obsolete from '@civ-clone/core-wonder/Rules/Obsolete';
 import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
+import civilizations from '@civ-clone/base-game-end/lib/civilizations';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isStanding from '@civ-clone/base-wonder/lib/isStanding';
 
@@ -16,6 +17,18 @@ type ResearchGame = Pick<
   Game,
   'cityImprovements' | 'playerResearch' | 'rules' | 'wonders'
 >;
+
+/** How many civilizations know `AdvanceType`: not whoever an add-on keeps out of the contest, as its city states are. */
+const knownBy = (
+  AdvanceType: typeof Advance,
+  { playerResearch, rules }: ResearchGame
+): number =>
+  civilizations(
+    playerResearch
+      .filter((research) => research.completed(AdvanceType))
+      .map((research) => research.player()),
+    rules
+  ).length;
 
 /** Gives `player`, once, all that `entry`'s Wonder brings and enough others know: what they knew before it was built. */
 const learnShared = (
@@ -40,9 +53,7 @@ const learnShared = (
     .filter(
       (advance) =>
         !research.completed(advance) &&
-        game.playerResearch.filter(
-          (known) => !isBarbarian(known.player()) && known.completed(advance)
-        ).length >= sharedAdvances!
+        knownBy(advance, game) >= sharedAdvances!
     )
     .forEach((advance) => research.addAdvance(advance));
 };
@@ -99,11 +110,7 @@ export const getRules = (
           `civ3-wonder:player/research-complete/${building.name}`,
           new Criterion(
             (playerResearch: PlayerResearch, advance: Advance): boolean =>
-              game.playerResearch.filter(
-                (known) =>
-                  !isBarbarian(known.player()) &&
-                  known.completed(advance.sourceClass())
-              ).length >= sharedAdvances!
+              knownBy(advance.sourceClass(), game) >= sharedAdvances!
           ),
           new Effect((playerResearch: PlayerResearch, advance: Advance): void =>
             game.wonders

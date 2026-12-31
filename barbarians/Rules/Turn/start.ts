@@ -17,6 +17,7 @@ import World from '@civ-clone/core-world/World';
 import anyoneHas from '../../lib/anyoneHas';
 import { eraIndex } from '../../../science/lib/era';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
+import civilizations from '@civ-clone/base-game-end/lib/civilizations';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import spawnUnits from '../../lib/spawnUnits';
 import { terrainEntry } from '../../../world/terrainTable';
@@ -116,9 +117,11 @@ const send = (
 
 /** Whether two civilizations have reached an era that only one, or none, had before `turn`. */
 const eraReached = (game: CampsGame): number => {
-  const eras = game.playerResearch
-    .filter((research) => !isBarbarian(research.player()))
-    .map(eraIndex)
+  const eras = civilizations(
+    game.playerResearch.map((research) => research.player()),
+    game.rules
+  )
+    .map((player) => eraIndex(game.playerResearch.getByPlayer(player)))
     .sort((a, b) => b - a);
 
   return eras[1] ?? 0;
