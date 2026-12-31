@@ -1,1 +1,1 @@
-{"version":3,"file":"registerUnitImprovements.js","sourceRoot":"","sources":["registerUnitImprovements.ts"],"names":[],"mappings":";;AAAA,yDAM4B;AAC5B,wHAAyI;AAEzI,2CAAwC,CAAC,QAAQ,CAC/C,4BAAS,EACT,wBAAK,EACL,4BAAS,EACT,0BAAO,EACP,6BAAU,CACX,CAAC"}
+{"version":3,"file":"registerUnitImprovements.js","sourceRoot":"","sources":["registerUnitImprovements.ts"],"names":[],"mappings":";;AAAA,yDAM4B;AAC5B,kFAA2E;AAC3E,wHAAyI;AAEzI,2CAAwC,CAAC,QAAQ,CAC/C,4BAAS,EACT,wBAAK,EACL,4BAAS;AACT,+EAA+E;AAC/E,uBAAa,EACb,0BAAO,EACP,6BAAU,CACX,CAAC"}

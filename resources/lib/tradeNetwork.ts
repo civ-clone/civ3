@@ -25,6 +25,8 @@ export interface TradeGroup {
 export interface TradeNetworkRegistries {
   cityImprovementRegistry: CityImprovementRegistry;
   cityRegistry: CityRegistry;
+  /** Wars, embassies and all else between players, which open and close their roads. */
+  interactionRegistry: { length: number };
   playerResearchRegistry: PlayerResearchRegistry;
   terrainFeatureRegistry: TerrainFeatureRegistry;
   tileImprovementRegistry: TileImprovementRegistry;
@@ -67,6 +69,7 @@ export class TradeNetwork {
     const {
         cityImprovementRegistry,
         cityRegistry,
+        interactionRegistry,
         playerResearchRegistry,
         tileImprovementRegistry,
         turn,
@@ -81,6 +84,7 @@ export class TradeNetwork {
         cityRegistry.length,
         cityImprovementRegistry.length,
         tileImprovementRegistry.length,
+        interactionRegistry.length,
         playerResearchRegistry.getByPlayer(player).complete().length,
       ].join(),
       known = this._known.get(player);

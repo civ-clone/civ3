@@ -11,7 +11,7 @@ const getRules = (engine = Engine_1.instance, unitLossRegistry = UnitLossRegistr
     new LostAtSea_1.default('civ3-unit:unit/lost-at-sea/emit', new Effect_1.default((0, lostAtSea_1.emitLostAtSea)(engine))),
     new LostAtSea_1.default(
     // The ship and everything aboard are losses for the Military report, though no one destroyed them
-    //. Before `destroy`, while the manifests still say what's aboard.
+    // Before `destroy`, while the manifests still say what's aboard.
     'civ3-unit:unit/lost-at-sea/count-loss', new Effect_1.default((0, lostAtSea_1.countLosses)(unitLossRegistry, transportRegistry))),
     new LostAtSea_1.default('civ3-unit:unit/lost-at-sea/destroy', new Effect_1.default(lostAtSea_1.sink)),
 ];

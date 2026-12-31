@@ -40,7 +40,7 @@ const contactMaker = (dependencies) => {
         return found;
     }, 
     // The players in the registry when `player` was last found, as its turn started, to have no one left to meet
-    //. While the registry holds just these, no one has come to meet since: a civil war
+    // While the registry holds just these, no one has come to meet since: a civil war
     //  or a respawn registers a new player. A unit's look round is skipped then. Any change to the registry ends it,
     //  a defeated player leaving included, until the player's next turn start finds everyone met again.
     metEveryone = new WeakMap(), hasMetEveryone = (player) => {

@@ -13,6 +13,7 @@ export const networkOf = (game: Game): TradeNetwork => {
       {
         cityImprovementRegistry: game.cityImprovements,
         cityRegistry: game.cities,
+        interactionRegistry: game.interactions,
         playerResearchRegistry: game.playerResearch,
         terrainFeatureRegistry: game.terrainFeatures,
         tileImprovementRegistry: game.tileImprovements,

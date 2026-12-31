@@ -15,7 +15,6 @@ import {
   instance as tileImprovementRegistryInstance,
 } from '@civ-clone/core-tile-improvement/TileImprovementRegistry';
 import Criterion from '@civ-clone/core-rule/Criterion';
-import Description from '@civ-clone/core-rule/Description';
 import Effect from '@civ-clone/core-rule/Effect';
 import { High, Low, Normal } from '@civ-clone/core-rule/Priorities';
 import { Land } from '@civ-clone/core-terrain/Types';
@@ -141,14 +140,7 @@ export const getRules: (
               yields.push(new YieldType(-1, Pollution.name));
             }
           }
-        ),
-        // What it does, for the Civilopedia.
-        new Description({
-          type: 'tile_yield',
-          subject: Pollution,
-          yield: YieldType,
-          value: -1,
-        })
+        )
       )
   ),
 ];

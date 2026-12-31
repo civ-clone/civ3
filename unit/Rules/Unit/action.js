@@ -78,7 +78,7 @@ const getRules = (game) => {
         unitRegistry,
     });
     // The routes the `goto`, `road-to` and `railroad-to` criteria find, kept for the actions their effects build
-    // . Every action's criteria are validated before any effect runs, so `goto` comes before
+    // Every action's criteria are validated before any effect runs, so `goto` comes before
     //  `road-to` and `railroad-to`, which reuse its route.
     const routePlanner = new RoutePlanner_1.default({
         engine,

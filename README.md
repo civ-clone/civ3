@@ -21,7 +21,7 @@ The numbers are read from the game's own rules file by
   included, so the Wonders and buildings about them do nothing.
 - In battle: retreat, armies and leaders, the free shots of defending artillery and zones of control, enslaving, and
   units that hide whose they are.
-- In cities: hurrying with citizens, drafting, Policemen and Civil Engineers, and unhappiness at war with one's own people.
+- In cities: hurrying with citizens, drafting, Policemen and Civil Engineers, and unhappiness at war with one's own people, or beyond a city's size.
 - On the map: colonies, airfields, radar towers, outposts and barricades, strategic resources running out, volcanoes
   erupting and disease.
 - Upgrading units, a person's choice of the advance that comes free, and a person's own vote in the United Nations.

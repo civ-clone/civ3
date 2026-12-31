@@ -17,6 +17,10 @@ export interface TradeGroup {
 export interface TradeNetworkRegistries {
   cityImprovementRegistry: CityImprovementRegistry;
   cityRegistry: CityRegistry;
+  /** Wars, embassies and all else between players, which open and close their roads. */
+  interactionRegistry: {
+    length: number;
+  };
   playerResearchRegistry: PlayerResearchRegistry;
   terrainFeatureRegistry: TerrainFeatureRegistry;
   tileImprovementRegistry: TileImprovementRegistry;

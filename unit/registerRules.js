@@ -38,9 +38,14 @@ const transferred_1 = require("./Rules/Unit/transferred");
 const turnEnd_1 = require("./Rules/Player/turnEnd");
 const yield_1 = require("./Rules/Unit/yield");
 const unsupported_1 = require("./Rules/Unit/unsupported");
+const unitTable_1 = require("./unitTable");
 const validateMove_1 = require("./Rules/Unit/validateMove");
 const core_game_1 = require("@civ-clone/core-game");
 const register = (game) => {
+    // No city builds these, so they are nowhere else a loaded game could find them.
+    game.classes.register(...unitTable_1.unitTable
+        .filter(({ madeByWonder }) => madeByWonder)
+        .map(({ unit }) => unit));
     // First, so that no rule below can be asked about a unit before its traits are declared.
     game.rules.register(...(0, traits_1.default)());
     game.rules.register(...(0, action_1.default)(game), ...(0, activate_1.default)(game.unitImprovements), ...(0, build_1.default)(game));

@@ -33,7 +33,7 @@ export const getRules: (
   ),
   new LostAtSea(
     // The ship and everything aboard are losses for the Military report, though no one destroyed them
-    //. Before `destroy`, while the manifests still say what's aboard.
+    // Before `destroy`, while the manifests still say what's aboard.
     'civ3-unit:unit/lost-at-sea/count-loss',
     new Effect(countLosses(unitLossRegistry, transportRegistry))
   ),

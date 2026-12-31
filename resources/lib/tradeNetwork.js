@@ -30,7 +30,7 @@ class TradeNetwork {
     }
     /** The groups `player`'s cities make, each city in one. */
     groups(player) {
-        const { cityImprovementRegistry, cityRegistry, playerResearchRegistry, tileImprovementRegistry, turn, } = this._registries, cities = cityRegistry
+        const { cityImprovementRegistry, cityRegistry, interactionRegistry, playerResearchRegistry, tileImprovementRegistry, turn, } = this._registries, cities = cityRegistry
             .getByPlayer(player)
             .filter((city) => !city.destroyed()), 
         // Every one of these goes up or down as something that could join or part cities is built or lost.
@@ -40,6 +40,7 @@ class TradeNetwork {
             cityRegistry.length,
             cityImprovementRegistry.length,
             tileImprovementRegistry.length,
+            interactionRegistry.length,
             playerResearchRegistry.getByPlayer(player).complete().length,
         ].join(), known = this._known.get(player);
         if ((known === null || known === void 0 ? void 0 : known[0]) === state) {

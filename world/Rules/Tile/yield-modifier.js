@@ -6,7 +6,6 @@ const Yields_1 = require("../../Yields");
 const PlayerGovernmentRegistry_1 = require("@civ-clone/core-government/PlayerGovernmentRegistry");
 const TileImprovementRegistry_1 = require("@civ-clone/core-tile-improvement/TileImprovementRegistry");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
-const Description_1 = require("@civ-clone/core-rule/Description");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Priorities_1 = require("@civ-clone/core-rule/Priorities");
 const Terrains_1 = require("../../Terrains");
@@ -64,13 +63,6 @@ const getRules = (tileImprovementRegistry = TileImprovementRegistry_1.instance, 
         if (currentTotal > 0) {
             yields.push(new YieldType(-1, TileImprovements_1.Pollution.name));
         }
-    }), 
-    // What it does, for the Civilopedia.
-    new Description_1.default({
-        type: 'tile_yield',
-        subject: TileImprovements_1.Pollution,
-        yield: YieldType,
-        value: -1,
     }))),
 ];
 exports.getRules = getRules;

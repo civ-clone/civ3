@@ -36,10 +36,18 @@ import transferred from './Rules/Unit/transferred';
 import turnEnd from './Rules/Player/turnEnd';
 import unitYield from './Rules/Unit/yield';
 import unsupported from './Rules/Unit/unsupported';
+import { unitTable } from './unitTable';
 import validateMove from './Rules/Unit/validateMove';
 import { Game, defaultGame } from '@civ-clone/core-game';
 
 export const register = (game: Game): void => {
+  // No city builds these, so they are nowhere else a loaded game could find them.
+  game.classes.register(
+    ...unitTable
+      .filter(({ madeByWonder }) => madeByWonder)
+      .map(({ unit }) => unit)
+  );
+
   // First, so that no rule below can be asked about a unit before its traits are declared.
   game.rules.register(...traits());
 

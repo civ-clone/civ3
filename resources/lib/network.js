@@ -11,6 +11,7 @@ const networkOf = (game) => {
     const network = (_a = networks.get(game)) !== null && _a !== void 0 ? _a : new tradeNetwork_1.default({
         cityImprovementRegistry: game.cityImprovements,
         cityRegistry: game.cities,
+        interactionRegistry: game.interactions,
         playerResearchRegistry: game.playerResearch,
         terrainFeatureRegistry: game.terrainFeatures,
         tileImprovementRegistry: game.tileImprovements,

@@ -1,6 +1,5 @@
 import { CitizenMood } from '../lib/calculateCitizenState';
-import { CityGrowthRegistry } from '@civ-clone/core-city-growth/CityGrowthRegistry';
-import { SpecialistRegistry } from '@civ-clone/core-city/SpecialistRegistry';
+import { MoodsGame } from '../lib/moods';
 import AdditionalData from '@civ-clone/core-data-object/AdditionalData';
 import Yield from '@civ-clone/core-yield/Yield';
 export type Citizens = {
@@ -11,12 +10,9 @@ export type Citizens = {
   }[];
 };
 /**
- * The mood of each of a city's working citizens, so a renderer can draw them without knowing the rule
- *. `causes` has one entry per `Happiness` or `Unhappiness` yield, in order, with the moods
+ * The mood of each of a city's working citizens, so a renderer can draw them without knowing the
+ *  rule. `causes` has one entry per `Happiness` or `Unhappiness` yield, in order, with the moods
  * once that yield and the ones before it are applied, for a report that shows what each one changes.
  */
-export declare const getAdditionalData: (
-  cityGrowthRegistry?: CityGrowthRegistry,
-  specialistRegistry?: SpecialistRegistry
-) => AdditionalData[];
+export declare const getAdditionalData: (game: MoodsGame) => AdditionalData[];
 export default getAdditionalData;
