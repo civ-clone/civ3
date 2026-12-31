@@ -11,6 +11,7 @@ import Unit from '@civ-clone/core-unit/Unit';
 import airliftCriteria from '@civ-clone/base-unit-action-airlift/lib/criteria';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import { isLandUnitAtSea } from '../../../unit/lib/sleepAboard';
+import { canEnterCriterion } from '@civ-clone/core-unit/Rules/CanEnter';
 import isEnemy from '../../../bombard/lib/enemies';
 import paradropCriteria from '@civ-clone/base-unit-action-paradrop/lib/criteria';
 import stepsBetween from '../../../unit/lib/steps';
@@ -57,6 +58,8 @@ export const getRules = (game: Game): Action[] => [
         distance: stepsBetween,
       }
     ),
+    // Not where no unit may go at all, as onto an add-on's natural wonder.
+    canEnterCriterion(game.rules),
     // Not onto a city, and not onto the land of somebody they aren't at war with.
     new Criterion(
       (unit: Unit, to: Tile): boolean => game.cities.getByTile(to) === null
