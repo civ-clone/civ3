@@ -24,14 +24,17 @@ export declare class Colonists extends Strategy {
   private noteKey;
   /** What `player`'s workers are about already, if it can still be done. */
   private errandOf;
+  private forget;
   private giveUp;
-  /** Finds something for `workers` to go and get, where there's anything. */
+  /** Finds something for `workers` to go and get, where there's anything, and has them start. */
   private setOut;
-  /** The best of what `workers`' player knows of and lacks: what it would be worth to them, for how far it is. */
-  private bestSite;
+  /** The best of what `workers`' player knows of and lacks on `land`: what it would be worth to them, for how far it is. */
+  private sitesFor;
   private hasColonyOn;
   /** Whether an enemy, or the barbarians, are on `tile` or next to it. */
   private isDangerous;
+  /** The cities on `land` that a road would join a colony of `player`'s to: those joined to the capital, by whatever way. */
+  private homesOf;
   /** Does the next thing towards a colony, and says whether there was one to do. */
   private follow;
   /** Has `workers` go to `to`, and lay a road on every tile of the way that has none. */

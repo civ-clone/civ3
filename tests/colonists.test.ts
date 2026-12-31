@@ -6,13 +6,15 @@ import { ActiveUnit } from '@civ-clone/library-unit/PlayerActions';
 import BasePathFinder from '@civ-clone/simple-world-path/BasePathFinder';
 import Colonists, {
   LOOKED_FOR_EVERY,
+  TRIED_FOR,
   GIVEN_UP_FOR,
 } from '../computer-player/Strategies/Colonists';
 import Colony from '../colonies/Colony';
-import { Palace } from '../city-improvement/CityImprovements';
+import { Harbour, Palace } from '../city-improvement/CityImprovements';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import { Warrior, Workers } from '../unit/Units';
 import { Wine } from '../world/TerrainFeatures';
+import { Coast, Grassland } from '../world/Terrains';
 import drawBorders from '../culture/lib/borders';
 import { expect } from 'chai';
 import { networkOf } from '../resources/lib/network';
@@ -21,32 +23,54 @@ describe('computer players’ colonies', function (): void {
   this.timeout(20000);
 
   // Wine in nobody's land, a few tiles from the capital of a player with three cities.
-  const withWine = async (cities = 3) => {
-    const setting = await setUp(),
-      { game, player, at, addCity } = setting,
-      site = at(9, 5),
-      home = addCity(player, 3, 5),
-      strategy = new Colonists(game);
-
-    [
+  const withWine = async ({
+    cities = [
+      [3, 5],
       [3, 11],
       [3, 17],
-    ]
-      .slice(0, cities - 1)
-      .forEach(([x, y]) => addCity(player, x, y));
-    game.cityImprovements.register(new Palace(home, game.rules));
+    ],
+    harbours = [],
+    terrain,
+    wine = [[9, 5]],
+  }: {
+    cities?: number[][];
+    harbours?: number[];
+    terrain?: Parameters<typeof setUp>[0];
+    wine?: number[][];
+  } = {}) => {
+    const setting = await setUp(terrain),
+      { game, player, at, addCity } = setting,
+      sites = wine.map(([x, y]) => at(x, y)),
+      towns = cities.map(([x, y]) => addCity(player, x, y)),
+      [home] = towns,
+      strategy = new Colonists(game);
+
+    game.cityImprovements.register(
+      new Palace(home, game.rules),
+      ...harbours.map((town) => new Harbour(towns[town], game.rules))
+    );
     registerBuildRoute(game);
     registerGoTo(game);
     game.pathFinders.register(BasePathFinder);
     game.terrainFeatures.unregister(...game.terrainFeatures.entries());
-    game.terrainFeatures.register(new Wine(site.terrain()));
-    game.playerWorlds.getByPlayer(player).register(site);
+    game.terrainFeatures.register(
+      ...sites.map((tile) => new Wine(tile.terrain()))
+    );
+    game.playerWorlds.getByPlayer(player).register(...sites);
     drawBorders(game);
 
     return {
       ...setting,
+      errand: (): string | null => {
+        const [note] = game.strategyNotes
+          .entries()
+          .filter((note) => note.key().includes('colony'));
+
+        return note === undefined
+          ? null
+          : `${note.value().site.x()},${note.value().site.y()}`;
+      },
       home,
-      site,
       strategy,
       workers: (x: number, y: number): Workers =>
         new Workers(null, player, at(x, y), game.rules),
@@ -104,7 +128,12 @@ describe('computer players’ colonies', function (): void {
   });
 
   it('should stay at home with few cities, for a last worker, or where it isn’t safe', async (): Promise<void> => {
-    const small = await withWine(2);
+    const small = await withWine({
+      cities: [
+        [3, 5],
+        [3, 11],
+      ],
+    });
 
     small.workers(3, 5);
     expect(small.act(small.workers(3, 5))).to.equal(false);
@@ -174,5 +203,121 @@ describe('computer players’ colonies', function (): void {
     expect(handles()).to.equal(true);
     game.clients.register(new Client(player));
     expect(handles()).to.equal(false);
+  });
+
+  // The capital is on one island, and the wine with another city on the next.
+  const islands = {
+    cities: [
+      [5, 5],
+      [5, 12],
+      [9, 3],
+    ],
+    terrain: (x: number): typeof Grassland =>
+      x <= 5 || (x >= 9 && x <= 18) ? Grassland : (Coast as any),
+    wine: [[15, 9]],
+  };
+
+  it('should join it to any city that is joined to the capital, with workers on its own land', async (): Promise<void> => {
+    const { turn, where, workers } = await withWine({
+        ...islands,
+        harbours: [0, 2],
+      }),
+      // Those that can't get there are asked first.
+      units = [workers(5, 5), workers(13, 12), workers(9, 3)];
+
+    for (let i = 0; i < 70 && where().length === 0; i++) {
+      turn(units);
+    }
+
+    expect(where()).to.eql(['15,9']);
+    expect(units.map((unit) => unit.destroyed())).to.eql([false, true, false]);
+  });
+
+  it('should not go for one that no road could join to the capital', async (): Promise<void> => {
+    const { act, errand, workers } = await withWine(islands);
+
+    workers(5, 5);
+    expect(act(workers(9, 3))).to.equal(false);
+    expect(errand()).to.equal(null);
+  });
+
+  it('should give up where the only road is through an enemy’s land', async (): Promise<void> => {
+    const { addCity, enemy, errand, turn, where, workers } = await withWine({
+        cities: [
+          [2, 5],
+          [3, 13],
+          [9, 13],
+        ],
+        terrain: (x: number, y: number): typeof Grassland =>
+          (y >= 4 && y <= 6 && x >= 1 && x <= 12) ||
+          (y >= 12 && y <= 16 && x <= 12)
+            ? Grassland
+            : (Coast as any),
+      }),
+      units = [workers(2, 4)];
+
+    workers(2, 5);
+    addCity(enemy, 6, 5);
+    turn(units);
+    expect(errand()).to.equal('9,5');
+
+    let turns = 1;
+
+    for (; turns < TRIED_FOR && errand() !== null; turns++) {
+      turn(units);
+    }
+
+    // There once and back.
+    expect(turns).to.be.below(TRIED_FOR / 2 + 5);
+    expect(where()).to.eql([]);
+  });
+
+  it('should go for the nearest of those they know of, but for one their borders will reach', async (): Promise<void> => {
+    const { act, errand, workers } = await withWine({
+      wine: [
+        [9, 0],
+        [5, 5],
+        [8, 6],
+      ],
+    });
+
+    workers(3, 5);
+    expect(act(workers(3, 5))).to.equal(true);
+    expect(errand()).to.equal('8,6');
+
+    const unknown = await withWine({ wine: [] });
+
+    unknown.game.terrainFeatures.register(new Wine(unknown.at(9, 5).terrain()));
+    unknown.workers(3, 5);
+    expect(unknown.act(unknown.workers(3, 5))).to.equal(false);
+  });
+
+  it('should be tried for no longer than it takes, and for no longer than they live', async (): Promise<void> => {
+    const { act, errand, game, workers } = await withWine(),
+      [first, second] = [workers(3, 5), workers(3, 5)];
+
+    workers(3, 5);
+    expect(act(first)).to.equal(true);
+    first.destroy();
+    expect(act(second)).to.equal(false);
+    expect(errand()).to.equal(null);
+
+    for (let i = 0; i < LOOKED_FOR_EVERY; i++) {
+      game.turn.increment();
+    }
+
+    // Nothing was wrong with the site.
+    expect(act(second)).to.equal(true);
+
+    for (let i = 0; i <= TRIED_FOR; i++) {
+      expect(errand()).to.equal('9,5');
+      game.turn.increment();
+    }
+
+    expect(second.busy() === null).to.equal(false);
+    act(workers(3, 5));
+    expect(errand()).to.equal(null);
+    // They don't go on with the road.
+    expect(second.busy() === null).to.equal(true);
   });
 });

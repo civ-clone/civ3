@@ -1,12 +1,14 @@
-import { BuildRoad, NoOrders, RoadTo } from '../../unit/Actions';
+import { BuildRoad, RoadTo } from '../../unit/Actions';
 import StrategyNote, {
   generateKey,
 } from '@civ-clone/core-strategy/StrategyNote';
 import { goTo, order } from '../lib/orders';
 import { knownResources, maySettle } from '../../colonies/lib/colonies';
+import City from '@civ-clone/core-city/City';
 import Colony from '../../colonies/Colony';
 import FoundColony from '../../colonies/FoundColony';
 import { Game } from '@civ-clone/core-game';
+import LandMass from '@civ-clone/core-world/LandMass';
 import { Lendable } from '@civ-clone/base-deal-term-resource/ResourceTerm';
 import Player from '@civ-clone/core-player/Player';
 import PlayerAction from '@civ-clone/core-player/PlayerAction';
@@ -32,8 +34,12 @@ export const TRIED_FOR = 80;
 export const GIVEN_UP_FOR = 40;
 export const LOOKED_FOR_EVERY = 5;
 
-/** What a player's workers are about: who goes, where, and since when. */
+/** How many are tried, best first, for one that can be reached: of the sites, and of the cities to join one to. */
+const TRIED_AT_ONCE = 3;
+
+/** What a player's workers are about: who goes, where, and since when, and whether they are joining the road up behind them. */
 interface Errand {
+  back: boolean;
   site: Tile;
   since: number;
   workers: Unit;
@@ -46,7 +52,7 @@ interface Errand {
 export class Colonists extends Strategy {
   private _game: Game;
   private _givenUp: WeakMap<Player, Map<Tile, number>> = new WeakMap();
-  private _looked: WeakMap<Player, number> = new WeakMap();
+  private _looked: WeakMap<Player, Map<LandMass, number>> = new WeakMap();
 
   constructor(game: Game) {
     super(game.rules);
@@ -64,9 +70,13 @@ export class Colonists extends Strategy {
 
   attempt(action: PlayerAction): boolean {
     const workers = action.value() as Unit,
-      errand = this.errandOf(workers.player()) ?? this.setOut(workers);
+      errand = this.errandOf(workers.player());
 
-    if (errand === null || errand.workers !== workers) {
+    if (errand === null) {
+      return this.setOut(workers);
+    }
+
+    if (errand.workers !== workers) {
       return false;
     }
 
@@ -94,14 +104,24 @@ export class Colonists extends Strategy {
       return null;
     }
 
+    // They have settled there, or something became of them or of the site.
     if (
       errand.workers.destroyed() ||
       errand.workers.player() !== player ||
-      !maySettle(player, errand.site, this._game) ||
+      !maySettle(player, errand.site, this._game)
+    ) {
+      this.forget(player);
+
+      return null;
+    }
+
+    if (
       this.isDangerous(player, errand.site) ||
       this._game.turn.value() - errand.since > TRIED_FOR
     ) {
       this.giveUp(player, errand.site);
+      // Or they'd go on with the road they were told to lay.
+      errand.workers.activate();
 
       return null;
     }
@@ -109,53 +129,60 @@ export class Colonists extends Strategy {
     return errand;
   }
 
-  private giveUp(player: Player, site: Tile): void {
-    const note = this._game.strategyNotes.getByKey(this.noteKey(player)),
-      given = this._givenUp.get(player) ?? new Map<Tile, number>();
+  private forget(player: Player): void {
+    const note = this._game.strategyNotes.getByKey(this.noteKey(player));
 
     if (note) {
       this._game.strategyNotes.unregister(note);
     }
+  }
 
+  private giveUp(player: Player, site: Tile): void {
+    const given = this._givenUp.get(player) ?? new Map<Tile, number>();
+
+    this.forget(player);
     this._givenUp.set(player, given.set(site, this._game.turn.value()));
   }
 
-  /** Finds something for `workers` to go and get, where there's anything. */
-  private setOut(workers: Unit): Errand | null {
+  /** Finds something for `workers` to go and get, where there's anything, and has them start. */
+  private setOut(workers: Unit): boolean {
     const game = this._game,
       player = workers.player(),
-      turn = game.turn.value(),
-      looked = this._looked.get(player);
+      since = game.turn.value(),
+      land = game.landMasses.getByTile(workers.tile()),
+      looked = this._looked.get(player) ?? new Map<LandMass, number>();
 
     if (
-      (looked !== undefined && turn - looked < LOOKED_FOR_EVERY) ||
+      land === null ||
+      since - (looked.get(land) ?? -Infinity) < LOOKED_FOR_EVERY ||
       game.cities.getByPlayer(player).length < CITIES_FOR_COLONIES ||
       // The last of them has the land to work.
       game.units.getByPlayer(player).filter((unit) => unit instanceof Workers)
-        .length < 2
+        .length < 2 ||
+      this.homesOf(player, land).length === 0
     ) {
-      return null;
+      return false;
     }
 
-    this._looked.set(player, turn);
+    this._looked.set(player, looked.set(land, since));
 
-    const site = this.bestSite(workers);
+    return this.sitesFor(workers, land).some((site) => {
+      const errand = { back: false, site, since, workers };
 
-    if (site === null) {
-      return null;
-    }
+      if (!this.follow(errand)) {
+        return false;
+      }
 
-    const errand = { site, since: turn, workers };
+      game.strategyNotes.replace(
+        new StrategyNote<Errand>(this.noteKey(player), errand)
+      );
 
-    game.strategyNotes.replace(
-      new StrategyNote<Errand>(this.noteKey(player), errand)
-    );
-
-    return errand;
+      return true;
+    });
   }
 
-  /** The best of what `workers`' player knows of and lacks: what it would be worth to them, for how far it is. */
-  private bestSite(workers: Unit): Tile | null {
+  /** The best of what `workers`' player knows of and lacks on `land`: what it would be worth to them, for how far it is. */
+  private sitesFor(workers: Unit, land: LandMass): Tile[] {
     const game = this._game,
       player = workers.player(),
       cities = game.cities.getByPlayer(player).map((city) => city.tile()),
@@ -186,6 +213,7 @@ export class Colonists extends Strategy {
           game.turn.value() - (given?.get(tile) ?? -Infinity) > GIVEN_UP_FOR &&
           maySettle(player, tile, game) &&
           world.includes(tile) &&
+          land.hasTile(tile) &&
           !this.isDangerous(player, tile)
       )
       .map((tile): [Tile, number] => {
@@ -205,10 +233,9 @@ export class Colonists extends Strategy {
         ];
       })
       .filter(([, score]) => score > 0)
-      .reduce<[Tile | null, number]>(
-        (best, site) => (site[1] > best[1] ? site : best),
-        [null, 0]
-      )[0];
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, TRIED_AT_ONCE)
+      .map(([tile]) => tile);
   }
 
   private hasColonyOn(player: Player, resource: Lendable): boolean {
@@ -235,33 +262,56 @@ export class Colonists extends Strategy {
     );
   }
 
-  /** Does the next thing towards a colony, and says whether there was one to do. */
-  private follow({ site, workers }: Errand): boolean {
-    const player = workers.player(),
-      network = networkOf(this._game),
-      here = workers.tile(),
+  /** The cities on `land` that a road would join a colony of `player`'s to: those joined to the capital, by whatever way. */
+  private homesOf(player: Player, land: LandMass): City[] {
+    const network = networkOf(this._game),
       capital = network.capitalOf(player);
 
-    if (network.reaches(player, site)) {
+    return capital === null
+      ? []
+      : [...network.groupOf(capital).cities].filter((city) =>
+          land.hasTile(city.tile())
+        );
+  }
+
+  /** Does the next thing towards a colony, and says whether there was one to do. */
+  private follow(errand: Errand): boolean {
+    const { site, workers } = errand,
+      player = workers.player(),
+      here = workers.tile(),
+      land = this._game.landMasses.getByTile(here);
+
+    if (networkOf(this._game).reaches(player, site)) {
       return here === site
         ? order(workers, site, FoundColony)
         : goTo(workers, site);
     }
 
-    if (capital === null) {
+    if (here === site && order(workers, here, BuildRoad)) {
+      return true;
+    }
+
+    if (here !== site && !errand.back) {
+      return this.layTo(workers, site);
+    }
+
+    const homes = land === null ? [] : this.homesOf(player, land);
+
+    // The road is laid all the way, and nothing can go along it: it's through the land of an enemy.
+    if (homes.some((city) => city.tile() === here)) {
       return false;
     }
 
-    // Its road is known to join the capital from the next turn on.
-    if (here === site) {
-      return (
-        order(workers, here, BuildRoad) ||
-        this.layTo(workers, capital.tile()) ||
-        order(workers, here, NoOrders)
-      );
-    }
+    errand.back = true;
 
-    return this.layTo(workers, site);
+    return homes
+      .map((city): [Tile, number] => [
+        city.tile(),
+        city.tile().distanceFrom(here),
+      ])
+      .sort(([, a], [, b]) => a - b)
+      .slice(0, TRIED_AT_ONCE)
+      .some(([tile]) => this.layTo(workers, tile));
   }
 
   /** Has `workers` go to `to`, and lay a road on every tile of the way that has none. */
