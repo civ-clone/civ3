@@ -3,8 +3,10 @@ import Detonated from '@civ-clone/base-unit-action-nuclear-attack/Rules/Detonate
 import { Game } from '@civ-clone/core-game';
 /** How likely each tile of land there without a city is to be polluted. */
 export declare const FALLOUT: number;
+/** How likely each unit there is to die. */
+export declare const UNITS_KILLED: number;
 /**
- * A nuclear weapon kills the units on its tile and those around it, and half the people of any city there, and
+ * A nuclear weapon kills each unit on its tile and those around it one time in two, and half the people of any city there, and
  *  pollutes the land. A missile defence may stop it. Nobody makes one before the Manhattan Project, and then everybody can.
  */
 export declare const getRules: (game: Game) => (Build | Detonated)[];

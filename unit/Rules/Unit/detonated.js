@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.FALLOUT = void 0;
+exports.getRules = exports.UNITS_KILLED = exports.FALLOUT = void 0;
 const nuclear_1 = require("../../../bombard/lib/nuclear");
 const Build_1 = require("@civ-clone/core-city-build/Rules/Build");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
@@ -11,8 +11,10 @@ const detonatedRules_1 = require("@civ-clone/base-unit-lifecycle/lib/detonatedRu
 const unitTable_1 = require("../../unitTable");
 /** How likely each tile of land there without a city is to be polluted. */
 exports.FALLOUT = 2 / 3;
+/** How likely each unit there is to die. */
+exports.UNITS_KILLED = 1 / 2;
 /**
- * A nuclear weapon kills the units on its tile and those around it, and half the people of any city there, and
+ * A nuclear weapon kills each unit on its tile and those around it one time in two, and half the people of any city there, and
  *  pollutes the land. A missile defence may stop it. Nobody makes one before the Manhattan Project, and then everybody can.
  */
 const getRules = (game) => [
@@ -28,6 +30,7 @@ const getRules = (game) => [
         sparesUnits: () => false,
         Pollution: TileImprovements_1.Pollution,
         falloutChance: exports.FALLOUT,
+        unitChance: exports.UNITS_KILLED,
         vetoes: (unit, tile) => {
             if (!(0, nuclear_1.isStopped)(unit, tile, game)) {
                 return false;

@@ -15,8 +15,11 @@ import { unitEntry } from '../../unitTable';
 /** How likely each tile of land there without a city is to be polluted. */
 export const FALLOUT = 2 / 3;
 
+/** How likely each unit there is to die. */
+export const UNITS_KILLED = 1 / 2;
+
 /**
- * A nuclear weapon kills the units on its tile and those around it, and half the people of any city there, and
+ * A nuclear weapon kills each unit on its tile and those around it one time in two, and half the people of any city there, and
  *  pollutes the land. A missile defence may stop it. Nobody makes one before the Manhattan Project, and then everybody can.
  */
 export const getRules = (game: Game): (Build | Detonated)[] => [
@@ -35,6 +38,7 @@ export const getRules = (game: Game): (Build | Detonated)[] => [
       sparesUnits: (): boolean => false,
       Pollution,
       falloutChance: FALLOUT,
+      unitChance: UNITS_KILLED,
       vetoes: (unit: Unit, tile: Tile): boolean => {
         if (!isStopped(unit, tile, game)) {
           return false;
