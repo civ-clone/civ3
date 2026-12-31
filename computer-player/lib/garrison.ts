@@ -4,9 +4,11 @@ import { Land } from '../../unit/Types';
 import { ArmyUnit } from '../../unit/Units';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
+import Stowed from '@civ-clone/base-unit-action-embark/Busy/Stowed';
 import Unit from '@civ-clone/core-unit/Unit';
 import governmentOf from '../../government/lib/governmentOf';
 import isEnemy from '../../bombard/lib/enemies';
+import resisting from '../../culture/lib/resisting';
 import { unitEntry } from '../../unit/unitTable';
 
 /** How many guards a city always keeps, however small. */
@@ -45,8 +47,11 @@ export const isGuarded = (
         isGuard(unit)
     );
 
+/** Whether `unit` is aboard a ship, and so goes when it does. */
+export const isAboard = (unit: Unit): boolean => unit.busy() instanceof Stowed;
+
 /**
- * Whether `unit` can leave `city`: nobody near is about to attack it, and enough guards stay. They are as many as the shared
+ * Whether `unit` can leave `city`: nobody near is about to attack it, nobody in it resists, and enough guards stay. They are as many as the shared
  *  computer player keeps, one and another for each four citizens, and all that martial law has a use for, or it would only
  *  send for them to come back.
  */
@@ -55,13 +60,19 @@ export const canLeave = (
   city: City,
   game: Pick<
     Game,
-    'cityGrowth' | 'interactions' | 'playerGovernments' | 'units'
+    'cityGrowth' | 'extension' | 'interactions' | 'playerGovernments' | 'units'
   >
 ): boolean =>
+  resisting(city, game) === 0 &&
   game.units
     .getByTile(city.tile())
-    .filter((other) => other !== unit && !other.destroyed() && isGuard(other))
-    .length >=
+    .filter(
+      (other) =>
+        other !== unit &&
+        !other.destroyed() &&
+        isGuard(other) &&
+        !isAboard(other)
+    ).length >=
     Math.max(
       FEWEST_GUARDS,
       Math.floor(game.cityGrowth.getByCity(city).size() / 4) + 1,

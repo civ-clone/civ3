@@ -23,7 +23,7 @@ export declare const overBudget: (
 /** Whether `UnitType` is made to fight, on land. */
 export declare const isFighterType: (UnitType: unknown) => boolean;
 /**
- * The units in `player`'s cities it could do without, those there's better than first and then the cheapest: no city is left
+ * The units in `player`'s cities it could do without, none of them aboard a ship, those there's better than first and then the cheapest: no city is left
  *  short of guards, and while there's a war on whoever attacks better than they defend stays.
  */
 export declare const spareUnits: (player: Player, game: Game) => Unit[];

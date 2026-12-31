@@ -1,12 +1,13 @@
 import { Food, Production, Trade } from '../../world/Yields';
 import City from '@civ-clone/core-city/City';
+import CivilDisorder from '@civ-clone/core-city-happiness/Rules/CivilDisorder';
 import { Game } from '@civ-clone/core-game';
 import Tile from '@civ-clone/core-world/Tile';
 import WorkedTile from '@civ-clone/core-city/WorkedTile';
 import { growthLimit } from '../../city-improvement/lib/growthLimit';
 import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
 
-/** The food a city that can grow has to spare each turn, where its tiles have it. */
+/** The food a city that can grow has to spare each turn, where its tiles have it: a citizen's, if one stops working. */
 export const GROWS_WITH = 2;
 
 /** What a shield is worth beside a tile's trade. */
@@ -20,7 +21,8 @@ interface Worth {
 
 /**
  * Puts those of `city`'s citizens who work the land where they do the most good: with food enough to grow, or only to feed
- *  it once it can't grow for want of an Aqueduct or a Hospital, and beyond that where they make the most shields and trade.
+ *  it once it can't grow for want of an Aqueduct or a Hospital, unless it riots, as an
+ *  Entertainer to calm it has to be fed; and beyond that where they make the most shields and trade.
  *  Placed for food first, as a person's are to begin with, they'd never make the shields for one.
  */
 export const workTiles = (
@@ -32,6 +34,7 @@ export const workTiles = (
     | 'playerResearch'
     | 'landMasses'
     | 'playerWorlds'
+    | 'rules'
     | 'terrainFeatures'
     | 'workedTiles'
   >
@@ -63,14 +66,18 @@ export const workTiles = (
       .sort((a, b) => b.worth - a.worth || b.food - a.food),
     working = tiles.slice(0, now.length),
     idle = tiles.slice(now.length),
+    yields = city.yields(),
     wanted =
-      growthLimit(game.cityGrowth.getByCity(city), game) === null
+      growthLimit(game.cityGrowth.getByCity(city), game) === null ||
+      game.rules
+        .process(CivilDisorder, city, yields)
+        .some((riots: boolean): boolean => riots)
         ? GROWS_WITH
         : 0;
   // What the food is short by, if they all worked the best of the rest.
   let short =
     wanted -
-    reduceYield(city.yields(), Food) +
+    reduceYield(yields, Food) +
     now.reduce((total, worked) => total + worthOf(worked.tile()).food, 0) -
     working.reduce((total, { food }) => total + food, 0);
 

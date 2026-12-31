@@ -21,8 +21,9 @@ const getRules = (game) => [
     // Each goes towards what the city it's in is making.
     new TurnStart_1.default('civ3-computer-player:player/turn-start/let-units-go', new Priorities_1.Low(), new Criterion_1.default((player) => !(0, isBarbarian_1.default)(player) && !(0, isHuman_1.default)(player, game.clients)), new Effect_1.default((player) => {
         for (let gone = 0; gone < exports.LET_GO; gone++) {
-            const [spare] = (0, budget_1.overBudget)(player, game) > 0 ? (0, budget_1.spareUnits)(player, game) : [];
-            if (spare === undefined || !(0, orders_1.order)(spare, spare.tile(), Actions_1.Disband)) {
+            // Who can be spared changes as each goes. One with no moves left can't be told to.
+            if ((0, budget_1.overBudget)(player, game) <= 0 ||
+                !(0, budget_1.spareUnits)(player, game).some((spare) => (0, orders_1.order)(spare, spare.tile(), Actions_1.Disband))) {
                 return;
             }
         }

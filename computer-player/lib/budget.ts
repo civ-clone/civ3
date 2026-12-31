@@ -1,4 +1,4 @@
-import { isGuard } from './garrison';
+import { canLeave, isAboard, isGuard } from './garrison';
 import { unitGold, unitUpkeep } from '../../treasury/lib/unitUpkeep';
 import { ArmyUnit } from '../../unit/Units';
 import City from '@civ-clone/core-city/City';
@@ -6,7 +6,6 @@ import { Game } from '@civ-clone/core-game';
 import { Land } from '../../unit/Types';
 import Player from '@civ-clone/core-player/Player';
 import Unit from '@civ-clone/core-unit/Unit';
-import { canLeave } from './garrison';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isEnemy from '../../bombard/lib/enemies';
 import isOutOfDate from './outOfDate';
@@ -66,7 +65,7 @@ export const isFighterType = (UnitType: unknown): boolean => {
 };
 
 /**
- * The units in `player`'s cities it could do without, those there's better than first and then the cheapest: no city is left
+ * The units in `player`'s cities it could do without, none of them aboard a ship, those there's better than first and then the cheapest: no city is left
  *  short of guards, and while there's a war on whoever attacks better than they defend stays.
  */
 export const spareUnits = (player: Player, game: Game): Unit[] => {
@@ -82,6 +81,7 @@ export const spareUnits = (player: Player, game: Game): Unit[] => {
           (unit) =>
             unit.player() === player &&
             !unit.destroyed() &&
+            !isAboard(unit) &&
             !(unit instanceof ArmyUnit) &&
             !unitEntry(unit)?.neverBuilt &&
             isFighterType(unit.sourceClass()) &&

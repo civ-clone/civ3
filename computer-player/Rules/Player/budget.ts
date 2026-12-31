@@ -37,10 +37,13 @@ export const getRules = (game: Game): (BuildWeight | TurnStart)[] => [
     ),
     new Effect((player: Player): void => {
       for (let gone = 0; gone < LET_GO; gone++) {
-        const [spare] =
-          overBudget(player, game) > 0 ? spareUnits(player, game) : [];
-
-        if (spare === undefined || !order(spare, spare.tile(), Disband)) {
+        // Who can be spared changes as each goes. One with no moves left can't be told to.
+        if (
+          overBudget(player, game) <= 0 ||
+          !spareUnits(player, game).some((spare) =>
+            order(spare, spare.tile(), Disband)
+          )
+        ) {
           return;
         }
       }

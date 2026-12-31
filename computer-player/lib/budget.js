@@ -5,7 +5,6 @@ const garrison_1 = require("./garrison");
 const unitUpkeep_1 = require("../../treasury/lib/unitUpkeep");
 const Units_1 = require("../../unit/Units");
 const Types_1 = require("../../unit/Types");
-const garrison_2 = require("./garrison");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const enemies_1 = require("../../bombard/lib/enemies");
 const outOfDate_1 = require("./outOfDate");
@@ -38,7 +37,7 @@ const isFighterType = (UnitType) => {
 };
 exports.isFighterType = isFighterType;
 /**
- * The units in `player`'s cities it could do without, those there's better than first and then the cheapest: no city is left
+ * The units in `player`'s cities it could do without, none of them aboard a ship, those there's better than first and then the cheapest: no city is left
  *  short of guards, and while there's a war on whoever attacks better than they defend stays.
  */
 const spareUnits = (player, game) => {
@@ -51,11 +50,12 @@ const spareUnits = (player, game) => {
         var _a;
         return unit.player() === player &&
             !unit.destroyed() &&
+            !(0, garrison_1.isAboard)(unit) &&
             !(unit instanceof Units_1.ArmyUnit) &&
             !((_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.neverBuilt) &&
             (0, exports.isFighterType)(unit.sourceClass()) &&
             ((0, garrison_1.isGuard)(unit) || !warring) &&
-            (0, garrison_2.canLeave)(unit, city, game);
+            (0, garrison_1.canLeave)(unit, city, game);
     }))
         .map((unit) => [unit, (0, outOfDate_1.default)(unit, game)])
         .sort(([a, old], [b, older]) => +older - +old || worth(a) - worth(b))

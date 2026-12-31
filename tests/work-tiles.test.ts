@@ -1,6 +1,9 @@
 import { Food, Production } from '../world/Yields';
 import { Grassland, Plains, Sea } from '../world/Terrains';
 import City from '@civ-clone/core-city/City';
+import Client from '@civ-clone/core-client/Client';
+import CivilDisorder from '@civ-clone/core-city-happiness/Rules/CivilDisorder';
+import Effect from '@civ-clone/core-rule/Effect';
 import { Mine } from '../world/TileImprovements';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import { expect } from 'chai';
@@ -38,6 +41,9 @@ describe('where a computer player’s citizens work', function (): void {
         })
       );
 
+      // Six with nothing to calm them would riot, which is a test of its own.
+      game.rules.unregister(...game.rules.get(CivilDisorder));
+
       return { ...setting, city };
     },
     makes = (city: City, Type: any): number => reduceYield(city.yields(), Type);
@@ -61,6 +67,24 @@ describe('where a computer player’s citizens work', function (): void {
     expect(makes(city, Production)).to.equal(shields);
   });
 
+  it('should keep food for an Entertainer in a city that riots', async (): Promise<void> => {
+    const { game, enemy, city } = await start(6);
+    let restless = false;
+
+    game.rules.register(
+      new CivilDisorder('test:restless', new Effect((): boolean => restless))
+    );
+    game.rules.process(TurnStart, enemy);
+    expect(makes(city, Food)).to.be.within(0, 1);
+
+    const calm = makes(city, Food);
+
+    restless = true;
+    game.rules.process(TurnStart, enemy);
+    // It has no tiles that would give it another.
+    expect(makes(city, Food)).to.equal(calm + 1);
+  });
+
   it('should leave a city that can grow the food to', async (): Promise<void> => {
     // It has five tiles with food for that within its borders.
     const { game, enemy, city } = await start(5);
@@ -70,20 +94,12 @@ describe('where a computer player’s citizens work', function (): void {
   });
 
   it('should be left to a person', async (): Promise<void> => {
-    const { game, player, addCity } = await start(6),
-      Client = require('@civ-clone/core-client/Client').default,
-      city = addCity(player, 2, 15, 6, true),
-      worked = (): string =>
-        game.workedTiles
-          .getByCity(city)
-          .map((one) => `${one.tile().x()},${one.tile().y()}`)
-          .join(' ');
+    // Where a computer player's would move, as the first of these has it.
+    const { game, enemy, city } = await start(6),
+      shields = makes(city, Production);
 
-    game.clients.register(new Client(player));
-
-    const before = worked();
-
-    game.rules.process(TurnStart, player);
-    expect(worked()).to.equal(before);
+    game.clients.register(new Client(enemy));
+    game.rules.process(TurnStart, enemy);
+    expect(makes(city, Production)).to.equal(shields);
   });
 });

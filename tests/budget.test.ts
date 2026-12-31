@@ -1,16 +1,30 @@
-import { FOR_UNITS, overBudget } from '../computer-player/lib/budget';
-import { Spearman, Swordman, Workers } from '../unit/Units';
+import {
+  FOR_UNITS,
+  overBudget,
+  spareUnits,
+} from '../computer-player/lib/budget';
+import { Feudalism } from '../science/Advances';
+import {
+  Archer,
+  ArmyUnit,
+  Pikeman,
+  Spearman,
+  Swordman,
+  Workers,
+} from '../unit/Units';
 import { unitGold, unitUpkeep } from '../treasury/lib/unitUpkeep';
 import BuildWeight from '@civ-clone/base-leader-personality/Rules/Player/BuildWeight';
 import Client from '@civ-clone/core-client/Client';
 import { Contact } from '../diplomacy/Interactions';
 import { LET_GO } from '../computer-player/Rules/Player/budget';
 import Player from '@civ-clone/core-player/Player';
+import Stowed from '@civ-clone/base-unit-action-embark/Busy/Stowed';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
 import { declareWar } from '../diplomacy/lib/declareWar';
 import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
+import { foreigners } from '../culture/Foreigners';
 import { goldOf } from '@civ-clone/base-unit-action-upgrade/lib/gold';
 import { setUp } from './lib/game';
 
@@ -37,7 +51,15 @@ describe('what a computer player’s units may cost it', function (): void {
     return {
       ...setting,
       add,
+      city,
       player,
+      // Those it could do without, by name, and all it has of a kind.
+      spare: (): string[] =>
+        spareUnits(player, game).map((unit) => unit.constructor.name),
+      all: (UnitType: any): Unit[] =>
+        game.units
+          .getByPlayer(player)
+          .filter((unit: Unit) => unit instanceof UnitType),
       // How many of each it has, once its next turn has started.
       left: (): number[] => {
         game.rules.process(TurnStart, player);
@@ -102,6 +124,55 @@ describe('what a computer player’s units may cost it', function (): void {
     declareWar(dependenciesOf(game), enemy, player);
     expect(overBudget(player, game)).above(0);
     expect(left()).eql([2, 12, 0]);
+  });
+
+  it('lets nobody go who is aboard a ship, nor counts them as guards who stay', async (): Promise<void> => {
+    const { all, game, spare } = await start(4, 1);
+
+    expect(spare()).eql([
+      'Spearman',
+      'Spearman',
+      'Spearman',
+      'Spearman',
+      'Swordman',
+    ]);
+    [...all(Swordman), ...all(Spearman).slice(1)].forEach((unit) =>
+      unit.setBusy(new Stowed())
+    );
+    expect(spare()).eql([]);
+  });
+
+  it('lets nobody go from a city that resists', async (): Promise<void> => {
+    const { city, enemy, game, spare } = await start(4),
+      people = game.extension(foreigners).forPlayer(city, enemy);
+
+    people.setCitizens(2);
+    people.setResisting(1);
+    expect(spare()).eql([]);
+    people.setResisting(0);
+    expect(spare()).lengthOf(4);
+  });
+
+  it('lets those go first there’s better than, and an army never', async (): Promise<void> => {
+    const { add, game, player, spare } = await start(0, 1);
+
+    add(Pikeman, 3);
+    add(Archer, 1);
+    add(ArmyUnit, 1);
+    expect(spare()[0]).equal('Archer');
+
+    // Once it can make Medieval Infantry, whoever has a sword is out of date.
+    game.playerResearch.getByPlayer(player).addAdvance(Feudalism);
+    expect(spare()[0]).equal('Swordman');
+    expect(spare()).not.include('ArmyUnit');
+  });
+
+  it('has the next go where the first has no moves left', async (): Promise<void> => {
+    const { all, left, spare } = await start(12);
+
+    all(Spearman)[0].moves().set(0);
+    expect(spare()).lengthOf(12);
+    expect(left()[0]).equal(12 - LET_GO);
   });
 
   it('is a person’s own affair', async (): Promise<void> => {
