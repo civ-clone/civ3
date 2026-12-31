@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.register = exports.UPGRADES_A_TURN = void 0;
 const core_game_1 = require("@civ-clone/core-game");
 const AfterTurn_1 = require("@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn");
+const Agents_1 = require("./Strategies/Agents");
 const Airlifts_1 = require("./Strategies/Airlifts");
 const Barricades_1 = require("./Strategies/Barricades");
 const Bombardment_1 = require("./Strategies/Bombardment");
@@ -34,6 +35,8 @@ const register = (game) => {
     // What a player's cities need is paid for before any upgrade is: a strategy with no priority comes after those that
     //  have one, and in the order they were registered in, which would put these first.
     new Priority_1.default('civ3-computer-player:strategy/priority/upgrades-last', new Criterion_1.default((action, strategy) => action instanceof AfterTurn_1.default && !(strategy instanceof UpgradeUnits_1.default)), new Effect_1.default(() => new Priorities_1.Normal())), 
+    // Before the turn's shopping, which every turn goes down to what is kept back, and would leave nothing for an agent.
+    new Priority_1.default('civ3-computer-player:strategy/priority/agents-first', new Criterion_1.default((action, strategy) => strategy instanceof Agents_1.default), new Effect_1.default(() => new Priorities_1.High())), 
     // Before the work on the land that any other worker does, and whatever else a unit in a city would be told to.
     new Priority_1.default('civ3-computer-player:strategy/priority/errands-first', new Criterion_1.default((action, strategy) => [ColonyGuards_1.default, Errands_1.default].some((Type) => strategy instanceof Type)), new Effect_1.default(() => new Priorities_1.High())), 
     // After whoever an army waits for has joined it.
@@ -43,7 +46,7 @@ const register = (game) => {
     new Barricades_1.default(game), new Stranded_1.default(game), new UpgradeUnits_1.default(game.rules, game.cities, game.units, game.playerTreasuries, {
         reserve: (cities) => growth_2.RESERVE + growth_2.RESERVE_PER_CITY * cities,
         aTurn: exports.UPGRADES_A_TURN,
-    }));
+    }), new Agents_1.default(game));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect.

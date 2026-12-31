@@ -1,5 +1,6 @@
 import { Game, defaultGame } from '@civ-clone/core-game';
 import AfterTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn';
+import Agents from './Strategies/Agents';
 import Airlifts from './Strategies/Airlifts';
 import Barricades from './Strategies/Barricades';
 import Bombardment from './Strategies/Bombardment';
@@ -41,6 +42,15 @@ export const register = (game: Game): void => {
           action instanceof AfterTurn && !(strategy instanceof UpgradeUnits)
       ),
       new Effect(() => new Normal())
+    ),
+    // Before the turn's shopping, which every turn goes down to what is kept back, and would leave nothing for an agent.
+    new Priority(
+      'civ3-computer-player:strategy/priority/agents-first',
+      new Criterion(
+        (action: PlayerAction, strategy: Strategy): boolean =>
+          strategy instanceof Agents
+      ),
+      new Effect(() => new High())
     ),
     // Before the work on the land that any other worker does, and whatever else a unit in a city would be told to.
     new Priority(
@@ -89,7 +99,8 @@ export const register = (game: Game): void => {
           RESERVE + RESERVE_PER_CITY * cities,
         aTurn: UPGRADES_A_TURN,
       }
-    )
+    ),
+    new Agents(game)
   );
 };
 

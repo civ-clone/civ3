@@ -131,7 +131,8 @@ describe('upgrades', function (): void {
         (game.strategies.register(other),
         game.strategies.ordered(new AfterTurn(player, player)));
 
-    expect(ordered.indexOf(other)).to.equal(0);
+    // All but sending agents, which that would leave nothing for.
+    expect(ordered.indexOf(other)).to.equal(1);
     expect(ordered[ordered.length - 1] instanceof UpgradeUnits).to.equal(true);
   });
 });
