@@ -95,7 +95,8 @@ export const getRules = (game: Game): Action[] => {
 
         return (
           cities.length <
-            game.cities.length / Math.max(1, contenders(game).length) &&
+            game.cities.filter((city) => !city.destroyed()).length /
+              Math.max(1, contenders(game).length) &&
           !game.units
             .getByPlayer(unit.player())
             .some((other) => other instanceof Settlers) &&

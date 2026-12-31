@@ -1,3 +1,4 @@
+import { isRevolt } from '../../../unit/lib/revolt';
 import Action from '@civ-clone/core-unit/Action';
 import Captured from '@civ-clone/core-city/Rules/Captured';
 import City from '@civ-clone/core-city/City';
@@ -59,6 +60,10 @@ export const getRules = (
     new Captured(
       'civ3-war-weariness:city/captured/points',
       new High(),
+      new Criterion(
+        (city: City, player: Player, loser: Player, cause: unknown): boolean =>
+          !isRevolt(cause)
+      ),
       new Effect((city: City, player: Player, loser: Player): void =>
         count(
           loser,

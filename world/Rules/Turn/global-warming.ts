@@ -35,7 +35,8 @@ export const getRules = (
   tileImprovementRegistry: TileImprovementRegistry,
   turn: Turn,
   world: () => World | null,
-  randomNumberGenerator: () => number
+  randomNumberGenerator: () => number,
+  standing: (tile: Tile) => boolean = () => false
 ): Rule<any, any>[] => {
   // The tile a warming is for: set as it strikes and used straight after, within the one update.
   let chosen: Tile | null = null;
@@ -76,7 +77,9 @@ export const getRules = (
           return false;
         }
 
-        const tiles = world()?.filter(canWarm) ?? [];
+        const tiles =
+          world()?.filter((tile: Tile): boolean => canWarm(tile, standing)) ??
+          [];
 
         chosen =
           tiles[Math.floor(randomNumberGenerator() * tiles.length)] ?? null;

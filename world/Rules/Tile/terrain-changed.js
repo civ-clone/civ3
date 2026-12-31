@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = exports.CLEAR_YIELD_CACHE = exports.CLEAR_IMPROVEMENTS = exports.KEEP_FEATURES = void 0;
+const Types_1 = require("@civ-clone/core-terrain/Types");
 const Terrains_1 = require("../../Terrains");
 const TileImprovements_1 = require("../../TileImprovements");
 const PlayerRegistry_1 = require("@civ-clone/core-player/PlayerRegistry");
@@ -30,8 +31,9 @@ const getRules = (terrainFeatureRegistry = TerrainFeatureRegistry_1.instance, pl
         const entry = (0, terrainTable_1.terrainEntry)(to);
         tileImprovementRegistry
             .getByTile(tile)
-            .filter((improvement) => (improvement instanceof TileImprovements_1.Irrigation &&
-            (to instanceof Terrains_1.Forest || !(entry === null || entry === void 0 ? void 0 : entry.irrigation))) ||
+            .filter((improvement) => to instanceof Types_1.Water ||
+            (improvement instanceof TileImprovements_1.Irrigation &&
+                (to instanceof Terrains_1.Forest || !(entry === null || entry === void 0 ? void 0 : entry.irrigation))) ||
             (improvement instanceof TileImprovements_1.Mine &&
                 (to instanceof Terrains_1.Forest || !(entry === null || entry === void 0 ? void 0 : entry.mine))))
             .forEach((improvement) => {

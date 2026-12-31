@@ -84,7 +84,7 @@ export const getRules = (
 
   new Defeated(
     'civ3-unit:unit/defeated/promotion',
-    // Before the loser is destroyed.
+    // Before anything else is made of the win.
     new High(),
     new Criterion(
       (loser: Unit, winner: Unit | null, action?: Action): boolean =>
@@ -102,6 +102,9 @@ export const getRules = (
       if (chance === 0 || (wins.of(winner, game) < 2 && game.rng() >= chance)) {
         return;
       }
+
+      // The next is as hard to earn as this was.
+      wins.forget(winner, game);
 
       // Up from a conscript is only to lose what made it one.
       if (rank === CONSCRIPT) {

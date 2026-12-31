@@ -28,7 +28,7 @@ const withCommerceBonus = governmentTable_1.default
  */
 exports.tradeBonus = (0, tradeBonus_1.default)(Yields_1.Trade, withCommerceBonus, withCommerceBonus, 0, 1);
 /**
- * Both steps, before pollution halves the result. `value` is the yield after the railroad. A tile's own yields are
+ * Both steps, before pollution takes its part. `value` is the yield after the railroad. A tile's own yields are
  *  worked out for a city that isn't celebrating; a celebrating city adds the difference.
  */
 const governmentTileYield = (YieldType, value, government, celebrating = false) => (0, exports.tradeBonus)(YieldType, (0, exports.despotismPenalty)(value, government, celebrating), government, celebrating);

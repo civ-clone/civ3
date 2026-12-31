@@ -113,9 +113,7 @@ export const getRules: (
         capturingPlayer: Player,
         player: Player,
         cause: unknown
-      ): boolean =>
-        !isRevolt(cause) ||
-        cityGrowthRegistry.getByCity(capturedCity).size() > 1
+      ): boolean => !isRevolt(cause)
     ),
     new Effect((capturedCity: City): void =>
       cityGrowthRegistry.getByCity(capturedCity).shrink(Captured)

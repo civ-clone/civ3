@@ -5,7 +5,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import { hasCivilizationTrait } from '../../../civilization/lib/hasCivilizationTrait';
-import worldSizeOf from '../../../world/lib/worldSize';
+import { optimalCitiesFor } from '../../../city/lib/corruption';
 
 /** The turns of Anarchy every revolution brings, and all of them for a Religious civilization. */
 export const LEAST_TURNS = 2;
@@ -19,10 +19,7 @@ export const cityTurns = (cities: number, optimal: number): number =>
   Math.min(CITY_TURNS, Math.floor((CITY_TURNS * cities) / optimal));
 
 /** How long the Anarchy after a revolution lasts, whatever brought the revolution about. */
-export const getRules = ({
-  cities,
-  rng,
-}: Pick<Game, 'cities' | 'rng'>): AnarchyDuration[] => [
+export const getRules = (game: Game): AnarchyDuration[] => [
   new AnarchyDuration(
     'civ3-government:player/anarchy-duration',
     new Effect((player: Player): number => {
@@ -30,18 +27,15 @@ export const getRules = ({
         return LEAST_TURNS;
       }
 
-      const own = cities
+      const own = game.cities
         .getByPlayer(player)
         .filter((city) => !city.destroyed());
 
       return (
         LEAST_TURNS +
         1 +
-        Math.floor(rng() * CHANCE_TURNS) +
-        cityTurns(
-          own.length,
-          worldSizeOf(own[0]?.tile().map() ?? null).optimalCities
-        )
+        Math.floor(game.rng() * CHANCE_TURNS) +
+        cityTurns(own.length, optimalCitiesFor(player, game))
       );
     }),
     new Description({

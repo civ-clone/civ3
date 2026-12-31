@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.lostOf = exports.lossesOf = exports.lossOf = void 0;
+exports.lostOf = exports.lossesOf = exports.lossOf = exports.optimalCitiesFor = void 0;
 const buildings_1 = require("../../city-improvement/lib/buildings");
 const civ1Distance_1 = require("../../world/lib/civ1Distance");
 const governmentOf_1 = require("../../government/lib/governmentOf");
@@ -71,6 +71,9 @@ const knownEmpire = (player, game) => {
     empires.set(game, known);
     return empire;
 };
+/** How many cities `player` can have before corruption grows faster. */
+const optimalCitiesFor = (player, game) => knownEmpire(player, game).optimal;
+exports.optimalCitiesFor = optimalCitiesFor;
 /** What a city loses, from the numbers it depends on. Kept apart so it can be checked against worked examples. */
 const lossOf = ({ distance, furthest, rank, optimal, helpers, limit, }) => {
     const distancePart = (Math.min(distance, furthest) * Math.pow(0.5, helpers)) / furthest, rankPart = rank < optimal

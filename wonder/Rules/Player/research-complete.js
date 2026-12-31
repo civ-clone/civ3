@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = void 0;
+exports.getRules = exports.sharedAtTurnStart = void 0;
+const TurnStart_1 = require("@civ-clone/core-player/Rules/TurnStart");
 const Complete_1 = require("@civ-clone/core-science/Rules/Complete");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Description_1 = require("@civ-clone/core-rule/Description");
@@ -8,6 +9,27 @@ const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Obsolete_1 = require("@civ-clone/core-wonder/Rules/Obsolete");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const isStanding_1 = require("@civ-clone/base-wonder/lib/isStanding");
+/** Gives `player`, once, all that `entry`'s Wonder brings and enough others know: what they knew before it was built. */
+const learnShared = (player, { building, obsoleteWith, sharedAdvances }, game) => {
+    const research = game.playerResearch.getByPlayer(player);
+    if ((0, isBarbarian_1.default)(player) ||
+        research.completed(obsoleteWith) ||
+        !game.wonders
+            .getByPlayer(player)
+            .some((wonder) => wonder instanceof building && (0, isStanding_1.default)(wonder))) {
+        return;
+    }
+    game.advances
+        .entries()
+        .filter((advance) => !research.completed(advance) &&
+        game.playerResearch.filter((known) => !(0, isBarbarian_1.default)(known.player()) && known.completed(advance)).length >= sharedAdvances)
+        .forEach((advance) => research.addAdvance(advance));
+};
+/** The same at the start of each of its owner's turns: for one just built, or just taken with its city. */
+const sharedAtTurnStart = (table, game) => table
+    .filter(({ sharedAdvances }) => sharedAdvances !== undefined)
+    .map((entry) => new TurnStart_1.default(`civ3-wonder:player/turn-start/${entry.building.name}`, new Effect_1.default((player) => learnShared(player, entry, game))));
+exports.sharedAtTurnStart = sharedAtTurnStart;
 /**
  * What an advance does to the Wonders in `table`: it ends some for the player that learns it, who is told; and a player
  *  with the Great Library is given any that enough other civilizations know.

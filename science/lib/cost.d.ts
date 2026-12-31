@@ -6,9 +6,6 @@ import { PlayerRegistry } from '@civ-clone/core-player/PlayerRegistry';
 import { PlayerResearchRegistry } from '@civ-clone/core-science/PlayerResearchRegistry';
 import Advance from '@civ-clone/core-science/Advance';
 import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
-/** The fewest and the most turns an advance takes. */
-export declare const MIN_TURNS = 4;
-export declare const MAX_TURNS = 50;
 /** What each Future Technology costs, on the same scale as the rest. */
 export declare const FUTURE_TECHNOLOGY_COST = 400;
 /** The numbers an advance's price is worked out from. */

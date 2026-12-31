@@ -16,7 +16,9 @@ import cityBuildingComplete from './Rules/City/building-complete';
 import { costRules } from '../city-improvement/Rules/City/build-cost';
 import deriveBuildRules from '../city/lib/deriveBuildRules';
 import { isA } from '@civ-clone/core-unit/traits';
-import playerResearchComplete from './Rules/Player/research-complete';
+import playerResearchComplete, {
+  sharedAtTurnStart,
+} from './Rules/Player/research-complete';
 import playerTurnStart from './Rules/Player/turn-start';
 import { siteRules } from '../city-improvement/Rules/City/build';
 import { smallWonderTable } from './smallWonderTable';
@@ -67,6 +69,7 @@ export const register = (game: Game): void => {
       game.cityImprovements
     ),
     ...playerResearchComplete(wonderTable, game),
+    ...sharedAtTurnStart(wonderTable, game),
     ...playerTurnStart(wonders, game),
     ...unitYield(wonderTable, game),
     ...wonderObsoleteRules(game.engine)

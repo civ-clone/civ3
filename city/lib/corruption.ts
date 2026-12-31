@@ -128,6 +128,10 @@ const knownEmpire = (player: Player, game: Game): Empire => {
   return empire;
 };
 
+/** How many cities `player` can have before corruption grows faster. */
+export const optimalCitiesFor = (player: Player, game: Game): number =>
+  knownEmpire(player, game).optimal;
+
 /** What a city loses, from the numbers it depends on. Kept apart so it can be checked against worked examples. */
 export const lossOf = ({
   distance,

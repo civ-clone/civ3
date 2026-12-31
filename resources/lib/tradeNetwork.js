@@ -12,11 +12,14 @@ const seaRange_1 = require("./seaRange");
  *  another player's land counts, unless the player is kept out of it (`mayCross`).
  *
  * Worked out when first asked for, and again once anything it depends on has changed: what a city may build asks for it
- *  over and over.
+ *  over and over. Borders that move and ships that sail within a turn count from the next.
  */
 class TradeNetwork {
-    constructor(registries, mayCross = () => true) {
+    constructor(registries, mayCross = () => true, 
+    // The water a player's trade can't pass, for its enemies' ships.
+    closedTo = () => new Set()) {
         this._known = new Map();
+        this._closedTo = closedTo;
         this._registries = registries;
         this._mayCross = mayCross;
     }
@@ -96,7 +99,7 @@ class TradeNetwork {
         join(with_(CityImprovements_1.Airport));
         const ports = with_(CityImprovements_1.Harbour);
         if (ports.length > 1) {
-            (0, seaRange_1.seaRange)(ports, player, research).forEach(join);
+            (0, seaRange_1.seaRange)(ports, player, research, this._closedTo(player)).forEach(join);
         }
         const groups = new Map();
         byLand.forEach((tiles, index) => {

@@ -8,7 +8,7 @@ export declare const POINTS: {
   attackFailed: number;
   /** A unit was attacked, whoever won. */
   defended: number;
-  /** A unit was lost without a fight, or an improvement was pillaged. */
+  /** A unit was lost without a fight. (Pillaging adds as much in the original; it doesn't here yet.) */
   helpless: number;
   /** A city was taken: a town of one citizen, or a larger one. */
   townLost: number;

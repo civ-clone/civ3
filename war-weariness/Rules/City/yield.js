@@ -8,6 +8,7 @@ const Effect_1 = require("@civ-clone/core-rule/Effect");
 const buildings_1 = require("../../../city-improvement/lib/buildings");
 const governmentOf_1 = require("../../../government/lib/governmentOf");
 const points_1 = require("../../lib/points");
+const resisting_1 = require("../../../culture/lib/resisting");
 const WarWeariness_1 = require("../../WarWeariness");
 const calmsEverywhere = buildings_1.allBuildings.filter(({ warWearinessEverywhere }) => warWearinessEverywhere !== undefined);
 /** How many of a city's citizens its owner's wars make unhappy, or, fewer than none, happy. */
@@ -19,7 +20,7 @@ const wearyIn = (city, game) => {
     if (wars.length === 0) {
         return 0;
     }
-    const size = game.cityGrowth.getByCity(city).size(), minded = (0, governmentOf_1.default)(player, game).warWeariness, share = (percent) => Math.sign(percent) * Math.floor((size * Math.abs(percent)) / 100), counts = wars.map((war) => share((0, points_1.percentFrom)(war.points(), minded))), weary = counts
+    const size = game.cityGrowth.getByCity(city).size() - (0, resisting_1.default)(city, game), minded = (0, governmentOf_1.default)(player, game).warWeariness, share = (percent) => Math.sign(percent) * Math.floor((size * Math.abs(percent)) / 100), counts = wars.map((war) => share((0, points_1.percentFrom)(war.points(), minded))), weary = counts
         .filter((count) => count > 0)
         .reduce((total, count) => total + count, 0);
     if (weary === 0) {

@@ -25,7 +25,7 @@ const register = (game) => {
     game.requirements.add((0, available_1.deriveAvailableRules)(game.playerResearch, game.tileImprovements), ...Requirements_1.default);
     game.rules.register(...(0, built_1.default)(game.tileImprovements, game.engine), ...(0, created_1.default)(game.rules, game.availableTerrainFeatures), ...(0, distribution_1.default)(), ...(0, distribution_groups_1.default)(), ...(0, pillaged_1.default)(game.tileImprovements, game.engine), ...(0, removed_1.default)(game.tileImprovements, game.engine), ...(0, pick_start_tile_1.default)(game.engine, game.rng, game.goodyHuts, game.terrainFeatures, game.rules), ...(0, start_1.default)(game.rules, game.engine, game.landMasses), ...(0, terrain_changed_1.default)(game.terrainFeatures, game.players, game.tileImprovements, game.rules), ...(0, yield_1.default)(game.tileImprovements, game.terrainFeatures), ...(0, global_warming_1.default)(game.engine, game.pendingEffects, game.rules, game.tileImprovements, game.turn, 
     // The world a warming changes: there is one, and the land masses are of it.
-    () => (0, currentWorld_1.default)(game.landMasses), game.rng), ...(0, yield_modifier_1.default)(game.tileImprovements, game.playerGovernments), ...(0, pick_generator_1.default)(game.generators, game.rng), ...(0, built_2.default)(game.terrainFeatures, game.rng));
+    () => (0, currentWorld_1.default)(game.landMasses), game.rng, (tile) => game.units.getByTile(tile).length > 0), ...(0, yield_modifier_1.default)(game.tileImprovements, game.playerGovernments), ...(0, pick_generator_1.default)(game.generators, game.rng), ...(0, built_2.default)(game.terrainFeatures, game.rng));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect. Until it passes

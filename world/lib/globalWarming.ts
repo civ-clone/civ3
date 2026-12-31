@@ -30,11 +30,15 @@ export const warmedTo: [typeof Terrain, typeof Terrain][] = [
 export const warmed = (terrain: Terrain): typeof Terrain | null =>
   warmedTo.find(([From]) => terrain instanceof From)?.[1] ?? null;
 
-/** Whether one of `tile`'s neighbours is water: a Marsh only drops into the sea beside it. */
-export const canWarm = (tile: Tile): boolean =>
+/** Whether `tile` can drop a step. A Marsh only drops into the sea beside it, and not from under those `standing` on it. */
+export const canWarm = (
+  tile: Tile,
+  standing: (tile: Tile) => boolean = () => false
+): boolean =>
   warmed(tile.terrain()) !== null &&
   (!(tile.terrain() instanceof Swamp) ||
-    tile.getNeighbours().some((other: Tile): boolean => other.isWater()));
+    (!standing(tile) &&
+      tile.getNeighbours().some((other: Tile): boolean => other.isWater())));
 
 /** The chance that the world warms this turn, with `polluted` tiles in it. */
 export const warmingChance = (polluted: number): number =>

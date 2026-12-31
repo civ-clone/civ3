@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.networkOf = void 0;
+const Types_1 = require("../../unit/Types");
+const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const standing_1 = require("../../diplomacy/lib/standing");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const tradeNetwork_1 = require("./tradeNetwork");
@@ -23,7 +25,16 @@ const networkOf = (game) => {
         return (holder === null ||
             holder === player ||
             !(0, standing_1.atWar)({ interactionRegistry: game.interactions }, player, holder));
-    });
+    }, 
+    // Nor by water past a ship of theirs, or of the barbarians.
+    (player) => new Set(game.units
+        .filter((unit) => unit instanceof Types_1.Naval &&
+        !unit.destroyed() &&
+        unit.player() !== player &&
+        unit.tile().isWater() &&
+        ((0, isBarbarian_1.default)(unit.player()) ||
+            (0, standing_1.atWar)({ interactionRegistry: game.interactions }, player, unit.player())))
+        .map((unit) => unit.tile())));
     networks.set(game, network);
     return network;
 };

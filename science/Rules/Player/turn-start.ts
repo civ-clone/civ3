@@ -11,12 +11,11 @@ import Priority from '@civ-clone/core-rule/Priority';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import { updateResearchCost } from '@civ-clone/base-science-research/lib/progress';
 
-// What an advance costs depends on the year and on how far ahead the leader is (see `Rules/Research/cost`), so the cost
+// What an advance costs depends on who else knows it (see `Rules/Research/cost`), so the cost
 //  set when research began is worked out again each turn. Only the cost: `research()` would also start the advance over.
 //
 // Ahead of `High`, which is when `player` processes the cities' yields and so adds the turn's research: completion
-//  is checked as it's added, so a cost worked out after that would let the first AD turn complete an advance at its BC
-//  price.
+//  is checked as it's added, so it has to be against this turn's price.
 export const researchCostPriority = new Priority(900);
 
 export const getRules: (

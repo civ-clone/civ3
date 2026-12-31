@@ -32,15 +32,17 @@ export interface TradeNetworkRegistries {
  *  another player's land counts, unless the player is kept out of it (`mayCross`).
  *
  * Worked out when first asked for, and again once anything it depends on has changed: what a city may build asks for it
- *  over and over.
+ *  over and over. Borders that move and ships that sail within a turn count from the next.
  */
 export declare class TradeNetwork {
   private _registries;
   private _mayCross;
+  private _closedTo;
   private _known;
   constructor(
     registries: TradeNetworkRegistries,
-    mayCross?: (player: Player, tile: Tile) => boolean
+    mayCross?: (player: Player, tile: Tile) => boolean,
+    closedTo?: (player: Player) => Set<Tile>
   );
   /** The group `city` is in: itself alone when it's joined to nothing. */
   groupOf(city: City): TradeGroup;

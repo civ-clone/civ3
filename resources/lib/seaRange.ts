@@ -7,12 +7,13 @@ import Tile from '@civ-clone/core-world/Tile';
 
 /**
  * The groups of `ports` joined by water `player`'s trade can cross: the Coast always, the Sea with Astronomy, and the
- *  Ocean with Navigation or Magnetism.
+ *  Ocean with Navigation or Magnetism. Nothing passes a tile that is `closed`, by an enemy's ship.
  */
 export const seaRange = (
   ports: City[],
   player: Player,
-  research: PlayerResearch
+  research: PlayerResearch,
+  closed: Set<Tile> = new Set()
 ): City[][] => {
   const sea = research.completed(Astronomy),
     ocean = research.completed(Navigation) || research.completed(Magnetism),
@@ -20,9 +21,10 @@ export const seaRange = (
       const terrain = tile.terrain();
 
       return (
-        terrain instanceof Coast ||
-        (sea && terrain instanceof Sea) ||
-        (ocean && terrain instanceof Ocean)
+        !closed.has(tile) &&
+        (terrain instanceof Coast ||
+          (sea && terrain instanceof Sea) ||
+          (ocean && terrain instanceof Ocean))
       );
     },
     portAt = new Map<Tile, City[]>(),

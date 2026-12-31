@@ -6,7 +6,11 @@ import Unit from '@civ-clone/core-unit/Unit';
 export type StrengthGame = BuildingsGame &
   Pick<
     Game,
-    'cityGrowth' | 'terrainFeatures' | 'tileImprovements' | 'unitImprovements'
+    | 'cityGrowth'
+    | 'extension'
+    | 'terrainFeatures'
+    | 'tileImprovements'
+    | 'unitImprovements'
   >;
 /** What a fortified unit, one in a Fortress and one attacked over a river add to their defence, in percent. */
 export declare const FORTIFIED = 25;

@@ -1,3 +1,5 @@
+import Player from '@civ-clone/core-player/Player';
+import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Advance from '@civ-clone/core-science/Advance';
 import BuildingEntry from '../../../city-improvement/BuildingEntry';
 import Complete from '@civ-clone/core-science/Rules/Complete';
@@ -14,6 +16,51 @@ type ResearchGame = Pick<
   Game,
   'cityImprovements' | 'playerResearch' | 'rules' | 'wonders'
 >;
+
+/** Gives `player`, once, all that `entry`'s Wonder brings and enough others know: what they knew before it was built. */
+const learnShared = (
+  player: Player,
+  { building, obsoleteWith, sharedAdvances }: BuildingEntry,
+  game: ResearchGame & Pick<Game, 'advances'>
+): void => {
+  const research = game.playerResearch.getByPlayer(player);
+
+  if (
+    isBarbarian(player) ||
+    research.completed(obsoleteWith!) ||
+    !game.wonders
+      .getByPlayer(player)
+      .some((wonder) => wonder instanceof building && isStanding(wonder))
+  ) {
+    return;
+  }
+
+  game.advances
+    .entries()
+    .filter(
+      (advance) =>
+        !research.completed(advance) &&
+        game.playerResearch.filter(
+          (known) => !isBarbarian(known.player()) && known.completed(advance)
+        ).length >= sharedAdvances!
+    )
+    .forEach((advance) => research.addAdvance(advance));
+};
+
+/** The same at the start of each of its owner's turns: for one just built, or just taken with its city. */
+export const sharedAtTurnStart = (
+  table: BuildingEntry[],
+  game: ResearchGame & Pick<Game, 'advances'>
+): TurnStart[] =>
+  table
+    .filter(({ sharedAdvances }) => sharedAdvances !== undefined)
+    .map(
+      (entry) =>
+        new TurnStart(
+          `civ3-wonder:player/turn-start/${entry.building.name}`,
+          new Effect((player: Player): void => learnShared(player, entry, game))
+        )
+    );
 
 /**
  * What an advance does to the Wonders in `table`: it ends some for the player that learns it, who is told; and a player

@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = exports.defenceBonuses = exports.terrainDefence = exports.METROPOLIS = exports.CITY = exports.CITY_SIZE = exports.TOWN_SIZE = exports.RIVER = exports.FORTRESS = exports.FORTIFIED = void 0;
 const Types_1 = require("../../Types");
+const resisting_1 = require("../../../culture/lib/resisting");
 const buildings_1 = require("../../../city-improvement/lib/buildings");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Description_1 = require("@civ-clone/core-rule/Description");
@@ -53,9 +54,13 @@ const defenceBonuses = (defender, attacker, game) => {
     ], city = game.cities.getByTile(tile);
     if (city !== null) {
         const size = game.cityGrowth.getByCity(city).size();
-        bonuses.push(size > exports.CITY_SIZE
-            ? ['Metropolis', exports.METROPOLIS]
-            : ['City', size > exports.TOWN_SIZE ? exports.CITY : 0], ...(0, buildings_1.activeBuildings)(city, game)
+        bonuses.push(
+        // Streets full of people who resist are no help.
+        (0, resisting_1.default)(city, game) > 0
+            ? ['City', 0]
+            : size > exports.CITY_SIZE
+                ? ['Metropolis', exports.METROPOLIS]
+                : ['City', size > exports.TOWN_SIZE ? exports.CITY : 0], ...(0, buildings_1.activeBuildings)(city, game)
             .filter(({ entry }) => (!entry.townOnly || size <= exports.TOWN_SIZE) &&
             (!entry.againstShips || attacker instanceof Types_1.Naval))
             .map(({ entry }) => {
@@ -87,16 +92,17 @@ exports.defenceBonuses = defenceBonuses;
 const getRules = (game) => [
     // One Wonder doubles its civilization's units against the barbarians, attacked or attacking.
     new Strength_1.default('civ3-unit:unit/strength/against-barbarians', new Criterion_1.default((attacker, defender) => (0, isBarbarian_1.default)(attacker.player()) !== (0, isBarbarian_1.default)(defender.player())), new Effect_1.default((attacker, defender, attack, defence) => {
-        const [player, strength] = (0, isBarbarian_1.default)(attacker.player())
-            ? [defender.player(), defence]
-            : [attacker.player(), attack];
+        // By what the unit has of its own, as every bonus is added to that and none to another.
+        const [player, strength, own] = (0, isBarbarian_1.default)(attacker.player())
+            ? [defender.player(), defence, defender.defence()]
+            : [attacker.player(), attack, attacker.attack()];
         (0, buildings_1.playerBuildings)(player, game)
             .filter(({ entry }) => entry.doubleAgainstBarbarians)
             .slice(0, 1)
-            .forEach(({ entry }) => strength.add(strength.value(), entry.building.name));
+            .forEach(({ entry }) => strength.add(own.value(), entry.building.name));
     })),
     new Strength_1.default('civ3-unit:unit/strength/defence-bonuses', new Effect_1.default((attacker, defender, attack, defence) => {
-        const own = defence.value();
+        const own = defender.defence().value();
         (0, exports.defenceBonuses)(defender, attacker, game).forEach(([name, percent]) => defence.add((own * percent) / 100, name));
     }), new Description_1.default(...buildings_1.allBuildings
         .filter(({ defencePercent }) => defencePercent !== undefined)

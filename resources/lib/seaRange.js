@@ -5,14 +5,15 @@ const Advances_1 = require("../../science/Advances");
 const Terrains_1 = require("../../world/Terrains");
 /**
  * The groups of `ports` joined by water `player`'s trade can cross: the Coast always, the Sea with Astronomy, and the
- *  Ocean with Navigation or Magnetism.
+ *  Ocean with Navigation or Magnetism. Nothing passes a tile that is `closed`, by an enemy's ship.
  */
-const seaRange = (ports, player, research) => {
+const seaRange = (ports, player, research, closed = new Set()) => {
     const sea = research.completed(Advances_1.Astronomy), ocean = research.completed(Advances_1.Navigation) || research.completed(Advances_1.Magnetism), sails = (tile) => {
         const terrain = tile.terrain();
-        return (terrain instanceof Terrains_1.Coast ||
-            (sea && terrain instanceof Terrains_1.Sea) ||
-            (ocean && terrain instanceof Terrains_1.Ocean));
+        return (!closed.has(tile) &&
+            (terrain instanceof Terrains_1.Coast ||
+                (sea && terrain instanceof Terrains_1.Sea) ||
+                (ocean && terrain instanceof Terrains_1.Ocean)));
     }, portAt = new Map(), seen = new Set(), groups = [];
     ports.forEach((city) => city
         .tile()

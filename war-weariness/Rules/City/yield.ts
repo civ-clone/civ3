@@ -12,6 +12,7 @@ import {
 } from '../../../city-improvement/lib/buildings';
 import governmentOf from '../../../government/lib/governmentOf';
 import { percentFrom } from '../../lib/points';
+import resisting from '../../../culture/lib/resisting';
 import { warWeariness } from '../../WarWeariness';
 
 const calmsEverywhere = allBuildings.filter(
@@ -30,7 +31,7 @@ export const wearyIn = (city: City, game: Game): number => {
     return 0;
   }
 
-  const size = game.cityGrowth.getByCity(city).size(),
+  const size = game.cityGrowth.getByCity(city).size() - resisting(city, game),
     minded = governmentOf(player, game).warWeariness,
     share = (percent: number): number =>
       Math.sign(percent) * Math.floor((size * Math.abs(percent)) / 100),

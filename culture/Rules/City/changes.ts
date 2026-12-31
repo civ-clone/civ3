@@ -1,3 +1,4 @@
+import { cultureOf } from '../../lib/borders';
 import { BordersGame, drawBorders, tellOfTiles } from '../../lib/borders';
 import { High, Low } from '@civ-clone/core-rule/Priorities';
 import CanBeWorked from '@civ-clone/core-city/Rules/CanBeWorked';
@@ -41,6 +42,8 @@ export const getRules = (
 )[] => {
   const owners = game.extension(tileOwners),
     size = (city: City): number => game.cityGrowth.getByCity(city).size(),
+    // Of a city just taken, how many of its people are of its new owner's nationality.
+    cameHome = new WeakMap<City, number>(),
     // Its new owner's culture there starts from what they had before, if it was ever theirs. Its old owner's is kept.
     handOver = (city: City, player: Player, loser: Player): void => {
       const store = game.extension(cultureStores).forCity(city),
@@ -57,10 +60,12 @@ export const getRules = (
       theirs.setLost(turn, turn - since);
       store.add((ours?.culture() ?? 0) - store.value());
 
+      // Their own people there are simply that again. How many there were, `resistance` needs to know.
       if (ours !== null) {
         people.unregister(ours);
       }
 
+      cameHome.set(city, ours?.citizens() ?? 0);
       game.extension(cityHeritages).forCity(city).clear();
     };
 
@@ -114,11 +119,15 @@ export const getRules = (
             others = people
               .getByCity(city)
               .filter((entry) => entry.player() !== loser)
-              .reduce((total, entry) => total + entry.citizens(), 0),
+              .reduce(
+                (total, entry) => total + entry.citizens(),
+                cameHome.get(city) ?? 0
+              ),
             theirs = people.forPlayer(city, loser),
+            // As they stood while the city was still the loser's.
             [first] = standingOf(
-              empireCulture(player, game),
-              empireCulture(loser, game)
+              empireCulture(player, game) - cultureOf(city, game),
+              empireCulture(loser, game) + theirs.culture()
             ).resistance;
 
           theirs.setCitizens(size(city) - others);

@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = exports.plunderShare = exports.PLUNDER_RULE = void 0;
+const Criterion_1 = require("@civ-clone/core-rule/Criterion");
+const revolt_1 = require("../../../unit/lib/revolt");
 const CityGrowthRegistry_1 = require("@civ-clone/core-city-growth/CityGrowthRegistry");
 const CityRegistry_1 = require("@civ-clone/core-city/CityRegistry");
 const Engine_1 = require("@civ-clone/core-engine/Engine");
@@ -23,7 +25,9 @@ const getRules = ({ cityGrowthRegistry = CityGrowthRegistry_1.instance, cityRegi
             .find((treasury) => treasury.yield() === Yields_1.Gold)) !== null && _a !== void 0 ? _a : null;
     }, sizeOf = (city) => cityGrowthRegistry.getByCity(city).size();
     return [
-        new Captured_1.default(exports.PLUNDER_RULE, new High_1.default(), new Effect_1.default((city, captor, loser, cause) => {
+        new Captured_1.default(exports.PLUNDER_RULE, new High_1.default(), 
+        // A city that goes over of its own accord leaves its old owner's gold alone.
+        new Criterion_1.default((city, captor, loser, cause) => !(0, revolt_1.isRevolt)(cause)), new Effect_1.default((city, captor, loser, cause) => {
             var _a;
             const loserGold = goldOf(loser);
             if (loserGold === null) {

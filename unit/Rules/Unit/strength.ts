@@ -1,5 +1,6 @@
 import { Air, Land, Naval } from '../../Types';
 import { Attack, Defence } from '@civ-clone/core-unit/Yields';
+import resisting from '../../../culture/lib/resisting';
 import {
   BuildingsGame,
   activeBuildings,
@@ -23,7 +24,11 @@ import { terrainEntry, terrainTable } from '../../../world/terrainTable';
 export type StrengthGame = BuildingsGame &
   Pick<
     Game,
-    'cityGrowth' | 'terrainFeatures' | 'tileImprovements' | 'unitImprovements'
+    | 'cityGrowth'
+    | 'extension'
+    | 'terrainFeatures'
+    | 'tileImprovements'
+    | 'unitImprovements'
   >;
 
 /** What a fortified unit, one in a Fortress and one attacked over a river add to their defence, in percent. */
@@ -82,7 +87,10 @@ export const defenceBonuses = (
     const size = game.cityGrowth.getByCity(city).size();
 
     bonuses.push(
-      size > CITY_SIZE
+      // Streets full of people who resist are no help.
+      resisting(city, game) > 0
+        ? ['City', 0]
+        : size > CITY_SIZE
         ? ['Metropolis', METROPOLIS]
         : ['City', size > TOWN_SIZE ? CITY : 0],
       ...activeBuildings(city, game)
@@ -138,15 +146,16 @@ export const getRules = (game: StrengthGame): Strength[] => [
         attack: Attack,
         defence: Defence
       ): void => {
-        const [player, strength] = isBarbarian(attacker.player())
-          ? [defender.player(), defence]
-          : [attacker.player(), attack];
+        // By what the unit has of its own, as every bonus is added to that and none to another.
+        const [player, strength, own] = isBarbarian(attacker.player())
+          ? [defender.player(), defence, defender.defence()]
+          : [attacker.player(), attack, attacker.attack()];
 
         playerBuildings(player, game)
           .filter(({ entry }) => entry.doubleAgainstBarbarians)
           .slice(0, 1)
           .forEach(({ entry }) =>
-            strength.add(strength.value(), entry.building.name)
+            strength.add(own.value(), entry.building.name)
           );
       }
     )
@@ -160,7 +169,7 @@ export const getRules = (game: StrengthGame): Strength[] => [
         attack: Attack,
         defence: Defence
       ): void => {
-        const own = defence.value();
+        const own = defender.defence().value();
 
         defenceBonuses(defender, attacker, game).forEach(([name, percent]) =>
           defence.add((own * percent) / 100, name)

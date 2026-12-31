@@ -1,3 +1,4 @@
+import { Water } from '@civ-clone/core-terrain/Types';
 import { Forest, Grassland } from '../../Terrains';
 import { Irrigation, Mine } from '../../TileImprovements';
 import {
@@ -77,6 +78,7 @@ export const getRules = (
         .getByTile(tile)
         .filter(
           (improvement: TileImprovement): boolean =>
+            to instanceof Water ||
             (improvement instanceof Irrigation &&
               (to instanceof Forest || !entry?.irrigation)) ||
             (improvement instanceof Mine &&
