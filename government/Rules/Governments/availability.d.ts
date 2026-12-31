@@ -13,13 +13,20 @@ import { Requirement } from '@civ-clone/core-requirement/Requirement';
  *
  * The rule itself moved to base-government-change.
  */
-export declare const availabilityRulesFor: (entry: Requirement, playerResearchRegistry?: PlayerResearchRegistry) => Availability[];
+export declare const availabilityRulesFor: (
+  entry: Requirement,
+  playerResearchRegistry?: PlayerResearchRegistry
+) => Availability[];
 /** What `registerRules` gives the game's `requirements` to make each entry's rules with. */
-export declare const deriveAvailabilityRules: (playerResearchRegistry: PlayerResearchRegistry) => Deriver;
+export declare const deriveAvailabilityRules: (
+  playerResearchRegistry: PlayerResearchRegistry
+) => Deriver;
 /**
  * Every rule about which governments a player may choose, one for each of `Requirements`' entries, as `registerRules`
  * registers them. For a rule registry without a game's `requirements` (tests, and rulesets that build on these): a
  * game's are registered through `game.requirements`, so a plugin can change an entry and its rule together.
  */
-export declare const getRules: (playerResearchRegistry?: PlayerResearchRegistry) => Availability[];
+export declare const getRules: (
+  playerResearchRegistry?: PlayerResearchRegistry
+) => Availability[];
 export default getRules;

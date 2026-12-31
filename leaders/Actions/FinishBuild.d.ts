@@ -5,10 +5,16 @@ import Unit from '@civ-clone/core-unit/Unit';
 type FinishGame = Pick<Game, 'rules' | 'strategyNotes'>;
 /** A great leader sees to it that what the city they are in builds is finished by its next turn. */
 export declare class FinishBuild extends Action {
-    private _cityBuild;
-    private _game;
-    constructor(from: ConstructorParameters<typeof Action>[0], to: ConstructorParameters<typeof Action>[1], unit: Unit, cityBuild: CityBuild, game: FinishGame);
-    forUnit(unit: Unit): FinishBuild;
-    perform(): void;
+  private _cityBuild;
+  private _game;
+  constructor(
+    from: ConstructorParameters<typeof Action>[0],
+    to: ConstructorParameters<typeof Action>[1],
+    unit: Unit,
+    cityBuild: CityBuild,
+    game: FinishGame
+  );
+  forUnit(unit: Unit): FinishBuild;
+  perform(): void;
 }
 export default FinishBuild;

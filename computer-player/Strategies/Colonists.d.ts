@@ -10,25 +10,25 @@ export declare const NEAREST = 3;
 export declare const FARTHEST = 8;
 /** Whether they are joining the road up behind them. */
 interface ColonyErrand extends Errand {
-    back?: boolean;
+  back?: boolean;
 }
 /**
  * How a computer player gets what lies in nobody's land: one of its workers lays a road to a luxury or a strategic resource it
  *  hasn't got, and settles there once the road joins it to the capital.
  */
 export declare class Colonists extends Errands<ColonyErrand> {
-    protected kind(): 'colony';
-    /** The last of them has the land to work. */
-    protected kept(): number;
-    protected isWorthwhile(player: Player, site: Tile): boolean;
-    /** The best of what `workers`' player knows of and lacks on `land`: what it would be worth to them, for how far it is. */
-    protected sitesFor(workers: Unit, land: LandMass): Tile[];
-    private hasColonyOn;
-    /** The cities on `land` that a road would join a colony of `player`'s to: those joined to the capital, by whatever way. */
-    private homesOf;
-    /** Does the next thing towards a colony, and says whether there was one to do. */
-    protected follow(errand: ColonyErrand): boolean;
-    /** Has `workers` go to `to`, and lay a road on every tile of the way that has none. */
-    private layTo;
+  protected kind(): 'colony';
+  /** The last of them has the land to work. */
+  protected kept(): number;
+  protected isWorthwhile(player: Player, site: Tile): boolean;
+  /** The best of what `workers`' player knows of and lacks on `land`: what it would be worth to them, for how far it is. */
+  protected sitesFor(workers: Unit, land: LandMass): Tile[];
+  private hasColonyOn;
+  /** The cities on `land` that a road would join a colony of `player`'s to: those joined to the capital, by whatever way. */
+  private homesOf;
+  /** Does the next thing towards a colony, and says whether there was one to do. */
+  protected follow(errand: ColonyErrand): boolean;
+  /** Has `workers` go to `to`, and lay a road on every tile of the way that has none. */
+  private layTo;
 }
 export default Colonists;

@@ -16,5 +16,9 @@ export declare const unriverable: (typeof Terrain)[];
 /** How many edge steps each land square is from the sea. */
 export declare const distanceToSea: (world: World) => Map<Tile, number>;
 /** Gives `world` its rivers, as `River` features on each square's terrain. Returns each river's squares, source first. */
-export declare const placeRivers: (world: World, terrainFeatureRegistry: TerrainFeatureRegistry | undefined, randomNumberGenerator: () => number) => Tile[][];
+export declare const placeRivers: (
+  world: World,
+  terrainFeatureRegistry: TerrainFeatureRegistry | undefined,
+  randomNumberGenerator: () => number
+) => Tile[][];
 export default placeRivers;

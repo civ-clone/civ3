@@ -9,14 +9,14 @@ export declare const STRANDED_FOR = 20;
  *  another's borders came to be, as a rule, and none will come back for them.
  */
 export declare class Stranded extends Strategy {
-    private _game;
-    constructor(game: Game);
-    handles(action: PlayerAction): boolean;
-    attempt(action: PlayerAction): boolean;
-    private mayBeStranded;
-    /** Whether `unit` is in a port, where a ship may be on its way or being built, with a place to settle left somewhere. */
-    private mayYetSail;
-    /** Whether `unit` is out of date and outside a city, on a tile with nothing of its player's to hold. */
-    private isLeftOut;
+  private _game;
+  constructor(game: Game);
+  handles(action: PlayerAction): boolean;
+  attempt(action: PlayerAction): boolean;
+  private mayBeStranded;
+  /** Whether `unit` is in a port, where a ship may be on its way or being built, with a place to settle left somewhere. */
+  private mayYetSail;
+  /** Whether `unit` is out of date and outside a city, on a tile with nothing of its player's to hold. */
+  private isLeftOut;
 }
 export default Stranded;

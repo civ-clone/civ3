@@ -5,5 +5,10 @@ import MakesContact from './MakesContact';
  *  whose a unit without a flag is, so it neither meets anybody nor is met, nor is a submarine that only one of the two
  *  sees; and what's in the air only passes over.
  */
-export declare const getRules: (dependencies: Pick<Dependencies, "cityRegistry" | "ruleRegistry" | "unitRegistry">) => MakesContact[];
+export declare const getRules: (
+  dependencies: Pick<
+    Dependencies,
+    'cityRegistry' | 'ruleRegistry' | 'unitRegistry'
+  >
+) => MakesContact[];
 export default getRules;

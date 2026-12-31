@@ -1,5 +1,13 @@
 /** What a village can hold. */
-export type Village = 'abandoned' | 'advance' | 'barbarians' | 'city' | 'gold' | 'map' | 'settlers' | 'warrior';
+export type Village =
+  | 'abandoned'
+  | 'advance'
+  | 'barbarians'
+  | 'city'
+  | 'gold'
+  | 'map'
+  | 'settlers'
+  | 'warrior';
 /** How likely each is, in percent. */
 export type Chances = Partial<Record<Village, number>>;
 /** How much gold a village gives. */
@@ -16,4 +24,7 @@ export declare const chanceOfAnother: (own: Chances) => number;
  * What villages hold for a player at `level`. An Expansionist civilization finds what the level below does, and never
  *  barbarians.
  */
-export declare const chancesAt: (level: number, expansionist: boolean) => Chances;
+export declare const chancesAt: (
+  level: number,
+  expansionist: boolean
+) => Chances;

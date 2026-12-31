@@ -9,23 +9,27 @@ export declare const CITIZEN = 16;
 export declare const BUILDING = 16;
 export declare const IMPROVEMENT = 16;
 /** Something on a tile that a shot could hit, and what it stands up to it with. */
-export type Target = {
-    kind: 'unit';
-    unit: Unit;
-    defence: number;
-} | {
-    kind: 'citizen';
-    city: City;
-    defence: number;
-} | {
-    kind: 'building';
-    building: CityImprovement;
-    defence: number;
-} | {
-    kind: 'improvement';
-    improvement: TileImprovement;
-    defence: number;
-};
+export type Target =
+  | {
+      kind: 'unit';
+      unit: Unit;
+      defence: number;
+    }
+  | {
+      kind: 'citizen';
+      city: City;
+      defence: number;
+    }
+  | {
+      kind: 'building';
+      building: CityImprovement;
+      defence: number;
+    }
+  | {
+      kind: 'improvement';
+      improvement: TileImprovement;
+      defence: number;
+    };
 /** How likely a shot of `strength` is to hit what stands up to it with `defence`. */
 export declare const hitChance: (strength: number, defence: number) => number;
 /** Whether `by` can take the last hit point of `target`. */
@@ -34,14 +38,28 @@ export declare const isLethal: (by: Unit, target: Unit) => boolean;
  * What `target` stands up to `by`'s shots with: its defence with all that helps it, but that a city's own works against
  *  bombardment count for a number of their own rather than for the percentage they add to a battle.
  */
-export declare const defenceAgainst: (by: Unit, target: Unit, game: Game) => number;
+export declare const defenceAgainst: (
+  by: Unit,
+  target: Unit,
+  game: Game
+) => number;
 /** What a shot at `city` can hit, but for units: its buildings, and its people while it has more than one. */
-export declare const buildingsAndPeople: (city: City, { cityGrowth, cityImprovements, }: Pick<Game, "cityGrowth" | "cityImprovements">) => Target[][];
+export declare const buildingsAndPeople: (
+  city: City,
+  {
+    cityGrowth,
+    cityImprovements,
+  }: Pick<Game, 'cityGrowth' | 'cityImprovements'>
+) => Target[][];
 /**
  * The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left, or
  *  nothing its player sees: not a submarine they haven't found.
  */
-export declare const targetsOn: (unit: Unit, tile: Tile, game: Game) => Target[][];
+export declare const targetsOn: (
+  unit: Unit,
+  tile: Tile,
+  game: Game
+) => Target[][];
 /** Whether `tile` is near enough for `unit` to bombard. */
 export declare const inRange: (unit: Unit, tile: Tile) => boolean;
 /** The tiles `unit` could bombard now: those in reach its player can see, with something there to hit. */

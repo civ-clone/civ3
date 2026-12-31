@@ -5,5 +5,8 @@ import Rule from '@civ-clone/core-rule/Rule';
  *: the same id and priority, asking `rule` whether it applies and having it apply, so
  *  it behaves as `rule` does.
  */
-export declare const describedRule: <R extends Rule<any, any>>(rule: R, description: Description) => R;
+export declare const describedRule: <R extends Rule<any, any>>(
+  rule: R,
+  description: Description
+) => R;
 export default describedRule;

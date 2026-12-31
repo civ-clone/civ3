@@ -9,8 +9,15 @@ import { RansackGame } from './lib/ransack';
  *  whoever plays them goes for one as they would to take it. They are gone with what they took.
  */
 export declare class RansackCity extends CaptureCity {
-    #private;
-    constructor(from: Tile, to: Tile, unit: Unit, city: City, ruleRegistry: RuleRegistry, game: RansackGame);
-    perform(): boolean;
+  #private;
+  constructor(
+    from: Tile,
+    to: Tile,
+    unit: Unit,
+    city: City,
+    ruleRegistry: RuleRegistry,
+    game: RansackGame
+  );
+  perform(): boolean;
 }
 export default RansackCity;
