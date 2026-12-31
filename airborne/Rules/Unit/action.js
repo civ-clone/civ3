@@ -11,6 +11,7 @@ const Paradrop_1 = require("@civ-clone/base-unit-action-paradrop/Paradrop");
 const criteria_1 = require("@civ-clone/base-unit-action-airlift/lib/criteria");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const sleepAboard_1 = require("../../../unit/lib/sleepAboard");
+const CanEnter_1 = require("@civ-clone/core-unit/Rules/CanEnter");
 const enemies_1 = require("../../../bombard/lib/enemies");
 const criteria_2 = require("@civ-clone/base-unit-action-paradrop/lib/criteria");
 const steps_1 = require("../../../unit/lib/steps");
@@ -32,6 +33,8 @@ const getRules = (game) => [
         range: Infinity,
         distance: steps_1.default,
     }), 
+    // Not where no unit may go at all, as onto an add-on's natural wonder.
+    (0, CanEnter_1.canEnterCriterion)(game.rules), 
     // Not onto a city, and not onto the land of somebody they aren't at war with.
     new Criterion_1.default((unit, to) => game.cities.getByTile(to) === null), new Criterion_1.default((unit, to) => {
         const holder = (0, TileOwner_1.holderOf)(to);

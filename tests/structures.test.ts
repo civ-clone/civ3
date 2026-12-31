@@ -38,7 +38,10 @@ import {
 import Stowed from '@civ-clone/base-unit-action-embark/Busy/Stowed';
 import { FloodPlain, Grassland, Hills, Sea } from '../world/Terrains';
 import { canSee } from '../bombard/lib/sight';
+import CanEnter from '@civ-clone/core-unit/Rules/CanEnter';
 import City from '@civ-clone/core-city/City';
+import Criterion from '@civ-clone/core-rule/Criterion';
+import Effect from '@civ-clone/core-rule/Effect';
 import End from '@civ-clone/core-turn-based-game/Rules/End';
 import { Game, defaultGame } from '@civ-clone/core-game';
 import { Paradrop } from '@civ-clone/base-unit-action-paradrop/Paradrop';
@@ -304,6 +307,27 @@ describe('going by air', function (): void {
     trooper.action(order(trooper, at(9, 8), Paradrop));
     expect(trooper.tile() === at(9, 8)).to.equal(true);
     expect(trooper.moves().value()).to.equal(0);
+  });
+
+  it('should drop nobody where no unit may go', async (): Promise<void> => {
+    const { game, player, at, addCity } = await setUp(),
+      home = addCity(player, 3, 5),
+      [trooper, passenger] = [Paratrooper, Infantry].map(
+        (UnitType) => new UnitType(null, player, home.tile(), game.rules)
+      ),
+      dropped = (unit: Unit): boolean => offered(unit, at(6, 6), Paradrop);
+
+    airports(game, home);
+    new Helicopter(null, player, home.tile(), game.rules);
+    expect([trooper, passenger].map(dropped)).to.eql([true, true]);
+
+    game.rules.register(
+      new CanEnter(
+        new Criterion((unit: Unit, to: Tile): boolean => to === at(6, 6)),
+        new Effect((): boolean => false)
+      )
+    );
+    expect([trooper, passenger].map(dropped)).to.eql([false, false]);
   });
 
   it('should have a Helicopter fly out three on foot a turn', async (): Promise<void> => {
