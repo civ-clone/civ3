@@ -38,6 +38,7 @@ export class Longbowman extends Land {}
 export class ManOWar extends Naval {}
 export class MedievalInfantry extends Land {}
 export class MobileSam extends Land {}
+export class MilitaryLeader extends Land {}
 export class ModernArmor extends Land {}
 export class ModernParatrooper extends Land {}
 export class MountedWarrior extends Land {}
@@ -50,6 +51,7 @@ export class RadarArtillery extends Land {}
 export class Rider extends Land {}
 export class Samurai extends Land {}
 export class Scout extends Land {}
+export class ScientificLeader extends Land {}
 export class Sipahi extends Land {}
 export class SwissMercenary extends Land {}
 export class TacticalNuclear extends Air {}

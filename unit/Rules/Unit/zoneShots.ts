@@ -12,7 +12,7 @@ import { defenceBonuses } from './strength';
 import isEnemy from '../../../bombard/lib/enemies';
 import { isLandUnitAtSea } from '../../lib/sleepAboard';
 import { roundChance } from '../../lib/rounds';
-import { unitEntry } from '../../unitTable';
+import hasAbility from '../../lib/abilities';
 
 /** How often each unit has fired on somebody passing this turn. */
 export const zoneShots = counted('zone-shots');
@@ -27,7 +27,7 @@ export const getRules = (game: Game): Moved[] => {
     // Not from a ship's hold.
     !isLandUnitAtSea(unit) &&
     unit.attack().value() > 0 &&
-    (unitEntry(unit)?.abilities?.includes('controlsZone') ||
+    (hasAbility(unit, 'controlsZone', game) ||
       game.tileImprovements
         .getByTile(unit.tile())
         .some((improvement) => improvement instanceof Fortress));

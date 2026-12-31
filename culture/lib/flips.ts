@@ -30,14 +30,14 @@ export const garrisonOf = (
   city: City,
   { units }: Pick<Game, 'units'>
 ): Unit[] =>
-  units
-    .getByTile(city.tile())
-    .filter(
-      (unit) =>
-        unit.player() === city.player() &&
-        unit instanceof Land &&
-        !unit.hasTrait(NonCombatant)
-    );
+  units.getByTile(city.tile()).filter(
+    (unit) =>
+      unit.player() === city.player() &&
+      unit instanceof Land &&
+      !unit.hasTrait(NonCombatant) &&
+      // An army with nobody in it holds nothing.
+      unit.defence().value() > 0
+  );
 
 export const capitalOf = (
   player: Player,

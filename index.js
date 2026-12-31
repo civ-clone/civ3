@@ -17,6 +17,7 @@ require("./game-year");
 require("./golden-age");
 require("./goody-hut");
 require("./government");
+require("./leaders");
 require("./player");
 require("./power");
 require("./science");

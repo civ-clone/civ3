@@ -69,7 +69,7 @@ import City from '@civ-clone/core-city/City';
 import { Electricity } from '../../../science/Advances';
 import { Game } from '@civ-clone/core-game';
 import hasFreshWater from '../../../world/lib/freshWater';
-import { unitEntry } from '../../unitTable';
+import hasAbility from '../../lib/abilities';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import DelayedAction from '@civ-clone/core-unit/DelayedAction';
 import { ITransport } from '@civ-clone/core-unit-transport/Transport';
@@ -229,6 +229,10 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
       ruleRegistry,
       unitRegistry,
     });
+  // An army with nobody in it takes no city.
+  captureCityCriteria.push(
+    new Criterion((unit: Unit): boolean => unit.attack().value() > 0)
+  );
 
   // The players a nuclear unit would attack on `to`: those with a unit there, and the owner of a city there.
   const {
@@ -391,8 +395,7 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
   // From aboard a ship only the units trained for it attack.
   const canAttackFromHere = new Criterion(
     (unit: Unit, to: Tile, from: Tile = unit.tile()): boolean =>
-      !isLandUnitAtSea(unit, from) ||
-      (unitEntry(unit)?.abilities?.includes('amphibious') ?? false)
+      !isLandUnitAtSea(unit, from) || hasAbility(unit, 'amphibious', game)
   );
 
   // Landing from a ship, whoever's land it is, but not onto another player's units or into its city: an empty one is

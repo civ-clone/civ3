@@ -9,6 +9,7 @@ import {
   playerHas,
 } from '../../../city-improvement/lib/buildings';
 import healingRules from '@civ-clone/base-unit-healing/lib/healingRules';
+import { membersOf } from '../../lib/army';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import { trains } from '../../../city-improvement/Rules/Unit/created';
 
@@ -44,7 +45,8 @@ export const getRules = (game: Game): (Moved | TurnStart)[] => {
           (entry) => playerHas(unit.player(), entry, game) !== null
         )
           ? 0
-          : 1,
+          : // Each member of an army heals.
+            Math.max(1, membersOf(unit, game).length),
       inCityMultiplier: 2,
       fullHeal: (unit: Unit, city: City | null): boolean =>
         city !== null &&

@@ -7,8 +7,8 @@ const isHuman_1 = require("../../difficulty/isHuman");
 const level_1 = require("../../difficulty/level");
 const size_1 = require("../../city/lib/size");
 const unitTable_1 = require("../../unit/unitTable");
-/** Whether a unit is ever paid for: not one a Wonder made. */
-const isKept = (unit) => { var _a; return !((_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.madeByWonder); };
+/** Whether a unit is ever paid for: not one a Wonder made, nor a great leader. */
+const isKept = (unit) => { var _a; return !((_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.neverBuilt); };
 /**
  * What `player`'s units cost a turn. The government keeps some for nothing, by how many towns, cities and metropolises
  *  there are, and a level some more for the computer players. A player without a city pays nothing.

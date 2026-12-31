@@ -1,5 +1,6 @@
 import { Attack, Defence, HitPoints } from '@civ-clone/core-unit/Yields';
 import { Conscript, Elite, Veteran } from '../../UnitImprovements';
+import { ArmyUnit } from '../../Units';
 import {
   CONSCRIPT,
   REGULAR,
@@ -109,6 +110,8 @@ export const getRules = (
       (loser: Unit, winner: Unit | null, action?: Action): boolean =>
         winner instanceof Unit &&
         !winner.destroyed() &&
+        // An army has its members' ranks, and none of its own.
+        !(winner instanceof ArmyUnit) &&
         isBattle(loser, winner, action)
     ),
     new Effect((loser: Unit, winner: Unit): void => {

@@ -4,15 +4,17 @@ import Action from '@civ-clone/core-unit/Action';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Destroyed from '@civ-clone/core-unit/Rules/Destroyed';
 import Effect from '@civ-clone/core-rule/Effect';
+import { Game } from '@civ-clone/core-game';
 import High from '@civ-clone/core-rule/Priorities/High';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
 import Unit from '@civ-clone/core-unit/Unit';
-import { unitEntry } from '../../unitTable';
+import hasAbility from '../../lib/abilities';
 
 /** Whether `unit` may attack again this turn: once is all but a few have. What moves it has left, it may still make. */
-export const mayAttackAgain = (unit: Unit, game: BattlesGame): boolean =>
-  (unitEntry(unit)?.abilities?.includes('blitz') ?? false) ||
-  attacks.of(unit, game) === 0;
+export const mayAttackAgain = (
+  unit: Unit,
+  game: BattlesGame & Pick<Game, 'extension'>
+): boolean => hasAbility(unit, 'blitz', game) || attacks.of(unit, game) === 0;
 
 export const getRules = (game: BattlesGame): (Destroyed | Moved)[] => [
   new Moved(

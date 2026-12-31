@@ -6,24 +6,20 @@ import { Game } from '@civ-clone/core-game';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { terrainEntry } from '../../../world/terrainTable';
-import { unitEntry } from '../../unitTable';
+import hasAbility from '../../lib/abilities';
 
 /** What goes on wheels keeps off mountains, jungle, marsh and volcanoes, but for by road. */
-export const getRules = ({
-  cities,
-  tileImprovements,
-}: Pick<Game, 'cities' | 'tileImprovements'>): CanEnter[] => [
+export const getRules = (
+  game: Pick<Game, 'cities' | 'extension' | 'tileImprovements'>
+): CanEnter[] => [
   new CanEnter(
     'civ3-unit:unit/can-enter/wheels',
-    new Criterion(
-      (unit: Unit): boolean =>
-        unitEntry(unit)?.abilities?.includes('wheeled') ?? false
-    ),
+    new Criterion((unit: Unit): boolean => hasAbility(unit, 'wheeled', game)),
     new Effect(
       (unit: Unit, to: Tile): boolean =>
         !terrainEntry(to.terrain())?.noWheels ||
-        cities.getByTile(to) !== null ||
-        tileImprovements
+        game.cities.getByTile(to) !== null ||
+        game.tileImprovements
           .getByTile(to)
           .some(
             (improvement) =>

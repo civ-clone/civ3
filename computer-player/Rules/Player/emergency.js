@@ -14,7 +14,6 @@ const buy_1 = require("@civ-clone/base-treasury/lib/buy");
 const sight_1 = require("../../../bombard/lib/sight");
 const enemies_1 = require("../../../bombard/lib/enemies");
 const isHuman_1 = require("../../../difficulty/isHuman");
-const unitTable_1 = require("../../../unit/unitTable");
 /** How near an enemy is to be a threat to a city, and how many defenders are enough. */
 const NEAR = 2;
 const ENOUGH = 2;
@@ -26,12 +25,9 @@ const getRules = (game) => [
     new TurnStart_1.default('civ3-computer-player:player/turn-start/emergency', new Priorities_1.Low(), new Criterion_1.default((player) => !(0, isBarbarian_1.default)(player) && !(0, isHuman_1.default)(player, game.clients)), new Effect_1.default((player) => game.cities.getByPlayer(player).forEach((city) => {
         const defenders = game.units
             .getByTile(city.tile())
-            .filter((unit) => {
-            var _a, _b;
-            return unit.player() === player &&
-                unit instanceof Types_1.Land &&
-                ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.defence) !== null && _b !== void 0 ? _b : 0) > 0;
-        });
+            .filter((unit) => unit.player() === player &&
+            unit instanceof Types_1.Land &&
+            unit.defence().value() > 0);
         if (defenders.length >= ENOUGH) {
             return;
         }
@@ -43,12 +39,9 @@ const getRules = (game) => [
             tile,
             attackers: game.units
                 .getByTile(tile)
-                .filter((unit) => {
-                var _a, _b;
-                return unit instanceof Types_1.Land &&
-                    ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.attack) !== null && _b !== void 0 ? _b : 0) > 0 &&
-                    (0, enemies_1.default)(player, unit.player(), game);
-            }).length,
+                .filter((unit) => unit instanceof Types_1.Land &&
+                unit.attack().value() > 0 &&
+                (0, enemies_1.default)(player, unit.player(), game)).length,
         }))
             .filter(({ attackers, tile }) => attackers > 0 && (0, sight_1.canSee)(player, tile, game))
             .reduce((total, { attackers }) => total + attackers, 0);

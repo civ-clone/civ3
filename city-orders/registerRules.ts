@@ -3,6 +3,7 @@ import CityStrain from './CityStrain';
 import ClearedForest from './ClearedForest';
 import cityLost from './Rules/City/lost';
 import cityYield from './Rules/City/yield';
+import productionChanged from './Rules/City/production-changed';
 import playerAction from './Rules/Player/action';
 import playerTurnStart from './Rules/Player/turn-start';
 import terrainChanged from './Rules/Tile/terrain-changed';
@@ -14,6 +15,7 @@ export const register = (game: Game): void => {
   game.rules.register(
     ...cityLost(game),
     ...cityYield(game),
+    ...productionChanged(game),
     ...playerAction(game),
     ...playerTurnStart(game),
     ...terrainChanged(game),

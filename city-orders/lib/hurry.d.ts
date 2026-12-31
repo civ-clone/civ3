@@ -11,6 +11,7 @@ export type HurryGame = Pick<
   | 'extension'
   | 'pendingEffects'
   | 'playerGovernments'
+  | 'strategyNotes'
 >;
 /** What can be hurried at all: a unit or a building, never a Wonder of either kind or a part of the spaceship. */
 export declare const mayHurry: (cityBuild: CityBuild) => boolean;

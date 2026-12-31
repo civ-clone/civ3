@@ -14,6 +14,7 @@ import './game-year';
 import './golden-age';
 import './goody-hut';
 import './government';
+import './leaders';
 import './player';
 import './power';
 import './science';

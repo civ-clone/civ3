@@ -1,3 +1,4 @@
+import { ArmyUnit } from '../Units';
 import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
 import { Land } from '../Types';
@@ -15,15 +16,23 @@ export type RetreatGame = Pick<
   'cities' | 'rules' | 'unitImprovements' | 'units'
 >;
 
-const movementOf = (unit: Unit): number => unitEntry(unit)?.movement ?? 1;
+// By its kind, but for an army, which is as fast as its members let it be.
+const movementOf = (unit: Unit): number =>
+  unit instanceof ArmyUnit
+    ? unit.movement().value()
+    : unitEntry(unit)?.movement ?? 1;
 
-/** How likely `unit` is to get away from `other`: only a land unit that is fast, from one that is slow. */
+/** How likely `unit` is to get away from `other`: only a land unit that is fast, from one that is slow,
+ *  and never an army. */
 export const retreatChance = (
   unit: Unit,
   other: Unit,
   game: Pick<Game, 'unitImprovements'>
 ): number =>
-  unit instanceof Land && movementOf(unit) > 1 && movementOf(other) <= 1
+  unit instanceof Land &&
+  !(unit instanceof ArmyUnit) &&
+  movementOf(unit) > 1 &&
+  movementOf(other) <= 1
     ? RETREATS[rankOf(unit, game)]
     : 0;
 

@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = exports.promotionChance = void 0;
 const Yields_1 = require("@civ-clone/core-unit/Yields");
 const UnitImprovements_1 = require("../../UnitImprovements");
+const Units_1 = require("../../Units");
 const rank_1 = require("../../lib/rank");
 const battles_1 = require("../../lib/battles");
 const CombatResolver_1 = require("@civ-clone/core-unit/Rules/CombatResolver");
@@ -59,6 +60,8 @@ const getRules = (game) => [
     // Before anything else is made of the win.
     new High_1.default(), new Criterion_1.default((loser, winner, action) => winner instanceof Unit_1.default &&
         !winner.destroyed() &&
+        // An army has its members' ranks, and none of its own.
+        !(winner instanceof Units_1.ArmyUnit) &&
         (0, veteranPromotionRules_1.isBattle)(loser, winner, action)), new Effect_1.default((loser, winner) => {
         const rank = (0, rank_1.rankOf)(winner, game), chance = (0, exports.promotionChance)(winner, loser, game);
         battles_1.wins.add(winner, game);

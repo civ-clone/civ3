@@ -1,4 +1,5 @@
 import {
+  ArmyUnit,
   Fighter,
   F15,
   JetFighter,
@@ -60,7 +61,8 @@ export const traitsOf = (entry: UnitEntry): Traits => [
   IgnoresZoneOfControl,
   ...(isLand(entry) ? [Fortifies] : []),
   // Never attacks or captures: artillery included, which only bombards.
-  ...(entry.attack === 0 ? [NonCombatant] : []),
+  // An army's attack is its members'.
+  ...(entry.attack === 0 && entry.unit !== ArmyUnit ? [NonCombatant] : []),
   ...(entry.abilities?.includes('sinksInSea') ? [CoastBound] : []),
   ...(entry.carries === undefined
     ? []

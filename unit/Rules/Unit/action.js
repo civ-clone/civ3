@@ -12,7 +12,7 @@ const Types_2 = require("@civ-clone/core-terrain/Types");
 const City_1 = require("@civ-clone/core-city/City");
 const Advances_1 = require("../../../science/Advances");
 const freshWater_1 = require("../../../world/lib/freshWater");
-const unitTable_1 = require("../../unitTable");
+const abilities_1 = require("../../lib/abilities");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Stowed_1 = require("@civ-clone/base-unit-action-embark/Busy/Stowed");
 const sleepAboard_1 = require("../../lib/sleepAboard");
@@ -101,6 +101,8 @@ const getRules = (game) => {
         ruleRegistry,
         unitRegistry,
     });
+    // An army with nobody in it takes no city.
+    captureCityCriteria.push(new Criterion_1.default((unit) => unit.attack().value() > 0));
     // The players a nuclear unit would attack on `to`: those with a unit there, and the owner of a city there.
     const { nuclearTargets, nuclearAttackCriteria, noNuclearTargetAtPeace, anyNuclearTargetAtPeace, } = (0, nuclear_1.default)({ cityRegistry, unitRegistry }, atPeace);
     // A treaty partner's land (`treatyPartner`).
@@ -186,11 +188,7 @@ const getRules = (game) => {
     // Not a land unit at sea, aboard a transport.
     notAtSea = new Criterion_1.default((unit, to, from = unit.tile()) => !(0, sleepAboard_1.isLandUnitAtSea)(unit, from));
     // From aboard a ship only the units trained for it attack.
-    const canAttackFromHere = new Criterion_1.default((unit, to, from = unit.tile()) => {
-        var _a, _b, _c;
-        return !(0, sleepAboard_1.isLandUnitAtSea)(unit, from) ||
-            ((_c = (_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.abilities) === null || _b === void 0 ? void 0 : _b.includes('amphibious')) !== null && _c !== void 0 ? _c : false);
-    });
+    const canAttackFromHere = new Criterion_1.default((unit, to, from = unit.tile()) => !(0, sleepAboard_1.isLandUnitAtSea)(unit, from) || (0, abilities_1.default)(unit, 'amphibious', game));
     // Landing from a ship, whoever's land it is, but not onto another player's units or into its city: an empty one is
     //  captured, not walked into.
     const landingCriteria = [

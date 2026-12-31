@@ -12,7 +12,7 @@ const strength_1 = require("./strength");
 const enemies_1 = require("../../../bombard/lib/enemies");
 const sleepAboard_1 = require("../../lib/sleepAboard");
 const rounds_1 = require("../../lib/rounds");
-const unitTable_1 = require("../../unitTable");
+const abilities_1 = require("../../lib/abilities");
 /** How often each unit has fired on somebody passing this turn. */
 exports.zoneShots = (0, battles_1.counted)('zone-shots');
 /**
@@ -20,17 +20,14 @@ exports.zoneShots = (0, battles_1.counted)('zone-shots');
  *  a turn, for a hit point, and never the last.
  */
 const getRules = (game) => {
-    const controls = (unit) => {
-        var _a, _b;
-        return unit instanceof Types_1.Land &&
-            // Not from a ship's hold.
-            !(0, sleepAboard_1.isLandUnitAtSea)(unit) &&
-            unit.attack().value() > 0 &&
-            (((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.abilities) === null || _b === void 0 ? void 0 : _b.includes('controlsZone')) ||
-                game.tileImprovements
-                    .getByTile(unit.tile())
-                    .some((improvement) => improvement instanceof TileImprovements_1.Fortress));
-    };
+    const controls = (unit) => unit instanceof Types_1.Land &&
+        // Not from a ship's hold.
+        !(0, sleepAboard_1.isLandUnitAtSea)(unit) &&
+        unit.attack().value() > 0 &&
+        ((0, abilities_1.default)(unit, 'controlsZone', game) ||
+            game.tileImprovements
+                .getByTile(unit.tile())
+                .some((improvement) => improvement instanceof TileImprovements_1.Fortress));
     return [
         new Moved_1.default('civ3-unit:unit/moved/zone-shots', new Criterion_1.default((unit, action) => unit instanceof Types_1.Land &&
             !unit.destroyed() &&

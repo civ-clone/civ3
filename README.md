@@ -20,7 +20,7 @@ The numbers are read from the game's own rules file by
 - Nuclear weapons, and what defends against them: nobody can build one, so the Wonders and buildings about them do nothing.
   Nor can anybody build a Helicopter, which would carry troops. Aircraft don't scout, or strike at one thing rather than
   another.
-- In battle: armies and leaders, and units that hide whose they are.
+- In battle: units that hide whose they are, and armies that pillage without losing their turn.
 - In cities: Policemen and Civil Engineers, and unhappiness at war with one's own people, or beyond a city's size.
 - On the map: colonies, airfields, radar towers, outposts and barricades, strategic resources running out, volcanoes
   erupting and disease.

@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Trebuchet = exports.TowInfantry = exports.ThreeManChariot = exports.TacticalNuclear = exports.SwissMercenary = exports.Sipahi = exports.Scout = exports.Samurai = exports.Rider = exports.RadarArtillery = exports.Privateer = exports.Panzer = exports.NumidianMercenary = exports.NuclearSubmarine = exports.Musketeer = exports.MountedWarrior = exports.ModernParatrooper = exports.ModernArmor = exports.MobileSam = exports.MedievalInfantry = exports.ManOWar = exports.Longbowman = exports.Legionary = exports.Keshik = exports.JetFighter = exports.JavelinThrower = exports.JaguarWarrior = exports.Infantry = exports.Impi = exports.Immortals = exports.Hwacha = exports.Hoplite = exports.Guerrilla = exports.GallicSwordsman = exports.Galley = exports.Flak = exports.F15 = exports.EnkiduWarrior = exports.Dromon = exports.Curragh = exports.Cossack = exports.Conquistador = exports.ChasquiScout = exports.Carrack = exports.Caravel = exports.Bowman = exports.Berserk = exports.ArmyUnit = exports.AnsarWarrior = exports.AncientCavalry = void 0;
-exports.Workers = exports.WarElephant = exports.WarChariot = void 0;
+exports.ThreeManChariot = exports.TacticalNuclear = exports.SwissMercenary = exports.Sipahi = exports.ScientificLeader = exports.Scout = exports.Samurai = exports.Rider = exports.RadarArtillery = exports.Privateer = exports.Panzer = exports.NumidianMercenary = exports.NuclearSubmarine = exports.Musketeer = exports.MountedWarrior = exports.ModernParatrooper = exports.ModernArmor = exports.MilitaryLeader = exports.MobileSam = exports.MedievalInfantry = exports.ManOWar = exports.Longbowman = exports.Legionary = exports.Keshik = exports.JetFighter = exports.JavelinThrower = exports.JaguarWarrior = exports.Infantry = exports.Impi = exports.Immortals = exports.Hwacha = exports.Hoplite = exports.Guerrilla = exports.GallicSwordsman = exports.Galley = exports.Flak = exports.F15 = exports.EnkiduWarrior = exports.Dromon = exports.Curragh = exports.Cossack = exports.Conquistador = exports.ChasquiScout = exports.Carrack = exports.Caravel = exports.Bowman = exports.Berserk = exports.ArmyUnit = exports.AnsarWarrior = exports.AncientCavalry = void 0;
+exports.Workers = exports.WarElephant = exports.WarChariot = exports.Trebuchet = exports.TowInfantry = void 0;
 const Air_1 = require("@civ-clone/base-unit-type-air/Air");
 const Land_1 = require("@civ-clone/base-unit-type-land/Land");
 const Naval_1 = require("@civ-clone/base-unit-type-naval/Naval");
@@ -104,6 +104,9 @@ exports.MedievalInfantry = MedievalInfantry;
 class MobileSam extends Land_1.default {
 }
 exports.MobileSam = MobileSam;
+class MilitaryLeader extends Land_1.default {
+}
+exports.MilitaryLeader = MilitaryLeader;
 class ModernArmor extends Land_1.default {
 }
 exports.ModernArmor = ModernArmor;
@@ -140,6 +143,9 @@ exports.Samurai = Samurai;
 class Scout extends Land_1.default {
 }
 exports.Scout = Scout;
+class ScientificLeader extends Land_1.default {
+}
+exports.ScientificLeader = ScientificLeader;
 class Sipahi extends Land_1.default {
 }
 exports.Sipahi = Sipahi;

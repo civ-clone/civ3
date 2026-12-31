@@ -52,11 +52,12 @@ export interface UnitEntry {
   extraHitPoints?: number;
   /** How many citizens it takes from the city that builds it. */
   population?: number;
-  /** Whether it can't be built, only made by a Wonder. */
-  madeByWonder?: boolean;
+  /** Whether it can't be built, only made by a Wonder or won. */
+  neverBuilt?: boolean;
   abilities?: UnitAbility[];
 }
-/** Every unit, in the order the game lists them, then those of one civilization, then the two that Wonders make. */
+/** Every unit, in the order the game lists them, then those of one civilization, then the two that Wonders make and
+ *  the two great leaders. */
 export declare const unitTable: UnitEntry[];
 /** What the rules say of `unit`, or `null` for one from another set. */
 export declare const unitEntry: (unit: Unit | typeof Unit) => UnitEntry | null;

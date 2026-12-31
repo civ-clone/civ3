@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = void 0;
 const buildings_1 = require("../../../city-improvement/lib/buildings");
 const healingRules_1 = require("@civ-clone/base-unit-healing/lib/healingRules");
+const army_1 = require("../../lib/army");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const created_1 = require("../../../city-improvement/Rules/Unit/created");
 const fieldMedicine = buildings_1.allBuildings.filter(({ healsInEnemyLand }) => healsInEnemyLand);
@@ -27,7 +28,8 @@ const getRules = (game) => {
         restSteps: (unit) => abroad(unit) &&
             !fieldMedicine.some((entry) => (0, buildings_1.playerHas)(unit.player(), entry, game) !== null)
             ? 0
-            : 1,
+            : // Each member of an army heals.
+                Math.max(1, (0, army_1.membersOf)(unit, game).length),
         inCityMultiplier: 2,
         fullHeal: (unit, city) => city !== null &&
             (0, buildings_1.activeBuildings)(city, game).some(({ entry }) => (0, created_1.trains)(entry, unit)),
