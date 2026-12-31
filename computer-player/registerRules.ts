@@ -43,7 +43,7 @@ export const register = (game: Game): void => {
       ),
       new Effect(() => new Normal())
     ),
-    // Before the turn's shopping, which goes down to what is kept back every turn, and would leave nothing to pay an agent with.
+    // Before the turn's shopping, which every turn goes down to what is kept back, and would leave nothing for an agent.
     new Priority(
       'civ3-computer-player:strategy/priority/agents-first',
       new Criterion(

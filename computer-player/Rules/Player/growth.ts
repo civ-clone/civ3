@@ -34,7 +34,7 @@ export const RESERVE = 30;
 export const RESERVE_PER_CITY = 5;
 
 /** All `player` pays in a turn for buildings and units, which with no tax comes out of what they have. */
-const upkeepOf = (player: Player, game: Game): number =>
+export const upkeepOf = (player: Player, game: Game): number =>
   unitGold(unitUpkeep(player, game)) +
   playerBuildings(player, game).reduce(
     (total, { entry }) => total + (entry.upkeep ?? 0),

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.RESERVE_PER_CITY = exports.RESERVE = exports.KEEN = exports.WONDERS_ANYWAY = exports.CITIES_FOR_WONDERS = void 0;
+exports.getRules = exports.upkeepOf = exports.RESERVE_PER_CITY = exports.RESERVE = exports.KEEN = exports.WONDERS_ANYWAY = exports.CITIES_FOR_WONDERS = void 0;
 // What a computer player puts first while it is small: cities before Wonders, a government before anything else that can
 //  be learnt, and learning before a treasury it has no use for. Ours, as how the original's decide isn't known.
 const settling_1 = require("../../lib/settling");
@@ -29,6 +29,7 @@ exports.RESERVE_PER_CITY = 5;
 /** All `player` pays in a turn for buildings and units, which with no tax comes out of what they have. */
 const upkeepOf = (player, game) => (0, unitUpkeep_1.unitGold)((0, unitUpkeep_1.unitUpkeep)(player, game)) +
     (0, buildings_1.playerBuildings)(player, game).reduce((total, { entry }) => { var _a; return total + ((_a = entry.upkeep) !== null && _a !== void 0 ? _a : 0); }, 0);
+exports.upkeepOf = upkeepOf;
 const getRules = (game) => [
     new BuildWeight_1.default('civ3-computer-player:player/build-weight/cities-before-wonders', new Criterion_1.default((player, item) => Object.prototype.isPrototypeOf.call(Wonder_1.default, item) &&
         game.turn.value() < exports.WONDERS_ANYWAY &&
@@ -41,7 +42,7 @@ const getRules = (game) => [
         gold >
             exports.RESERVE +
                 exports.RESERVE_PER_CITY * game.cities.getByPlayer(player).length +
-                upkeepOf(player, game)), new Effect_1.default((player, { luxuries }) => 10 - luxuries)),
+                (0, exports.upkeepOf)(player, game)), new Effect_1.default((player, { luxuries }) => 10 - luxuries)),
     // Settlers a city never grows enough to send would hold up all it could build.
     new Build_1.Build('civ3-computer-player:city/build/settlers', Units_1.Settlers, new Criterion_1.default((city) => !(0, isHuman_1.default)(city.player(), game.clients)), new Criterion_1.default((city, item) => item === Units_1.Settlers), new Effect_1.default((city) => new Criterion_1.default(() => (0, settling_1.mayMakeSettlers)(city, game)))),
 ];

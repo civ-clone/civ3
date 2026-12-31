@@ -35,7 +35,7 @@ const register = (game) => {
     // What a player's cities need is paid for before any upgrade is: a strategy with no priority comes after those that
     //  have one, and in the order they were registered in, which would put these first.
     new Priority_1.default('civ3-computer-player:strategy/priority/upgrades-last', new Criterion_1.default((action, strategy) => action instanceof AfterTurn_1.default && !(strategy instanceof UpgradeUnits_1.default)), new Effect_1.default(() => new Priorities_1.Normal())), 
-    // Before the turn's shopping, which goes down to what is kept back every turn, and would leave nothing to pay an agent with.
+    // Before the turn's shopping, which every turn goes down to what is kept back, and would leave nothing for an agent.
     new Priority_1.default('civ3-computer-player:strategy/priority/agents-first', new Criterion_1.default((action, strategy) => strategy instanceof Agents_1.default), new Effect_1.default(() => new Priorities_1.High())), 
     // Before the work on the land that any other worker does, and whatever else a unit in a city would be told to.
     new Priority_1.default('civ3-computer-player:strategy/priority/errands-first', new Criterion_1.default((action, strategy) => [ColonyGuards_1.default, Errands_1.default].some((Type) => strategy instanceof Type)), new Effect_1.default(() => new Priorities_1.High())), 

@@ -5,14 +5,17 @@ import {
   cautions,
   missionEntry,
 } from '../../espionage/lib/missions';
-import { RESERVE, RESERVE_PER_CITY } from '../Rules/Player/growth';
+import { RESERVE, RESERVE_PER_CITY, upkeepOf } from '../Rules/Player/growth';
 import { attitudeLevel, attitudeOf } from '../../diplomacy/lib/attitude';
 import { atWar, power } from '../../diplomacy/lib/standing';
 import { citiesFor, sendAgent } from '../../espionage/lib/orders';
+import { agreements } from '@civ-clone/core-agreement/Agreement';
+import civilizations from '@civ-clone/base-game-end/lib/civilizations';
+import { goldOf } from '@civ-clone/base-unit-action-upgrade/lib/gold';
+import { isGuarded } from '../lib/garrison';
 import AfterTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn';
 import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
-import { Gold } from '../../city/Yields';
 import Player from '@civ-clone/core-player/Player';
 import PlayerAction from '@civ-clone/core-player/PlayerAction';
 import Strategy from '@civ-clone/core-strategy/Strategy';
@@ -28,15 +31,17 @@ export const TURNS_BETWEEN = 10;
 /** How likely each citizen has to be to listen for a city to be worth trying to win over: as many as have to. */
 export const LIKELY = 75;
 
-/** How much of what it keeps back it dips into, on top of what the turn brought in. */
+/** How much of what is otherwise kept back it may spend, though never what the next turn's upkeep takes. */
 export const DIPS_INTO = 0.5;
 
 type Plan = { mission: MissionEntry; city: City; caution: Caution };
 
 /**
- * What a computer player does with some of the gold it keeps back: opens an embassy with everybody it can, one a turn, and
- *  now and then sends an agent against somebody it is at war with, or doesn't like and isn't weaker than, as one who is
- *  caught may bring a war. Ours, as how the original's decide isn't known.
+ * What a computer player does with some of the gold it keeps back, while all its cities are guarded: opens an embassy with
+ *  everybody it can, one a turn. One that is rich enough now and then sends an agent instead, which few are: a theft costs
+ *  hundreds. It goes against somebody it is at war with, or whom it doesn't like, isn't weaker than and has no agreement
+ *  with, as one who is caught may bring a war. City states neither send any nor are sent any. Ours, as how the original's
+ *  decide isn't known.
  */
 export class Agents extends Strategy {
   private _game: Game;
@@ -61,12 +66,20 @@ export class Agents extends Strategy {
 
     const game = this._game,
       player = action.player() as Player,
+      cities = game.cities.getByPlayer(player),
       spare =
-        game.playerTreasuries.getByPlayerAndType(player, Gold).value() -
-        (1 - DIPS_INTO) *
-          (RESERVE + RESERVE_PER_CITY * game.cities.getByPlayer(player).length);
+        (goldOf(game.playerTreasuries, player)?.value() ?? 0) -
+        Math.max(
+          (1 - DIPS_INTO) * (RESERVE + RESERVE_PER_CITY * cities.length),
+          upkeepOf(player, game)
+        );
 
-    if (spare <= 0) {
+    // A city with nobody to hold it has the first call on the gold.
+    if (
+      spare <= 0 ||
+      civilizations([player], game.rules).length === 0 ||
+      cities.some((city) => !isGuarded(city.tile(), player, game))
+    ) {
       return false;
     }
 
@@ -81,11 +94,16 @@ export class Agents extends Strategy {
     );
   }
 
+  private rivals(player: Player): Player[] {
+    return civilizations(this._game.players.entries(), this._game.rules).filter(
+      (rival) => rival !== player
+    );
+  }
+
   /** The cheapest embassy there is to open. */
   private embassy(player: Player, spare: number): Plan | null {
     const mission = missionEntry('embassy')!,
-      [cheapest] = this._game.players
-        .entries()
+      [cheapest] = this.rivals(player)
         .flatMap((rival) => citiesFor(mission, player, rival, this._game))
         .map((city) => ({ city, price: this.price(mission, city, player) }))
         .filter(({ price }) => price <= spare)
@@ -100,17 +118,17 @@ export class Agents extends Strategy {
   private mission(player: Player, spare: number): Plan | null {
     const game = this._game,
       dependencies = dependenciesOf(game),
-      feels = (rival: Player): number => attitudeOf(game, player, rival),
-      rivals = game.players
-        .entries()
+      rivals = this.rivals(player)
+        .map((rival) => ({ rival, feels: attitudeOf(game, player, rival) }))
         .filter(
-          (rival) =>
-            rival !== player &&
-            (atWar(dependencies, player, rival) ||
-              (['annoyed', 'furious'].includes(attitudeLevel(feels(rival))) &&
-                power(dependencies, player) >= power(dependencies, rival)))
+          ({ feels, rival }) =>
+            atWar(dependencies, player, rival) ||
+            (['annoyed', 'furious'].includes(attitudeLevel(feels)) &&
+              game.extension(agreements).getByPlayers(player, rival).length ===
+                0 &&
+              power(dependencies, player) >= power(dependencies, rival))
         )
-        .sort((a, b) => feels(b) - feels(a)),
+        .sort((a, b) => b.feels - a.feels),
       // Whether it's worth doing in a city, for what is done in one that is picked.
       worth: [MissionName, (city: City) => boolean][] = [
         ['plant-spy', () => true],
@@ -119,7 +137,7 @@ export class Agents extends Strategy {
         ['sabotage', (city) => this.isBuildingWonder(city)],
       ];
 
-    for (const rival of rivals) {
+    for (const { rival } of rivals) {
       for (const [name, isWorthIt] of worth) {
         const mission = missionEntry(name)!,
           city = citiesFor(mission, player, rival, game).find(isWorthIt),
