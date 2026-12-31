@@ -12,6 +12,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import { Gold } from '../../Yields';
 import { Land } from '../../../unit/Types';
+import NonCombatant from '@civ-clone/base-unit-trait-non-combatant/NonCombatant';
 import Player from '@civ-clone/core-player/Player';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -55,6 +56,7 @@ const isRelieved = (unit: Unit, { units }: Pick<Game, 'units'>): boolean =>
         !other.destroyed() &&
         other.player() === unit.player() &&
         (other instanceof Land || !unit.tile().isLand()) &&
+        !other.hasTrait(NonCombatant) &&
         other.defence().value() > 0
     );
 

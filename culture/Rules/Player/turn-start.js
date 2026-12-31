@@ -9,6 +9,7 @@ const Priorities_1 = require("@civ-clone/core-rule/Priorities");
 const revolt_1 = require("../../../unit/lib/revolt");
 const TurnStart_1 = require("@civ-clone/core-player/Rules/TurnStart");
 const governmentOf_1 = require("../../../government/lib/governmentOf");
+const canGainCity_1 = require("@civ-clone/core-city/lib/canGainCity");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 /** Each turn: some who resist give up, some foreigners take their city's nationality, and a city may go over to a rival. */
 const getRules = (game) => {
@@ -45,7 +46,10 @@ const getRules = (game) => {
             .filter((player) => player !== city.player() && !(0, isBarbarian_1.default)(player))
             .find((player) => {
             const chance = (0, flips_1.chanceOfFlip)(city, player, game);
-            return chance > 0 && game.rng() < chance;
+            return (chance > 0 &&
+                // As a civilization limited to so many cities has no room for more.
+                (0, canGainCity_1.canGainCity)(city, player, game.rules) &&
+                game.rng() < chance);
         });
         if (rival !== undefined) {
             city.capture(rival, new revolt_1.Revolt());

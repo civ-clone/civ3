@@ -17,6 +17,9 @@ import {
 } from '../unit/Units';
 import { expect } from 'chai';
 import { setUp } from './lib/game';
+import unitUpkeep from '../treasury/lib/unitUpkeep';
+
+class Pilgrim extends Unit {}
 
 describe('what units cost to keep', function (): void {
   this.timeout(20000);
@@ -198,6 +201,20 @@ describe('what units cost to keep', function (): void {
       'Workers',
     ]);
     expect(ship!.destroyed()).to.equal(false);
+  });
+
+  it('should charge nothing for an add-on’s units, which the rules don’t list', async (): Promise<void> => {
+    const { addCity, game, player } = await setUp(),
+      owed = (): number => unitUpkeep(player, game).paidFor.length;
+
+    addCity(player, 5, 5, 1);
+
+    const before = owed();
+
+    new Pilgrim(null, player, game.cities.entries()[0].tile(), game.rules);
+    expect(owed()).to.equal(before);
+    new Warrior(null, player, game.cities.entries()[0].tile(), game.rules);
+    expect(owed()).to.equal(before + 1);
   });
 
   it('should say which unit went, by itself, as no city keeps it', async (): Promise<void> => {

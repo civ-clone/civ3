@@ -25,8 +25,12 @@ export interface UnitUpkeep {
   paidFor: Unit[];
 }
 
-/** Whether a unit is ever paid for: not one a Wonder made, nor a great leader. */
-const isKept = (unit: Unit): boolean => !unitEntry(unit)?.neverBuilt;
+/** Whether a unit is ever paid for: not one a Wonder made, nor a great leader, nor an add-on's, which the rules don't list. */
+const isKept = (unit: Unit): boolean => {
+  const entry = unitEntry(unit);
+
+  return entry !== null && !entry.neverBuilt;
+};
 
 /**
  * What `player`'s units cost a turn. The government keeps some for nothing, by how many towns, cities and metropolises

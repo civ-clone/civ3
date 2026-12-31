@@ -5,6 +5,7 @@ const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Priorities_1 = require("@civ-clone/core-rule/Priorities");
 const Types_1 = require("../../../unit/Types");
+const NonCombatant_1 = require("@civ-clone/base-unit-trait-non-combatant/NonCombatant");
 const TurnStart_1 = require("@civ-clone/core-player/Rules/TurnStart");
 const Unit_1 = require("@civ-clone/core-unit/Unit");
 const draft_1 = require("../../../city-orders/lib/draft");
@@ -27,6 +28,7 @@ const getRules = (game) => [
             .getByTile(city.tile())
             .filter((unit) => unit.player() === player &&
             unit instanceof Types_1.Land &&
+            !unit.hasTrait(NonCombatant_1.default) &&
             unit.defence().value() > 0);
         if (defenders.length >= ENOUGH) {
             return;

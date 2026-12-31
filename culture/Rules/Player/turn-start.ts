@@ -9,10 +9,14 @@ import Player from '@civ-clone/core-player/Player';
 import { Revolt } from '../../../unit/lib/revolt';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import governmentOf from '../../../government/lib/governmentOf';
+import { canGainCity } from '@civ-clone/core-city/lib/canGainCity';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 
 export type TurnStartGame = FlipsGame &
-  Pick<Game, 'cityGrowth' | 'engine' | 'playerGovernments' | 'rng' | 'turn'>;
+  Pick<
+    Game,
+    'cityGrowth' | 'engine' | 'playerGovernments' | 'rng' | 'rules' | 'turn'
+  >;
 
 /** Each turn: some who resist give up, some foreigners take their city's nationality, and a city may go over to a rival. */
 export const getRules = (game: TurnStartGame): TurnStart[] => {
@@ -73,7 +77,12 @@ export const getRules = (game: TurnStartGame): TurnStart[] => {
         .find((player) => {
           const chance = chanceOfFlip(city, player, game);
 
-          return chance > 0 && game.rng() < chance;
+          return (
+            chance > 0 &&
+            // As a civilization limited to so many cities has no room for more.
+            canGainCity(city, player, game.rules) &&
+            game.rng() < chance
+          );
         });
 
       if (rival !== undefined) {
