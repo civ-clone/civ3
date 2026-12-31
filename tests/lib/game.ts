@@ -75,7 +75,16 @@ export const setUp = async (
   await world.build();
 
   // From the game the areas were loaded into, as each registers its civilizations and leaders with that alone.
-  (['civilizations', 'leaders', 'traits', 'advances', 'governments'] as any[])
+  (
+    [
+      'civilizations',
+      'leaders',
+      'traits',
+      'advances',
+      'governments',
+      'availableCityBuildItems',
+    ] as any[]
+  )
     .filter((slot) => (game as any)[slot]?.length === 0)
     .forEach((slot) =>
       (game as any)[slot].register(...(defaultGame as any)[slot].entries())

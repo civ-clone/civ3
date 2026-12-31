@@ -6,6 +6,7 @@ require("./bombard");
 require("./city");
 require("./city-happiness");
 require("./city-improvement");
+require("./city-orders");
 require("./civilization");
 require("./computer-player");
 require("./culture");

@@ -45,6 +45,7 @@ import {
   SneakPillage,
   Unload,
 } from '../../Actions';
+import { disbandProduction } from '../../../city-orders/lib/given';
 import Player from '@civ-clone/core-player/Player';
 import {
   Forest,
@@ -709,7 +710,13 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
         name: 'disband',
         criteria: [...disbandCriteria],
         effect: (unit: Unit, to: Tile, from: Tile = unit.tile()): UnitAction =>
-          new Disband(from, to, unit, ruleRegistry),
+          new Disband(
+            from,
+            to,
+            unit,
+            ruleRegistry,
+            disbandProduction(unit, game)
+          ),
       },
 
       {

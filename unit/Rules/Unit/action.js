@@ -5,6 +5,7 @@ const Action_1 = require("@civ-clone/core-unit/Rules/Action");
 const Types_1 = require("../../Types");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const Actions_1 = require("../../Actions");
+const given_1 = require("../../../city-orders/lib/given");
 const Terrains_1 = require("../../../world/Terrains");
 const TileImprovements_1 = require("../../../world/TileImprovements");
 const Types_2 = require("@civ-clone/core-terrain/Types");
@@ -340,7 +341,7 @@ const getRules = (game) => {
         {
             name: 'disband',
             criteria: [...disbandCriteria],
-            effect: (unit, to, from = unit.tile()) => new Actions_1.Disband(from, to, unit, ruleRegistry),
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Disband(from, to, unit, ruleRegistry, (0, given_1.disbandProduction)(unit, game)),
         },
         {
             name: 'no-orders',
