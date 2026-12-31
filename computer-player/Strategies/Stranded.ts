@@ -1,7 +1,12 @@
+import StrategyNote, {
+  generateKey,
+} from '@civ-clone/core-strategy/StrategyNote';
 import { unitGold, unitUpkeep } from '../../treasury/lib/unitUpkeep';
 import BeforeTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/BeforeTurn';
+import { citySiteWorth } from '@civ-clone/base-strategy-ai/Rules/CitySite';
 import Colony from '../../colonies/Colony';
 import { Disband } from '../../unit/Actions';
+import { Fortress } from '../../world/TileImprovements';
 import FoundsCities from '@civ-clone/base-unit-trait-founds-cities/FoundsCities';
 import { Game } from '@civ-clone/core-game';
 import { Land } from '../../unit/Types';
@@ -15,19 +20,25 @@ import Unit from '@civ-clone/core-unit/Unit';
 import isHuman from '../../difficulty/isHuman';
 import isOutOfDate from '../lib/outOfDate';
 import { order } from '../lib/orders';
+import { unitEntry } from '../../unit/unitTable';
 
 /** How many turns a unit stays where it is before its player takes it to be stranded. */
 export const STRANDED_FOR = 20;
 
+/** Where a unit that may be stranded is, and since when. */
+interface Wait {
+  since: number;
+  tile: Tile;
+  unit: Unit;
+}
+
 /**
- * What a computer player lets go of: Settlers that have found nowhere to settle and no city to join, and fighters it pays
- *  for that better ones have replaced, left out in the open. A ship put them ashore where another's borders came to be,
- *  as a rule, and none will come back for them.
+ * What a computer player lets go of: Settlers that go nowhere, but for those in a port with somewhere left to sail to;
+ *  and what it pays for of its out-of-date units (Scouts too) left out in the open. A ship put them ashore where
+ *  another's borders came to be, as a rule, and none will come back for them.
  */
 export class Stranded extends Strategy {
   private _game: Game;
-  // Not saved: after a game is loaded they are given as long again.
-  private _since: WeakMap<Unit, [tile: Tile, turn: number]> = new WeakMap();
 
   constructor(game: Game) {
     super(game.rules);
@@ -43,50 +54,77 @@ export class Stranded extends Strategy {
   }
 
   attempt(action: PlayerAction): boolean {
-    const player = action.player() as Player;
+    const { cities, strategyNotes, turn, units } = this._game,
+      player = action.player() as Player;
 
-    return (
-      this._game.units
+    // Those with nowhere to live have only these.
+    if (cities.getByPlayer(player).length === 0) {
+      return false;
+    }
+
+    const key = generateKey('civ3-computer-player:stranded', player),
+      before = new Map(
+        (strategyNotes.getByKey<Wait[]>(key)?.value() ?? []).map((wait) => [
+          wait.unit,
+          wait,
+        ])
+      ),
+      waits = units
         .getByPlayer(player)
-        .filter((unit: Unit): boolean => this.isStranded(unit))
-        // Asked for each, as every one that goes is one fewer to pay for.
-        .filter(
-          (unit: Unit): boolean =>
-            (unit.hasTrait(FoundsCities) || this.pays(player)) &&
+        .filter((unit: Unit): boolean => this.mayBeStranded(unit))
+        .map((unit: Unit): Wait => {
+          const wait = before.get(unit);
+
+          return wait?.tile === unit.tile()
+            ? wait
+            : { since: turn.value(), tile: unit.tile(), unit };
+        }),
+      left = waits.filter(
+        ({ since, unit }): boolean =>
+          !(
+            turn.value() - since >= STRANDED_FOR &&
+            // Asked for each, as every one that goes is one fewer to pay for.
+            (unit.hasTrait(FoundsCities)
+              ? !this.mayYetSail(unit)
+              : unitGold(unitUpkeep(player, this._game)) > 0) &&
             order(unit, unit.tile(), Disband)
-        ).length > 0
+          )
+      );
+
+    strategyNotes.replace(new StrategyNote<Wait[]>(key, left));
+
+    return left.length < waits.length;
+  }
+
+  private mayBeStranded(unit: Unit): boolean {
+    return (
+      !unit.destroyed() &&
+      !(unit.busy() instanceof Stowed) &&
+      (unit.hasTrait(FoundsCities) || this.isLeftOut(unit))
     );
   }
 
-  private pays(player: Player): boolean {
-    return unitGold(unitUpkeep(player, this._game)) > 0;
+  /** Whether `unit` is in a port, where a ship may be on its way or being built, with a place to settle left somewhere. */
+  private mayYetSail(unit: Unit): boolean {
+    const { cities, playerWorlds, rules } = this._game,
+      player = unit.player(),
+      tile = unit.tile();
+
+    return (
+      cities.getByTile(tile) !== null &&
+      tile.getNeighbours().some((near) => near.isWater()) &&
+      playerWorlds
+        .getByPlayer(player)
+        .entries()
+        .some(
+          (known) =>
+            known.isLand() &&
+            citySiteWorth(rules, player, known.tile()) !== null
+        )
+    );
   }
 
-  private isStranded(unit: Unit): boolean {
-    const turn = this._game.turn.value(),
-      tile = unit.tile(),
-      known = this._since.get(unit);
-
-    if (
-      unit.destroyed() ||
-      unit.busy() instanceof Stowed ||
-      !(unit.hasTrait(FoundsCities) || this.isLeftOut(unit))
-    ) {
-      this._since.delete(unit);
-
-      return false;
-    }
-
-    if (known === undefined || known[0] !== tile) {
-      this._since.set(unit, [tile, turn]);
-
-      return false;
-    }
-
-    return turn - known[1] >= STRANDED_FOR;
-  }
-
-  /** Whether `unit` is an out-of-date fighter outside a city, on a tile with nothing of its player's to guard. */
+  /** Whether `unit` is out of date and outside a city, on a tile with nothing of its player's to hold. */
   private isLeftOut(unit: Unit): boolean {
     const { cities, playerResearch, tileImprovements } = this._game,
       tile = unit.tile();
@@ -94,12 +132,15 @@ export class Stranded extends Strategy {
     return (
       unit instanceof Land &&
       cities.getByTile(tile) === null &&
+      // Artillery does its work from where it stands.
+      !unitEntry(unit)?.bombard?.range &&
       isOutOfDate(unit, { playerResearch }) &&
       !tileImprovements
         .getByTile(tile)
-        .some(
-          (improvement) =>
-            improvement instanceof Colony || improvement instanceof Structure
+        .some((improvement) =>
+          [Colony, Fortress, Structure].some(
+            (Type) => improvement instanceof Type
+          )
         )
     );
   }
