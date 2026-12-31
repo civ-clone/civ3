@@ -51,7 +51,10 @@ export declare const buildingsAndPeople: (
     cityImprovements,
   }: Pick<Game, 'cityGrowth' | 'cityImprovements'>
 ) => Target[][];
-/** The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left. */
+/**
+ * The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left, or
+ *  nothing its player sees: not a submarine they haven't found.
+ */
 export declare const targetsOn: (
   unit: Unit,
   tile: Tile,

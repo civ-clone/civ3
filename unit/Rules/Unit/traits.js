@@ -7,6 +7,7 @@ const Types_1 = require("../../Types");
 const UnitTraits_1 = require("@civ-clone/core-unit/Rules/UnitTraits");
 const Carries_1 = require("@civ-clone/base-unit-trait-carries/Carries");
 const CoastBound_1 = require("@civ-clone/base-unit-trait-coast-bound/CoastBound");
+const DetectsSubmerged_1 = require("@civ-clone/base-unit-trait-detects-submerged/DetectsSubmerged");
 const Detonates_1 = require("@civ-clone/base-unit-trait-detonates/Detonates");
 const Fortifies_1 = require("@civ-clone/base-unit-trait-fortifies/Fortifies");
 const FoundsCities_1 = require("@civ-clone/base-unit-trait-founds-cities/FoundsCities");
@@ -29,7 +30,7 @@ own = new Map([
     [Units_1.JetFighter, [Interceptor_1.default]],
     [Units_1.F15, [Interceptor_1.default]],
     [Units_1.StealthFighter, [Interceptor_1.default]],
-    // May not attack a tile of land.
+    // May not attack a tile of land, and is seen only by what detects it (`Seen`).
     [Units_1.Submarine, [Submerged_1.default]],
     [Units_1.NuclearSubmarine, [Submerged_1.default]],
 ]), 
@@ -40,7 +41,7 @@ carried = new Map([
 ]);
 /** What `entry`'s unit can do beyond what its domain (`Land`, `Naval`, `Air`) gives it. */
 const traitsOf = (entry) => {
-    var _a, _b, _c;
+    var _a, _b, _c, _d;
     return [
         // Nothing stops a unit walking past an enemy here: at most it is shot at as it goes.
         IgnoresZoneOfControl_1.default,
@@ -49,10 +50,11 @@ const traitsOf = (entry) => {
         // An army's attack is its members'.
         ...(entry.attack === 0 && entry.unit !== Units_1.ArmyUnit ? [NonCombatant_1.default] : []),
         ...(((_a = entry.abilities) === null || _a === void 0 ? void 0 : _a.includes('sinksInSea')) ? [CoastBound_1.default] : []),
+        ...(((_b = entry.abilities) === null || _b === void 0 ? void 0 : _b.includes('detectsInvisible')) ? [DetectsSubmerged_1.default] : []),
         ...(entry.carries === undefined
             ? []
-            : [new Carries_1.default((_b = carried.get(entry.unit)) !== null && _b !== void 0 ? _b : Types_1.Land)]),
-        ...((_c = own.get(entry.unit)) !== null && _c !== void 0 ? _c : []),
+            : [new Carries_1.default((_c = carried.get(entry.unit)) !== null && _c !== void 0 ? _c : Types_1.Land)]),
+        ...((_d = own.get(entry.unit)) !== null && _d !== void 0 ? _d : []),
     ];
 };
 exports.traitsOf = traitsOf;

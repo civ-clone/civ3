@@ -29,6 +29,9 @@ The numbers are read from the game's own rules file by
   is one player's report. A computer player always holds it. Once the founder is out of the game, it's for whoever has the
   city. A person who loads a game saved with the question of their vote open has none that turn, and one saved with the
   question of holding an election open is asked again at the start of their next.
+- A submarine at sea, and what it carries, is seen only by whoever has a unit that detects it with it in sight
+  (`base-unit-seen`). In a city it's in port, for anybody to see. A ship ordered onto the tile of one nobody saw is asked
+  whether to attack, or to break the peace, which gives it away, as in the game. Computer players know where they all are.
 - A mutual protection pact is called on by an attack on its holder's own land, wherever the war began. The game's manual
   only says "attacked"; players report that a declaration of war isn't enough, and most that a battle elsewhere isn't.
   Pillaging alone doesn't either. A computer player called on makes no peace of its own while the pact runs.

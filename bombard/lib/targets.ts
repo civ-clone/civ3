@@ -15,6 +15,7 @@ import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import isEnemy from './enemies';
 import { pillageOrder } from '../../unit/Rules/Unit/action';
 import inSight from './sight';
+import { isSeenBy } from '@civ-clone/base-unit-seen/lib/seen';
 import stepsBetween from '../../unit/lib/steps';
 import { unitEntry } from '../../unit/unitTable';
 
@@ -123,7 +124,10 @@ export const buildingsAndPeople = (
       : [],
   ].filter((kind) => kind.length > 0);
 
-/** The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left. */
+/**
+ * The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left, or
+ *  nothing its player sees: not a submarine they haven't found.
+ */
 export const targetsOn = (unit: Unit, tile: Tile, game: Game): Target[][] => {
   const { cities, tileImprovements, units } = game,
     city = cities.getByTile(tile),
@@ -132,7 +136,8 @@ export const targetsOn = (unit: Unit, tile: Tile, game: Game): Target[][] => {
       .filter(
         (other) =>
           isEnemy(unit.player(), other.player(), game) &&
-          canHurt(unit, other, city !== null)
+          canHurt(unit, other, city !== null) &&
+          isSeenBy(other, unit.player(), game.rules)
       )
       .map((other): Target & { kind: 'unit' } => ({
         kind: 'unit',

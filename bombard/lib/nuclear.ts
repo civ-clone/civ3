@@ -9,6 +9,7 @@ import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import Wonder from '@civ-clone/core-wonder/Wonder';
 import { everBuilt } from '../../wonder/lib/wonderHistory';
 import isEnemy from './enemies';
+import { isSeenBy } from '@civ-clone/base-unit-seen/lib/seen';
 import stepsBetween from '../../unit/lib/steps';
 import { unitEntry } from '../../unit/unitTable';
 
@@ -61,7 +62,10 @@ export const isNuclearTarget = (
     game.units
       .getByTile(tile)
       .some(
-        (other) => !other.destroyed() && isEnemy(player, other.player(), game)
+        (other) =>
+          !other.destroyed() &&
+          isEnemy(player, other.player(), game) &&
+          isSeenBy(other, player, game.rules)
       ) && canSee(player, tile, game)
   );
 };

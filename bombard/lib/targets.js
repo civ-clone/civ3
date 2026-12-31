@@ -12,6 +12,7 @@ const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const enemies_1 = require("./enemies");
 const action_1 = require("../../unit/Rules/Unit/action");
 const sight_1 = require("./sight");
+const seen_1 = require("@civ-clone/base-unit-seen/lib/seen");
 const steps_1 = require("../../unit/lib/steps");
 const unitTable_1 = require("../../unit/unitTable");
 /** What a citizen, a building and a tile improvement stand up to bombardment with. */
@@ -78,13 +79,17 @@ const buildingsAndPeople = (city, { cityGrowth, cityImprovements, }) => [
         : [],
 ].filter((kind) => kind.length > 0);
 exports.buildingsAndPeople = buildingsAndPeople;
-/** The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left. */
+/**
+ * The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left, or
+ *  nothing its player sees: not a submarine they haven't found.
+ */
 const targetsOn = (unit, tile, game) => {
     var _a;
     const { cities, tileImprovements, units } = game, city = cities.getByTile(tile), hurt = units
         .getByTile(tile)
         .filter((other) => (0, enemies_1.default)(unit.player(), other.player(), game) &&
-        canHurt(unit, other, city !== null))
+        canHurt(unit, other, city !== null) &&
+        (0, seen_1.isSeenBy)(other, unit.player(), game.rules))
         .map((other) => ({
         kind: 'unit',
         unit: other,

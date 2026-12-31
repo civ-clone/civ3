@@ -6,6 +6,7 @@ const sight_1 = require("./sight");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const wonderHistory_1 = require("../../wonder/lib/wonderHistory");
 const enemies_1 = require("./enemies");
+const seen_1 = require("@civ-clone/base-unit-seen/lib/seen");
 const steps_1 = require("../../unit/lib/steps");
 const unitTable_1 = require("../../unit/unitTable");
 const defences = buildings_1.allBuildings.filter(({ missileDefencePercent }) => missileDefencePercent !== undefined), allowing = buildings_1.allBuildings.filter(({ nuclearWeapons }) => nuclearWeapons);
@@ -32,7 +33,9 @@ const isNuclearTarget = (unit, tile, game) => {
     }
     return (game.units
         .getByTile(tile)
-        .some((other) => !other.destroyed() && (0, enemies_1.default)(player, other.player(), game)) && (0, sight_1.canSee)(player, tile, game));
+        .some((other) => !other.destroyed() &&
+        (0, enemies_1.default)(player, other.player(), game) &&
+        (0, seen_1.isSeenBy)(other, player, game.rules)) && (0, sight_1.canSee)(player, tile, game));
 };
 exports.isNuclearTarget = isNuclearTarget;
 /** Everywhere `unit` may be sent now. */
