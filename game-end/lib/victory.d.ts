@@ -12,6 +12,7 @@ export type VictoryGame = AttitudeGame &
     | 'landMasses'
     | 'players'
     | 'playerWorlds'
+    | 'rules'
     | 'wonders'
   >;
 /** How much of the world's land, and of its people, a civilization needs to dominate it. */
@@ -23,9 +24,12 @@ export declare const STANDS_WITH = 0.25;
 /** The turns from when one election is called to when another may be, and from when their founder would rather not. */
 export declare const TURNS_BETWEEN_ELECTIONS = 11;
 export declare const TURNS_AFTER_DECLINING = 20;
-/** The civilizations still in the game. */
+/**
+ * The civilizations still in the game that could win it, and vote. One an add-on keeps out of it (`CountsForConquest`), as
+ *  a city state, does neither.
+ */
 export declare const contenders: (
-  game: Pick<Game, 'players' | 'playerWorlds'>
+  game: Pick<Game, 'players' | 'playerWorlds' | 'rules'>
 ) => Player[];
 /** The shares of the world's land and of its people that are `player`'s. */
 export declare const sharesOf: (

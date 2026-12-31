@@ -1,4 +1,5 @@
 import City from '@civ-clone/core-city/City';
+import civilizations from '@civ-clone/base-game-end/lib/civilizations';
 import { CitySiteWorth } from '@civ-clone/base-strategy-ai/Rules/CitySite';
 import { Food } from '../../world/Yields';
 import FoundsCities from '@civ-clone/base-unit-trait-founds-cities/FoundsCities';
@@ -21,6 +22,7 @@ export type SettlingGame = Pick<
   | 'cityBuilds'
   | 'cityGrowth'
   | 'difficulty'
+  | 'rules'
   | 'terrainFeatures'
   | 'units'
 >;
@@ -171,6 +173,8 @@ export class Settling {
       ).length;
 
     return (
+      // Whoever an add-on keeps out of the contest for the world, as a city state, has the city it wants.
+      civilizations([player], this.#game.rules).length > 0 &&
       founders + onOrder < 1 + Math.ceil(cities.length / 2) &&
       mayMakeSettlers(city, this.#game) &&
       this.roomToGrow(player)

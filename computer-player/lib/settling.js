@@ -13,6 +13,7 @@ var __classPrivateFieldGet = (this && this.__classPrivateFieldGet) || function (
 var _Settling_worth, _Settling_areas, _Settling_game;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Settling = exports.WORKERS_PER_CITY = exports.mayMakeSettlers = exports.SETTLING_SIZE = exports.SHARED = exports.FRESH_WATER = exports.ENOUGH = exports.CITY_DISTANCE = void 0;
+const civilizations_1 = require("@civ-clone/base-game-end/lib/civilizations");
 const Yields_1 = require("../../world/Yields");
 const FoundsCities_1 = require("@civ-clone/base-unit-trait-founds-cities/FoundsCities");
 const Units_1 = require("../../unit/Units");
@@ -119,7 +120,10 @@ class Settling {
                     .getByCity(other)
                     .building()) === null || _a === void 0 ? void 0 : _a.item()) === Units_1.Settlers;
         }).length;
-        return (founders + onOrder < 1 + Math.ceil(cities.length / 2) &&
+        return (
+        // Whoever an add-on keeps out of the contest for the world, as a city state, has the city it wants.
+        (0, civilizations_1.default)([player], __classPrivateFieldGet(this, _Settling_game, "f").rules).length > 0 &&
+            founders + onOrder < 1 + Math.ceil(cities.length / 2) &&
             (0, exports.mayMakeSettlers)(city, __classPrivateFieldGet(this, _Settling_game, "f")) &&
             this.roomToGrow(player));
     }

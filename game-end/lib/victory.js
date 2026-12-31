@@ -9,7 +9,7 @@ const borders_1 = require("../../culture/lib/borders");
 const currentWorld_1 = require("../../world/lib/currentWorld");
 const Elections_1 = require("../Elections");
 const standing_2 = require("../../culture/lib/standing");
-const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
+const civilizations_1 = require("@civ-clone/base-game-end/lib/civilizations");
 const score_1 = require("../../score/Rules/Player/score");
 const Vote_1 = require("../Vote");
 const worldSize_1 = require("../../world/lib/worldSize");
@@ -22,11 +22,11 @@ exports.STANDS_WITH = 0.25;
 /** The turns from when one election is called to when another may be, and from when their founder would rather not. */
 exports.TURNS_BETWEEN_ELECTIONS = 11;
 exports.TURNS_AFTER_DECLINING = 20;
-/** The civilizations still in the game. */
-const contenders = (game) => game.players
-    .entries()
-    .filter((player) => !(0, isBarbarian_1.default)(player) &&
-    game.playerWorlds.some((world) => world.player() === player));
+/**
+ * The civilizations still in the game that could win it, and vote. One an add-on keeps out of it (`CountsForConquest`), as
+ *  a city state, does neither.
+ */
+const contenders = (game) => (0, civilizations_1.default)(game.players.entries(), game.rules).filter((player) => game.playerWorlds.some((world) => world.player() === player));
 exports.contenders = contenders;
 const landTotals = new WeakMap();
 const landIn = (landMasses) => {
@@ -134,9 +134,8 @@ const standingOn = (turn, game) => {
         return [];
     }
     // Their founder can have been put out of the game since it was called.
-    return (0, exports.candidates)((0, exports.contenders)(game).includes(current.founder())
-        ? current.founder()
-        : wonder.city().player(), game);
+    const players = (0, exports.contenders)(game), host = [current.founder(), wonder.city().player()].find((player) => players.includes(player));
+    return host === undefined ? [] : (0, exports.candidates)(host, game);
 };
 exports.standingOn = standingOn;
 /** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */

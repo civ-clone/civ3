@@ -11,7 +11,7 @@ import { cultureOf } from '../../culture/lib/borders';
 import currentWorld from '../../world/lib/currentWorld';
 import { elections } from '../Elections';
 import { empireCulture } from '../../culture/lib/standing';
-import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
+import civilizations from '@civ-clone/base-game-end/lib/civilizations';
 import { landHeld } from '../../score/Rules/Player/score';
 import { votes } from '../Vote';
 import { worldSizeOf } from '../../world/lib/worldSize';
@@ -26,6 +26,7 @@ export type VictoryGame = AttitudeGame &
     | 'landMasses'
     | 'players'
     | 'playerWorlds'
+    | 'rules'
     | 'wonders'
   >;
 
@@ -42,17 +43,16 @@ export const STANDS_WITH = 0.25;
 export const TURNS_BETWEEN_ELECTIONS = 11;
 export const TURNS_AFTER_DECLINING = 20;
 
-/** The civilizations still in the game. */
+/**
+ * The civilizations still in the game that could win it, and vote. One an add-on keeps out of it (`CountsForConquest`), as
+ *  a city state, does neither.
+ */
 export const contenders = (
-  game: Pick<Game, 'players' | 'playerWorlds'>
+  game: Pick<Game, 'players' | 'playerWorlds' | 'rules'>
 ): Player[] =>
-  game.players
-    .entries()
-    .filter(
-      (player) =>
-        !isBarbarian(player) &&
-        game.playerWorlds.some((world) => world.player() === player)
-    );
+  civilizations(game.players.entries(), game.rules).filter((player) =>
+    game.playerWorlds.some((world) => world.player() === player)
+  );
 
 const landTotals = new WeakMap<object, number>();
 
@@ -203,12 +203,12 @@ export const standingOn = (turn: number, game: VictoryGame): Player[] => {
   }
 
   // Their founder can have been put out of the game since it was called.
-  return candidates(
-    contenders(game).includes(current.founder())
-      ? current.founder()
-      : wonder.city().player(),
-    game
-  );
+  const players = contenders(game),
+    host = [current.founder(), wonder.city().player()].find((player) =>
+      players.includes(player)
+    );
+
+  return host === undefined ? [] : candidates(host, game);
 };
 
 /** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */

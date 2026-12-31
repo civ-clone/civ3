@@ -9,6 +9,7 @@ export type SettlingGame = Pick<
   | 'cityBuilds'
   | 'cityGrowth'
   | 'difficulty'
+  | 'rules'
   | 'terrainFeatures'
   | 'units'
 >;

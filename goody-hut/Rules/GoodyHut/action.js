@@ -47,10 +47,10 @@ const getRules = (game) => {
                     .every((allowed) => allowed);
         }),
         offer('settlers', (hut, unit) => new Outcomes_1.Nomads(hut, unit, Units_1.Settlers, game.rules), (hut, unit) => {
-            const cities = citiesOf(unit);
+            const cities = citiesOf(unit), rivals = (0, victory_1.contenders)(game);
             return (cities.length <
-                game.cities.filter((city) => !city.destroyed()).length /
-                    Math.max(1, (0, victory_1.contenders)(game).length) &&
+                game.cities.filter((city) => !city.destroyed() && rivals.includes(city.player())).length /
+                    Math.max(1, rivals.length) &&
                 !game.units
                     .getByPlayer(unit.player())
                     .some((other) => other instanceof Units_1.Settlers) &&

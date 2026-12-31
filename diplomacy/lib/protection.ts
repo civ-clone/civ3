@@ -15,7 +15,7 @@ import { atWar, haveMet } from './standing';
 import { declareWar } from './declareWar';
 import { endAgreement } from '@civ-clone/core-agreement/agreeing';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
-import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
+import civilizations from '@civ-clone/base-game-end/lib/civilizations';
 
 const dependenciesFor = (game: Game): Dependencies =>
   ({
@@ -84,7 +84,11 @@ export const comeToAid = (
   victim: Player,
   struck: Player[] = [victim]
 ): void => {
-  if (attacker === victim || [attacker, victim].some(isBarbarian)) {
+  // Nor does a fight with whoever an add-on keeps out of the contest for the world, as a city state, bring others in.
+  if (
+    attacker === victim ||
+    civilizations([attacker, victim], game.rules).length < 2
+  ) {
     return;
   }
 
