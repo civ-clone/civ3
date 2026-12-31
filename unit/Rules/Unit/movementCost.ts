@@ -42,6 +42,7 @@ import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import Unit from '@civ-clone/core-unit/Unit';
 import { Workers } from '../../Units';
 import governmentOf from '../../../government/lib/governmentOf';
+import mayUseRoutesOn from '../../lib/routes';
 import hasCivilizationTrait from '../../../civilization/lib/hasCivilizationTrait';
 
 /** What it costs a land unit to enter `terrain`, or `null` for one the rules don't have. */
@@ -130,17 +131,31 @@ const jobDescriptions = (
 export const getRules = (
   game: Pick<
     Game,
-    'playerGovernments' | 'playerResearch' | 'tileImprovements' | 'transports'
+    | 'extension'
+    | 'playerGovernments'
+    | 'playerResearch'
+    | 'tileImprovements'
+    | 'transports'
   >
 ): MovementCost[] => {
   const hasRoute = (
-    tile: Tile,
-    ...Routes: (typeof TileImprovement)[]
-  ): boolean =>
-    game.tileImprovements
-      .getByTile(tile)
-      .some((improvement) =>
-        Routes.some((Route) => improvement instanceof Route)
+      tile: Tile,
+      ...Routes: (typeof TileImprovement)[]
+    ): boolean =>
+      game.tileImprovements
+        .getByTile(tile)
+        .some((improvement) =>
+          Routes.some((Route) => improvement instanceof Route)
+        ),
+    // Whether `unit` goes from one of `Routes` to the next. Whose land it is comes last, as most tiles have none.
+    follows = (
+      unit: Unit,
+      action: Action,
+      ...Routes: (typeof TileImprovement)[]
+    ): boolean =>
+      [action.from(), action.to()].every((tile) => hasRoute(tile, ...Routes)) &&
+      [action.from(), action.to()].every((tile) =>
+        mayUseRoutesOn(game, unit.player(), tile)
       );
 
   return [
@@ -175,10 +190,8 @@ export const getRules = (
       'civ3-unit:unit/movement-cost/road',
       isMove,
       isLandUnit,
-      new Criterion(
-        (unit: Unit, action: Action): boolean =>
-          hasRoute(action.from(), Road, Railroad) &&
-          hasRoute(action.to(), Road, Railroad)
+      new Criterion((unit: Unit, action: Action): boolean =>
+        follows(unit, action, Road, Railroad)
       ),
       new Effect((): number => 1 / ROAD_SQUARES_PER_MOVE),
       new Description({
@@ -193,9 +206,8 @@ export const getRules = (
       RAILROAD_MOVEMENT_RULE,
       isMove,
       isLandUnit,
-      new Criterion(
-        (unit: Unit, action: Action): boolean =>
-          hasRoute(action.from(), Railroad) && hasRoute(action.to(), Railroad)
+      new Criterion((unit: Unit, action: Action): boolean =>
+        follows(unit, action, Railroad)
       ),
       new Effect((): number => 0),
       new Description({ type: 'route_free', subject: Railroad })

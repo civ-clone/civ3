@@ -13,6 +13,7 @@ const RuleIds_1 = require("../../RuleIds");
 const Advances_1 = require("../../../science/Advances");
 const Units_1 = require("../../Units");
 const governmentOf_1 = require("../../../government/lib/governmentOf");
+const routes_1 = require("../../lib/routes");
 const hasCivilizationTrait_1 = require("../../../civilization/lib/hasCivilizationTrait");
 /** What it costs a land unit to enter `terrain`, or `null` for one the rules don't have. */
 const terrainMovementCost = (terrain) => { var _a, _b; return (_b = (_a = (0, terrainTable_1.terrainEntry)(terrain)) === null || _a === void 0 ? void 0 : _a.moveCost) !== null && _b !== void 0 ? _b : null; };
@@ -71,7 +72,10 @@ const jobDescriptions = (length, Improvement) => Improvement === null
 const getRules = (game) => {
     const hasRoute = (tile, ...Routes) => game.tileImprovements
         .getByTile(tile)
-        .some((improvement) => Routes.some((Route) => improvement instanceof Route));
+        .some((improvement) => Routes.some((Route) => improvement instanceof Route)), 
+    // Whether `unit` goes from one of `Routes` to the next. Whose land it is comes last, as most tiles have none.
+    follows = (unit, action, ...Routes) => [action.from(), action.to()].every((tile) => hasRoute(tile, ...Routes)) &&
+        [action.from(), action.to()].every((tile) => (0, routes_1.default)(game, unit.player(), tile));
     return [
         // One rule, not one for each terrain: it is the one asked most often of all, by every path worked out.
         new MovementCost_1.default('civ3-unit:unit/movement-cost/move', isMove, isLandUnit, new Effect_1.default((unit, action) => { var _a; return (_a = (0, exports.terrainMovementCost)(action.to().terrain())) !== null && _a !== void 0 ? _a : 1; }), new Description_1.default(...terrainTable_1.terrainTable.map(({ terrain, moveCost }) => ({
@@ -80,14 +84,13 @@ const getRules = (game) => {
             value: moveCost,
         })))),
         new MovementCost_1.default('civ3-unit:unit/movement-cost/air-and-naval', isMove, new Criterion_1.default((unit) => unit instanceof Types_1.Air || unit instanceof Types_1.Naval), new Effect_1.default(() => 1)),
-        new MovementCost_1.default('civ3-unit:unit/movement-cost/road', isMove, isLandUnit, new Criterion_1.default((unit, action) => hasRoute(action.from(), TileImprovements_1.Road, TileImprovements_1.Railroad) &&
-            hasRoute(action.to(), TileImprovements_1.Road, TileImprovements_1.Railroad)), new Effect_1.default(() => 1 / exports.ROAD_SQUARES_PER_MOVE), new Description_1.default({
+        new MovementCost_1.default('civ3-unit:unit/movement-cost/road', isMove, isLandUnit, new Criterion_1.default((unit, action) => follows(unit, action, TileImprovements_1.Road, TileImprovements_1.Railroad)), new Effect_1.default(() => 1 / exports.ROAD_SQUARES_PER_MOVE), new Description_1.default({
             type: 'route_squares',
             subject: TileImprovements_1.Road,
             value: exports.ROAD_SQUARES_PER_MOVE,
         })),
         // From one railroad to the next.
-        new MovementCost_1.default(RuleIds_1.RAILROAD_MOVEMENT_RULE, isMove, isLandUnit, new Criterion_1.default((unit, action) => hasRoute(action.from(), TileImprovements_1.Railroad) && hasRoute(action.to(), TileImprovements_1.Railroad)), new Effect_1.default(() => 0), new Description_1.default({ type: 'route_free', subject: TileImprovements_1.Railroad })),
+        new MovementCost_1.default(RuleIds_1.RAILROAD_MOVEMENT_RULE, isMove, isLandUnit, new Criterion_1.default((unit, action) => follows(unit, action, TileImprovements_1.Railroad)), new Effect_1.default(() => 0), new Description_1.default({ type: 'route_free', subject: TileImprovements_1.Railroad })),
         new MovementCost_1.default('civ3-unit:unit/movement-cost/transported', isMove, isLandUnit, 
         // `hasUnit`, as `getByUnit` answers no by throwing, and this is asked of every land unit's every move.
         new Criterion_1.default((unit) => game.transports.hasUnit(unit) &&

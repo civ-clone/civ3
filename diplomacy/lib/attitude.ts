@@ -1,4 +1,7 @@
 import { atWar, haveMet, leadership } from './standing';
+import { agreements } from '@civ-clone/core-agreement/Agreement';
+import { hasEmbassy } from '@civ-clone/base-diplomacy/lib/embassy';
+import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
 import AttitudeEntry from '../Records/AttitudeEntry';
 import Dependencies from './Dependencies';
 import { Game } from '@civ-clone/core-game';
@@ -12,7 +15,7 @@ import { levelOf } from '../../difficulty/level';
 
 // How a computer player feels about another civilization: everything it knows of them, each counting below 0 for them or
 //  above it against. The numbers are what players found by testing (the CivFanatics "AI Attitude Study"), not the game's
-//  own. Left out until there's something to count: embassies, rights of passage, pacts, alliances and lasting trades.
+//  own. Left out until there's something to count: pacts, alliances and resources lent.
 
 export type AttitudeGame = Pick<
   Game,
@@ -62,6 +65,10 @@ const remembered: Record<string, Remembered> = {
   'fought-our-enemy': { fades: 1, least: -13 },
   gifts: { fades: 1, least: -10 },
 };
+
+/** What each thing that runs between the two counts for, each for once however many of it there are. */
+const RIGHT_OF_PASSAGE = -5,
+  TRADE = -1;
 
 /** How a leader's readiness to fight counts, the readiest first, by how hard the game is. */
 const aggressionAt = (level: number): readonly number[] =>
@@ -195,6 +202,10 @@ export const attitudeReasons = (
     aggression = aggressionAt(
       isHuman(toward, game.clients) ? levelOf(game.difficulty) : EVEN_LEVEL
     )[2 - leadership(dependencies, holder)],
+    running = game
+      .extension(agreements)
+      .getByPlayers(holder, toward)
+      .flatMap((agreement) => agreement.running()),
     enemyInCommon = game.players
       .entries()
       .some(
@@ -232,6 +243,28 @@ export const attitudeReasons = (
     },
     { cause: 'culture', value: Math.sign(ourCulture - theirCulture) },
     { cause: 'enemy-in-common', value: enemyInCommon ? -3 : 0 },
+    {
+      cause: 'embassy',
+      value: hasEmbassy(
+        { interactionRegistry: game.interactions, ruleRegistry: game.rules },
+        toward,
+        holder
+      )
+        ? -2
+        : 0,
+    },
+    {
+      cause: 'right-of-passage',
+      value: running.some((term) => term instanceof RightOfPassageTerm)
+        ? RIGHT_OF_PASSAGE
+        : 0,
+    },
+    {
+      cause: 'trade',
+      value: running.some((term) => !(term instanceof RightOfPassageTerm))
+        ? TRADE
+        : 0,
+    },
     ...entriesOf(game, holder, toward).map((entry) => ({
       cause: entry.cause(),
       value: entry.value(),

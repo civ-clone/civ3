@@ -32,7 +32,11 @@ export declare const jobTurns: (
 export declare const getRules: (
   game: Pick<
     Game,
-    'playerGovernments' | 'playerResearch' | 'tileImprovements' | 'transports'
+    | 'extension'
+    | 'playerGovernments'
+    | 'playerResearch'
+    | 'tileImprovements'
+    | 'transports'
   >
 ) => MovementCost[];
 export default getRules;
