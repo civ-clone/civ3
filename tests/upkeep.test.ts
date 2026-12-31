@@ -2,6 +2,7 @@ import { Granary, Marketplace } from '../city-improvement/CityImprovements';
 import Client from '@civ-clone/core-client/Client';
 import { Gold } from '../city/Yields';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
+import Unit from '@civ-clone/core-unit/Unit';
 import { Warrior } from '../unit/Units';
 import { expect } from 'chai';
 import { setUp } from './lib/game';
@@ -10,7 +11,7 @@ describe('what units cost to keep', function (): void {
   this.timeout(20000);
 
   /** Thirty units and an empty treasury, with a Granary, and a Marketplace, which brings gold in. */
-  const broke = async (human: boolean) => {
+  const broke = async (human: boolean, told: Unit[] = []) => {
     const setting = await setUp(),
       { game, player, addCity } = setting,
       city = addCity(player, 5, 5),
@@ -46,6 +47,10 @@ describe('what units cost to keep', function (): void {
         ];
       };
 
+    game.engine.on('unit:unpaid', (unit: Unit): void => {
+      told.push(unit);
+    });
+
     if (human) {
       class Person extends Client {
         human = (): boolean => true;
@@ -69,5 +74,15 @@ describe('what units cost to keep', function (): void {
       after = [pay(), pay()];
 
     expect(after[1]).to.deep.equal([true, false, 29]);
+  });
+
+  it('should say which unit went, by itself, as no city keeps it', async (): Promise<void> => {
+    const told: Unit[] = [],
+      pay = await broke(true, told);
+
+    pay();
+    expect(told).to.have.length(0);
+    pay();
+    expect(told.map((unit) => unit.destroyed())).to.deep.equal([true]);
   });
 });

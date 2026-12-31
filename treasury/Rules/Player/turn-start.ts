@@ -81,7 +81,8 @@ export const getRules = (
         (a, b) => (unitEntry(a)?.cost ?? 0) - (unitEntry(b)?.cost ?? 0)
       );
 
-      game.engine.emit('unit:unsupported', lost.city(), lost);
+      // Not `unit:unsupported`, which is told by the city that kept it: here the treasury does, whatever its city.
+      game.engine.emit('unit:unpaid', lost);
       lost.destroy();
     })
   ),
