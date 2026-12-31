@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.RadarTowers = exports.CITIES_PER_WORKER = exports.FRONT = void 0;
+exports.RadarTowers = exports.FRONT = void 0;
 const Errands_1 = require("../lib/Errands");
 const front_1 = require("../lib/front");
 const orders_1 = require("../lib/orders");
@@ -10,8 +10,6 @@ const Structures_1 = require("../../structures/Structures");
 const danger_1 = require("../lib/danger");
 /** A city this near one of an enemy's, in tiles, is at the front. */
 exports.FRONT = 8;
-/** How many cities each of the workers a player keeps has to see to, at the most. */
-exports.CITIES_PER_WORKER = 4;
 const [entry] = structures_1.structureTable.filter(({ structure }) => structure === Structures_1.RadarTower);
 /** How a computer player at war puts up Radar Towers: beside its cities nearest the enemy, one at a time. */
 class RadarTowers extends Errands_1.default {
@@ -19,7 +17,7 @@ class RadarTowers extends Errands_1.default {
         return 'radar-tower';
     }
     kept(player) {
-        return Math.ceil(this._game.cities.getByPlayer(player).length / exports.CITIES_PER_WORKER);
+        return (0, Errands_1.keptFor)(player, this._game);
     }
     handles(action) {
         return (super.handles(action) &&

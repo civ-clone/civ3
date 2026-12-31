@@ -2,6 +2,8 @@ import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
 import { Land } from '../../unit/Types';
 import { ArmyUnit } from '../../unit/Units';
+import Player from '@civ-clone/core-player/Player';
+import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import governmentOf from '../../government/lib/governmentOf';
 import isEnemy from '../../bombard/lib/enemies';
@@ -25,6 +27,23 @@ export const isGuard = (unit: Unit): boolean => {
     entry.defence >= entry.attack
   );
 };
+
+/** Whether `player` has a guard on `tile`, other than `but`. */
+export const isGuarded = (
+  tile: Tile,
+  player: Player,
+  { units }: Pick<Game, 'units'>,
+  but: Unit | null = null
+): boolean =>
+  units
+    .getByTile(tile)
+    .some(
+      (unit) =>
+        unit !== but &&
+        !unit.destroyed() &&
+        unit.player() === player &&
+        isGuard(unit)
+    );
 
 /**
  * Whether `unit` can leave `city`: nobody near is about to attack it, and enough guards stay. They are as many as the shared

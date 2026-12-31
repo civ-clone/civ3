@@ -1,6 +1,7 @@
 import { Game, defaultGame } from '@civ-clone/core-game';
 import AfterTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn';
 import Airlifts from './Strategies/Airlifts';
+import Barricades from './Strategies/Barricades';
 import Bombardment from './Strategies/Bombardment';
 import Colonists from './Strategies/Colonists';
 import ColonyGuards from './Strategies/ColonyGuards';
@@ -67,6 +68,7 @@ export const register = (game: Game): void => {
   );
   game.strategies.register(
     new Airlifts(game),
+    new Barricades(game),
     new Bombardment(game),
     new Colonists(game),
     new ColonyGuards(game),

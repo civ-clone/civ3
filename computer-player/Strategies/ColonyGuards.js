@@ -47,7 +47,7 @@ class ColonyGuards extends Strategy_1.default {
         }
         if (this.coloniesOf(player).includes(here)) {
             // Nobody else there keeps it better than this one would.
-            return !this.isGuarded(here, player, unit) && (0, orders_1.order)(unit, here, Actions_1.Fortify);
+            return (!(0, garrison_1.isGuarded)(here, player, this._game, unit) && (0, orders_1.order)(unit, here, Actions_1.Fortify));
         }
         if (posting !== null || !this.canBeSpared(unit)) {
             return false;
@@ -56,7 +56,7 @@ class ColonyGuards extends Strategy_1.default {
             .filter((tile) => (land === null || land === void 0 ? void 0 : land.hasTile(tile)) &&
             tile.distanceFrom(here) <= exports.FROM_WITHIN &&
             !this.isGivenUp(player, tile) &&
-            !this.isGuarded(tile, player))
+            !(0, garrison_1.isGuarded)(tile, player, this._game))
             .sort((a, b) => a.distanceFrom(here) - b.distanceFrom(here));
         if (site === undefined) {
             return false;
@@ -83,14 +83,6 @@ class ColonyGuards extends Strategy_1.default {
             .map((colony) => colony.tile());
         this._colonies.set(player, { turn: turn.value(), tiles });
         return tiles;
-    }
-    isGuarded(tile, player, but = null) {
-        return this._game.units
-            .getByTile(tile)
-            .some((unit) => unit !== but &&
-            !unit.destroyed() &&
-            unit.player() === player &&
-            (0, garrison_1.isGuard)(unit));
     }
     canBeSpared(unit) {
         const city = this._game.cities.getByTile(unit.tile());
@@ -124,7 +116,7 @@ class ColonyGuards extends Strategy_1.default {
             !guard.destroyed() &&
             guard.player() === player &&
             this.coloniesOf(player).includes(site) &&
-            !this.isGuarded(site, player, guard)) {
+            !(0, garrison_1.isGuarded)(site, player, this._game, guard)) {
             return posting;
         }
         this.forget(player);

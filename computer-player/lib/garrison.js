@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.canLeave = exports.isGuard = void 0;
+exports.canLeave = exports.isGuarded = exports.isGuard = void 0;
 const Types_1 = require("../../unit/Types");
 const Units_1 = require("../../unit/Units");
 const governmentOf_1 = require("../../government/lib/governmentOf");
@@ -20,6 +20,14 @@ const isGuard = (unit) => {
         entry.defence >= entry.attack);
 };
 exports.isGuard = isGuard;
+/** Whether `player` has a guard on `tile`, other than `but`. */
+const isGuarded = (tile, player, { units }, but = null) => units
+    .getByTile(tile)
+    .some((unit) => unit !== but &&
+    !unit.destroyed() &&
+    unit.player() === player &&
+    (0, exports.isGuard)(unit));
+exports.isGuarded = isGuarded;
 /**
  * Whether `unit` can leave `city`: nobody near is about to attack it, and enough guards stay. They are as many as the shared
  *  computer player keeps, one and another for each four citizens, and all that martial law has a use for, or it would only

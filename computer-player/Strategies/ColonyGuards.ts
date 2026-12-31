@@ -1,7 +1,7 @@
 import StrategyNote, {
   generateKey,
 } from '@civ-clone/core-strategy/StrategyNote';
-import { canLeave, isGuard } from '../lib/garrison';
+import { canLeave, isGuard, isGuarded } from '../lib/garrison';
 import { goTo, order } from '../lib/orders';
 import Colony from '../../colonies/Colony';
 import { Fortify } from '../../unit/Actions';
@@ -78,7 +78,9 @@ export class ColonyGuards extends Strategy {
 
     if (this.coloniesOf(player).includes(here)) {
       // Nobody else there keeps it better than this one would.
-      return !this.isGuarded(here, player, unit) && order(unit, here, Fortify);
+      return (
+        !isGuarded(here, player, this._game, unit) && order(unit, here, Fortify)
+      );
     }
 
     if (posting !== null || !this.canBeSpared(unit)) {
@@ -92,7 +94,7 @@ export class ColonyGuards extends Strategy {
             land?.hasTile(tile) &&
             tile.distanceFrom(here) <= FROM_WITHIN &&
             !this.isGivenUp(player, tile) &&
-            !this.isGuarded(tile, player)
+            !isGuarded(tile, player, this._game)
         )
         .sort((a, b) => a.distanceFrom(here) - b.distanceFrom(here));
 
@@ -136,22 +138,6 @@ export class ColonyGuards extends Strategy {
     this._colonies.set(player, { turn: turn.value(), tiles });
 
     return tiles;
-  }
-
-  private isGuarded(
-    tile: Tile,
-    player: Player,
-    but: Unit | null = null
-  ): boolean {
-    return this._game.units
-      .getByTile(tile)
-      .some(
-        (unit) =>
-          unit !== but &&
-          !unit.destroyed() &&
-          unit.player() === player &&
-          isGuard(unit)
-      );
   }
 
   private canBeSpared(unit: Unit): boolean {
@@ -204,7 +190,7 @@ export class ColonyGuards extends Strategy {
       !guard.destroyed() &&
       guard.player() === player &&
       this.coloniesOf(player).includes(site) &&
-      !this.isGuarded(site, player, guard)
+      !isGuarded(site, player, this._game, guard)
     ) {
       return posting;
     }
