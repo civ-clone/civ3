@@ -2,7 +2,6 @@ import {
   RECONNAISSANCE_SIGHT,
   noteReconnaissance,
 } from '../../lib/reconnaissance';
-import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import Reconnaissance from '../../Reconnaissance';
@@ -15,17 +14,19 @@ import getsThrough from '../../lib/airDefence';
 export const getRules = (game: Game): Reconnoitred[] => [
   new Reconnoitred(
     'civ3-bombard:unit/reconnoitred/look',
-    new Criterion((unit: Unit, tile: Tile, action: Reconnaissance): boolean =>
-      getsThrough(unit, tile, action, game)
-    ),
-    new Effect((unit: Unit, tile: Tile): void => {
-      const player = unit.player();
+    new Effect((unit: Unit, tile: Tile, action: Reconnaissance): void => {
+      const player = unit.player(),
+        looked = getsThrough(unit, tile, action, game);
 
-      noteReconnaissance(player, tile, game);
-      game.playerWorlds
-        .getByPlayer(player)
-        .register(...tile.getSurroundingArea(RECONNAISSANCE_SIGHT).entries());
-      game.engine.emit('unit:reconnoitred', unit, tile);
+      if (looked) {
+        noteReconnaissance(player, tile, game);
+        game.playerWorlds
+          .getByPlayer(player)
+          .register(...tile.getSurroundingArea(RECONNAISSANCE_SIGHT).entries());
+      }
+
+      // Told of either way: one that didn't look was shot down, or turned back having fought its way out.
+      game.engine.emit('unit:reconnoitred', unit, tile, looked);
     })
   ),
 ];
