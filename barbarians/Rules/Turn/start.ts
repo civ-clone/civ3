@@ -1,4 +1,5 @@
 import { Galley, Horseman, Warrior } from '../../../unit/Units';
+import stepsBetween from '../../../unit/lib/steps';
 import barbarianPlayer, {
   BarbarianPlayerGame,
 } from '../../lib/barbarianPlayer';
@@ -61,7 +62,7 @@ const watched = (tile: Tile, game: CampsGame): boolean =>
   );
 
 const near = (tile: Tile, others: { tile(): Tile }[]): boolean =>
-  others.some((other) => tile.distanceFrom(other.tile()) < CAMP_DISTANCE);
+  others.some((other) => stepsBetween(tile, other.tile()) < CAMP_DISTANCE);
 
 /** Where a camp could stand. */
 export const campSites = (world: World, game: CampsGame): Tile[] => {

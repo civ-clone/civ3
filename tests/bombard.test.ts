@@ -327,6 +327,25 @@ describe('aircraft', function (): void {
     expect(fighter.busy()).to.equal(null);
   });
 
+  it('should be given orders again each turn aboard a carrier, by a computer player', async (): Promise<void> => {
+    const { game, player, at, addCity } = await setUp(),
+      city = addCity(player, 13, 5),
+      carrier = new Carrier(
+        null,
+        player,
+        at(14, 5),
+        game.rules,
+        game.transports
+      ),
+      bomber = new Bomber(null, player, city.tile(), game.rules);
+
+    give(bomber, carrier.tile(), Rebase);
+    expect(bomber.active()).to.equal(false);
+    game.rules.process(TurnStart, player);
+    expect(bomber.active()).to.equal(true);
+    expect(carrier.hasCargo()).to.equal(true);
+  });
+
   it('should not land on a submarine, which is for missiles', async (): Promise<void> => {
     const { game, player, at, addCity } = await setUp(),
       city = addCity(player, 13, 5),

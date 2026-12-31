@@ -25,6 +25,10 @@ export const getRules: (engine?: Engine) => FoodExhausted[] = (
 ): FoodExhausted[] => [
   new FoodExhausted(
     'civ3-city:city/food-exhausted/emit',
+    new Criterion(
+      (cityGrowth: CityGrowth): boolean =>
+        cityGrowth.size() > 1 || foodSupportedUnit(cityGrowth) !== null
+    ),
     new Effect((cityGrowth: CityGrowth): void => {
       emitFoodStorageExhausted(
         cityGrowth,

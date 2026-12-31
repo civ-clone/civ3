@@ -31,21 +31,28 @@ const getRules = (game) => [
             return unit.player() === player &&
                 unit instanceof Types_1.Land &&
                 ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.defence) !== null && _b !== void 0 ? _b : 0) > 0;
-        }), threats = city
+        });
+        if (defenders.length >= ENOUGH) {
+            return;
+        }
+        const threats = city
             .tile()
             .getSurroundingArea(NEAR)
             .entries()
-            .filter((tile) => (0, sight_1.canSee)(player, tile, game))
-            .flatMap((tile) => game.units.getByTile(tile))
-            .filter((unit) => {
-            var _a, _b;
-            return unit instanceof Types_1.Land &&
-                ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.attack) !== null && _b !== void 0 ? _b : 0) > 0 &&
-                (0, enemies_1.default)(player, unit.player(), game);
-        });
-        if (defenders.length >= ENOUGH ||
-            threats.length <= defenders.length ||
-            (0, draft_1.default)(city, game) !== null) {
+            .map((tile) => ({
+            tile,
+            attackers: game.units
+                .getByTile(tile)
+                .filter((unit) => {
+                var _a, _b;
+                return unit instanceof Types_1.Land &&
+                    ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.attack) !== null && _b !== void 0 ? _b : 0) > 0 &&
+                    (0, enemies_1.default)(player, unit.player(), game);
+            }).length,
+        }))
+            .filter(({ attackers, tile }) => attackers > 0 && (0, sight_1.canSee)(player, tile, game))
+            .reduce((total, { attackers }) => total + attackers, 0);
+        if (threats <= defenders.length || (0, draft_1.default)(city, game) !== null) {
             return;
         }
         const cityBuild = game.cityBuilds.getByCity(city);

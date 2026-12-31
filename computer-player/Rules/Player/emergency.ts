@@ -35,31 +35,39 @@ export const getRules = (game: Game): TurnStart[] => [
     new Effect((player: Player): void =>
       game.cities.getByPlayer(player).forEach((city: City): void => {
         const defenders = game.units
-            .getByTile(city.tile())
-            .filter(
-              (unit: Unit): boolean =>
-                unit.player() === player &&
-                unit instanceof Land &&
-                (unitEntry(unit)?.defence ?? 0) > 0
-            ),
-          threats = city
-            .tile()
-            .getSurroundingArea(NEAR)
-            .entries()
-            .filter((tile) => canSee(player, tile, game))
-            .flatMap((tile) => game.units.getByTile(tile))
-            .filter(
-              (unit: Unit): boolean =>
-                unit instanceof Land &&
-                (unitEntry(unit)?.attack ?? 0) > 0 &&
-                isEnemy(player, unit.player(), game)
-            );
+          .getByTile(city.tile())
+          .filter(
+            (unit: Unit): boolean =>
+              unit.player() === player &&
+              unit instanceof Land &&
+              (unitEntry(unit)?.defence ?? 0) > 0
+          );
 
-        if (
-          defenders.length >= ENOUGH ||
-          threats.length <= defenders.length ||
-          draft(city, game) !== null
-        ) {
+        if (defenders.length >= ENOUGH) {
+          return;
+        }
+
+        const threats = city
+          .tile()
+          .getSurroundingArea(NEAR)
+          .entries()
+          .map((tile) => ({
+            tile,
+            attackers: game.units
+              .getByTile(tile)
+              .filter(
+                (unit: Unit): boolean =>
+                  unit instanceof Land &&
+                  (unitEntry(unit)?.attack ?? 0) > 0 &&
+                  isEnemy(player, unit.player(), game)
+              ).length,
+          }))
+          .filter(
+            ({ attackers, tile }) => attackers > 0 && canSee(player, tile, game)
+          )
+          .reduce((total, { attackers }) => total + attackers, 0);
+
+        if (threats <= defenders.length || draft(city, game) !== null) {
           return;
         }
 
