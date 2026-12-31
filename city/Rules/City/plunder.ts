@@ -1,3 +1,5 @@
+import Criterion from '@civ-clone/core-rule/Criterion';
+import { isRevolt } from '../../../unit/lib/revolt';
 import {
   CityGrowthRegistry,
   instance as cityGrowthRegistryInstance,
@@ -57,6 +59,11 @@ export const getRules = ({
     new Captured(
       PLUNDER_RULE,
       new High(),
+      // A city that goes over of its own accord leaves its old owner's gold alone.
+      new Criterion(
+        (city: City, captor: Player, loser: Player, cause: unknown): boolean =>
+          !isRevolt(cause)
+      ),
       new Effect(
         (city: City, captor: Player, loser: Player, cause: unknown): void => {
           const loserGold = goldOf(loser);

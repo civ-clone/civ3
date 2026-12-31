@@ -22,7 +22,12 @@ export const getRules = (game: BattlesGame): (Destroyed | Moved)[] => [
       (unit: Unit, action: Action): boolean =>
         action instanceof Attack || action instanceof SneakAttack
     ),
-    new Effect((unit: Unit): void => attacks.add(unit, game))
+    new Effect((unit: Unit): void => {
+      // One that died of it is asked nothing again.
+      if (!unit.destroyed()) {
+        attacks.add(unit, game);
+      }
+    })
   ),
   new Destroyed(
     'civ3-unit:unit/destroyed/forget-battles',

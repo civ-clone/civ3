@@ -1,3 +1,5 @@
+import { Naval } from '../../unit/Types';
+import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { Game } from '@civ-clone/core-game';
 import { atWar } from '../../diplomacy/lib/standing';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
@@ -32,7 +34,26 @@ export const networkOf = (game: Game): TradeNetwork => {
             holder
           )
         );
-      }
+      },
+      // Nor by water past a ship of theirs, or of the barbarians.
+      (player) =>
+        new Set(
+          game.units
+            .filter(
+              (unit) =>
+                unit instanceof Naval &&
+                !unit.destroyed() &&
+                unit.player() !== player &&
+                unit.tile().isWater() &&
+                (isBarbarian(unit.player()) ||
+                  atWar(
+                    { interactionRegistry: game.interactions } as any,
+                    player,
+                    unit.player()
+                  ))
+            )
+            .map((unit) => unit.tile())
+        )
     );
 
   networks.set(game, network);

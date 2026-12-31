@@ -17,7 +17,12 @@ const mayAttackAgain = (unit, game) => {
 };
 exports.mayAttackAgain = mayAttackAgain;
 const getRules = (game) => [
-    new Moved_1.default('civ3-unit:unit/moved/attacked', new High_1.default(), new Criterion_1.default((unit, action) => action instanceof Actions_1.Attack || action instanceof Actions_1.SneakAttack), new Effect_1.default((unit) => battles_1.attacks.add(unit, game))),
+    new Moved_1.default('civ3-unit:unit/moved/attacked', new High_1.default(), new Criterion_1.default((unit, action) => action instanceof Actions_1.Attack || action instanceof Actions_1.SneakAttack), new Effect_1.default((unit) => {
+        // One that died of it is asked nothing again.
+        if (!unit.destroyed()) {
+            battles_1.attacks.add(unit, game);
+        }
+    })),
     new Destroyed_1.default('civ3-unit:unit/destroyed/forget-battles', new Effect_1.default((unit) => {
         battles_1.attacks.forget(unit, game);
         battles_1.wins.forget(unit, game);

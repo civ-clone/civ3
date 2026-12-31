@@ -15,7 +15,7 @@ export declare const despotismPenalty: TilePenalty;
  */
 export declare const tradeBonus: TradeBonus;
 /**
- * Both steps, before pollution halves the result. `value` is the yield after the railroad. A tile's own yields are
+ * Both steps, before pollution takes its part. `value` is the yield after the railroad. A tile's own yields are
  *  worked out for a city that isn't celebrating; a celebrating city adds the difference.
  */
 export declare const governmentTileYield: (

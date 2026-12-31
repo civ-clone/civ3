@@ -1,10 +1,13 @@
 import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
+import Player from '@civ-clone/core-player/Player';
 /** The part of its commerce and of its shields a city loses, from 0 to 1. */
 export interface Losses {
   corruption: number;
   waste: number;
 }
+/** How many cities `player` can have before corruption grows faster. */
+export declare const optimalCitiesFor: (player: Player, game: Game) => number;
 /** What a city loses, from the numbers it depends on. Kept apart so it can be checked against worked examples. */
 export declare const lossOf: ({
   distance,

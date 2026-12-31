@@ -39,17 +39,21 @@ export interface TradeNetworkRegistries {
  *  another player's land counts, unless the player is kept out of it (`mayCross`).
  *
  * Worked out when first asked for, and again once anything it depends on has changed: what a city may build asks for it
- *  over and over.
+ *  over and over. Borders that move and ships that sail within a turn count from the next.
  */
 export class TradeNetwork {
   private _registries: TradeNetworkRegistries;
   private _mayCross: (player: Player, tile: Tile) => boolean;
+  private _closedTo: (player: Player) => Set<Tile>;
   private _known = new Map<Player, [string, TradeGroup[]]>();
 
   constructor(
     registries: TradeNetworkRegistries,
-    mayCross: (player: Player, tile: Tile) => boolean = () => true
+    mayCross: (player: Player, tile: Tile) => boolean = () => true,
+    // The water a player's trade can't pass, for its enemies' ships.
+    closedTo: (player: Player) => Set<Tile> = () => new Set()
   ) {
+    this._closedTo = closedTo;
     this._registries = registries;
     this._mayCross = mayCross;
   }
@@ -186,7 +190,7 @@ export class TradeNetwork {
     const ports = with_(Harbour);
 
     if (ports.length > 1) {
-      seaRange(ports, player, research).forEach(join);
+      seaRange(ports, player, research, this._closedTo(player)).forEach(join);
     }
 
     const groups = new Map<number, TradeGroup>();

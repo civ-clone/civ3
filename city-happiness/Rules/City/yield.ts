@@ -1,3 +1,4 @@
+import resisting from '../../../culture/lib/resisting';
 import BornContent from '@civ-clone/base-city-happiness/Rules/BornContent';
 import City from '@civ-clone/core-city/City';
 import CityYield from '@civ-clone/core-city/Rules/Yield';
@@ -8,15 +9,18 @@ import { PopulationUnhappiness } from '../../Yields';
 import Yield from '@civ-clone/core-yield/Yield';
 import { levelNumbers } from '../../../difficulty/level';
 
-export const getRules = ({
-  cityGrowth,
-  difficulty,
-}: Pick<Game, 'cityGrowth' | 'difficulty'>): (BornContent | CityYield)[] => {
-  // Every citizen past those the level has born content, whoever the player is, and however many cities they have.
+export const getRules = (
+  game: Pick<Game, 'cityGrowth' | 'difficulty' | 'extension'>
+): (BornContent | CityYield)[] => {
+  const { cityGrowth, difficulty } = game;
+
+  // Every citizen past those the level has born content, but for any who resist, whoever the player is, and however many cities they have.
   const bornUnhappy = (city: City): number =>
     Math.max(
       0,
-      cityGrowth.getByCity(city).size() - levelNumbers(difficulty).bornContent
+      cityGrowth.getByCity(city).size() -
+        resisting(city, game) -
+        levelNumbers(difficulty).bornContent
     );
 
   return [

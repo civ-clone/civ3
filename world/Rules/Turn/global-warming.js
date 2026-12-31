@@ -20,7 +20,7 @@ exports.WARMED_TERRAIN_RULE = 'civ3-world:global-warming/terrain';
  * Once everyone has moved, the world may warm (`lib/globalWarming`), and one tile of it drops a step. The level
  *  base-global-warming keeps is how many tiles are polluted.
  */
-const getRules = (engine, pendingEffectRegistry, ruleRegistry, tileImprovementRegistry, turn, world, randomNumberGenerator) => {
+const getRules = (engine, pendingEffectRegistry, ruleRegistry, tileImprovementRegistry, turn, world, randomNumberGenerator, standing = () => false) => {
     // The tile a warming is for: set as it strikes and used straight after, within the one update.
     let chosen = null;
     return [
@@ -43,7 +43,7 @@ const getRules = (engine, pendingEffectRegistry, ruleRegistry, tileImprovementRe
             if (chance === 0 || randomNumberGenerator() >= chance) {
                 return false;
             }
-            const tiles = (_b = (_a = world()) === null || _a === void 0 ? void 0 : _a.filter(globalWarming_1.canWarm)) !== null && _b !== void 0 ? _b : [];
+            const tiles = (_b = (_a = world()) === null || _a === void 0 ? void 0 : _a.filter((tile) => (0, globalWarming_1.canWarm)(tile, standing))) !== null && _b !== void 0 ? _b : [];
             chosen =
                 (_c = tiles[Math.floor(randomNumberGenerator() * tiles.length)]) !== null && _c !== void 0 ? _c : null;
             return chosen !== null;

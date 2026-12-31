@@ -56,7 +56,7 @@ const getRules = (game) => [
         };
     })),
     new Defeated_1.default('civ3-unit:unit/defeated/promotion', 
-    // Before the loser is destroyed.
+    // Before anything else is made of the win.
     new High_1.default(), new Criterion_1.default((loser, winner, action) => winner instanceof Unit_1.default &&
         !winner.destroyed() &&
         (0, veteranPromotionRules_1.isBattle)(loser, winner, action)), new Effect_1.default((loser, winner) => {
@@ -66,6 +66,8 @@ const getRules = (game) => [
         if (chance === 0 || (battles_1.wins.of(winner, game) < 2 && game.rng() >= chance)) {
             return;
         }
+        // The next is as hard to earn as this was.
+        battles_1.wins.forget(winner, game);
         // Up from a conscript is only to lose what made it one.
         if (rank === rank_1.CONSCRIPT) {
             game.unitImprovements.unregister(...game.unitImprovements

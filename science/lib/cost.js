@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.researchCost = exports.defaultCostContext = exports.priceOf = exports.FUTURE_TECHNOLOGY_COST = exports.MAX_TURNS = exports.MIN_TURNS = void 0;
+exports.researchCost = exports.defaultCostContext = exports.priceOf = exports.FUTURE_TECHNOLOGY_COST = void 0;
 const ClientRegistry_1 = require("@civ-clone/core-client/ClientRegistry");
 const GameDifficultyRegistry_1 = require("@civ-clone/core-difficulty/GameDifficultyRegistry");
 const InteractionRegistry_1 = require("@civ-clone/core-diplomacy/InteractionRegistry");
@@ -15,9 +15,6 @@ const Negotiation_1 = require("@civ-clone/core-diplomacy/Negotiation");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const isHuman_1 = require("../../difficulty/isHuman");
 const worldSize_1 = require("../../world/lib/worldSize");
-/** The fewest and the most turns an advance takes. */
-exports.MIN_TURNS = 4;
-exports.MAX_TURNS = 50;
 /** What each Future Technology costs, on the same scale as the rest. */
 exports.FUTURE_TECHNOLOGY_COST = 400;
 const costs = new Map(advanceTable_1.advanceTable.map(({ advance, cost }) => [advance, cost]));

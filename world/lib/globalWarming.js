@@ -17,10 +17,11 @@ exports.warmedTo = [
 /** What `terrain` drops to, or `null` where it stays as it is. */
 const warmed = (terrain) => { var _a, _b; return (_b = (_a = exports.warmedTo.find(([From]) => terrain instanceof From)) === null || _a === void 0 ? void 0 : _a[1]) !== null && _b !== void 0 ? _b : null; };
 exports.warmed = warmed;
-/** Whether one of `tile`'s neighbours is water: a Marsh only drops into the sea beside it. */
-const canWarm = (tile) => (0, exports.warmed)(tile.terrain()) !== null &&
+/** Whether `tile` can drop a step. A Marsh only drops into the sea beside it, and not from under those `standing` on it. */
+const canWarm = (tile, standing = () => false) => (0, exports.warmed)(tile.terrain()) !== null &&
     (!(tile.terrain() instanceof Terrains_1.Swamp) ||
-        tile.getNeighbours().some((other) => other.isWater()));
+        (!standing(tile) &&
+            tile.getNeighbours().some((other) => other.isWater())));
 exports.canWarm = canWarm;
 /** The chance that the world warms this turn, with `polluted` tiles in it. */
 const warmingChance = (polluted) => 1 - (1 - exports.CHANCE) ** Math.floor(polluted / exports.TILES_PER_CHANCE);

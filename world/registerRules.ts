@@ -55,7 +55,8 @@ export const register = (game: Game): void => {
       game.turn,
       // The world a warming changes: there is one, and the land masses are of it.
       () => currentWorld(game.landMasses),
-      game.rng
+      game.rng,
+      (tile) => game.units.getByTile(tile).length > 0
     ),
     ...tileYieldModifier(game.tileImprovements, game.playerGovernments),
     ...worldGeneratorPickGenerator(game.generators, game.rng),

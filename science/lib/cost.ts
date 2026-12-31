@@ -34,10 +34,6 @@ import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isHuman from '../../difficulty/isHuman';
 import worldSizeOf from '../../world/lib/worldSize';
 
-/** The fewest and the most turns an advance takes. */
-export const MIN_TURNS = 4;
-export const MAX_TURNS = 50;
-
 /** What each Future Technology costs, on the same scale as the rest. */
 export const FUTURE_TECHNOLOGY_COST = 400;
 

@@ -43,7 +43,7 @@ const people = (player, game) => game.cities
 /** The shares of the world's land and of its people that are `player`'s. */
 const sharesOf = (player, game) => {
     const everybody = game.cities
-        .entries()
+        .filter((city) => !city.destroyed())
         .reduce((total, city) => total + game.cityGrowth.getByCity(city).size(), 0);
     return [
         (0, score_1.landHeld)(player, game) / Math.max(1, landIn(game.landMasses)),

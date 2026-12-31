@@ -40,6 +40,7 @@ export interface Setting {
   player: Player;
   enemy: Player;
   at: (x: number, y: number) => Tile;
+  addPlayer: () => Player;
   addCity: (player: Player, x: number, y: number, citizens?: number) => City;
   /** Decides what `game.rng` gives from now on. */
   roll: (value: number) => void;
@@ -110,6 +111,7 @@ export const setUp = async (
     player,
     enemy,
     at: (x, y) => world.get(x, y),
+    addPlayer: () => addPlayer(game, world),
     addCity: (owner, x, y, citizens = 1) => {
       const city = new City(owner, world.get(x, y), `${x}-${y}`, game.rules);
 

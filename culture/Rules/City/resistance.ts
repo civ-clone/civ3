@@ -1,4 +1,4 @@
-import { Production, Trade } from '../../../world/Yields';
+import { Food, Production, Trade } from '../../../world/Yields';
 import City from '@civ-clone/core-city/City';
 import CityYield from '@civ-clone/core-city/Rules/Yield';
 import Criterion from '@civ-clone/core-rule/Criterion';
@@ -11,7 +11,8 @@ import resisting from '../../lib/resisting';
 
 export const RESISTANCE = 'civ3-culture:resistance';
 
-/** Of what a city makes, the share of those of its people who resist is lost, but for its food. */
+/** Of what a city makes, the share of those of its people who resist is lost: they work no tiles. The food
+ *  of the city's own tile is there without them. */
 export const getRules = (
   game: Pick<Game, 'cityGrowth' | 'extension'>
 ): CityYield[] => [
@@ -27,10 +28,14 @@ export const getRules = (
           Math.max(1, game.cityGrowth.getByCity(city).size())
       );
 
-      return [Production, Trade].flatMap((YieldType) => {
-        const lost = Math.floor(
-          Math.max(0, reduceYield(yields, YieldType)) * share
-        );
+      return [Food, Production, Trade].flatMap((YieldType) => {
+        const own =
+            YieldType === Food
+              ? reduceYield(city.tile().yields(city.player()), Food)
+              : 0,
+          lost = Math.floor(
+            Math.max(0, reduceYield(yields, YieldType) - own) * share
+          );
 
         return lost > 0 ? [new YieldType(-lost, RESISTANCE)] : [];
       });

@@ -37,8 +37,7 @@ const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, cityBuildR
         cityBuild.reprice();
     })),
     // A captured city loses a citizen, so one of size 1 is destroyed, unless it went over of its own accord.
-    new Captured_1.default('civ3-city:city/captured/shrink', new Criterion_1.default((capturedCity, capturingPlayer, player, cause) => !(0, revolt_1.isRevolt)(cause) ||
-        cityGrowthRegistry.getByCity(capturedCity).size() > 1), new Effect_1.default((capturedCity) => cityGrowthRegistry.getByCity(capturedCity).shrink(Captured_1.default))),
+    new Captured_1.default('civ3-city:city/captured/shrink', new Criterion_1.default((capturedCity, capturingPlayer, player, cause) => !(0, revolt_1.isRevolt)(cause)), new Effect_1.default((capturedCity) => cityGrowthRegistry.getByCity(capturedCity).shrink(Captured_1.default))),
     // The food box is the new owner's. A city that shrank has had it worked out already, and one that's gone has none
     //  (checked here, as every `Criterion` is evaluated before any `Effect` runs).
     new Captured_1.default('civ3-city:city/captured/set-growth-cost', new Effect_1.default((capturedCity) => {

@@ -81,7 +81,7 @@ export const sharesOf = (
   game: VictoryGame
 ): [land: number, people: number] => {
   const everybody = game.cities
-    .entries()
+    .filter((city) => !city.destroyed())
     .reduce((total, city) => total + game.cityGrowth.getByCity(city).size(), 0);
 
   return [
