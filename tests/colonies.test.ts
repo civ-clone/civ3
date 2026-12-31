@@ -4,7 +4,6 @@ import End from '@civ-clone/core-turn-based-game/Rules/End';
 import FoundColony from '../colonies/FoundColony';
 import { Contact } from '../diplomacy/Interactions';
 import { JoinCity } from '../unit/Actions';
-import { Peace } from '@civ-clone/library-diplomacy/Declarations';
 import { Road } from '../world/TileImprovements';
 import { Wine } from '../world/TerrainFeatures';
 import drawBorders from '../culture/lib/borders';
@@ -104,10 +103,8 @@ describe('colonies, and joining cities', function (): void {
     [at(8, 5), at(8, 9)].forEach((tile) =>
       game.terrainFeatures.register(new Wine(tile.terrain()))
     );
-    game.interactions.register(
-      new Contact(player, third, game.rules),
-      new Peace(player, third, game.rules) as any
-    );
+    // In peace.
+    game.interactions.register(new Contact(player, third, game.rules));
     new Colony(at(8, 5), third, game.rules);
     new Colony(at(8, 9), enemy, game.rules);
 

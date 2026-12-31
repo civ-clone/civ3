@@ -15,7 +15,6 @@ import { Barracks, Palace, Temple } from '../city-improvement/CityImprovements';
 import { Mine, Road } from '../world/TileImprovements';
 import { Contact } from '../diplomacy/Interactions';
 import Patrolling from '../bombard/Patrolling';
-import { Peace } from '../diplomacy/Declarations';
 import Bombard from '../bombard/Bombard';
 import PrecisionStrike from '../bombard/PrecisionStrike';
 import Reconnaissance from '../bombard/Reconnaissance';
@@ -161,10 +160,8 @@ describe('units that hide whose they are', function (): void {
       ),
       victim = new Frigate(null, other, at(15, 6), game.rules, game.transports);
 
-    game.interactions.register(
-      new Contact(player, other, game.rules),
-      new Peace(player, other, game.rules, game.turn)
-    );
+    // In peace.
+    game.interactions.register(new Contact(player, other, game.rules));
 
     expect([
       offered(raider, victim.tile(), Attack),

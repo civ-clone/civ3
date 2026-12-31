@@ -8,6 +8,12 @@ export const wouldGoToWar = (
   player: Player,
   other: Player
 ): boolean =>
-  baseWouldGoToWar(dependencies, readers(dependencies), 4, player, other);
+  baseWouldGoToWar(
+    dependencies,
+    readers(dependencies, other),
+    4,
+    player,
+    other
+  );
 
 export default wouldGoToWar;

@@ -1,16 +1,18 @@
+import { AttitudeGame } from '../../diplomacy/lib/attitude';
 import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
-export type VictoryGame = Pick<
-  Game,
-  | 'cities'
-  | 'cityGrowth'
-  | 'extension'
-  | 'interactions'
-  | 'landMasses'
-  | 'players'
-  | 'playerWorlds'
-  | 'wonders'
->;
+export type VictoryGame = AttitudeGame &
+  Pick<
+    Game,
+    | 'cities'
+    | 'cityGrowth'
+    | 'extension'
+    | 'interactions'
+    | 'landMasses'
+    | 'players'
+    | 'playerWorlds'
+    | 'wonders'
+  >;
 /** How much of the world's land, and of its people, a civilization needs to dominate it. */
 export declare const DOMINATION = 0.66;
 /** The culture with which a single city wins. */
@@ -39,8 +41,9 @@ export declare const winsByCulture: (
  */
 export declare const candidates: (host: Player, game: VictoryGame) => Player[];
 /**
- * Whom `voter` votes for: itself if it stands, or whoever it has the best treaty with, or failing that whoever it isn't at
- *  war with has the most culture. Nobody, at war with them all.
+ * Whom `voter` votes for: itself if it stands, or whichever it thinks the best of, if it's at least polite to them and not
+ *  at war with them; between two it thinks as well of, whoever has the most culture. Nobody, if there's none such. Nor a
+ *  person who isn't standing, whose mind isn't the game's to make up: they aren't asked yet.
  */
 export declare const voteOf: (
   voter: Player,

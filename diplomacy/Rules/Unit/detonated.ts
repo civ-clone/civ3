@@ -15,7 +15,9 @@ export const getRules = (
   dependencies: Dependencies,
   sparesUnits: (city: City) => boolean = (): boolean => false,
   // Whether the missile was stopped before it went off.
-  isStopped: (unit: Unit, tile: Tile) => boolean = (): boolean => false
+  isStopped: (unit: Unit, tile: Tile) => boolean = (): boolean => false,
+  // Told whom it hit, or was sent at.
+  struck: (attacker: Player, victims: Player[]) => void = (): void => {}
 ): Detonated[] => [
   new Detonated(
     'civ3-diplomacy:unit/detonated/vendetta',
@@ -43,6 +45,7 @@ export const getRules = (
         );
 
       victims.delete(attacker);
+      struck(attacker, [...victims]);
 
       victims.forEach((victim: Player) => {
         // Everybody caught in it was attacked, not only whoever it was aimed at.

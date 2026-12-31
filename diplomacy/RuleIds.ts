@@ -14,7 +14,7 @@ export const RESTARTS_CLOCK_RULE =
   'civ3-diplomacy:negotiation/restarts-clock/not-an-audience';
 
 /** Has a land unit on land make contact only with the players it meets beside it (`Rules/Unit/makes-contact`). */
-export const CONTACT_ON_LAND_RULE = 'civ3-diplomacy:unit/makes-contact/on-land';
+export const CONTACT_RULE = 'civ3-diplomacy:unit/makes-contact/nearby';
 
 /**
  * The steps of a meeting a computer player leads (`Rules/Negotiation/step`): one rule for each of `meetingSteps`' rows, in

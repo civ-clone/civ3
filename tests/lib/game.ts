@@ -1,3 +1,5 @@
+import { declareWar } from '../../diplomacy/lib/declareWar';
+import { dependenciesOf } from '../../diplomacy/registerRules';
 import '../../index';
 import { Contact } from '../../diplomacy/Interactions';
 import City from '@civ-clone/core-city/City';
@@ -10,7 +12,7 @@ import Player from '@civ-clone/core-player/Player';
 import { addPlayer } from '../../player/lib/addPlayer';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
-import { War } from '../../diplomacy/Declarations';
+
 import World from '@civ-clone/core-world/World';
 import { createRng } from '@civ-clone/core-random/Rng';
 import { existsSync, readdirSync } from 'fs';
@@ -101,10 +103,9 @@ export const setUp = async (
   const player = addPlayer(game, world),
     enemy = addPlayer(game, world);
 
-  game.interactions.register(
-    new Contact(player, enemy, game.rules),
-    new War(player, enemy, game.rules)
-  );
+  // They meet in peace, and go to war.
+  game.interactions.register(new Contact(player, enemy, game.rules));
+  declareWar(dependenciesOf(game), player, enemy);
 
   return {
     game,

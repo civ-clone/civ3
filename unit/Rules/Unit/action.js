@@ -296,14 +296,9 @@ const getRules = (game) => {
                 return new Actions_1.SneakAttack(from, to, unit, enemies[0], ruleRegistry, unitRegistry);
             },
         },
-        // From a ship, an empty city is taken whatever the treaty.
         {
             name: 'capture-city',
-            criteria: [
-                ...captureCityCriteria,
-                new Criterion_1.default((unit, to, from = unit.tile()) => ownerPeaceExpired.validate(unit, to, from) ||
-                    (0, sleepAboard_1.isLandUnitAtSea)(unit, from)),
-            ],
+            criteria: [...captureCityCriteria, ownerPeaceExpired],
             effect: (unit, to, from = unit.tile()) => {
                 const city = cityRegistry.getByTile(to);
                 if ((0, isBarbarian_1.default)(unit.player())) {
@@ -314,7 +309,7 @@ const getRules = (game) => {
         },
         {
             name: 'sneak-capture-city',
-            criteria: [...captureCityCriteria, peaceWithOwner, notAtSea],
+            criteria: [...captureCityCriteria, peaceWithOwner],
             effect: (unit, to, from = unit.tile()) => {
                 const city = cityRegistry.getByTile(to);
                 return new Actions_1.SneakCaptureCity(from, to, unit, city, city.player(), ruleRegistry);
