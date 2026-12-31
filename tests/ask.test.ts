@@ -136,6 +136,10 @@ describe('what a person is asked', function (): void {
     [OwedAdvance, Vote].forEach((Type) =>
       expect(game.classes.has(Type.name)).to.equal(true)
     );
+    expect([owedAdvances.disposition, votes.disposition]).to.deep.equal([
+      'state',
+      'state',
+    ]);
   });
 
   it('should be none of what a Scientific civilization learns with a new era', async (): Promise<void> => {
@@ -202,7 +206,7 @@ describe('what a person is asked', function (): void {
     await settle();
     expect(wins() === host).to.equal(true);
 
-    // Nor is one who stands asked, nor whoever the computer plays.
+    // Nor is one who stands asked.
     const stands = asPerson(game, host);
 
     game.rules.process(TurnStart, host);
