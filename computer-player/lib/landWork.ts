@@ -1,10 +1,6 @@
 import { Irrigation, Mine, Railroad, Road } from '../../world/TileImprovements';
 import { Food, Production, Trade } from '../../world/Yields';
-import {
-  jobTurns,
-  workerJobs,
-  WORKER_SPEED,
-} from '../../unit/Rules/Unit/movementCost';
+import { jobWork, workerJobs } from '../../unit/Rules/Unit/movementCost';
 import City from '@civ-clone/core-city/City';
 import { Food as CityFood } from '@civ-clone/library-city/Yields';
 import { Game } from '@civ-clone/core-game';
@@ -122,11 +118,11 @@ export const weightsOf = (city: City): Weights => {
 export const worth = (made: Amounts, weights: Weights): number =>
   made.reduce((total, amount, index) => total + amount * weights[index], 0);
 
+/** The turns it takes a worker who does one turn's work in each, as `TerrainJobValue` has it: theirs do more (`WorkRate`). */
 const turnsFor = (improvement: typeof TileImprovement, tile: Tile): number =>
-  jobTurns(
+  jobWork(
     workerJobs.find(([, , Improvement]) => Improvement === improvement)![1],
-    tile.terrain(),
-    WORKER_SPEED
+    tile.terrain()
   );
 
 /** The land work worth doing, for one game. What a city is short of is worked out once a turn. */

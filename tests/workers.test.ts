@@ -2,6 +2,10 @@ import { BuildMine, ClearForest } from '../unit/Actions';
 import { Forest, Grassland, Hills, Tundra } from '../world/Terrains';
 import { setUp, Setting } from './lib/game';
 import Action from '@civ-clone/core-unit/Action';
+import { COMPLETE } from '@civ-clone/base-unit-action-clear-forest/ClearForest';
+import { PendingEffect } from '@civ-clone/core-pending-effect';
+import { LandWork } from '../computer-player/lib/landWork';
+import { workRate } from '@civ-clone/core-unit/workRate';
 import { ReplaceableParts } from '../science/Advances';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -110,7 +114,19 @@ describe('workers', function (): void {
 
     // Of the 24 there were to do, and the 2 as they were told to, 14 are left; 4 of it goes each turn. Told again, it's
     //  less this turn's, which is done already.
-    turns.forEach((left) => expect(left).to.be.within(3, 5));
+    expect(turns).to.deep.equal([4, 4]);
+  });
+
+  it('should have the computer think of a job as so much work, whoever does it', async (): Promise<void> => {
+    const { game, player, at, addCity } = await setUp(() => Hills);
+
+    addCity(player, 3, 3);
+
+    const [mine] = new LandWork(game).jobs(at(4, 4), player),
+      worker = new Workers(null, player, at(4, 4), game.rules);
+
+    expect([mine.improvement, mine.turns]).to.deep.equal(['mine', 24]);
+    expect(workRate(worker, game.rules)).to.equal(2);
   });
 
   it('should stop clearing a forest the world has lost meanwhile', async (): Promise<void> => {
@@ -119,6 +135,10 @@ describe('workers', function (): void {
 
     tile.setTerrain(new Forest());
     units.forEach((unit) => start(unit, ClearForest));
+    // The order keeps what's owed with the default game's, whichever game it's in.
+    setting.game.pendingEffects.register(
+      new PendingEffect(COMPLETE, units[0], { endTurn: '9' })
+    );
     tile.setTerrain(new Grassland());
     expect(
       units.map((unit) => [unit.busy() === null, unit.active()])

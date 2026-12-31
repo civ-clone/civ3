@@ -73,7 +73,8 @@ const weightsOf = (city) => {
 exports.weightsOf = weightsOf;
 const worth = (made, weights) => made.reduce((total, amount, index) => total + amount * weights[index], 0);
 exports.worth = worth;
-const turnsFor = (improvement, tile) => (0, movementCost_1.jobTurns)(movementCost_1.workerJobs.find(([, , Improvement]) => Improvement === improvement)[1], tile.terrain(), movementCost_1.WORKER_SPEED);
+/** The turns it takes a worker who does one turn's work in each, as `TerrainJobValue` has it: theirs do more (`WorkRate`). */
+const turnsFor = (improvement, tile) => (0, movementCost_1.jobWork)(movementCost_1.workerJobs.find(([, , Improvement]) => Improvement === improvement)[1], tile.terrain());
 /** The land work worth doing, for one game. What a city is short of is worked out once a turn. */
 class LandWork {
     constructor(game) {
