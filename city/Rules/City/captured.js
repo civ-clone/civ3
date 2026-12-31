@@ -17,7 +17,9 @@ const assignWorkers_1 = require("../../lib/assignWorkers");
 const PlayerWorldRegistry_1 = require("@civ-clone/core-player-world/PlayerWorldRegistry");
 const WorkedTileRegistry_1 = require("@civ-clone/core-city/WorkedTileRegistry");
 const revolt_1 = require("../../../unit/lib/revolt");
-const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, cityBuildRegistry = CityBuildRegistry_1.instance, engine = Engine_1.instance, playerWorldRegistry = PlayerWorldRegistry_1.instance, workedTileRegistry = WorkedTileRegistry_1.instance, specialistRegistry = SpecialistRegistry_1.instance, availableSpecialistRegistry = AvailableSpecialistRegistry_1.instance, clientRegistry = ClientRegistry_1.instance) => [
+const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, cityBuildRegistry = CityBuildRegistry_1.instance, engine = Engine_1.instance, playerWorldRegistry = PlayerWorldRegistry_1.instance, workedTileRegistry = WorkedTileRegistry_1.instance, specialistRegistry = SpecialistRegistry_1.instance, availableSpecialistRegistry = AvailableSpecialistRegistry_1.instance, clientRegistry = ClientRegistry_1.instance, 
+// Whether a city of a single citizen is taken as it is, rather than destroyed.
+outlasts = () => false) => [
     new Captured_1.default('civ3-city:city/captured/reset-build-progress', new Effect_1.default((capturedCity) => cityBuildRegistry.getByCity(capturedCity).progress().set(0))),
     new Captured_1.default(
     // Auto is the previous owner's standing order, not the city's.
@@ -40,8 +42,14 @@ const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, cityBuildR
             cityBuild.reprice();
         }
     })),
-    // A captured city loses a citizen, so one of size 1 is destroyed, unless it went over of its own accord.
-    new Captured_1.default('civ3-city:city/captured/shrink', new Criterion_1.default((capturedCity, capturingPlayer, player, cause) => !(0, revolt_1.isRevolt)(cause)), new Effect_1.default((capturedCity) => cityGrowthRegistry.getByCity(capturedCity).shrink(Captured_1.default))),
+    // A captured city loses a citizen, unless it went over of its own accord. One with a single citizen keeps them if it
+    //  has any culture, or is its captor's own again, and is destroyed if not.
+    new Captured_1.default('civ3-city:city/captured/shrink', new Criterion_1.default((capturedCity, capturingPlayer, player, cause) => !(0, revolt_1.isRevolt)(cause)), new Effect_1.default((capturedCity, capturingPlayer) => {
+        const growth = cityGrowthRegistry.getByCity(capturedCity);
+        if (growth.size() > 1 || !outlasts(capturedCity, capturingPlayer)) {
+            growth.shrink(Captured_1.default);
+        }
+    })),
     // The food box is the new owner's. A city that shrank has had it worked out already, and one that's gone has none
     //  (checked here, as every `Criterion` is evaluated before any `Effect` runs).
     new Captured_1.default('civ3-city:city/captured/set-growth-cost', new Effect_1.default((capturedCity) => {

@@ -49,7 +49,8 @@ export const getRules: (
   workedTileRegistry?: WorkedTileRegistry,
   specialistRegistry?: SpecialistRegistry,
   availableSpecialistRegistry?: AvailableSpecialistRegistry,
-  clientRegistry?: ClientRegistry
+  clientRegistry?: ClientRegistry,
+  outlasts?: (city: City, captor: Player) => boolean
 ) => Captured[] = (
   cityGrowthRegistry: CityGrowthRegistry = cityGrowthRegistryInstance,
   cityBuildRegistry: CityBuildRegistry = cityBuildRegistryInstance,
@@ -58,7 +59,9 @@ export const getRules: (
   workedTileRegistry: WorkedTileRegistry = workedTileRegistryInstance,
   specialistRegistry: SpecialistRegistry = specialistRegistryInstance,
   availableSpecialistRegistry: AvailableSpecialistRegistry = availableSpecialistRegistryInstance,
-  clientRegistry: ClientRegistry = clientRegistryInstance
+  clientRegistry: ClientRegistry = clientRegistryInstance,
+  // Whether a city of a single citizen is taken as it is, rather than destroyed.
+  outlasts: (city: City, captor: Player) => boolean = () => false
 ): Captured[] => [
   new Captured(
     'civ3-city:city/captured/reset-build-progress',
@@ -109,7 +112,8 @@ export const getRules: (
       }
     })
   ),
-  // A captured city loses a citizen, so one of size 1 is destroyed, unless it went over of its own accord.
+  // A captured city loses a citizen, unless it went over of its own accord. One with a single citizen keeps them if it
+  //  has any culture, or is its captor's own again, and is destroyed if not.
   new Captured(
     'civ3-city:city/captured/shrink',
     new Criterion(
@@ -120,9 +124,13 @@ export const getRules: (
         cause: unknown
       ): boolean => !isRevolt(cause)
     ),
-    new Effect((capturedCity: City): void =>
-      cityGrowthRegistry.getByCity(capturedCity).shrink(Captured)
-    )
+    new Effect((capturedCity: City, capturingPlayer: Player): void => {
+      const growth = cityGrowthRegistry.getByCity(capturedCity);
+
+      if (growth.size() > 1 || !outlasts(capturedCity, capturingPlayer)) {
+        growth.shrink(Captured);
+      }
+    })
   ),
   // The food box is the new owner's. A city that shrank has had it worked out already, and one that's gone has none
   //  (checked here, as every `Criterion` is evaluated before any `Effect` runs).

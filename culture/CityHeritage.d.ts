@@ -9,6 +9,7 @@ export declare class CityHeritage extends DataObject {
   private _built;
   private _city;
   private _foundedOn;
+  private _takenOn;
   constructor(city: City, foundedOn?: number);
   /** The year `building`, by its class's name, was built here by the city's owner, or `null` if it wasn't. */
   builtIn(building: string): number | null;
@@ -18,6 +19,9 @@ export declare class CityHeritage extends DataObject {
   city(): City;
   /** The turn the city was founded. */
   foundedOn(): number;
+  /** The turn the city was last taken by force, or `null` if it never was. */
+  takenOn(): number | null;
+  setTaken(turn: number): void;
   clear(): void;
   record(building: string, year: number): void;
 }

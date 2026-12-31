@@ -1,3 +1,4 @@
+import { foreigners } from '../Foreigners';
 import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
 import { Ocean } from '../../world/Terrains';
@@ -48,6 +49,17 @@ export const nextExpansion = (culture: number): number | null => {
     ? null
     : FIRST_EXPANSION * BORDER_FACTOR ** level;
 };
+
+/** Whether anybody has made any culture in `city`: its owner, or whoever held it before. */
+export const hasCulture = (
+  city: City,
+  game: Pick<Game, 'extension'>
+): boolean =>
+  (game.extension(cultureStores).getByCity(city)?.value() ?? 0) > 0 ||
+  game
+    .extension(foreigners)
+    .getByCity(city)
+    .some((entry) => entry.culture() > 0);
 
 export const cultureOf = (city: City, game: Pick<Game, 'extension'>): number =>
   game.extension(cultureStores).getByCity(city)?.value() ?? 0;

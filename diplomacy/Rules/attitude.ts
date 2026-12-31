@@ -24,6 +24,7 @@ import {
   enemyIn,
 } from '@civ-clone/base-deal-term-alliance-against/allies';
 import MutualProtectionTerm from '@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm';
+import Razed from '../../city-orders/Razed';
 import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import Effect from '@civ-clone/core-rule/Effect';
@@ -83,7 +84,16 @@ export const getRules = (
       enemiesOf(loser.player(), winner.player()).forEach((other) =>
         remember(game, other, winner.player(), 'fought-our-enemy', -1)
       )
-    );
+    ),
+    razed = (loser: Player, by: Player): void => {
+      remember(game, loser, by, 'razed-our-city', 12);
+      witnesses(game, by, loser).forEach((other) =>
+        remember(game, other, by, 'razed-a-city', 1)
+      );
+      enemiesOf(loser, by).forEach((other) =>
+        remember(game, other, by, 'fought-our-enemy', -7)
+      );
+    };
 
   return [
     new TurnStart(
@@ -211,15 +221,25 @@ export const getRules = (
           destroyed: boolean
         ): boolean => destroyed && by !== null && by !== player
       ),
-      new Effect((city: City, player: Player, by: Player | null): void => {
-        remember(game, player, by!, 'razed-our-city', 12);
-        witnesses(game, by!, player).forEach((other) =>
-          remember(game, other, by!, 'razed-a-city', 1)
-        );
-        enemiesOf(player, by!).forEach((other) =>
-          remember(game, other, by!, 'fought-our-enemy', -7)
-        );
-      })
+      new Effect((city: City, player: Player, by: Player | null): void =>
+        razed(player, by!)
+      )
+    ),
+    // One its captor held first, if only until they had been asked.
+    new Lost(
+      'civ3-diplomacy:city/lost/razed-after',
+      new Criterion(
+        (
+          city: City,
+          player: Player,
+          by: Player | null,
+          cause: unknown
+        ): boolean => by === null && cause instanceof Razed
+      ),
+      new Effect(
+        (city: City, player: Player, by: Player | null, cause: unknown): void =>
+          razed((cause as Razed).loser(), (cause as Razed).by())
+      )
     ),
 
     new Defeated(

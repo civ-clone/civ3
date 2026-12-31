@@ -59,8 +59,14 @@ const getRules = (game) => {
             people.unregister(...people.getByCity(city));
             (0, borders_2.drawBorders)(game);
         })),
-        new Captured_1.default('civ3-culture:city/captured/culture', new Priorities_1.High(), new Effect_1.default((city, player, loser) => {
+        new Captured_1.default('civ3-culture:city/captured/culture', new Priorities_1.High(), new Effect_1.default((city, player, loser, cause) => {
             handOver(city, player, loser);
+            if (!(0, revolt_1.isRevolt)(cause)) {
+                game
+                    .extension(CityHeritage_1.cityHeritages)
+                    .forCity(city)
+                    .setTaken(game.turn.value());
+            }
             (0, borders_2.drawBorders)(game);
             (0, territory_1.tellOfTiles)(game, city);
         })),

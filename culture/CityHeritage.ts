@@ -11,6 +11,7 @@ export class CityHeritage extends DataObject {
   private _built: { [building: string]: number } = {};
   private _city: City;
   private _foundedOn: number;
+  private _takenOn: number | null = null;
 
   constructor(city: City, foundedOn: number = 0) {
     super();
@@ -18,7 +19,7 @@ export class CityHeritage extends DataObject {
     this._city = city;
     this._foundedOn = foundedOn;
 
-    this.addKey('built', 'city', 'foundedOn');
+    this.addKey('built', 'city', 'foundedOn', 'takenOn');
   }
 
   /** The year `building`, by its class's name, was built here by the city's owner, or `null` if it wasn't. */
@@ -37,6 +38,15 @@ export class CityHeritage extends DataObject {
   /** The turn the city was founded. */
   foundedOn(): number {
     return this._foundedOn;
+  }
+
+  /** The turn the city was last taken by force, or `null` if it never was. */
+  takenOn(): number | null {
+    return this._takenOn ?? null;
+  }
+
+  setTaken(turn: number): void {
+    this._takenOn = turn;
   }
 
   clear(): void {

@@ -21,6 +21,11 @@ export declare const OCEAN_RANK = 2;
 export declare const borderLevel: (culture: number) => number;
 /** What a city with `culture` needs for its borders to grow again, or `null` when they never will. */
 export declare const nextExpansion: (culture: number) => number | null;
+/** Whether anybody has made any culture in `city`: its owner, or whoever held it before. */
+export declare const hasCulture: (
+  city: City,
+  game: Pick<Game, 'extension'>
+) => boolean;
 export declare const cultureOf: (
   city: City,
   game: Pick<Game, 'extension'>

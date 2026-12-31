@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.drawBorders = exports.claims = exports.claimedFrom = exports.cultureOf = exports.nextExpansion = exports.borderLevel = exports.OCEAN_RANK = exports.HIGHEST_LEVEL = exports.BORDER_FACTOR = exports.FIRST_EXPANSION = void 0;
+exports.drawBorders = exports.claims = exports.claimedFrom = exports.cultureOf = exports.hasCulture = exports.nextExpansion = exports.borderLevel = exports.OCEAN_RANK = exports.HIGHEST_LEVEL = exports.BORDER_FACTOR = exports.FIRST_EXPANSION = void 0;
+const Foreigners_1 = require("../Foreigners");
 const Terrains_1 = require("../../world/Terrains");
 const civ1Distance_1 = require("../../world/lib/civ1Distance");
 const territory_1 = require("@civ-clone/base-territory/territory");
@@ -30,6 +31,16 @@ const nextExpansion = (culture) => {
         : exports.FIRST_EXPANSION * exports.BORDER_FACTOR ** level;
 };
 exports.nextExpansion = nextExpansion;
+/** Whether anybody has made any culture in `city`: its owner, or whoever held it before. */
+const hasCulture = (city, game) => {
+    var _a, _b;
+    return ((_b = (_a = game.extension(CultureStore_1.cultureStores).getByCity(city)) === null || _a === void 0 ? void 0 : _a.value()) !== null && _b !== void 0 ? _b : 0) > 0 ||
+        game
+            .extension(Foreigners_1.foreigners)
+            .getByCity(city)
+            .some((entry) => entry.culture() > 0);
+};
+exports.hasCulture = hasCulture;
 const cultureOf = (city, game) => { var _a, _b; return (_b = (_a = game.extension(CultureStore_1.cultureStores).getByCity(city)) === null || _a === void 0 ? void 0 : _a.value()) !== null && _b !== void 0 ? _b : 0; };
 exports.cultureOf = cultureOf;
 // What the last ring takes in that the others' sum would leave out, as steps along the longer axis and the shorter.

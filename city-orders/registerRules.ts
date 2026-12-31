@@ -1,6 +1,7 @@
 import { Game, defaultGame } from '@civ-clone/core-game';
 import CityStrain from './CityStrain';
 import ClearedForest from './ClearedForest';
+import cityCaptured from './Rules/City/captured';
 import cityLost from './Rules/City/lost';
 import cityYield from './Rules/City/yield';
 import productionChanged from './Rules/City/production-changed';
@@ -13,6 +14,7 @@ export const register = (game: Game): void => {
   game.classes.register(CityStrain, ClearedForest);
 
   game.rules.register(
+    ...cityCaptured(game),
     ...cityLost(game),
     ...cityYield(game),
     ...productionChanged(game),
