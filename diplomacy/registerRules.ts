@@ -2,6 +2,7 @@ import AidGiven from './Records/AidGiven';
 import AttitudeEntry from './Records/AttitudeEntry';
 import alliance from './Rules/alliance';
 import attitude from './Rules/attitude';
+import embargo from './Rules/embargo';
 import protection from './Rules/protection';
 import { callsForAid, comeToAid } from './lib/protection';
 import { attitudeOf, rememberStrike } from './lib/attitude';
@@ -71,6 +72,7 @@ export const register = (game: Game): void => {
   game.rules.register(
     ...alliance(game, dependencies),
     ...attitude(game),
+    ...embargo(game),
     ...protection(game),
     ...cityCaptured(game.interactions, sightingDependencies),
     ...cityCreated(sightingDependencies),

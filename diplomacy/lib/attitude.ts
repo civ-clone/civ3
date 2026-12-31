@@ -2,6 +2,8 @@ import { atWar, haveMet, leadership } from './standing';
 import { agreements } from '@civ-clone/core-agreement/Agreement';
 import { hasEmbassy } from '@civ-clone/base-diplomacy/lib/embassy';
 import AllianceAgainstTerm from '@civ-clone/base-deal-term-alliance-against/AllianceAgainstTerm';
+import EmbargoTerm from '@civ-clone/base-deal-term-embargo/EmbargoTerm';
+import { embargoesOn } from '@civ-clone/base-deal-term-embargo/embargoes';
 import MutualProtectionTerm from '@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm';
 import ResourceTerm from '@civ-clone/base-deal-term-resource/ResourceTerm';
 import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
@@ -71,6 +73,8 @@ const remembered: Record<string, Remembered> = {
 
 /** What each thing that runs between the two counts for, each for once however many of it there are. */
 const ALLIANCE = -2,
+  EMBARGO = -1,
+  EMBARGOED = 10,
   MUTUAL_PROTECTION = -10,
   RESOURCE = -5,
   RIGHT_OF_PASSAGE = -5,
@@ -278,6 +282,14 @@ export const attitudeReasons = (
         : 0,
     },
     {
+      cause: 'embargo',
+      value: running.some((term) => term instanceof EmbargoTerm) ? EMBARGO : 0,
+    },
+    {
+      cause: 'embargoed-us',
+      value: embargoesOn(game, toward, holder).length > 0 ? EMBARGOED : 0,
+    },
+    {
       cause: 'resource',
       value: running.some((term) => term instanceof ResourceTerm)
         ? RESOURCE
@@ -288,6 +300,7 @@ export const attitudeReasons = (
       value: running.some(
         (term) =>
           !(term instanceof AllianceAgainstTerm) &&
+          !(term instanceof EmbargoTerm) &&
           !(term instanceof ResourceTerm) &&
           !(term instanceof RightOfPassageTerm) &&
           !(term instanceof MutualProtectionTerm)

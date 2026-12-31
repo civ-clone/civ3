@@ -5,6 +5,8 @@ const standing_1 = require("./standing");
 const Agreement_1 = require("@civ-clone/core-agreement/Agreement");
 const embassy_1 = require("@civ-clone/base-diplomacy/lib/embassy");
 const AllianceAgainstTerm_1 = require("@civ-clone/base-deal-term-alliance-against/AllianceAgainstTerm");
+const EmbargoTerm_1 = require("@civ-clone/base-deal-term-embargo/EmbargoTerm");
+const embargoes_1 = require("@civ-clone/base-deal-term-embargo/embargoes");
 const MutualProtectionTerm_1 = require("@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm");
 const ResourceTerm_1 = require("@civ-clone/base-deal-term-resource/ResourceTerm");
 const RightOfPassageTerm_1 = require("@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm");
@@ -28,7 +30,7 @@ const remembered = {
     gifts: { fades: 1, least: -10 },
 };
 /** What each thing that runs between the two counts for, each for once however many of it there are. */
-const ALLIANCE = -2, MUTUAL_PROTECTION = -10, RESOURCE = -5, RIGHT_OF_PASSAGE = -5, TRADE = -1;
+const ALLIANCE = -2, EMBARGO = -1, EMBARGOED = 10, MUTUAL_PROTECTION = -10, RESOURCE = -5, RIGHT_OF_PASSAGE = -5, TRADE = -1;
 /** How a leader's readiness to fight counts, the readiest first, by how hard the game is. */
 const aggressionAt = (level) => level < 2
     ? [2, 1, 0, -1, -1]
@@ -151,6 +153,14 @@ const attitudeReasons = (game, holder, toward) => {
                 : 0,
         },
         {
+            cause: 'embargo',
+            value: running.some((term) => term instanceof EmbargoTerm_1.default) ? EMBARGO : 0,
+        },
+        {
+            cause: 'embargoed-us',
+            value: (0, embargoes_1.embargoesOn)(game, toward, holder).length > 0 ? EMBARGOED : 0,
+        },
+        {
             cause: 'resource',
             value: running.some((term) => term instanceof ResourceTerm_1.default)
                 ? RESOURCE
@@ -159,6 +169,7 @@ const attitudeReasons = (game, holder, toward) => {
         {
             cause: 'trade',
             value: running.some((term) => !(term instanceof AllianceAgainstTerm_1.default) &&
+                !(term instanceof EmbargoTerm_1.default) &&
                 !(term instanceof ResourceTerm_1.default) &&
                 !(term instanceof RightOfPassageTerm_1.default) &&
                 !(term instanceof MutualProtectionTerm_1.default))

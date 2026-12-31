@@ -14,6 +14,9 @@ import { declareWar, makePeace } from '../diplomacy/lib/declareWar';
 import City from '@civ-clone/core-city/City';
 import Deal from '@civ-clone/core-deal/Deal';
 import { Galley } from '../unit/Units';
+import EmbargoTerm from '@civ-clone/base-deal-term-embargo/EmbargoTerm';
+import { carryOut } from '@civ-clone/core-deal/carryOut';
+import { register as registerEmbargo } from '@civ-clone/base-deal-term-embargo/registerRules';
 import Player from '@civ-clone/core-player/Player';
 import ResourceTerm from '@civ-clone/base-deal-term-resource/ResourceTerm';
 import { Road } from '../world/TileImprovements';
@@ -297,6 +300,53 @@ describe('resources lent between civilizations', function (): void {
     lend(Wine);
     expect(worth(Wine)).to.equal(0);
     expect(far.player()).to.equal(enemy);
+  });
+
+  it('should not be lent, or borrowed, under an embargo, but for what is lent already', async (): Promise<void> => {
+    const { addPlayer, enemy, game, lend, player, running, spare } =
+        await start(),
+      third = addPlayer(),
+      told: Player[][] = [],
+      causes = (one: Player, other: Player) =>
+        attitudeReasons(game, one, other)
+          .filter(({ cause }) => /embargo|trade/.test(cause))
+          .map(({ cause, value }) => [cause, value]);
+
+    registerEmbargo(game);
+    game.engine.on('player:embargoed', (...players: Player[]) =>
+      told.push(players)
+    );
+    lend(Wine);
+    expect(spare()).to.eql({ Iron: 1, Wine: 1 });
+
+    await carryOut(
+      new Deal(
+        third,
+        enemy,
+        new EmbargoTerm(third, enemy, player),
+        new EmbargoTerm(enemy, third, player)
+      ),
+      game.rules
+    );
+
+    expect(told).to.eql([[third, enemy, player]]);
+    expect(spare()).to.eql({});
+    game.terrainFeatures.register(
+      ...[Dyes, Furs].map(
+        (Luxury) =>
+          new Luxury(game.cities.getByPlayer(enemy)[0].tile().terrain())
+      )
+    );
+    game.turn.increment();
+    expect(spare(enemy, player)).to.eql({});
+    // The loan and the embargo.
+    expect(running()).to.equal(2);
+
+    // The one it's on minds, and the two who agreed on it like each other a little more.
+    expect(causes(player, enemy)).to.eql([['embargoed-us', 10]]);
+    expect(causes(player, third)).to.eql([['embargoed-us', 10]]);
+    expect(causes(enemy, player)).to.eql([]);
+    expect(causes(enemy, third)).to.eql([['embargo', -1]]);
   });
 
   it('should warm the two to each other, once', async (): Promise<void> => {

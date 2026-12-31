@@ -5,6 +5,7 @@ const AidGiven_1 = require("./Records/AidGiven");
 const AttitudeEntry_1 = require("./Records/AttitudeEntry");
 const alliance_1 = require("./Rules/alliance");
 const attitude_1 = require("./Rules/attitude");
+const embargo_1 = require("./Rules/embargo");
 const protection_1 = require("./Rules/protection");
 const protection_2 = require("./lib/protection");
 const attitude_2 = require("./lib/attitude");
@@ -62,7 +63,7 @@ const register = (game) => {
     };
     game.classes.register(AidGiven_1.default, AttitudeEntry_1.default);
     (0, terms_1.default)(game, dependencies);
-    game.rules.register(...(0, alliance_1.default)(game, dependencies), ...(0, attitude_1.default)(game), ...(0, protection_1.default)(game), ...(0, captured_1.default)(game.interactions, sightingDependencies), ...(0, created_1.default)(sightingDependencies), ...(0, transferred_1.default)(sightingDependencies), ...(0, expired_1.default)(game.engine), ...(0, created_2.default)(dependencies), ...(0, interaction_1.default)(dependencies), ...(0, restarts_clock_1.default)(dependencies), ...(0, step_1.default)(dependencies, game.rng), ...(0, offers_1.default)('civ3-diplomacy', dependencies, {
+    game.rules.register(...(0, alliance_1.default)(game, dependencies), ...(0, attitude_1.default)(game), ...(0, embargo_1.default)(game), ...(0, protection_1.default)(game), ...(0, captured_1.default)(game.interactions, sightingDependencies), ...(0, created_1.default)(sightingDependencies), ...(0, transferred_1.default)(sightingDependencies), ...(0, expired_1.default)(game.engine), ...(0, created_2.default)(dependencies), ...(0, interaction_1.default)(dependencies), ...(0, restarts_clock_1.default)(dependencies), ...(0, step_1.default)(dependencies, game.rng), ...(0, offers_1.default)('civ3-diplomacy', dependencies, {
         senateAccepts: (player) => (0, standing_1.republican)(dependencies, player),
     }), ...(0, government_changed_1.default)(dependencies), ...(0, may_negotiate_1.default)(dependencies), ...(0, turn_start_1.default)(dependencies, game.rng, game.engine), ...(0, visibility_changed_1.default)(sightingDependencies), ...(0, resolved_1.default)(dependencies, game.rng), ...(0, defeated_1.default)(dependencies, game.engine), 
     // A sham peace only marks a sneak attack where its holder dropped the peace.

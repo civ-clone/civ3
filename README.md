@@ -34,6 +34,8 @@ The numbers are read from the game's own rules file by
 - A resource is lent for as long as the two capitals are joined and its lender still has it. When that stops, it ends with
   nobody blamed for it, where the game is said to blame the lender. What a luxury or a strategic resource is worth
   (`resources/lib/worth`) is my own reckoning, from what players say of the prices they were asked.
+- An embargo is on new trade in luxuries and strategic resources, both ways. What was lent before it was signed goes on
+  until its turns are up, which nobody has said either way of the game.
 - A right of passage, a military alliance or a mutual protection pact only ends when war is declared if `base-agreement-ends-at-war` is loaded, as it is with the Deals
   add-on, the only place any of them can be agreed.
 
