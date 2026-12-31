@@ -21,6 +21,7 @@ import cityTileReleased from './Rules/City/tile-released';
 import cityTileWorked from './Rules/City/tile-worked';
 import cityTiles from './Rules/City/tiles';
 import cityYield from './Rules/City/yield';
+import centreTile from './Rules/Tile/centre';
 import playerAction from './Rules/Player/action';
 import playerTurnStart from './Rules/Player/turn-start';
 import unitDefeated from './Rules/Unit/defeated';
@@ -117,6 +118,7 @@ export const register = (game: Game): void => {
     ...cityTileReleased(game.engine),
     ...cityTileWorked(game.engine),
     ...cityYield(game),
+    ...centreTile(game),
     ...playerAction(game.cityBuilds, game.cities, game.specialists),
     ...playerTurnStart(
       game.cities,

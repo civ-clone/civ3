@@ -8,11 +8,15 @@ import {
   futureTechnology,
 } from './Rules/Research/requirements';
 import requiresAdvances from './Requirements';
+import { ResearchTime } from './ResearchTime';
 import started from './Rules/Research/started';
+import time from './Rules/Research/time';
 import turnStart from './Rules/Player/turn-start';
 import { Game, defaultGame } from '@civ-clone/core-game';
 
 export const register = (game: Game): void => {
+  game.classes.register(ResearchTime);
+
   game.rules.register(
     ...action(game.playerResearch),
     ...added(game.advances, game.playerResearch, game.rules),
@@ -40,7 +44,8 @@ export const register = (game: Game): void => {
   game.rules.register(
     futureTechnology(game.advances),
     ...started(game.engine),
-    ...turnStart(game.playerResearch, game.rules)
+    ...turnStart(game.playerResearch, game.rules),
+    ...time(game)
   );
 };
 

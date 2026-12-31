@@ -4,5 +4,7 @@ import AvailableSpecialistRegistry from '@civ-clone/core-city/AvailableSpecialis
  * the kind a citizen becomes when taken off a tile. Kinds already there are left alone, so registering a game twice
  * doesn't add them twice.
  */
-export declare const registerAvailableSpecialists: (availableSpecialistRegistry: AvailableSpecialistRegistry) => void;
+export declare const registerAvailableSpecialists: (
+  availableSpecialistRegistry: AvailableSpecialistRegistry
+) => void;
 export default registerAvailableSpecialists;

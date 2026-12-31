@@ -9,5 +9,9 @@ import Built from '@civ-clone/core-tile-improvement/Rules/Built';
  *  Low, so it runs once civ1-world's `Built` rules have registered the Fortress, and takes it away through the
  *  `Removed` rules, so the renderer hears of it.
  */
-export declare const getRules: (cityRegistry?: CityRegistry, ruleRegistry?: RuleRegistry, tileImprovementRegistry?: TileImprovementRegistry) => Built[];
+export declare const getRules: (
+  cityRegistry?: CityRegistry,
+  ruleRegistry?: RuleRegistry,
+  tileImprovementRegistry?: TileImprovementRegistry
+) => Built[];
 export default getRules;

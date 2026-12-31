@@ -1,8 +1,4 @@
-import {
-  CITY_CULTURE,
-  electedBy,
-  voteOf,
-} from '../game-end/lib/victory';
+import { CITY_CULTURE, electedBy, voteOf } from '../game-end/lib/victory';
 import OnePartLayout from '../spaceship/OnePartLayout';
 import { chancesAt } from '../goody-hut/villageTable';
 import { drawFrom } from '../goody-hut/Rules/GoodyHut/discovered';
@@ -55,7 +51,10 @@ describe('villages', (): void => {
   });
 
   it('should hold no barbarians for an Expansionist civilization, and what the level below does', (): void => {
-    expect(chancesAt(3, true)).to.eql({ ...chancesAt(2, false), barbarians: 0 });
+    expect(chancesAt(3, true)).to.eql({
+      ...chancesAt(2, false),
+      barbarians: 0,
+    });
     expect(chancesAt(0, true).abandoned).to.equal(5);
   });
 
