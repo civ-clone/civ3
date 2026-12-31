@@ -245,7 +245,7 @@ const getRules = (game) => {
         {
             name: 'attack',
             criteria: [...attackCriteria, canAttackFromHere, allPeaceExpired],
-            effect: (unit, to, from = unit.tile()) => new Actions_1.Attack(from, to, unit, ruleRegistry, unitRegistry),
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Attack(from, to, unit, ruleRegistry, unitRegistry, game.rng),
         },
         {
             name: 'sneak-attack',
