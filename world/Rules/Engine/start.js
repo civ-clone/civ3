@@ -11,15 +11,16 @@ const getRules = (ruleRegistry = RuleRegistry_1.instance, engine = Engine_1.inst
     new Start_1.default(new Effect_1.default(() => {
         (0, startWorld_1.default)(ruleRegistry, engine, {
             landMassRegistry,
-            // The grid the world is laid out on, unless the `topologyId` option names one of core-world's `topologyIds`.
+            // A Standard map, on the game's own isometric grid, unless the `topologyId` option names another.
             defaults: {
-                topologyId: 'square',
+                topologyId: 'staggered-iso',
                 height: 100,
-                width: 160,
-                landCoverage: 0.4,
+                width: 50,
+                landCoverage: 0.3,
                 landSize: 0.2,
                 maxIterations: 20,
             },
+            topologyIds: ['staggered-iso', 'square', 'hex-odd-r'],
             // There's no Earth for these rules yet, so asking for one is refused rather than given another world.
             check: () => {
                 if (engine.option('earth', false)) {

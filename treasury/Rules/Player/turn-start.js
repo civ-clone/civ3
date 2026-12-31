@@ -23,7 +23,7 @@ const getRules = (game) => [
         // How many units go when the gold runs out isn't known: ours is one a turn, the one that cost the least to make.
         const [lost] = [...upkeep.paidFor].sort((a, b) => { var _a, _b, _c, _d; return ((_b = (_a = (0, unitTable_1.unitEntry)(a)) === null || _a === void 0 ? void 0 : _a.cost) !== null && _b !== void 0 ? _b : 0) - ((_d = (_c = (0, unitTable_1.unitEntry)(b)) === null || _c === void 0 ? void 0 : _c.cost) !== null && _d !== void 0 ? _d : 0); });
         treasury.set(0);
-        game.engine.emit('city:unit-unsupported', lost.city(), lost);
+        game.engine.emit('unit:unsupported', lost.city(), lost);
         lost.destroy();
     })),
 ];

@@ -37,7 +37,7 @@ export const getRules = (
       );
 
       treasury.set(0);
-      game.engine.emit('city:unit-unsupported', lost.city(), lost);
+      game.engine.emit('unit:unsupported', lost.city(), lost);
       lost.destroy();
     })
   ),

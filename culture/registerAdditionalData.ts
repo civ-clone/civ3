@@ -6,9 +6,12 @@ import { Game, defaultGame } from '@civ-clone/core-game';
 import { cultureOf, nextExpansion } from './lib/borders';
 import AdditionalData from '@civ-clone/core-data-object/AdditionalData';
 import City from '@civ-clone/core-city/City';
+import { Contact } from '@civ-clone/library-diplomacy/Interactions';
 import Player from '@civ-clone/core-player/Player';
+import PlayerTile from '@civ-clone/core-player-world/PlayerTile';
 import { empireCulture } from './lib/standing';
 import { foreigners } from './Foreigners';
+import { tileOwners } from '@civ-clone/core-territory/TileOwner';
 
 /** A city's culture and people, as a client shows them. */
 export type CityCulture = {
@@ -44,6 +47,19 @@ export const getAdditionalData = (
   new AdditionalData(Player, 'culture', (player: Player) =>
     empireCulture(player, game)
   ),
+  // Whether the player knows whose land a tile they know is.
+  new AdditionalData(PlayerTile, 'holderMet', (playerTile: PlayerTile) => {
+    const player = playerTile.player(),
+      holder = game.extension(tileOwners).ownerOf(playerTile.tile());
+
+    return (
+      holder !== null &&
+      (holder === player ||
+        game.interactions
+          .getByPlayers(player, holder)
+          .some((interaction) => interaction instanceof Contact))
+    );
+  }),
 ];
 
 export const register = (
