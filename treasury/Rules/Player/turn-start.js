@@ -12,6 +12,10 @@ const TurnStart_1 = require("@civ-clone/core-player/Rules/TurnStart");
 const unitTable_1 = require("../../../unit/unitTable");
 /** The name the treasury's reports have what the units cost under. */
 exports.UNIT_UPKEEP = 'unit-upkeep';
+const fights = (unit) => {
+    const entry = (0, unitTable_1.unitEntry)(unit);
+    return entry !== null && entry.attack + entry.defence > 0;
+};
 /** The building of `player`'s that costs most to keep: no Wonder, and nothing that brings gold in. */
 const dearestBuilding = (player, game) => {
     var _a, _b;
@@ -24,6 +28,28 @@ const dearestBuilding = (player, game) => {
             !(source instanceof SmallWonders_1.SmallWonder);
     })
         .sort((a, b) => b.entry.upkeep - a.entry.upkeep)[0]) === null || _a === void 0 ? void 0 : _a.source) !== null && _b !== void 0 ? _b : null;
+};
+/** Whether `unit` is one that fights, and another there can hold its tile. */
+const isSpare = (unit, { units }) => fights(unit) &&
+    units
+        .getByTile(unit.tile())
+        .some((other) => other !== unit &&
+        !other.destroyed() &&
+        other.player() === unit.player() &&
+        other.defence().value() > 0);
+/**
+ * Which of `paidFor` goes when the gold runs out, and how many, isn't known. Ours is one a turn: one that fights and
+ *  doesn't hold a tile by itself, or else any that fights, or else whoever is left, and of those the one that cost the
+ *  least to make, the worse defender first. Workers cost less than nearly anybody, and nobody could pay for more without them.
+ */
+const leastUseful = (paidFor, game) => {
+    const use = (unit) => isSpare(unit, game) ? 0 : fights(unit) ? 1 : 2;
+    return [...paidFor].sort((a, b) => {
+        var _a, _b, _c, _d, _e, _f, _g, _h;
+        return use(a) - use(b) ||
+            ((_b = (_a = (0, unitTable_1.unitEntry)(a)) === null || _a === void 0 ? void 0 : _a.cost) !== null && _b !== void 0 ? _b : 0) - ((_d = (_c = (0, unitTable_1.unitEntry)(b)) === null || _c === void 0 ? void 0 : _c.cost) !== null && _d !== void 0 ? _d : 0) ||
+            ((_f = (_e = (0, unitTable_1.unitEntry)(a)) === null || _e === void 0 ? void 0 : _e.defence) !== null && _f !== void 0 ? _f : 0) - ((_h = (_g = (0, unitTable_1.unitEntry)(b)) === null || _g === void 0 ? void 0 : _g.defence) !== null && _h !== void 0 ? _h : 0);
+    })[0];
 };
 /** After the cities' gold is in (the trade rates' `TurnStart` is `High`), a player pays for the units they keep. */
 const getRules = (game) => [
@@ -38,8 +64,10 @@ const getRules = (game) => [
             return;
         }
         treasury.set(0);
-        // A computer player gives up a building and a unit in turn; people give up all the buildings they can first.
-        const building = (0, isHuman_1.default)(player, game.clients) || game.turn.value() % 2 === 0
+        // A computer player gives up a building and a unit in turn, but no building while it has units to spare; people give
+        //  up all the buildings they can first.
+        const lost = leastUseful(upkeep.paidFor, game), building = (0, isHuman_1.default)(player, game.clients) ||
+            (game.turn.value() % 2 === 0 && !isSpare(lost, game))
             ? dearestBuilding(player, game)
             : null;
         if (building !== null) {
@@ -48,8 +76,6 @@ const getRules = (game) => [
             game.engine.emit('city:unsupported-improvement', city, building);
             return;
         }
-        // How many units go when the gold runs out isn't known: ours is one a turn, the one that cost the least to make.
-        const [lost] = [...upkeep.paidFor].sort((a, b) => { var _a, _b, _c, _d; return ((_b = (_a = (0, unitTable_1.unitEntry)(a)) === null || _a === void 0 ? void 0 : _a.cost) !== null && _b !== void 0 ? _b : 0) - ((_d = (_c = (0, unitTable_1.unitEntry)(b)) === null || _c === void 0 ? void 0 : _c.cost) !== null && _d !== void 0 ? _d : 0); });
         // Not `unit:unsupported`, which is told by the city that kept it: here the treasury does, whatever its city.
         game.engine.emit('unit:unpaid', lost);
         lost.destroy();
