@@ -15,7 +15,7 @@ declare global {
 
 export type FreeAdvanceGame = Pick<
   Game,
-  'clients' | 'extension' | 'playerResearch' | 'rng'
+  'clients' | 'extension' | 'playerResearch' | 'players' | 'rng'
 >;
 
 const costs = new Map<typeof Advance, number>(
@@ -73,6 +73,11 @@ export const askForOwed = async (
         new ChoiceMeta(open, 'research.free-advance')
       );
 
+      // Nothing is learned by a player who is out of the game by the time they answer.
+      if (!game.players.includes(player)) {
+        break;
+      }
+
       // They may have learned it while they made up their mind: they are asked again.
       if (research.available().includes(chosen)) {
         owed.set(owed.count() - 1);
@@ -107,7 +112,7 @@ export const learnFree = (
       owed.set(owed.count() + count);
     }
 
-    void askForOwed(game, player);
+    askForOwed(game, player).catch(console.error);
 
     return;
   }

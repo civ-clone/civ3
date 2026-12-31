@@ -9,7 +9,7 @@ declare global {
 }
 export type FreeAdvanceGame = Pick<
   Game,
-  'clients' | 'extension' | 'playerResearch' | 'rng'
+  'clients' | 'extension' | 'playerResearch' | 'players' | 'rng'
 >;
 /** Asks a person for each advance they are owed, one after another, and has them learn it. */
 export declare const askForOwed: (

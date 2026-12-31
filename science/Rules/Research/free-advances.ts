@@ -50,7 +50,7 @@ export const getRules = (game: FreeAdvanceGame): (Complete | TurnStart)[] => [
   new TurnStart(
     'civ3-science:player/turn-start/owed-advances',
     new Effect((player: Player): void => {
-      void askForOwed(game, player);
+      askForOwed(game, player).catch(console.error);
     })
   ),
 ];

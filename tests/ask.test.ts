@@ -5,13 +5,14 @@ import Client from '@civ-clone/core-client/Client';
 import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
-import { UnitedNations } from '../wonder/Wonders';
+import BuildingComplete from '@civ-clone/core-city-build/Rules/BulidingComplete';
+import { TheoryOfEvolution, UnitedNations } from '../wonder/Wonders';
 import { TURNS_BETWEEN_ELECTIONS, elected } from '../game-end/lib/victory';
 import { expect } from 'chai';
 import learnFree from '../science/lib/freeAdvance';
 import OwedAdvance, { owedAdvances } from '../science/OwedAdvance';
 import { setUp } from './lib/game';
-import { votes } from '../game-end/Vote';
+import Vote, { votes } from '../game-end/Vote';
 
 /** A person, who is asked and answers when the test does. */
 class Person extends Client {
@@ -114,6 +115,51 @@ describe('what a person is asked', function (): void {
     expect(known(game, enemy)).to.equal(before + 1);
   });
 
+  it('should be asked of nobody who is out of the game', async (): Promise<void> => {
+    const { game, player } = await setUp(),
+      { asked } = asPerson(game, player),
+      before = known(game, player);
+
+    learnFree(game, game.playerResearch.getByPlayer(player), 2);
+    game.players.unregister(player);
+    asked[0].answer(asked[0].choices[0]);
+    await settle();
+    expect(known(game, player)).to.equal(before);
+    expect(asked).to.have.length(1);
+    expect(game.extension(owedAdvances).length).to.equal(0);
+  });
+
+  it('should be kept with a saved game', async (): Promise<void> => {
+    const { game } = await setUp();
+
+    // A class that a game doesn't know has the whole save fail to load.
+    [OwedAdvance, Vote].forEach((Type) =>
+      expect(game.classes.has(Type.name)).to.equal(true)
+    );
+  });
+
+  it('should be none of what a Scientific civilization learns with a new era', async (): Promise<void> => {
+    const { game, player } = await setUp(),
+      { asked } = asPerson(game, player),
+      research = game.playerResearch.getByPlayer(player),
+      before = known(game, player);
+
+    learnFree(game, research, 1, () => true);
+    expect(asked).to.have.length(0);
+    expect(known(game, player)).to.equal(before + 1);
+  });
+
+  it('should be both advances of the Theory of Evolution', async (): Promise<void> => {
+    const { game, player, addCity } = await setUp(),
+      { asked } = asPerson(game, player),
+      cityBuild = game.cityBuilds.getByCity(addCity(player, 2, 2)),
+      wonder = new TheoryOfEvolution(cityBuild.city(), game.rules);
+
+    game.rules.process(BuildingComplete, cityBuild, wonder);
+    expect(asked).to.have.length(1);
+    expect(game.extension(owedAdvances).entries()[0].count()).to.equal(2);
+  });
+
   it('should have a computer player take what it is learning', async (): Promise<void> => {
     const { game, enemy } = await setUp(),
       research = game.playerResearch.getByPlayer(enemy);
@@ -156,13 +202,44 @@ describe('what a person is asked', function (): void {
     await settle();
     expect(wins() === host).to.equal(true);
 
+    // Nor is one who stands asked, nor whoever the computer plays.
+    const stands = asPerson(game, host);
+
+    game.rules.process(TurnStart, host);
+    expect(stands.asked).to.have.length(0);
+
     // It holds for that election alone.
+    game.rules.process(TurnStart, player);
     game.turn.set(TURNS_BETWEEN_ELECTIONS * 3);
     expect(wins()).to.equal(null);
     game.rules.process(TurnStart, player);
+    asked[2].answer(enemy);
+    await settle();
+    expect(wins() === enemy).to.equal(true);
+
+    // Nor does an answer that comes after its own.
     asked[1].answer(null);
     await settle();
+    expect(wins() === enemy).to.equal(true);
+
+    // Another person's vote is their own.
+    const other = addPlayer(),
+      second = asPerson(game, other);
+
     expect(wins()).to.equal(null);
-    expect(game.extension(votes).length).to.equal(0);
+    game.rules.process(TurnStart, other);
+    second.asked[0].answer(host);
+    await settle();
+    expect(wins()).to.equal(null);
+    game.rules.process(TurnStart, player);
+    asked[3].answer(null);
+    await settle();
+    expect(wins()).to.equal(null);
+    expect(
+      game
+        .extension(votes)
+        .entries()
+        .map((vote) => vote.voter())
+    ).to.deep.equal([other]);
   });
 });

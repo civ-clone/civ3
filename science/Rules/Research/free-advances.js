@@ -25,7 +25,7 @@ const getRules = (game) => [
         !game.playerResearch.some((other) => other !== research && other.completed(Advances_1.Philosophy))), new Effect_1.default((research) => (0, freeAdvance_1.default)(game, research))),
     // What a person was owed when the game was saved.
     new TurnStart_1.default('civ3-science:player/turn-start/owed-advances', new Effect_1.default((player) => {
-        void (0, freeAdvance_1.askForOwed)(game, player);
+        (0, freeAdvance_1.askForOwed)(game, player).catch(console.error);
     })),
 ];
 exports.getRules = getRules;

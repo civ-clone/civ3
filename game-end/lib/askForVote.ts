@@ -16,10 +16,10 @@ declare global {
  */
 export const askForVote = async (
   voter: Player,
-  turn: number,
   game: VictoryGame
 ): Promise<void> => {
-  const standing = standingOn(turn, game),
+  const turn = game.turn.value(),
+    standing = standingOn(turn, game),
     [client] = game.clients.getBy('player', voter);
 
   if (
@@ -38,6 +38,11 @@ export const askForVote = async (
       )
     ),
     cast = game.extension(votes);
+
+  // Too late: that election is over, and there may be a vote in the next.
+  if (game.turn.value() !== turn) {
+    return;
+  }
 
   cast.unregister(...cast.entries().filter((vote) => vote.voter() === voter));
 

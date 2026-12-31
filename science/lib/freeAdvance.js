@@ -39,6 +39,10 @@ const askForOwed = async (game, player) => {
                 break;
             }
             const chosen = await client.chooseFromList(new ChoiceMeta_1.default(open, 'research.free-advance'));
+            // Nothing is learned by a player who is out of the game by the time they answer.
+            if (!game.players.includes(player)) {
+                break;
+            }
             // They may have learned it while they made up their mind: they are asked again.
             if (research.available().includes(chosen)) {
                 owed.set(owed.count() - 1);
@@ -66,7 +70,7 @@ const learnFree = (game, research, count = 1, among = null) => {
         else {
             owed.set(owed.count() + count);
         }
-        void (0, exports.askForOwed)(game, player);
+        (0, exports.askForOwed)(game, player).catch(console.error);
         return;
     }
     for (let given = 0; given < count; given++) {

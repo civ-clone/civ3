@@ -11,7 +11,6 @@ declare global {
  */
 export declare const askForVote: (
   voter: Player,
-  turn: number,
   game: VictoryGame
 ) => Promise<void>;
 export default askForVote;
