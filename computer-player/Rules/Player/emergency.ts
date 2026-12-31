@@ -4,6 +4,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import { Low } from '@civ-clone/core-rule/Priorities';
 import { Land } from '../../../unit/Types';
+import NonCombatant from '@civ-clone/base-unit-trait-non-combatant/NonCombatant';
 import Player from '@civ-clone/core-player/Player';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -39,6 +40,7 @@ export const getRules = (game: Game): TurnStart[] => [
             (unit: Unit): boolean =>
               unit.player() === player &&
               unit instanceof Land &&
+              !unit.hasTrait(NonCombatant) &&
               unit.defence().value() > 0
           );
 

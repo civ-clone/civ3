@@ -18,6 +18,8 @@ export declare const VILLAGE_BARBARIANS = 3;
 export declare const MAP_RADIUS = 5;
 /** What villages hold at each level, from Chieftain to Sid. */
 export declare const villageTable: Chances[];
+/** How likely something an add-on puts in villages is: as likely as Civilization III's own are, one with another. */
+export declare const chanceOfAnother: (own: Chances) => number;
 /**
  * What villages hold for a player at `level`. An Expansionist civilization finds what the level below does, and never
  *  barbarians.

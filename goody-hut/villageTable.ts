@@ -48,6 +48,13 @@ const forExplorers: Chances = {
   abandoned: 5,
 };
 
+/** How likely something an add-on puts in villages is: as likely as Civilization III's own are, one with another. */
+export const chanceOfAnother = (own: Chances): number => {
+  const all = Object.values(own);
+
+  return all.reduce((total, chance) => total + chance, 0) / all.length;
+};
+
 /**
  * What villages hold for a player at `level`. An Expansionist civilization finds what the level below does, and never
  *  barbarians.

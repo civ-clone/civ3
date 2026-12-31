@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.chancesAt = exports.villageTable = exports.MAP_RADIUS = exports.VILLAGE_BARBARIANS = exports.VILLAGE_GOLD = void 0;
+exports.chancesAt = exports.chanceOfAnother = exports.villageTable = exports.MAP_RADIUS = exports.VILLAGE_BARBARIANS = exports.VILLAGE_GOLD = void 0;
 /** How much gold a village gives. */
 exports.VILLAGE_GOLD = 25;
 /** How many barbarians come out of one. */
@@ -23,6 +23,12 @@ const forExplorers = {
     ...chances(10, 35, 15, 15, 10, 10, 0),
     abandoned: 5,
 };
+/** How likely something an add-on puts in villages is: as likely as Civilization III's own are, one with another. */
+const chanceOfAnother = (own) => {
+    const all = Object.values(own);
+    return all.reduce((total, chance) => total + chance, 0) / all.length;
+};
+exports.chanceOfAnother = chanceOfAnother;
 /**
  * What villages hold for a player at `level`. An Expansionist civilization finds what the level below does, and never
  *  barbarians.

@@ -10,6 +10,7 @@ const buildings_1 = require("../../../city-improvement/lib/buildings");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Yields_1 = require("../../Yields");
 const Types_1 = require("../../../unit/Types");
+const NonCombatant_1 = require("@civ-clone/base-unit-trait-non-combatant/NonCombatant");
 const TurnStart_1 = require("@civ-clone/core-player/Rules/TurnStart");
 const unitTable_1 = require("../../../unit/unitTable");
 /** The name the treasury's reports have what the units cost under. */
@@ -40,6 +41,7 @@ const isRelieved = (unit, { units }) => units
     !other.destroyed() &&
     other.player() === unit.player() &&
     (other instanceof Types_1.Land || !unit.tile().isLand()) &&
+    !other.hasTrait(NonCombatant_1.default) &&
     other.defence().value() > 0);
 const useOf = (unit, game) => !fights(unit) ||
     ((0, Transport_1.isTransport)(unit) && unit.hasCargo())

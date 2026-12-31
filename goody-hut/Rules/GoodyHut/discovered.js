@@ -23,7 +23,13 @@ exports.drawFrom = drawFrom;
 const getRules = (game) => [
     new Discovered_1.default('civ3-goody-hut:goody-hut/discovered/gone', new Effect_1.default((0, entering_1.removeHut)(game.goodyHuts))),
     new Discovered_1.default('civ3-goody-hut:goody-hut/discovered/outcome', new Effect_1.default((goodyHut, unit) => {
-        const chances = (0, villageTable_1.chancesAt)((0, level_1.levelOf)(game.difficulty), (0, hasCivilizationTrait_1.default)(unit.player(), 'expansionist')), action = (0, exports.drawFrom)(goodyHut.actions(unit), (offered) => { var _a; return (_a = chances[action_1.villages.get(offered.constructor)]) !== null && _a !== void 0 ? _a : 0; }, game.rng);
+        const chances = (0, villageTable_1.chancesAt)((0, level_1.levelOf)(game.difficulty), (0, hasCivilizationTrait_1.default)(unit.player(), 'expansionist')), action = (0, exports.drawFrom)(goodyHut.actions(unit), (offered) => {
+            var _a;
+            const village = action_1.villages.get(offered.constructor);
+            return village === undefined
+                ? (0, villageTable_1.chanceOfAnother)(chances)
+                : (_a = chances[village]) !== null && _a !== void 0 ? _a : 0;
+        }, game.rng);
         if (action !== null) {
             goodyHut.action(action);
         }

@@ -7,7 +7,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import GoodyHut from '@civ-clone/core-goody-hut/GoodyHut';
 import Unit from '@civ-clone/core-unit/Unit';
-import { chancesAt } from '../../villageTable';
+import { chanceOfAnother, chancesAt } from '../../villageTable';
 import hasCivilizationTrait from '../../../civilization/lib/hasCivilizationTrait';
 import { levelOf } from '../../../difficulty/level';
 import { villages } from './action';
@@ -46,7 +46,13 @@ export const getRules = (
         ),
         action = drawFrom(
           goodyHut.actions(unit),
-          (offered) => chances[villages.get(offered.constructor)!] ?? 0,
+          (offered) => {
+            const village = villages.get(offered.constructor);
+
+            return village === undefined
+              ? chanceOfAnother(chances)
+              : chances[village] ?? 0;
+          },
           game.rng
         );
 
