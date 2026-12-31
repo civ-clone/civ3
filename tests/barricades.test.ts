@@ -141,7 +141,8 @@ describe('barricades on computer players’ colonies', function (): void {
       // Nearer, but another's; and one of their own, further away.
       colonyOf = (owner: typeof player, x: number, y: number): void => {
         game.tileImprovements.register(new Colony(at(x, y), owner, game.rules));
-        new Spearman(null, owner, at(x, y), game.rules);
+        // Theirs stands on another's too, where it guards nothing of theirs.
+        new Spearman(null, player, at(x, y), game.rules);
       };
 
     // Registered before theirs at (7, 5), so that order alone doesn't choose.
@@ -154,8 +155,12 @@ describe('barricades on computer players’ colonies', function (): void {
 
     expect(act(first)).to.equal(true);
 
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 12 && first.tile() !== at(7, 5); i++) {
       turn();
+
+      if (first.busy() === null) {
+        act(first);
+      }
     }
 
     expect([first.tile().x(), first.tile().y()]).to.eql([7, 5]);
