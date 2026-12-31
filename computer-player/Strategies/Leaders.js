@@ -7,6 +7,7 @@ const Actions_2 = require("../../unit/Actions");
 const army_1 = require("../../unit/lib/army");
 const Strategy_1 = require("@civ-clone/core-strategy/Strategy");
 const isUnitAction_1 = require("@civ-clone/base-strategy-ai/Strategies/lib/isUnitAction");
+const orders_1 = require("../lib/orders");
 const unitTable_1 = require("../../unit/unitTable");
 /** How many shields a great leader is worth spending on, at the least. */
 const WORTH_FINISHING = 60;
@@ -39,7 +40,7 @@ class Leaders extends Strategy_1.default {
         }
         if (unit instanceof Units_1.ArmyUnit) {
             // It stays where it was made until it is full: with nobody in it, it couldn't fight at all.
-            return this.isWaiting(unit) && this.order(unit, unit.tile(), Actions_2.NoOrders);
+            return this.isWaiting(unit) && (0, orders_1.order)(unit, unit.tile(), Actions_2.NoOrders);
         }
         return this.enlist(unit);
     }
@@ -48,13 +49,13 @@ class Leaders extends Strategy_1.default {
         if (city === null || city.player() !== leader.player()) {
             return this.goToCity(leader);
         }
-        if (this.order(leader, here, Actions_1.FormArmy)) {
+        if ((0, orders_1.order)(leader, here, Actions_1.FormArmy)) {
             return true;
         }
         const remaining = game.cityBuilds.getByCity(city).remaining();
-        return ((remaining >= WORTH_FINISHING && this.order(leader, here, Actions_1.FinishBuild)) ||
-            this.order(leader, here, Actions_1.StartAgeOfScience) ||
-            this.order(leader, here, Actions_2.NoOrders));
+        return ((remaining >= WORTH_FINISHING && (0, orders_1.order)(leader, here, Actions_1.FinishBuild)) ||
+            (0, orders_1.order)(leader, here, Actions_1.StartAgeOfScience) ||
+            (0, orders_1.order)(leader, here, Actions_2.NoOrders));
     }
     goToCity(leader) {
         return this._game.cities
@@ -66,7 +67,7 @@ class Leaders extends Strategy_1.default {
         ])
             .sort(([, a], [, b]) => a - b)
             .slice(0, 3)
-            .some(([tile]) => this.goTo(leader, tile));
+            .some(([tile]) => (0, orders_1.goTo)(leader, tile));
     }
     /** Whether `army` is in a city with room left in it. */
     isWaiting(army) {
@@ -92,8 +93,8 @@ class Leaders extends Strategy_1.default {
             return false;
         }
         return this.waiting(unit).some((army) => army.tile() === unit.tile()
-            ? this.order(unit, unit.tile(), Actions_1.JoinArmy)
-            : this.goTo(unit, army.tile()));
+            ? (0, orders_1.order)(unit, unit.tile(), Actions_1.JoinArmy)
+            : (0, orders_1.goTo)(unit, army.tile()));
     }
     /** Whether nobody but armies and `unit` would be left to hold the city it is in. */
     isLastInCity(unit) {
@@ -101,31 +102,6 @@ class Leaders extends Strategy_1.default {
             !this._game.units
                 .getByTile(unit.tile())
                 .some((other) => { var _a, _b; return other !== unit && ((_b = (_a = (0, unitTable_1.unitEntry)(other)) === null || _a === void 0 ? void 0 : _a.defence) !== null && _b !== void 0 ? _b : 0) > 0; }));
-    }
-    order(unit, to, Type) {
-        const action = unit
-            .actions(to)
-            .find((candidate) => candidate instanceof Type);
-        if (action === undefined) {
-            return false;
-        }
-        const before = this.stateOf(unit);
-        unit.action(action);
-        // One that did nothing would be given again and again.
-        return this.stateOf(unit).some((value, index) => value !== before[index]);
-    }
-    /** Sends `unit` to `to`. Nobody is offered a journey to the next tile, only the step. */
-    goTo(unit, to) {
-        return this.order(unit, to, unit.tile().isNeighbourOf(to) ? Actions_2.Move : Actions_2.GoTo);
-    }
-    stateOf(unit) {
-        return [
-            unit.tile(),
-            unit.moves().value(),
-            unit.active(),
-            unit.busy(),
-            unit.destroyed(),
-        ];
     }
 }
 exports.Leaders = Leaders;

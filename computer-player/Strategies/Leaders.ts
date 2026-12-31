@@ -5,9 +5,8 @@ import {
   JoinArmy,
   StartAgeOfScience,
 } from '../../leaders/Actions';
-import { GoTo, Move, NoOrders } from '../../unit/Actions';
+import { NoOrders } from '../../unit/Actions';
 import { armiesOf, joinsArmies, membersOf, roomIn } from '../../unit/lib/army';
-import Action from '@civ-clone/core-unit/Action';
 import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
 import PlayerAction from '@civ-clone/core-player/PlayerAction';
@@ -15,6 +14,7 @@ import Strategy from '@civ-clone/core-strategy/Strategy';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import isUnitAction from '@civ-clone/base-strategy-ai/Strategies/lib/isUnitAction';
+import { goTo, order } from '../lib/orders';
 import { unitEntry } from '../../unit/unitTable';
 
 /** How many shields a great leader is worth spending on, at the least. */
@@ -23,8 +23,6 @@ const WORTH_FINISHING = 60;
 /** How far a unit comes to join an army, and how strong it must be, as a part of the strongest its player has. */
 const JOINS_FROM = 10;
 const STRONG_ENOUGH = 0.6;
-
-type OrderType = new (...args: any[]) => Action;
 
 /**
  * What a computer player does with its great leaders and armies: takes a military leader to a city and makes an army of them,
@@ -63,7 +61,7 @@ export class Leaders extends Strategy {
 
     if (unit instanceof ArmyUnit) {
       // It stays where it was made until it is full: with nobody in it, it couldn't fight at all.
-      return this.isWaiting(unit) && this.order(unit, unit.tile(), NoOrders);
+      return this.isWaiting(unit) && order(unit, unit.tile(), NoOrders);
     }
 
     return this.enlist(unit);
@@ -78,16 +76,16 @@ export class Leaders extends Strategy {
       return this.goToCity(leader);
     }
 
-    if (this.order(leader, here, FormArmy)) {
+    if (order(leader, here, FormArmy)) {
       return true;
     }
 
     const remaining = game.cityBuilds.getByCity(city).remaining();
 
     return (
-      (remaining >= WORTH_FINISHING && this.order(leader, here, FinishBuild)) ||
-      this.order(leader, here, StartAgeOfScience) ||
-      this.order(leader, here, NoOrders)
+      (remaining >= WORTH_FINISHING && order(leader, here, FinishBuild)) ||
+      order(leader, here, StartAgeOfScience) ||
+      order(leader, here, NoOrders)
     );
   }
 
@@ -101,7 +99,7 @@ export class Leaders extends Strategy {
       ])
       .sort(([, a], [, b]) => a - b)
       .slice(0, 3)
-      .some(([tile]) => this.goTo(leader, tile));
+      .some(([tile]) => goTo(leader, tile));
   }
 
   /** Whether `army` is in a city with room left in it. */
@@ -146,8 +144,8 @@ export class Leaders extends Strategy {
 
     return this.waiting(unit).some((army) =>
       army.tile() === unit.tile()
-        ? this.order(unit, unit.tile(), JoinArmy)
-        : this.goTo(unit, army.tile())
+        ? order(unit, unit.tile(), JoinArmy)
+        : goTo(unit, army.tile())
     );
   }
 
@@ -162,38 +160,6 @@ export class Leaders extends Strategy {
             other !== unit && (unitEntry(other)?.defence ?? 0) > 0
         )
     );
-  }
-
-  private order(unit: Unit, to: Tile, Type: OrderType): boolean {
-    const action = unit
-      .actions(to)
-      .find((candidate) => candidate instanceof Type);
-
-    if (action === undefined) {
-      return false;
-    }
-
-    const before = this.stateOf(unit);
-
-    unit.action(action);
-
-    // One that did nothing would be given again and again.
-    return this.stateOf(unit).some((value, index) => value !== before[index]);
-  }
-
-  /** Sends `unit` to `to`. Nobody is offered a journey to the next tile, only the step. */
-  private goTo(unit: Unit, to: Tile): boolean {
-    return this.order(unit, to, unit.tile().isNeighbourOf(to) ? Move : GoTo);
-  }
-
-  private stateOf(unit: Unit): unknown[] {
-    return [
-      unit.tile(),
-      unit.moves().value(),
-      unit.active(),
-      unit.busy(),
-      unit.destroyed(),
-    ];
   }
 }
 

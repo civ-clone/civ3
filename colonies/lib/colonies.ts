@@ -35,6 +35,18 @@ export const worthAColony = (
   game: Pick<Game, 'terrainFeatures'>
 ): boolean => colonyResources(tile, game).length > 0;
 
+/** Those of them `player` knows of. */
+export const knownResources = (
+  player: Player,
+  tile: Tile,
+  game: Pick<Game, 'playerResearch' | 'terrainFeatures'>
+): ResourceEntry[] =>
+  colonyResources(tile, game).filter(
+    ({ revealedBy }) =>
+      revealedBy === undefined ||
+      game.playerResearch.getByPlayer(player).completed(revealedBy)
+  );
+
 /** Whether `player` could have a colony on `tile`: a luxury or a strategic resource they know of, in nobody's land. */
 export const maySettle = (
   player: Player,
@@ -48,8 +60,4 @@ export const maySettle = (
   holderOf(tile) === null &&
   game.cities.getByTile(tile) === null &&
   builderOn(tile, game) === null &&
-  colonyResources(tile, game).some(
-    ({ revealedBy }) =>
-      revealedBy === undefined ||
-      game.playerResearch.getByPlayer(player).completed(revealedBy)
-  );
+  knownResources(player, tile, game).length > 0;

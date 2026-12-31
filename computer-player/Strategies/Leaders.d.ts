@@ -19,9 +19,5 @@ export declare class Leaders extends Strategy {
   private enlist;
   /** Whether nobody but armies and `unit` would be left to hold the city it is in. */
   private isLastInCity;
-  private order;
-  /** Sends `unit` to `to`. Nobody is offered a journey to the next tile, only the step. */
-  private goTo;
-  private stateOf;
 }
 export default Leaders;
