@@ -111,7 +111,7 @@ export interface CivilizationProfile {
   traits: [CivilizationTrait, CivilizationTrait];
   /** The advances it starts with. */
   advances: (typeof Advance)[];
-  /** The government its computer player prefers, and the one it never takes. */
+  /** The government its computer player likes to see others have, and share, and the one it can't abide in them. */
   favours: typeof Government;
   shuns: typeof Government;
   /** How ready its computer player is to fight, from -2 to 2: as its leader is, where this doesn't say. */
