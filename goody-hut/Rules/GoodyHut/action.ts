@@ -91,12 +91,15 @@ export const getRules = (game: Game): Action[] => {
       'settlers',
       (hut, unit) => new Nomads(hut, unit, Settlers, game.rules),
       (hut, unit) => {
-        const cities = citiesOf(unit);
+        const cities = citiesOf(unit),
+          rivals = contenders(game);
 
         return (
           cities.length <
-            game.cities.filter((city) => !city.destroyed()).length /
-              Math.max(1, contenders(game).length) &&
+            game.cities.filter(
+              (city) => !city.destroyed() && rivals.includes(city.player())
+            ).length /
+              Math.max(1, rivals.length) &&
           !game.units
             .getByPlayer(unit.player())
             .some((other) => other instanceof Settlers) &&

@@ -1,6 +1,11 @@
 import { cultureStores } from '@civ-clone/base-yield-culture/CultureStore';
 import { Agreement, agreements } from '@civ-clone/core-agreement/Agreement';
-import { CITY_CULTURE, elected, standingOn } from '../game-end/lib/victory';
+import {
+  CITY_CULTURE,
+  contenders,
+  elected,
+  standingOn,
+} from '../game-end/lib/victory';
 import CountsForConquest from '@civ-clone/base-game-end/Rules/CountsForConquest';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
@@ -76,16 +81,23 @@ describe('whoever an add-on keeps out of the contest for the world', function ()
     expect(standingOn(2, game).includes(enemy)).to.equal(true);
 
     keepOut(setting, enemy);
-    // The one that was called is without it.
-    expect(standingOn(2, game).includes(enemy)).to.equal(false);
-    expect(elected(2, game) === enemy).to.equal(false);
+    // The one that was called has nobody left to host it.
+    expect(standingOn(2, game)).to.have.length(0);
+    expect(elected(2, game)).to.equal(null);
+
+    // Somebody else has the city now, and their vote and the other's are all there are.
+    home.capture(player);
+    expect(contenders(game).includes(enemy)).to.equal(false);
+    expect(standingOn(2, game).includes(player)).to.equal(true);
+    game.turn.set(2);
+    home.capture(enemy);
 
     await hold(enemy, 40);
     expect(standingOn(41, game)).to.have.length(0);
   });
 
   it('should bring nobody into a war by a pact', async (): Promise<void> => {
-    for (const kept of [false, true]) {
+    for (const kept of [null, 'attacker', 'victim']) {
       const setting = await setUp(),
         { game, player, enemy, addCity, addPlayer } = setting,
         friend = addPlayer();
@@ -94,8 +106,8 @@ describe('whoever an add-on keeps out of the contest for the world', function ()
       addCity(enemy, 10, 10);
       addCity(friend, 3, 12);
 
-      if (kept) {
-        keepOut(setting, player);
+      if (kept !== null) {
+        keepOut(setting, kept === 'attacker' ? player : enemy);
       }
 
       game
@@ -113,7 +125,9 @@ describe('whoever an add-on keeps out of the contest for the world', function ()
           )
         );
       comeToAid(game, player, enemy);
-      expect(atWar(dependenciesOf(game), friend, player)).to.equal(!kept);
+      expect(atWar(dependenciesOf(game), friend, player)).to.equal(
+        kept === null
+      );
     }
   });
 

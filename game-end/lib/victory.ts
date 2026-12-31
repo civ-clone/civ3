@@ -203,12 +203,12 @@ export const standingOn = (turn: number, game: VictoryGame): Player[] => {
   }
 
   // Their founder can have been put out of the game since it was called.
-  return candidates(
-    contenders(game).includes(current.founder())
-      ? current.founder()
-      : wonder.city().player(),
-    game
-  );
+  const players = contenders(game),
+    host = [current.founder(), wonder.city().player()].find((player) =>
+      players.includes(player)
+    );
+
+  return host === undefined ? [] : candidates(host, game);
 };
 
 /** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */
