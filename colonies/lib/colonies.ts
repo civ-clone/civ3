@@ -3,7 +3,7 @@ import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
-import { resourceEntry } from '../../resources/resourceTable';
+import { ResourceEntry, resourceEntry } from '../../resources/resourceTable';
 
 /** The colony on `tile`, whoever has it. */
 export const colonyOn = (
@@ -15,6 +15,24 @@ export const colonyOn = (
     .find((improvement) => improvement instanceof Colony) as
     | Colony
     | undefined) ?? null;
+
+/** What there is on `tile` for a colony to work: a luxury or a strategic resource, whether or not anybody knows of it. */
+const colonyResources = (
+  tile: Tile,
+  { terrainFeatures }: Pick<Game, 'terrainFeatures'>
+): ResourceEntry[] =>
+  terrainFeatures
+    .getByTerrain(tile.terrain())
+    .map(resourceEntry)
+    .filter(
+      (entry): entry is ResourceEntry =>
+        entry !== null && entry.kind !== 'bonus'
+    );
+
+export const worthAColony = (
+  tile: Tile,
+  game: Pick<Game, 'terrainFeatures'>
+): boolean => colonyResources(tile, game).length > 0;
 
 /** Whether `player` could have a colony on `tile`: a luxury or a strategic resource they know of, in nobody's land. */
 export const maySettle = (
@@ -29,13 +47,8 @@ export const maySettle = (
   holderOf(tile) === null &&
   game.cities.getByTile(tile) === null &&
   colonyOn(tile, game) === null &&
-  game.terrainFeatures.getByTerrain(tile.terrain()).some((feature) => {
-    const entry = resourceEntry(feature);
-
-    return (
-      entry !== null &&
-      entry.kind !== 'bonus' &&
-      (entry.revealedBy === undefined ||
-        game.playerResearch.getByPlayer(player).completed(entry.revealedBy))
-    );
-  });
+  colonyResources(tile, game).some(
+    ({ revealedBy }) =>
+      revealedBy === undefined ||
+      game.playerResearch.getByPlayer(player).completed(revealedBy)
+  );

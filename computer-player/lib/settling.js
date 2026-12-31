@@ -47,19 +47,20 @@ exports.WORKERS_PER_CITY = 1;
 /** Where and how fast the computer players settle, for one game. */
 class Settling {
     constructor(game) {
-        // What a tile is worth to a city, with the terrain it was worked out from: it is asked of every tile a player knows.
+        // What a tile is worth to a city, with the terrain it was worked out from and how many features that had, as a deposit can
+        //  run out or turn up: it is asked of every tile a player knows.
         _Settling_worth.set(this, new WeakMap());
         _Settling_areas.set(this, new WeakMap());
         _Settling_game.set(this, void 0);
         __classPrivateFieldSet(this, _Settling_game, game, "f");
     }
     tileWorth(tile) {
-        const terrain = tile.terrain(), known = __classPrivateFieldGet(this, _Settling_worth, "f").get(tile);
-        if ((known === null || known === void 0 ? void 0 : known[0]) === terrain) {
-            return known[1];
+        const terrain = tile.terrain(), features = __classPrivateFieldGet(this, _Settling_game, "f").terrainFeatures.getByTerrain(terrain).length, known = __classPrivateFieldGet(this, _Settling_worth, "f").get(tile);
+        if ((known === null || known === void 0 ? void 0 : known[0]) === terrain && known[1] === features) {
+            return known[2];
         }
         const worth = (0, siteValue_1.tileWorth)(tile, __classPrivateFieldGet(this, _Settling_game, "f").terrainFeatures);
-        __classPrivateFieldGet(this, _Settling_worth, "f").set(tile, [terrain, worth]);
+        __classPrivateFieldGet(this, _Settling_worth, "f").set(tile, [terrain, features, worth]);
         return worth;
     }
     areaOf(tile) {

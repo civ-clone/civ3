@@ -1,5 +1,6 @@
 import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
+import { NoOrders } from '../../unit/Actions';
 import NuclearAttack from '@civ-clone/base-unit-action-nuclear-attack/NuclearAttack';
 import Player from '@civ-clone/core-player/Player';
 import PlayerAction from '@civ-clone/core-player/PlayerAction';
@@ -13,6 +14,7 @@ import {
   nuclearTargets,
   stoppedChance,
 } from '../../bombard/lib/nuclear';
+import isEnemy from '../../bombard/lib/enemies';
 import stepsBetween from '../../unit/lib/steps';
 
 /** The least people a city must have to be worth one. */
@@ -20,7 +22,8 @@ export const WORTH_A_MISSILE = 5;
 
 /**
  * What a computer player does with a nuclear weapon: sends it at the biggest city in reach of an enemy that has such
- *  weapons too, or that has wronged it, away from its own cities and units. With no such city, it keeps it.
+ *  weapons too, or that has wronged it, where nothing of its own or of anybody it isn't at war with is caught in the blast.
+ *  With no such city, it keeps it where it is: whatever else moves units would send it at the first enemy beside it.
  */
 export class NuclearWeapons extends Strategy {
   private _game: Game;
@@ -39,18 +42,20 @@ export class NuclearWeapons extends Strategy {
     const unit = action.value() as Unit,
       game = this._game,
       player = unit.player(),
-      own = [
-        ...game.cities.getByPlayer(player),
-        ...game.units.getByPlayer(player),
-      ]
-        .filter((item) => item !== unit && !item.destroyed())
-        .map((item): Tile => item.tile()),
+      spared = [...game.cities.entries(), ...game.units.entries()]
+        .filter(
+          (item: City | Unit) =>
+            item !== unit &&
+            !item.destroyed() &&
+            !isEnemy(player, item.player(), game)
+        )
+        .map((item: City | Unit): Tile => item.tile()),
       worth = (tile: Tile): number => {
         const city = game.cities.getByTile(tile);
 
         return city === null ||
           !this.wouldStrike(player, city.player()) ||
-          own.some((tileOfOwn) => stepsBetween(tileOfOwn, tile) <= 1)
+          spared.some((other) => stepsBetween(other, tile) <= 1)
           ? 0
           : this.sizeOf(city) * (1 - stoppedChance(unit, tile, game));
       },
@@ -64,11 +69,15 @@ export class NuclearWeapons extends Strategy {
           .actions(target[0])
           .find((candidate) => candidate instanceof NuclearAttack);
 
-    if (!strike) {
-      return false;
+    if (strike) {
+      unit.action(strike);
+
+      return true;
     }
 
-    unit.action(strike);
+    unit.action(
+      new NoOrders(unit.tile(), unit.tile(), unit, this.ruleRegistry())
+    );
 
     return true;
   }

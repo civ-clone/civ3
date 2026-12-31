@@ -7,6 +7,7 @@ const Palace_1 = require("@civ-clone/base-city-improvement-palace/Palace");
 const buildingTable_1 = require("../../city-improvement/buildingTable");
 const buildings_1 = require("../../city-improvement/lib/buildings");
 const strength_1 = require("../../unit/Rules/Unit/strength");
+const colonies_1 = require("../../colonies/lib/colonies");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const enemies_1 = require("./enemies");
 const action_1 = require("../../unit/Rules/Unit/action");
@@ -63,6 +64,7 @@ exports.defenceAgainst = defenceAgainst;
 const plainBuildings = new Set(buildingTable_1.buildingTable.map(({ building }) => building));
 /** The kinds of target a shot from `unit` at `tile` is aimed at, one of them picked evenly. None when nothing is left. */
 const targetsOn = (unit, tile, game) => {
+    var _a, _b, _c;
     const { cities, cityGrowth, cityImprovements, tileImprovements, units } = game, city = cities.getByTile(tile), hurt = units
         .getByTile(tile)
         .filter((other) => (0, enemies_1.default)(unit.player(), other.player(), game) &&
@@ -97,7 +99,8 @@ const targetsOn = (unit, tile, game) => {
                 : [],
         ].filter((kind) => kind.length > 0);
     }
-    const holder = (0, TileOwner_1.holderOf)(tile);
+    // A colony is in nobody's land, and whose it is counts.
+    const holder = (_c = (_a = (0, TileOwner_1.holderOf)(tile)) !== null && _a !== void 0 ? _a : (_b = (0, colonies_1.colonyOn)(tile, game)) === null || _b === void 0 ? void 0 : _b.player()) !== null && _c !== void 0 ? _c : null;
     // A unit still on the tile that no shot can hurt more doesn't save what it stands on.
     if (holder === null || !(0, enemies_1.default)(unit.player(), holder, game)) {
         return [];

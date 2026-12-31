@@ -61,8 +61,10 @@ export const WORKERS_PER_CITY = 1;
 
 /** Where and how fast the computer players settle, for one game. */
 export class Settling {
-  // What a tile is worth to a city, with the terrain it was worked out from: it is asked of every tile a player knows.
-  #worth: WeakMap<Tile, [Terrain, number]> = new WeakMap();
+  // What a tile is worth to a city, with the terrain it was worked out from and how many features that had, as a deposit can
+  //  run out or turn up: it is asked of every tile a player knows.
+  #worth: WeakMap<Tile, [Terrain, features: number, worth: number]> =
+    new WeakMap();
   #areas: WeakMap<Tile, [reach: Tile[], near: Tile[]]> = new WeakMap();
   #game: SettlingGame;
 
@@ -72,15 +74,16 @@ export class Settling {
 
   private tileWorth(tile: Tile): number {
     const terrain = tile.terrain(),
+      features = this.#game.terrainFeatures.getByTerrain(terrain).length,
       known = this.#worth.get(tile);
 
-    if (known?.[0] === terrain) {
-      return known[1];
+    if (known?.[0] === terrain && known[1] === features) {
+      return known[2];
     }
 
     const worth = tileWorth(tile, this.#game.terrainFeatures);
 
-    this.#worth.set(tile, [terrain, worth]);
+    this.#worth.set(tile, [terrain, features, worth]);
 
     return worth;
   }

@@ -1,10 +1,11 @@
 import { Game } from '@civ-clone/core-game';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
-/** Whether anybody in the world has built what lets everybody make nuclear weapons. */
+/** Whether anybody in the world has ever built what lets everybody make nuclear weapons, even if it is lost since. */
 export declare const nuclearWeaponsAllowed: ({
   cityImprovements,
-}: Pick<Game, 'cityImprovements'>) => boolean;
+  wonders,
+}: Pick<Game, 'cityImprovements' | 'wonders'>) => boolean;
 /** How far `unit`'s warhead reaches, in tiles: 0 for a unit without one. */
 export declare const nuclearRange: (unit: Unit) => number;
 /**

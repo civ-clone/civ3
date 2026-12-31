@@ -9,11 +9,14 @@ import {
   Warrior,
 } from '../unit/Units';
 import { Setting, setUp } from './lib/game';
+import AfterTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn';
 import City from '@civ-clone/core-city/City';
 import { Iron } from '../world/TerrainFeatures';
 import { LeonardosWorkshop } from '../wonder/Wonders';
+import Strategy from '@civ-clone/core-strategy/Strategy';
 import Unit from '@civ-clone/core-unit/Unit';
 import UpgradeUnit from '@civ-clone/base-unit-action-upgrade/UpgradeUnit';
+import UpgradeUnits from '@civ-clone/base-unit-action-upgrade/Strategies/UpgradeUnits';
 import { expect } from 'chai';
 import { goldOf } from '@civ-clone/base-unit-action-upgrade/lib/gold';
 import { upgradeGold } from '../unit/Rules/Unit/upgrade';
@@ -113,5 +116,22 @@ describe('upgrades', function (): void {
     );
 
     expect(upgradeOf(warrior)?.cost()).to.equal(30);
+  });
+
+  it('should be paid for by a computer player after all its cities need', async (): Promise<void> => {
+    const { game, player } = await setUp();
+
+    class Other extends Strategy {
+      handles = (action: unknown): boolean => action instanceof AfterTurn;
+    }
+
+    // Registered after these rules, as the shared computer players' are.
+    const other = new Other(game.rules),
+      ordered =
+        (game.strategies.register(other),
+        game.strategies.ordered(new AfterTurn(player, player)));
+
+    expect(ordered.indexOf(other)).to.equal(0);
+    expect(ordered[ordered.length - 1] instanceof UpgradeUnits).to.equal(true);
   });
 });

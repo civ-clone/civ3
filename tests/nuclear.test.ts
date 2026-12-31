@@ -12,7 +12,11 @@ import { StrategicMissileDefence } from '../wonder/SmallWonders';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { expect } from 'chai';
-import { nuclearTargets } from '../bombard/lib/nuclear';
+import { Contact } from '../diplomacy/Interactions';
+import { Peace } from '@civ-clone/library-diplomacy/Declarations';
+import { atPeace } from '../diplomacy/lib/standing';
+import { hasVendetta } from '@civ-clone/library-diplomacy/lib/holds';
+import { nuclearTargets, nuclearWeaponsAllowed } from '../bombard/lib/nuclear';
 
 describe('nuclear weapons', function (): void {
   this.timeout(20000);
@@ -97,6 +101,9 @@ describe('nuclear weapons', function (): void {
       },
       size = (): number => game.cityGrowth.getByCity(target).size();
 
+    let stopped = 0;
+
+    game.engine.on('unit:nuclear-stopped', () => stopped++);
     game.cityImprovements.register(
       new StrategicMissileDefence(target, game.rules) as any
     );
@@ -108,6 +115,7 @@ describe('nuclear weapons', function (): void {
     roll(0.76);
     strike();
     expect(size()).to.equal(4);
+    expect(stopped).to.equal(1);
   });
 
   it('should reach the whole world, or six tiles', async (): Promise<void> => {
@@ -133,12 +141,57 @@ describe('nuclear weapons', function (): void {
       attempt = (): boolean =>
         strategy.attempt(new ActiveUnit(player, missile) as any);
 
-    expect(attempt()).to.equal(false);
+    // It is dealt with, by staying where it is: anything else that moved it would send it at the first enemy beside it.
+    new Warrior(null, enemy, at(3, 6), game.rules);
+    expect(attempt()).to.equal(true);
     expect(missile.destroyed()).to.equal(false);
+    expect(missile.moves().value()).to.equal(0);
+    expect(missile.tile() === at(2, 5)).to.equal(true);
+    missile.moves().set(1);
 
     new Nuclear(target, enemy, at(10, 5), game.rules);
 
     expect(attempt()).to.equal(true);
     expect(missile.destroyed()).to.equal(true);
+  });
+
+  it('should be allowed for good, though the Manhattan Project is lost', async (): Promise<void> => {
+    const { game, target } = await cold();
+
+    game.cityImprovements.register(
+      new ManhattanProject(target, game.rules) as any
+    );
+    target.destroy();
+
+    expect(nuclearWeaponsAllowed(game)).to.equal(true);
+  });
+
+  it('should bring war with everybody it hits, whom a computer player spares', async (): Promise<void> => {
+    const { game, player, enemy, at, home, target, addCity, addPlayer } =
+        await cold(),
+      third = addPlayer(),
+      missile = new Nuclear(home, player, at(2, 5), game.rules),
+      peaceful = (): boolean =>
+        atPeace(
+          { interactionRegistry: game.interactions } as any,
+          player,
+          third
+        );
+
+    addCity(third, 11, 6, 8);
+    new Nuclear(target, enemy, at(10, 5), game.rules);
+    game.interactions.register(
+      new Contact(player, third, game.rules),
+      new Peace(player, third, game.rules) as any
+    );
+
+    new NuclearWeapons(game).attempt(new ActiveUnit(player, missile) as any);
+    expect(missile.destroyed()).to.equal(false);
+    expect(peaceful()).to.equal(true);
+
+    missile.moves().set(1);
+    missile.action(strikeAt(missile, at(10, 5)));
+    expect(peaceful()).to.equal(false);
+    expect(hasVendetta(third, player, game.interactions)).to.equal(true);
   });
 });

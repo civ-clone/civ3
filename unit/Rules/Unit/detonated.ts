@@ -45,11 +45,8 @@ export const getRules = (game: Game): (Build | Detonated)[] => [
           return false;
         }
 
-        const city = game.cities.getByTile(tile);
-
-        if (city !== null) {
-          game.engine.emit('city:sdi-protected', city, unit);
-        }
+        // Told before the detonation is, so that nobody hears of an attack that came to nothing.
+        game.engine.emit('unit:nuclear-stopped', unit);
 
         return true;
       },

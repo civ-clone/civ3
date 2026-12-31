@@ -19,6 +19,24 @@ const noGrudge: (new (...args: any[]) => Action)[] = [
   SneakPillage,
 ];
 
+/** Ends `attacker`'s peace with `victim`. Whether there was one. */
+export const endPeace = (
+  attacker: Player,
+  victim: Player,
+  interactionRegistry: InteractionRegistry
+): boolean => {
+  const peaceTreaties = interactionRegistry
+    .getByPlayers(attacker, victim)
+    .filter(
+      (interaction): interaction is Peace =>
+        interaction instanceof Peace && interaction.active()
+    );
+
+  peaceTreaties.forEach((peaceTreaty) => peaceTreaty.expire(attacker));
+
+  return peaceTreaties.length > 0;
+};
+
 /** Ends `unit`'s owner's peace with `action`'s enemy, who holds a grudge if it was attacked. */
 export const breakPeace = (
   unit: Unit,
@@ -27,17 +45,10 @@ export const breakPeace = (
   ruleRegistry: RuleRegistry
 ): void => {
   const enemy = (action as unknown as { enemy(): Player }).enemy(),
-    peaceTreaties = interactionRegistry
-      .getByPlayers(unit.player(), enemy)
-      .filter(
-        (interaction): interaction is Peace =>
-          interaction instanceof Peace && interaction.active()
-      );
-
-  peaceTreaties.forEach((peaceTreaty) => peaceTreaty.expire(unit.player()));
+    wasPeace = endPeace(unit.player(), enemy, interactionRegistry);
 
   if (
-    peaceTreaties.length > 0 &&
+    wasPeace &&
     !noGrudge.some((ActionType) => action instanceof ActionType) &&
     !hasVendetta(enemy, unit.player(), interactionRegistry)
   ) {

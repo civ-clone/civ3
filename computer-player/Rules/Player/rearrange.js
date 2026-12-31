@@ -4,6 +4,7 @@ exports.getRules = exports.HUNGRY = void 0;
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Yields_1 = require("../../../world/Yields");
+const Priority_1 = require("@civ-clone/core-rule/Priority");
 const Priorities_1 = require("@civ-clone/core-rule/Priorities");
 const TurnStart_1 = require("@civ-clone/core-player/Rules/TurnStart");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
@@ -17,7 +18,9 @@ exports.HUNGRY = 2;
  *  them all afresh, as better tiles have been found or made since.
  */
 const getRules = (game) => [
-    new TurnStart_1.default('civ3-computer-player:player/turn-start/rearrange', new Priorities_1.Low(), new Criterion_1.default((player) => !(0, isBarbarian_1.default)(player) && !(0, isHuman_1.default)(player, game.clients)), new Effect_1.default((player) => game.cities
+    new TurnStart_1.default('civ3-computer-player:player/turn-start/rearrange', 
+    // After every city's state is settled for the turn, which is `Low`.
+    new Priority_1.default(new Priorities_1.Low().value() + 1), new Criterion_1.default((player) => !(0, isBarbarian_1.default)(player) && !(0, isHuman_1.default)(player, game.clients)), new Effect_1.default((player) => game.cities
         .getByPlayer(player)
         .filter((city) => (0, reduceYields_1.reduceYield)(city.yields(), Yields_1.Food) < exports.HUNGRY)
         .forEach((city) => (0, assignWorkers_1.reassignWorkers)(city, game.playerWorlds, game.cityGrowth, game.workedTiles, game.specialists, game.availableSpecialists, game.rules)))),

@@ -1,8 +1,10 @@
-import { Settlers, Workers } from '../unit/Units';
+import { Catapult, Settlers, Spearman, Workers } from '../unit/Units';
 import Colony from '../colonies/Colony';
 import End from '@civ-clone/core-turn-based-game/Rules/End';
 import FoundColony from '../colonies/FoundColony';
+import { Contact } from '../diplomacy/Interactions';
 import { JoinCity } from '../unit/Actions';
+import { Peace } from '@civ-clone/library-diplomacy/Declarations';
 import { Road } from '../world/TileImprovements';
 import { Wine } from '../world/TerrainFeatures';
 import drawBorders from '../culture/lib/borders';
@@ -10,6 +12,7 @@ import { expect } from 'chai';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import { networkOf } from '../resources/lib/network';
 import { setUp } from './lib/game';
+import { targetsOn } from '../bombard/lib/targets';
 
 describe('colonies, and joining cities', function (): void {
   this.timeout(20000);
@@ -60,6 +63,65 @@ describe('colonies, and joining cities', function (): void {
     expect(
       game.tileImprovements.getByTile(site).some((i) => i instanceof Colony)
     ).to.equal(false);
+  });
+
+  it('should be given up when there is nothing left there, or nobody to have it', async (): Promise<void> => {
+    const { game, player, enemy, at, addCity } = await setUp();
+
+    addCity(player, 3, 5);
+    game.terrainFeatures.unregister(...game.terrainFeatures.entries());
+
+    [at(8, 3), at(8, 7), at(8, 11)].forEach((tile) =>
+      game.terrainFeatures.register(new Wine(tile.terrain()))
+    );
+
+    const colonies = [
+        new Colony(at(8, 3), player, game.rules),
+        new Colony(at(8, 7), player, game.rules),
+        new Colony(at(8, 11), enemy, game.rules),
+      ],
+      left = (): boolean[] =>
+        colonies.map((colony) =>
+          game.tileImprovements.entries().includes(colony)
+        );
+
+    game.rules.process(End, game.turn);
+    expect(left()).to.deep.equal([true, true, true]);
+
+    game.terrainFeatures.unregister(
+      ...game.terrainFeatures.getByTerrain(at(8, 3).terrain())
+    );
+    game.players.unregister(enemy);
+    game.rules.process(End, game.turn);
+    expect(left()).to.deep.equal([false, true, false]);
+  });
+
+  it('should be pillaged by a partner only by breaking the peace, and fired on in war', async (): Promise<void> => {
+    const { game, player, enemy, at, addCity, addPlayer } = await setUp(),
+      third = addPlayer();
+
+    addCity(player, 3, 5);
+    [at(8, 5), at(8, 9)].forEach((tile) =>
+      game.terrainFeatures.register(new Wine(tile.terrain()))
+    );
+    game.interactions.register(
+      new Contact(player, third, game.rules),
+      new Peace(player, third, game.rules) as any
+    );
+    new Colony(at(8, 5), third, game.rules);
+    new Colony(at(8, 9), enemy, game.rules);
+
+    const pillages = (x: number, y: number): string[] =>
+        new Spearman(null, player, at(x, y), game.rules)
+          .actions(at(x, y))
+          .map((action) => action.constructor.name)
+          .filter((name) => /Pillage/.test(name)),
+      gun = new Catapult(null, player, at(7, 8), game.rules);
+
+    expect(pillages(8, 5)).to.deep.equal(['SneakPillage']);
+    expect(pillages(8, 9)).to.deep.equal(['Pillage']);
+    expect(targetsOn(gun, at(8, 5), game)).to.deep.equal([]);
+    expect(targetsOn(gun, at(8, 9), game).length).to.equal(1);
   });
 
   it('should add two people when Settlers join a city, and one when Workers do', async (): Promise<void> => {

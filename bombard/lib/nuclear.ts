@@ -6,6 +6,8 @@ import Unit from '@civ-clone/core-unit/Unit';
 import { allBuildings, playerHas } from '../../city-improvement/lib/buildings';
 import { canSee } from './sight';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
+import Wonder from '@civ-clone/core-wonder/Wonder';
+import { everBuilt } from '../../wonder/lib/wonderHistory';
 import isEnemy from './enemies';
 import stepsBetween from '../../unit/lib/steps';
 import { unitEntry } from '../../unit/unitTable';
@@ -15,12 +17,13 @@ const defences = allBuildings.filter(
   ),
   allowing = allBuildings.filter(({ nuclearWeapons }) => nuclearWeapons);
 
-/** Whether anybody in the world has built what lets everybody make nuclear weapons. */
+/** Whether anybody in the world has ever built what lets everybody make nuclear weapons, even if it is lost since. */
 export const nuclearWeaponsAllowed = ({
   cityImprovements,
-}: Pick<Game, 'cityImprovements'>): boolean =>
-  allowing.some(
-    ({ building }) => cityImprovements.getByType(building, false).length > 0
+  wonders,
+}: Pick<Game, 'cityImprovements' | 'wonders'>): boolean =>
+  allowing.some(({ building }) =>
+    everBuilt(building as typeof Wonder, wonders, cityImprovements)
   );
 
 /** How far `unit`'s warhead reaches, in tiles: 0 for a unit without one. */

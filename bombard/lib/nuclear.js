@@ -4,12 +4,13 @@ exports.stoppedChance = exports.nuclearTargets = exports.isNuclearTarget = expor
 const buildings_1 = require("../../city-improvement/lib/buildings");
 const sight_1 = require("./sight");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
+const wonderHistory_1 = require("../../wonder/lib/wonderHistory");
 const enemies_1 = require("./enemies");
 const steps_1 = require("../../unit/lib/steps");
 const unitTable_1 = require("../../unit/unitTable");
 const defences = buildings_1.allBuildings.filter(({ missileDefencePercent }) => missileDefencePercent !== undefined), allowing = buildings_1.allBuildings.filter(({ nuclearWeapons }) => nuclearWeapons);
-/** Whether anybody in the world has built what lets everybody make nuclear weapons. */
-const nuclearWeaponsAllowed = ({ cityImprovements, }) => allowing.some(({ building }) => cityImprovements.getByType(building, false).length > 0);
+/** Whether anybody in the world has ever built what lets everybody make nuclear weapons, even if it is lost since. */
+const nuclearWeaponsAllowed = ({ cityImprovements, wonders, }) => allowing.some(({ building }) => (0, wonderHistory_1.everBuilt)(building, wonders, cityImprovements));
 exports.nuclearWeaponsAllowed = nuclearWeaponsAllowed;
 /** How far `unit`'s warhead reaches, in tiles: 0 for a unit without one. */
 const nuclearRange = (unit) => { var _a, _b; return (_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.nuclearRange) !== null && _b !== void 0 ? _b : 0; };

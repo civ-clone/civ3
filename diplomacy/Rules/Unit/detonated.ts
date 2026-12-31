@@ -8,6 +8,7 @@ import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import Vendetta from '@civ-clone/library-diplomacy/Declarations/Vendetta';
+import { endPeace } from '../../../unit/lib/breakPeace';
 import { hasVendetta } from '@civ-clone/library-diplomacy/lib/holds';
 
 export const getRules = (
@@ -26,16 +27,24 @@ export const getRules = (
 
               return city === null || !sparesUnits(city);
             })
-            .flatMap((areaTile: Tile) =>
-              dependencies.unitRegistry
-                .getByTile(areaTile)
-                .map((victim: Unit) => victim.player())
-            )
+            .flatMap((areaTile: Tile): Player[] => {
+              const city = dependencies.cityRegistry.getByTile(areaTile);
+
+              return [
+                ...(city === null ? [] : [city.player()]),
+                ...dependencies.unitRegistry
+                  .getByTile(areaTile)
+                  .map((victim: Unit) => victim.player()),
+              ];
+            })
         );
 
       victims.delete(attacker);
 
       victims.forEach((victim: Player) => {
+        // Whoever it was aimed at, everybody caught in it was attacked.
+        endPeace(attacker, victim, dependencies.interactionRegistry);
+
         if (!hasVendetta(victim, attacker, dependencies.interactionRegistry)) {
           dependencies.interactionRegistry.register(
             new Vendetta(

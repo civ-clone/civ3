@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.maySettle = exports.colonyOn = void 0;
+exports.maySettle = exports.worthAColony = exports.colonyOn = void 0;
 const Colony_1 = require("../Colony");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const resourceTable_1 = require("../../resources/resourceTable");
@@ -12,17 +12,19 @@ const colonyOn = (tile, { tileImprovements }) => {
         .find((improvement) => improvement instanceof Colony_1.default)) !== null && _a !== void 0 ? _a : null;
 };
 exports.colonyOn = colonyOn;
+/** What there is on `tile` for a colony to work: a luxury or a strategic resource, whether or not anybody knows of it. */
+const colonyResources = (tile, { terrainFeatures }) => terrainFeatures
+    .getByTerrain(tile.terrain())
+    .map(resourceTable_1.resourceEntry)
+    .filter((entry) => entry !== null && entry.kind !== 'bonus');
+const worthAColony = (tile, game) => colonyResources(tile, game).length > 0;
+exports.worthAColony = worthAColony;
 /** Whether `player` could have a colony on `tile`: a luxury or a strategic resource they know of, in nobody's land. */
 const maySettle = (player, tile, game) => tile.isLand() &&
     (0, TileOwner_1.holderOf)(tile) === null &&
     game.cities.getByTile(tile) === null &&
     (0, exports.colonyOn)(tile, game) === null &&
-    game.terrainFeatures.getByTerrain(tile.terrain()).some((feature) => {
-        const entry = (0, resourceTable_1.resourceEntry)(feature);
-        return (entry !== null &&
-            entry.kind !== 'bonus' &&
-            (entry.revealedBy === undefined ||
-                game.playerResearch.getByPlayer(player).completed(entry.revealedBy)));
-    });
+    colonyResources(tile, game).some(({ revealedBy }) => revealedBy === undefined ||
+        game.playerResearch.getByPlayer(player).completed(revealedBy));
 exports.maySettle = maySettle;
 //# sourceMappingURL=colonies.js.map

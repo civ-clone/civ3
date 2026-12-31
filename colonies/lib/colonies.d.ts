@@ -7,6 +7,10 @@ export declare const colonyOn: (
   tile: Tile,
   { tileImprovements }: Pick<Game, 'tileImprovements'>
 ) => Colony | null;
+export declare const worthAColony: (
+  tile: Tile,
+  game: Pick<Game, 'terrainFeatures'>
+) => boolean;
 /** Whether `player` could have a colony on `tile`: a luxury or a strategic resource they know of, in nobody's land. */
 export declare const maySettle: (
   player: Player,

@@ -44,6 +44,7 @@ const orders_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/orders"
 const transport_1 = require("@civ-clone/base-unit-action-rules/lib/criteria/transport");
 const actionRules_1 = require("@civ-clone/base-unit-action-rules/lib/actionRules");
 const Colony_1 = require("../../../colonies/Colony");
+const colonies_1 = require("../../../colonies/lib/colonies");
 const Description_1 = require("@civ-clone/core-rule/Description");
 const describedRule_1 = require("../../lib/describedRule");
 /** The terrain each conversion changes, in the order its action rules are offered. */
@@ -126,7 +127,19 @@ const getRules = (game) => {
     //  was let in (`MayEnterLand`), its peace unbroken, would pillage it as nobody's: it's still the land of whoever
     //  let it in, where one of their cities could work it and no one else's could.
     pillagedPartnerOf = (unit, tile) => {
-        const partner = partnerOf(unit, tile);
+        var _a, _b;
+        const partner = partnerOf(unit, tile), colonist = partner === null
+            ? (_b = (_a = (0, colonies_1.colonyOn)(tile, {
+                tileImprovements: tileImprovementRegistry,
+            })) === null || _a === void 0 ? void 0 : _a.player()) !== null && _b !== void 0 ? _b : null
+            : null;
+        // A colony is a partner's own, though the land round it is nobody's.
+        if (colonist !== null &&
+            colonist !== unit.player() &&
+            !unit.hasTrait(NonCombatant_1.default) &&
+            (0, treatyLevel_1.hasTreatyLevel)({ interactionRegistry }, unit.player(), colonist, treatyLevel_1.TreatyLevel.Peace)) {
+            return colonist;
+        }
         if (partner !== null ||
             (0, TileOwner_1.holderOf)(tile) !== null ||
             unit.hasTrait(NonCombatant_1.default) ||

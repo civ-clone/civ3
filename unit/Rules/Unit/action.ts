@@ -118,6 +118,7 @@ import actionRules, {
   actionId,
 } from '@civ-clone/base-unit-action-rules/lib/actionRules';
 import Colony from '../../../colonies/Colony';
+import { colonyOn } from '../../../colonies/lib/colonies';
 import Description from '@civ-clone/core-rule/Description';
 import describedRule from '../../lib/describedRule';
 
@@ -269,7 +270,28 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
     //  was let in (`MayEnterLand`), its peace unbroken, would pillage it as nobody's: it's still the land of whoever
     //  let it in, where one of their cities could work it and no one else's could.
     pillagedPartnerOf = (unit: Unit, tile: Tile): Player | null => {
-      const partner = partnerOf(unit, tile);
+      const partner = partnerOf(unit, tile),
+        colonist =
+          partner === null
+            ? colonyOn(tile, {
+                tileImprovements: tileImprovementRegistry,
+              })?.player() ?? null
+            : null;
+
+      // A colony is a partner's own, though the land round it is nobody's.
+      if (
+        colonist !== null &&
+        colonist !== unit.player() &&
+        !unit.hasTrait(NonCombatant) &&
+        hasTreatyLevel(
+          { interactionRegistry },
+          unit.player(),
+          colonist,
+          TreatyLevel.Peace
+        )
+      ) {
+        return colonist;
+      }
 
       if (
         partner !== null ||
