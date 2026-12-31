@@ -5,8 +5,9 @@ const core_game_1 = require("@civ-clone/core-game");
 const attackSound_1 = require("./AdditionalData/attackSound");
 const defenceBonus_1 = require("./AdditionalData/defenceBonus");
 const joinCityRefusal_1 = require("./AdditionalData/joinCityRefusal");
+const peace_1 = require("./AdditionalData/peace");
 const routeOrders_1 = require("./AdditionalData/routeOrders");
-const register = (game) => game.additionalData.register(...(0, defenceBonus_1.default)(game), ...(0, attackSound_1.default)(), ...(0, joinCityRefusal_1.default)(game), ...(0, routeOrders_1.default)(game.playerResearch));
+const register = (game) => game.additionalData.register(...(0, defenceBonus_1.default)(game), ...(0, attackSound_1.default)(), ...(0, joinCityRefusal_1.default)(game), ...(0, peace_1.default)(), ...(0, routeOrders_1.default)(game.playerResearch));
 exports.register = register;
 // Imported for this side effect, as `registerRules` is.
 (0, exports.register)(core_game_1.defaultGame);
