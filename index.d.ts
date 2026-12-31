@@ -20,5 +20,6 @@ import './spaceship';
 import './trade-rate';
 import './treasury';
 import './unit';
+import './war-weariness';
 import './wonder';
 import './world';

@@ -23,6 +23,7 @@ require("./spaceship");
 require("./trade-rate");
 require("./treasury");
 require("./unit");
+require("./war-weariness");
 require("./wonder");
 require("./world");
 //# sourceMappingURL=index.js.map
