@@ -11,7 +11,5 @@ export declare const KEEN = 12;
 /** What it keeps back for each city, where gold buys nothing. */
 export declare const RESERVE = 30;
 export declare const RESERVE_PER_CITY = 5;
-export declare const getRules: (
-  game: Game
-) => (AdvanceGrade | Build | BuildWeight | ScienceRateWanted)[];
+export declare const getRules: (game: Game) => (AdvanceGrade | Build | BuildWeight | ScienceRateWanted)[];
 export default getRules;

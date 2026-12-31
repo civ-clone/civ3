@@ -6,17 +6,10 @@ import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 /** Flies an aircraft to another of its player's cities, or to a ship that carries aircraft (`carrier`), for the turn. */
 export declare class Rebase extends Action {
-  static readonly transient: string[];
-  private _carrier;
-  private _transportRegistry;
-  constructor(
-    from: Tile,
-    to: Tile,
-    unit: Unit,
-    ruleRegistry?: RuleRegistry,
-    carrier?: ITransport | null,
-    transportRegistry?: TransportRegistry
-  );
-  perform(): void;
+    static readonly transient: string[];
+    private _carrier;
+    private _transportRegistry;
+    constructor(from: Tile, to: Tile, unit: Unit, ruleRegistry?: RuleRegistry, carrier?: ITransport | null, transportRegistry?: TransportRegistry);
+    perform(): void;
 }
 export default Rebase;

@@ -9,11 +9,11 @@ export declare const WORTH_A_MISSILE = 5;
  *  With no such city, it keeps it where it is: whatever else moves units would send it at the first enemy beside it.
  */
 export declare class NuclearWeapons extends Strategy {
-  private _game;
-  constructor(game: Game);
-  handles(action: PlayerAction): boolean;
-  attempt(action: PlayerAction): boolean;
-  private sizeOf;
-  private wouldStrike;
+    private _game;
+    constructor(game: Game);
+    handles(action: PlayerAction): boolean;
+    attempt(action: PlayerAction): boolean;
+    private sizeOf;
+    private wouldStrike;
 }
 export default NuclearWeapons;

@@ -3,11 +3,11 @@ import { MoodsGame } from '../lib/moods';
 import AdditionalData from '@civ-clone/core-data-object/AdditionalData';
 import Yield from '@civ-clone/core-yield/Yield';
 export type Citizens = {
-  moods: CitizenMood[];
-  causes: {
-    yield: Yield;
     moods: CitizenMood[];
-  }[];
+    causes: {
+        yield: Yield;
+        moods: CitizenMood[];
+    }[];
 };
 /**
  * The mood of each of a city's working citizens, so a renderer can draw them without knowing the

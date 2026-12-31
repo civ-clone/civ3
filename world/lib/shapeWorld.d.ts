@@ -10,8 +10,4 @@ export declare const VOLCANO_SHARE = 0.06;
  */
 export declare const shapeWater: (world: World) => void;
 /** Turns a few Mountains into Volcanoes, and the Desert a river crosses into Flood Plain, keeping the river. */
-export declare const shapeLand: (
-  world: World,
-  terrainFeatureRegistry: TerrainFeatureRegistry,
-  randomNumberGenerator: () => number
-) => void;
+export declare const shapeLand: (world: World, terrainFeatureRegistry: TerrainFeatureRegistry, randomNumberGenerator: () => number) => void;

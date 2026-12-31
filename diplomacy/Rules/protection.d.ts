@@ -8,16 +8,5 @@ import Created from '@civ-clone/core-diplomacy/Rules/Interaction/Created';
 import Game from '@civ-clone/core-game/Game';
 import Retreated from '@civ-clone/base-unit-action-attack/Rules/Retreated';
 /** What brings in whoever has a mutual protection pact with somebody: any attack on them at home (`lib/protection`). */
-export declare const getRules: (
-  game: Game
-) => (
-  | AgreementEnded
-  | BattleFought
-  | Bombarded
-  | Created
-  | Defeated
-  | Lost
-  | MayNegotiate
-  | Retreated
-)[];
+export declare const getRules: (game: Game) => (AgreementEnded | BattleFought | Bombarded | Created | Defeated | Lost | MayNegotiate | Retreated)[];
 export default getRules;

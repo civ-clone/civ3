@@ -11,7 +11,7 @@ const detonatedRules_1 = require("@civ-clone/base-unit-lifecycle/lib/detonatedRu
 const unitTable_1 = require("../../unitTable");
 /** How likely each tile of land there without a city is to be polluted. */
 exports.FALLOUT = 2 / 3;
-/** How likely each unit there is to die. */
+/** How likely each unit there is to die. One aboard a ship is lost with it too, and an army lives or dies as one. */
 exports.UNITS_KILLED = 1 / 2;
 /**
  * A nuclear weapon kills each unit on its tile and those around it one time in two, and half the people of any city there, and

@@ -1,7 +1,4 @@
-import {
-  Condition,
-  Requirement,
-} from '@civ-clone/core-requirement/Requirement';
+import { Condition, Requirement } from '@civ-clone/core-requirement/Requirement';
 /** The advance and the resources each part needs, as the entries `city/lib/deriveBuildRules` makes rules from. */
 export declare const buildRequirements: Requirement[];
 export declare const missingPart: Condition;

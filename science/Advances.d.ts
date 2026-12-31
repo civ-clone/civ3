@@ -62,25 +62,4 @@ export { Theology } from '@civ-clone/base-science-advance-theology/Theology';
 export { TheoryOfGravity } from '@civ-clone/base-science-advance-theoryofgravity/TheoryOfGravity';
 export { WarriorCode } from '@civ-clone/base-science-advance-warriorcode/WarriorCode';
 export { Writing } from '@civ-clone/base-science-advance-writing/Writing';
-export {
-  Ecology,
-  Education,
-  Fascism,
-  Fission,
-  FreeArtistry,
-  Genetics,
-  IntegratedDefense,
-  Ironclads,
-  Literature,
-  MilitaryTradition,
-  MotorizedTransportation,
-  MusicTheory,
-  Nationalism,
-  PrintingPress,
-  ReplaceableParts,
-  Satellites,
-  ScientificMethod,
-  SmartWeapons,
-  SteamPower,
-  SyntheticFibers,
-} from './NewAdvances';
+export { Ecology, Education, Fascism, Fission, FreeArtistry, Genetics, IntegratedDefense, Ironclads, Literature, MilitaryTradition, MotorizedTransportation, MusicTheory, Nationalism, PrintingPress, ReplaceableParts, Satellites, ScientificMethod, SmartWeapons, SteamPower, SyntheticFibers, } from './NewAdvances';

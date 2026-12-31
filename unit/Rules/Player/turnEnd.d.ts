@@ -6,7 +6,5 @@ import Unit from '@civ-clone/core-unit/Unit';
 export declare const SINKS: number, SEAFARING_SINKS: number;
 /** Whether `unit` could sink where it is: the sea is safe for all the ships of a civilization that has `safeAtSea`. */
 export declare const mightSink: (unit: Unit, safeAtSea: boolean) => boolean;
-export declare const getRules: (
-  game: BuildingsGame & Pick<Game, 'rng' | 'rules' | 'units'>
-) => TurnEnd[];
+export declare const getRules: (game: BuildingsGame & Pick<Game, "rng" | "rules" | "units">) => TurnEnd[];
 export default getRules;

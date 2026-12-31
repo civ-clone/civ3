@@ -5,8 +5,5 @@ import Player from '@civ-clone/core-player/Player';
  *  no commerce to pay with. No source says what upkeep does then: not charging it is ours. Collecting the gold and
  *  counting it both ask this.
  */
-export declare const collectsGold: (
-  player: Player,
-  playerGovernmentRegistry?: PlayerGovernmentRegistry
-) => boolean;
+export declare const collectsGold: (player: Player, playerGovernmentRegistry?: PlayerGovernmentRegistry) => boolean;
 export default collectsGold;

@@ -15,7 +15,7 @@ import { unitEntry } from '../../unitTable';
 /** How likely each tile of land there without a city is to be polluted. */
 export const FALLOUT = 2 / 3;
 
-/** How likely each unit there is to die. */
+/** How likely each unit there is to die. One aboard a ship is lost with it too, and an army lives or dies as one. */
 export const UNITS_KILLED = 1 / 2;
 
 /**
