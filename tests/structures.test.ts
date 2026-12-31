@@ -393,6 +393,8 @@ describe('cargo', function (): void {
     [lifted, dropped].forEach((unit) => {
       ship.stow(unit);
       unit.setBusy(new Stowed());
+      // The next turn: going aboard takes what moves it had.
+      unit.moves().set(unit.movement());
     });
     lifted.action(order(lifted, away.tile(), Airlift));
     dropped.action(order(dropped, at(8, 5), Paradrop));
