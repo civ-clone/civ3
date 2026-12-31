@@ -17,6 +17,7 @@ import Defeated from '@civ-clone/core-unit/Rules/Defeated';
 import DemandTribute from '@civ-clone/library-diplomacy/Proposals/DemandTribute';
 import Dependencies from '../lib/Dependencies';
 import Game from '@civ-clone/core-game/Game';
+import MutualProtectionTerm from '@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm';
 import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import Effect from '@civ-clone/core-rule/Effect';
@@ -126,6 +127,40 @@ export const getRules = (
               brokenBy!,
               'broke-passage-with-another',
               isInside ? 2 : 1
+            )
+          );
+        }
+      )
+    ),
+
+    // A pact of mutual protection gone back on is as bad as an alliance.
+    new AgreementEnded(
+      'civ3-diplomacy:agreement/ended/broke-protection',
+      new Criterion(
+        (
+          agreement: Agreement,
+          { brokenBy, reason }: AgreementEnding
+        ): boolean =>
+          brokenBy !== null &&
+          reason !== 'not-given' &&
+          agreement
+            .running()
+            .some((term) => term instanceof MutualProtectionTerm)
+      ),
+      new Effect(
+        (agreement: Agreement, { brokenBy }: AgreementEnding): void => {
+          const other = agreement
+            .players()
+            .find((player) => player !== brokenBy)!;
+
+          remember(game, other, brokenBy!, 'broke-protection', 12);
+          witnesses(game, brokenBy!, other).forEach((witness) =>
+            remember(
+              game,
+              witness,
+              brokenBy!,
+              'broke-protection-with-another',
+              2
             )
           );
         }

@@ -16,17 +16,22 @@ export const getRules = (
   sparesUnits: (city: City) => boolean = (): boolean => false,
   // Whether the missile was stopped before it went off.
   isStopped: (unit: Unit, tile: Tile) => boolean = (): boolean => false,
-  // Told whom it hit, or was sent at.
-  struck: (attacker: Player, victims: Player[]) => void = (): void => {}
+  // Told whom it hit, or was sent at, and where.
+  struck: (
+    attacker: Player,
+    victims: Player[],
+    tiles: Tile[]
+  ) => void = (): void => {}
 ): Detonated[] => [
   new Detonated(
     'civ3-diplomacy:unit/detonated/vendetta',
     new High(),
     new Effect((unit: Unit, tile: Tile): void => {
       const attacker = unit.player(),
+        // One that is stopped was still sent at somebody, but did nothing to whoever is near them.
+        area = isStopped(unit, tile) ? [tile] : [tile, ...tile.getNeighbours()],
         victims = new Set<Player>(
-          // One that is stopped was still sent at somebody, but did nothing to whoever is near them.
-          (isStopped(unit, tile) ? [tile] : [tile, ...tile.getNeighbours()])
+          area
             .filter((areaTile: Tile): boolean => {
               const city = dependencies.cityRegistry.getByTile(areaTile);
 
@@ -45,7 +50,6 @@ export const getRules = (
         );
 
       victims.delete(attacker);
-      struck(attacker, [...victims]);
 
       victims.forEach((victim: Player) => {
         // Everybody caught in it was attacked, not only whoever it was aimed at.
@@ -62,6 +66,8 @@ export const getRules = (
           );
         }
       });
+
+      struck(attacker, [...victims], area);
     })
   ),
 ];

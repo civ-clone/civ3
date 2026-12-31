@@ -8,6 +8,7 @@ const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Decline_1 = require("@civ-clone/core-diplomacy/Proposal/Decline");
 const Defeated_1 = require("@civ-clone/core-unit/Rules/Defeated");
 const DemandTribute_1 = require("@civ-clone/library-diplomacy/Proposals/DemandTribute");
+const MutualProtectionTerm_1 = require("@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm");
 const RightOfPassageTerm_1 = require("@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
@@ -58,6 +59,18 @@ const getRules = (game) => {
                 .some((unit) => (0, TileOwner_1.holderOf)(unit.tile()) === other);
             (0, attitude_1.remember)(game, other, brokenBy, 'broke-passage', isInside ? 6 : 4);
             (0, attitude_1.witnesses)(game, brokenBy, other).forEach((witness) => (0, attitude_1.remember)(game, witness, brokenBy, 'broke-passage-with-another', isInside ? 2 : 1));
+        })),
+        // A pact of mutual protection gone back on is as bad as an alliance.
+        new AgreementEnded_1.default('civ3-diplomacy:agreement/ended/broke-protection', new Criterion_1.default((agreement, { brokenBy, reason }) => brokenBy !== null &&
+            reason !== 'not-given' &&
+            agreement
+                .running()
+                .some((term) => term instanceof MutualProtectionTerm_1.default)), new Effect_1.default((agreement, { brokenBy }) => {
+            const other = agreement
+                .players()
+                .find((player) => player !== brokenBy);
+            (0, attitude_1.remember)(game, other, brokenBy, 'broke-protection', 12);
+            (0, attitude_1.witnesses)(game, brokenBy, other).forEach((witness) => (0, attitude_1.remember)(game, witness, brokenBy, 'broke-protection-with-another', 2));
         })),
         new Lost_1.default('civ3-diplomacy:city/lost/razed', new Criterion_1.default((city, player, by, cause, destroyed) => destroyed && by !== null && by !== player), new Effect_1.default((city, player, by) => {
             (0, attitude_1.remember)(game, player, by, 'razed-our-city', 12);

@@ -1,6 +1,7 @@
 import { atWar, haveMet, leadership } from './standing';
 import { agreements } from '@civ-clone/core-agreement/Agreement';
 import { hasEmbassy } from '@civ-clone/base-diplomacy/lib/embassy';
+import MutualProtectionTerm from '@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm';
 import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
 import AttitudeEntry from '../Records/AttitudeEntry';
 import Dependencies from './Dependencies';
@@ -15,7 +16,7 @@ import { levelOf } from '../../difficulty/level';
 
 // How a computer player feels about another civilization: everything it knows of them, each counting below 0 for them or
 //  above it against. The numbers are what players found by testing (the CivFanatics "AI Attitude Study"), not the game's
-//  own. Left out until there's something to count: pacts, alliances and resources lent.
+//  own. Left out until there's something to count: alliances and resources lent.
 
 export type AttitudeGame = Pick<
   Game,
@@ -67,7 +68,8 @@ const remembered: Record<string, Remembered> = {
 };
 
 /** What each thing that runs between the two counts for, each for once however many of it there are. */
-const RIGHT_OF_PASSAGE = -5,
+const MUTUAL_PROTECTION = -10,
+  RIGHT_OF_PASSAGE = -5,
   TRADE = -1;
 
 /** How a leader's readiness to fight counts, the readiest first, by how hard the game is. */
@@ -260,8 +262,18 @@ export const attitudeReasons = (
         : 0,
     },
     {
+      cause: 'mutual-protection',
+      value: running.some((term) => term instanceof MutualProtectionTerm)
+        ? MUTUAL_PROTECTION
+        : 0,
+    },
+    {
       cause: 'trade',
-      value: running.some((term) => !(term instanceof RightOfPassageTerm))
+      value: running.some(
+        (term) =>
+          !(term instanceof RightOfPassageTerm) &&
+          !(term instanceof MutualProtectionTerm)
+      )
         ? TRADE
         : 0,
     },

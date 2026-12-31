@@ -11,12 +11,12 @@ const holds_1 = require("@civ-clone/library-diplomacy/lib/holds");
 const getRules = (dependencies, sparesUnits = () => false, 
 // Whether the missile was stopped before it went off.
 isStopped = () => false, 
-// Told whom it hit, or was sent at.
+// Told whom it hit, or was sent at, and where.
 struck = () => { }) => [
     new Detonated_1.default('civ3-diplomacy:unit/detonated/vendetta', new High_1.default(), new Effect_1.default((unit, tile) => {
-        const attacker = unit.player(), victims = new Set(
+        const attacker = unit.player(), 
         // One that is stopped was still sent at somebody, but did nothing to whoever is near them.
-        (isStopped(unit, tile) ? [tile] : [tile, ...tile.getNeighbours()])
+        area = isStopped(unit, tile) ? [tile] : [tile, ...tile.getNeighbours()], victims = new Set(area
             .filter((areaTile) => {
             const city = dependencies.cityRegistry.getByTile(areaTile);
             return city === null || !sparesUnits(city);
@@ -31,7 +31,6 @@ struck = () => { }) => [
             ];
         }));
         victims.delete(attacker);
-        struck(attacker, [...victims]);
         victims.forEach((victim) => {
             // Everybody caught in it was attacked, not only whoever it was aimed at.
             (0, breakPeace_1.endPeace)(attacker, victim, dependencies.interactionRegistry);
@@ -39,6 +38,7 @@ struck = () => { }) => [
                 dependencies.interactionRegistry.register(new Vendetta_1.default(victim, attacker, new Never_1.default(), dependencies.ruleRegistry));
             }
         });
+        struck(attacker, [...victims], area);
     })),
 ];
 exports.getRules = getRules;

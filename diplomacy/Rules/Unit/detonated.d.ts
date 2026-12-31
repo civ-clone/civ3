@@ -8,6 +8,6 @@ export declare const getRules: (
   dependencies: Dependencies,
   sparesUnits?: (city: City) => boolean,
   isStopped?: (unit: Unit, tile: Tile) => boolean,
-  struck?: (attacker: Player, victims: Player[]) => void
+  struck?: (attacker: Player, victims: Player[], tiles: Tile[]) => void
 ) => Detonated[];
 export default getRules;

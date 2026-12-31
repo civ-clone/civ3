@@ -1,5 +1,8 @@
+import AidGiven from './Records/AidGiven';
 import AttitudeEntry from './Records/AttitudeEntry';
 import attitude from './Rules/attitude';
+import protection from './Rules/protection';
+import { callsForAid, comeToAid } from './lib/protection';
 import { attitudeOf, rememberStrike } from './lib/attitude';
 import cityCaptured from './Rules/City/captured';
 import cityCreated from './Rules/City/created';
@@ -60,12 +63,13 @@ export const register = (game: Game): void => {
       turn: game.turn,
     };
 
-  game.classes.register(AttitudeEntry);
+  game.classes.register(AidGiven, AttitudeEntry);
 
   registerDealTerms(game, dependencies);
 
   game.rules.register(
     ...attitude(game),
+    ...protection(game),
     ...cityCaptured(game.interactions, sightingDependencies),
     ...cityCreated(sightingDependencies),
     ...cityTransferred(sightingDependencies),
@@ -91,7 +95,12 @@ export const register = (game: Game): void => {
       dependencies,
       undefined,
       (unit, tile) => isStopped(unit, tile, game),
-      (attacker, victims) => rememberStrike(game, attacker, victims)
+      (attacker, victims, tiles) => {
+        rememberStrike(game, attacker, victims);
+        victims
+          .filter((victim) => callsForAid(victim, tiles))
+          .forEach((victim) => comeToAid(game, attacker, victim, victims));
+      }
     ),
     ...unitMeets(dependencies),
     ...tileImprovementBuilt(dependencies),
