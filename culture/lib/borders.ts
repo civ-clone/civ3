@@ -3,8 +3,8 @@ import { Game } from '@civ-clone/core-game';
 import { Ocean } from '../../world/Terrains';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
-import TileReassigned from '@civ-clone/core-city/Rules/TileReassigned';
 import { civ1Distance, stepsBetween } from '../../world/lib/civ1Distance';
+import { releaseLostTiles, reveal } from '@civ-clone/base-territory/territory';
 import { cultureStores } from '@civ-clone/base-yield-culture/CultureStore';
 import { tileOwners } from '@civ-clone/core-territory/TileOwner';
 
@@ -159,40 +159,6 @@ export const claims = (game: BordersGame, founded?: City): Map<Tile, City> => {
   return owned;
 };
 
-/** `player` sees `tiles`, and those beside them. */
-export const reveal = (
-  { playerWorlds }: Pick<Game, 'playerWorlds'>,
-  player: Player,
-  tiles: Tile[]
-): void =>
-  playerWorlds
-    .filter((playerWorld) => playerWorld.player() === player)
-    .forEach((playerWorld) => {
-      const unseen = [
-        ...new Set(tiles.flatMap((tile) => [tile, ...tile.getNeighbours()])),
-      ].filter((tile) => !playerWorld.includes(tile));
-
-      if (unseen.length > 0) {
-        playerWorld.register(...unseen);
-      }
-    });
-
-/** No city goes on working a tile that is no longer its player's: it chooses another. */
-export const releaseLostTiles = (game: BordersGame): void => {
-  const owners = game.extension(tileOwners);
-
-  game.workedTiles
-    .filter(
-      (workedTile) =>
-        workedTile.tile() !== workedTile.city().tile() &&
-        owners.ownerOf(workedTile.tile()) !== workedTile.city().player()
-    )
-    .forEach((workedTile) => {
-      game.workedTiles.unregister(workedTile);
-      game.rules.process(TileReassigned, workedTile.city(), workedTile.tile());
-    });
-};
-
 /** Works out every border again, and has what changed take effect. */
 export const drawBorders = (game: BordersGame, founded?: City): void => {
   const owners = game.extension(tileOwners),
@@ -215,14 +181,5 @@ export const drawBorders = (game: BordersGame, founded?: City): void => {
   gained.forEach((tiles, player) => reveal(game, player, tiles));
   releaseLostTiles(game);
 };
-
-/** A city that changed hands took its tiles with it, which changes none of what is held: so they are told of again. */
-export const tellOfTiles = (city: City, game: BordersGame): void =>
-  game
-    .extension(tileOwners)
-    .tilesOf(city)
-    .forEach((tile) => {
-      game.engine.emit('territory:changed', tile);
-    });
 
 export default drawBorders;

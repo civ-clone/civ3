@@ -10,7 +10,7 @@ export const register = (game: Game): void =>
     ...defenceBonus(game),
     ...attackSound(),
     ...joinCityRefusal(game),
-    ...peace(),
+    ...peace(game),
     ...routeOrders(game.playerResearch)
   );
 

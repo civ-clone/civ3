@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = void 0;
 const borders_1 = require("../../lib/borders");
 const borders_2 = require("../../lib/borders");
+const territory_1 = require("@civ-clone/base-territory/territory");
 const Priorities_1 = require("@civ-clone/core-rule/Priorities");
 const CanBeWorked_1 = require("@civ-clone/core-city/Rules/CanBeWorked");
 const CanFoundCity_1 = require("@civ-clone/core-city/Rules/CanFoundCity");
@@ -59,7 +60,7 @@ const getRules = (game) => {
         new Captured_1.default('civ3-culture:city/captured/culture', new Priorities_1.High(), new Effect_1.default((city, player, loser) => {
             handOver(city, player, loser);
             (0, borders_2.drawBorders)(game);
-            (0, borders_2.tellOfTiles)(city, game);
+            (0, territory_1.tellOfTiles)(game, city);
         })),
         // Last, once the city is the size its capture leaves it.
         new Captured_1.default('civ3-culture:city/captured/resistance', new Priorities_1.Low(), new Criterion_1.default((city) => !city.destroyed()), new Effect_1.default((city, player, loser, cause) => {
@@ -91,7 +92,7 @@ const getRules = (game) => {
                 .forPlayer(city, loser)
                 .setCitizens(size(city));
             (0, borders_2.drawBorders)(game);
-            (0, borders_2.tellOfTiles)(city, game);
+            (0, territory_1.tellOfTiles)(game, city);
         })),
         // Of a city's people, those who resist die first.
         new Shrink_1.default('civ3-culture:city/shrink/foreigners', new Effect_1.default((cityGrowth) => {
