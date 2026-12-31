@@ -24,7 +24,7 @@ export const getRules: (
   engine: Engine = engineInstance
 ): BuildingCancelled[] => [
   // A city has stopped building something, however it was dropped: told with the item and why, so a client can show
-  //  the build as it is now, even in the middle of its player's turn (civ-clone/web-renderer#978).
+  //  the build as it is now, even in the middle of its player's turn.
   new BuildingCancelled(
     'civ3-city:city/building-cancelled/emit',
     new Effect(
@@ -38,7 +38,7 @@ export const getRules: (
     )
   ),
   // `civ3-city:city/building-cancelled/auto`: a city on Auto whose build can no longer be built chooses again
-  //  (civ-clone/web-renderer#194).
+  //.
   autoBuildOnCancelled(
     { ruleRegistry },
     { include: autoBuildable, prefix: 'civ3-city' }

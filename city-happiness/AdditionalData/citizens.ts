@@ -23,7 +23,7 @@ export type Citizens = {
 
 /**
  * The mood of each of a city's working citizens, so a renderer can draw them without knowing the rule
- * (civ-clone/web-renderer#277). `causes` has one entry per `Happiness` or `Unhappiness` yield, in order, with the moods
+ *. `causes` has one entry per `Happiness` or `Unhappiness` yield, in order, with the moods
  * once that yield and the ones before it are applied, for a report that shows what each one changes.
  */
 export const getAdditionalData = (

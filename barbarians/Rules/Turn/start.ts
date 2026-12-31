@@ -11,6 +11,7 @@ import Start from '@civ-clone/core-turn-based-game/Rules/Start';
 import Tile from '@civ-clone/core-world/Tile';
 import Turn from '@civ-clone/core-turn-based-game/Turn';
 import Unit from '@civ-clone/core-unit/Unit';
+import Uprising, { uprisings } from '../../Uprising';
 import World from '@civ-clone/core-world/World';
 import anyoneHas from '../../lib/anyoneHas';
 import { eraIndex } from '../../../science/lib/era';
@@ -23,7 +24,12 @@ import worldOf from '../../lib/worldOf';
 export type CampsGame = BarbarianPlayerGame &
   Pick<
     Game,
-    'cities' | 'goodyHuts' | 'playerResearch' | 'tileImprovements' | 'units'
+    | 'cities'
+    | 'extension'
+    | 'goodyHuts'
+    | 'playerResearch'
+    | 'tileImprovements'
+    | 'units'
   >;
 
 /** How likely a camp is to appear each turn for each 1,000 tiles of land, and each camp to send somebody out. */
@@ -122,9 +128,6 @@ const eraReached = (game: CampsGame): number => {
  *  may send somebody out; and all of them do, on horseback, when the second civilization reaches a new era.
  */
 export const getRules = (game: CampsGame): Start[] => {
-  // The era two civilizations had reached when last looked at: a loaded game starts from where it is.
-  let era: number | null = null;
-
   return [
     new Start(
       'civ3-barbarians:turn/start/camps',
@@ -138,9 +141,14 @@ export const getRules = (game: CampsGame): Start[] => {
 
         const camps = campsIn(game),
           reached = eraReached(game),
-          uprising = era !== null && reached > era;
+          [last] = game.extension(uprisings).entries(),
+          uprising = last !== undefined && reached > last.era();
 
-        era = reached;
+        if (last === undefined) {
+          game.extension(uprisings).register(new Uprising(reached));
+        } else {
+          last.set(reached);
+        }
 
         camps.forEach((camp) => {
           if (uprising || game.rng() < PARTY_CHANCE) {

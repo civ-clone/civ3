@@ -11,12 +11,14 @@ const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const ProcessYield_1 = require("@civ-clone/core-city/Rules/ProcessYield");
 const Yields_2 = require("../../Yields");
+const civilDisorder_1 = require("@civ-clone/base-city-happiness/lib/civilDisorder");
 const getRules = (cityBuildRegistry = CityBuildRegistry_1.instance, cityGrowthRegistry = CityGrowthRegistry_1.instance, unitRegistry = UnitRegistry_1.instance, ruleRegistry = RuleRegistry_1.instance) => [
     new ProcessYield_1.default('civ3-city:city/process-yield/food', new Criterion_1.default((cityYield) => cityYield instanceof Yields_1.Food), 
     // The city's food, net of what its citizens and units eat, goes into its store, which may run out: a city short of
-    //  food loses a unit it feeds (or a citizen) only when it does, not as soon as it is short (`FoodExhausted`,
-    //  civ-clone/web-renderer#969).
-    new Effect_1.default((cityYield, city) => {
+    //  food loses a unit it feeds (or a citizen) only when it does, not as soon as it is short (`FoodExhausted`).
+    // Nothing is stored in disorder, though what is missing still comes out of the store.
+    new Criterion_1.default((cityYield, city, cityYields) => cityYield.value() < 0 ||
+        !(0, civilDisorder_1.default)(city, cityYields, ruleRegistry)), new Effect_1.default((cityYield, city) => {
         (0, processYield_1.storeFood)(cityYield, city, cityGrowthRegistry);
     })),
     new ProcessYield_1.default('civ3-city:city/process-yield/production', new Criterion_1.default((cityYield) => cityYield instanceof Yields_1.Production), 

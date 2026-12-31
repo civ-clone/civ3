@@ -27,7 +27,7 @@ export const getRules: (
     )
   ),
   // Building a Palace moves the capital: the player's old Palace is removed, and the move is told once, from the old
-  //  capital to the new (civ-clone/web-renderer#460), or from none for a first Palace.
+  //  capital to the new, or from none for a first Palace.
   new Created(
     new Criterion(
       (cityImprovement: CityImprovement): boolean =>

@@ -7,7 +7,7 @@ const sightings_1 = require("../../lib/sightings");
 const getRules = (dependencies) => {
     const { cityAppeared } = (0, sightings_1.default)(dependencies);
     return [
-        // Whoever has seen a city learns of the player it is handed to (civ-clone/web-renderer#955).
+        // Whoever has seen a city learns of the player it is handed to.
         new Transferred_1.default('civ3-diplomacy:city/transferred/sighting', new Effect_1.default((city) => cityAppeared(city))),
     ];
 };

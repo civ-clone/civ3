@@ -30,7 +30,7 @@ export const getRules = (
     ),
     // Every `Moved` rule's criteria are checked before any effect runs, and an earlier effect can move other units onto
     // the same `Tile`: a transport's cargo moves with it (`civ3-unit:unit/moved/move-cargo`), and its own `Moved` rules
-    // release the `Tile` first (civ-clone/web-renderer#225). So it's looked up again as it's released.
+    // release the `Tile` first. So it's looked up again as it's released.
     new Effect((unit: Unit, action: Action): void => {
       releaseEnemyWorkedTile(
         unit,

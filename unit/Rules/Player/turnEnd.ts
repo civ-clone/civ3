@@ -1,94 +1,58 @@
-import { Bomber, Fighter, Nuclear } from '../../Units';
+import { Ocean, Sea } from '../../../world/Terrains';
 import {
-  CityRegistry,
-  instance as cityRegistryInstance,
-} from '@civ-clone/core-city/CityRegistry';
-import {
-  RuleRegistry,
-  instance as ruleRegistryInstance,
-} from '@civ-clone/core-rule/RuleRegistry';
-import StrategyNote, {
-  generateKey,
-} from '@civ-clone/core-strategy/StrategyNote';
-import {
-  StrategyNoteRegistry,
-  instance as strategyNoteRegistryInstance,
-} from '@civ-clone/core-strategy/StrategyNoteRegistry';
-import {
-  TransportRegistry,
-  instance as transportRegistryInstance,
-} from '@civ-clone/core-unit-transport/TransportRegistry';
-import {
-  UnitRegistry,
-  instance as unitRegistryInstance,
-} from '@civ-clone/core-unit/UnitRegistry';
+  BuildingsGame,
+  playerBuildings,
+} from '../../../city-improvement/lib/buildings';
 import Effect from '@civ-clone/core-rule/Effect';
+import { Game } from '@civ-clone/core-game';
 import { ITransport } from '@civ-clone/core-unit-transport/Transport';
 import LostAtSea from '@civ-clone/core-unit-transport/Rules/LostAtSea';
 import Player from '@civ-clone/core-player/Player';
 import TurnEnd from '@civ-clone/core-player/Rules/TurnEnd';
 import Unit from '@civ-clone/core-unit/Unit';
+import hasCivilizationTrait from '../../../civilization/lib/hasCivilizationTrait';
+import { unitEntry } from '../../unitTable';
 
-// How many turns each aircraft can end away from a `City` or `Carrier`, including the one it took off in. A `Bomber`
-// can stay out for one turn, but must land by the end of the second.
-export const aircraftRange: [typeof Unit, number][] = [
-  [Bomber, 2],
-  [Fighter, 1],
-  [Nuclear, 1],
-];
+/** How likely a ship is to sink where it isn't safe, each turn it ends there, and one of a Seafaring civilization's. */
+export const SINKS = 1 / 2,
+  SEAFARING_SINKS = 1 / 4;
 
-export const turnsAloftKey = (unit: Unit): string =>
-  generateKey('civ3-unit:aircraft/turns-aloft', unit);
+/** Whether `unit` could sink where it is: the sea is safe for all the ships of a civilization that has `safeAtSea`. */
+export const mightSink = (unit: Unit, safeAtSea: boolean): boolean => {
+  const terrain = unit.tile().terrain(),
+    abilities = unitEntry(unit)?.abilities ?? [];
+
+  return (
+    (terrain instanceof Sea &&
+      !safeAtSea &&
+      abilities.includes('sinksInSea')) ||
+    (terrain instanceof Ocean && abilities.includes('sinksInOcean'))
+  );
+};
 
 export const getRules = (
-  unitRegistry: UnitRegistry = unitRegistryInstance,
-  cityRegistry: CityRegistry = cityRegistryInstance,
-  transportRegistry: TransportRegistry = transportRegistryInstance,
-  strategyNoteRegistry: StrategyNoteRegistry = strategyNoteRegistryInstance,
-  ruleRegistry: RuleRegistry = ruleRegistryInstance
+  game: BuildingsGame & Pick<Game, 'rng' | 'rules' | 'units'>
 ): TurnEnd[] => [
   new TurnEnd(
-    'civ3-unit:player/turn-end/aircraft/fuel',
-    new Effect((player: Player): void =>
-      unitRegistry.getByPlayer(player).forEach((unit: Unit): void => {
-        const [, range] =
-          aircraftRange.find(([UnitType]) => unit instanceof UnitType) ?? [];
+    'civ3-unit:player/turn-end/lost-at-sea',
+    new Effect((player: Player): void => {
+      const safeAtSea = playerBuildings(player, game).some(
+          ({ entry }) => entry.safeAtSea
+        ),
+        chance = hasCivilizationTrait(player, 'seafaring')
+          ? SEAFARING_SINKS
+          : SINKS;
 
-        if (range === undefined || unit.destroyed()) {
-          return;
+      [...game.units.getByPlayer(player)].forEach((unit: Unit): void => {
+        if (
+          !unit.destroyed() &&
+          mightSink(unit, safeAtSea) &&
+          game.rng() < chance
+        ) {
+          game.rules.process(LostAtSea, unit as unknown as ITransport);
         }
-
-        // Kept as a `StrategyNote` so the count survives a save.
-        const key = turnsAloftKey(unit),
-          note = strategyNoteRegistry.getByKey<number>(key),
-          landed =
-            cityRegistry.getByTile(unit.tile())?.player() === unit.player() ||
-            transportRegistry.hasUnit(unit);
-
-        if (landed) {
-          if (note) {
-            strategyNoteRegistry.unregister(note);
-          }
-
-          return;
-        }
-
-        const turnsAloft = (note?.value() ?? 0) + 1;
-
-        if (turnsAloft < range) {
-          strategyNoteRegistry.replace(new StrategyNote(key, turnsAloft));
-
-          return;
-        }
-
-        if (note) {
-          strategyNoteRegistry.unregister(note);
-        }
-
-        // TODO: New `Rule` here
-        ruleRegistry.process(LostAtSea, unit as unknown as ITransport);
-      })
-    )
+      });
+    })
   ),
 ];
 

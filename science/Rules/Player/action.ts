@@ -21,7 +21,7 @@ export const getRules: (
 ): Action[] => [
   new Action(
     'civ3-science:player/action/choose-research',
-    // Barbarians never research (civ-clone/web-renderer#169).
+    // Barbarians never research.
     new Criterion((player: Player): boolean => !isBarbarian(player)),
     new Criterion(notResearching(playerResearchRegistry)),
     new Criterion(canResearch(playerResearchRegistry)),

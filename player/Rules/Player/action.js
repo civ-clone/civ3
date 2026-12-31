@@ -11,7 +11,7 @@ const endOfTurnRule = new Action_1.default('civ3-player:player/action/end-turn',
 // `Low` is probably enough in most cases, but just to make sure, it's over 9000
 new Priority_1.default(9001), 
 // Switched off while it asks, to prevent infinite recursion; only whether there is another is asked
-//  (civ-clone/web-renderer#314).
+//.
 new Criterion_1.default((player) => (0, endTurn_1.hasNoOtherMandatoryActions)(player, endOfTurnRule)), new Effect_1.default((player) => (0, endTurn_1.endTurnActions)(player)));
 const getRules = () => [endOfTurnRule];
 exports.getRules = getRules;

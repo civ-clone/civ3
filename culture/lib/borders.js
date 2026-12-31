@@ -32,6 +32,12 @@ const nextExpansion = (culture) => {
 exports.nextExpansion = nextExpansion;
 const cultureOf = (city, game) => { var _a, _b; return (_b = (_a = game.extension(CultureStore_1.cultureStores).getByCity(city)) === null || _a === void 0 ? void 0 : _a.value()) !== null && _b !== void 0 ? _b : 0; };
 exports.cultureOf = cultureOf;
+// What the last ring takes in that the others' sum would leave out, as steps along the longer axis and the shorter.
+const alsoInLastRing = ['5,4', '6,2'];
+/** Which of the rings round `centre` a tile is in, from 1. */
+const ringOf = (centre, tile) => alsoInLastRing.includes(String((0, civ1Distance_1.stepsBetween)(centre, tile)))
+    ? exports.HIGHEST_LEVEL + 1
+    : (0, civ1Distance_1.civ1Distance)(centre, tile);
 const rings = new WeakMap();
 /** The tiles as many rings from `centre` as a city whose borders have grown `level` times claims, each with its ring. */
 const claimedFrom = (centre, level) => {
@@ -42,7 +48,7 @@ const claimedFrom = (centre, level) => {
         known.set(level, centre
             .getSurroundingArea(level + 1)
             .entries()
-            .map((tile) => [tile, (0, civ1Distance_1.civ1Distance)(centre, tile)])
+            .map((tile) => [tile, ringOf(centre, tile)])
             .filter(([, rank]) => rank <= level + 1));
     }
     return known.get(level);

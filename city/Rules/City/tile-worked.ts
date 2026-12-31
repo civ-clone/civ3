@@ -11,7 +11,7 @@ import { emitTileWorked } from '@civ-clone/base-city-lifecycle/lib/events';
 export const getRules: (engine?: Engine) => TileWorked[] = (
   engine: Engine = engineInstance
 ): TileWorked[] => [
-  // A client redraws the tile, which shows who works it (civ-clone/web-renderer#138).
+  // A client redraws the tile, which shows who works it.
   new TileWorked(
     'civ3-city:city/tile-worked/emit',
     new Effect((city: City, tile: Tile): void => {

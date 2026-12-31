@@ -1,4 +1,4 @@
-// Moved to base-diplomacy (civ-clone/web-renderer#1008): this path re-exports the same class.
+// Moved to base-diplomacy: this path re-exports the same class.
 export {
   AdvanceTaken,
   default,

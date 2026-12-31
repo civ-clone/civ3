@@ -3,14 +3,6 @@ import DiplomatAudience from '../Records/DiplomatAudience';
 import Negotiation from '@civ-clone/core-diplomacy/Negotiation';
 import Player from '@civ-clone/core-player/Player';
 
-// A Diplomat's "Meet with King" (civd `DIPLOMAT.C` ~203: `leader_audience(target_civ, x, y, 1)`, the only call with
-//  `mode` 1; civ-clone/web-renderer#1746). The talks are opened by the Diplomat's owner's client once its move is
-//  over, as any meeting's are, so nothing about the negotiation says how it came about: the request is noted here
-//  when the Diplomat asks (`Rules/Unit/leader-met`), and the next meeting of the two that turn is the audience.
-//
-// The request isn't saved: the talks follow it at once, and one never taken up is forgotten when the turn is over.
-//  The audience it became is: a `DiplomatAudience` record, which the meeting clock reads (civ-clone/web-renderer#1797).
-
 type Request = { asker: Player; host: Player; turn: number };
 
 const requests = new WeakMap<object, Request[]>(),

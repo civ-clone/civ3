@@ -25,6 +25,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import ProcessYield from '@civ-clone/core-city/Rules/ProcessYield';
 import { UnitSupportProduction } from '../../Yields';
 import Yield from '@civ-clone/core-yield/Yield';
+import inCivilDisorder from '@civ-clone/base-city-happiness/lib/civilDisorder';
 
 export const getRules: (
   cityBuildRegistry?: CityBuildRegistry,
@@ -43,8 +44,13 @@ export const getRules: (
       (cityYield: Yield): cityYield is Food => cityYield instanceof Food
     ),
     // The city's food, net of what its citizens and units eat, goes into its store, which may run out: a city short of
-    //  food loses a unit it feeds (or a citizen) only when it does, not as soon as it is short (`FoodExhausted`,
-    //  civ-clone/web-renderer#969).
+    //  food loses a unit it feeds (or a citizen) only when it does, not as soon as it is short (`FoodExhausted`).
+    // Nothing is stored in disorder, though what is missing still comes out of the store.
+    new Criterion(
+      (cityYield: Yield, city: City, cityYields: Yield[]): boolean =>
+        cityYield.value() < 0 ||
+        !inCivilDisorder(city, cityYields, ruleRegistry)
+    ),
     new Effect((cityYield: Food, city: City): void => {
       storeFood(cityYield, city, cityGrowthRegistry);
     })

@@ -15,20 +15,29 @@ export const requiredToLeave = (era: number): (typeof Advance)[] =>
     .filter((entry) => entry.era === era && !entry.optional)
     .map(({ advance }) => advance);
 
+/** The era of an advance, by its index in `eras`: the first, for one the table doesn't have. */
+export const eraOf = (advance: typeof Advance): number =>
+  eraOfAdvance.get(advance) ?? 0;
+
 /**
- * The era `playerResearch`'s player is in, by its index in `eras`: the first they haven't every required advance of, or
+ * The era somebody who knows `known` is in, by its index in `eras`: the first they haven't every required advance of, or
  *  the latest they know an advance of, should they have been given one from further on.
  */
-export const eraIndex = (playerResearch: PlayerResearch): number => {
-  const known = playerResearch
-      .complete()
-      .map((advance) => advance.sourceClass<typeof Advance>()),
-    unfinished = eras.findIndex((_, era) =>
-      requiredToLeave(era).some((advance) => !known.includes(advance))
-    );
+export const eraWith = (known: (typeof Advance)[]): number => {
+  const unfinished = eras.findIndex((_, era) =>
+    requiredToLeave(era).some((advance) => !known.includes(advance))
+  );
 
   return Math.max(
     unfinished === -1 ? eras.length - 1 : unfinished,
-    ...known.map((advance) => eraOfAdvance.get(advance) ?? 0)
+    ...known.map(eraOf)
   );
 };
+
+/** The era `playerResearch`'s player is in. */
+export const eraIndex = (playerResearch: PlayerResearch): number =>
+  eraWith(
+    playerResearch
+      .complete()
+      .map((advance) => advance.sourceClass<typeof Advance>())
+  );

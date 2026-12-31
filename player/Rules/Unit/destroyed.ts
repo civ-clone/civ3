@@ -36,7 +36,7 @@ export const getRules = (
 ): Destroyed[] => [
   new Destroyed(
     'civ3-player:unit/destroyed/defeat-when-no-cities',
-    // Barbarians are never defeated (civ-clone/web-renderer#169).
+    // Barbarians are never defeated.
     new Criterion((unit: Unit): boolean => !isBarbarian(unit.player())),
     new Criterion((unit: Unit): boolean =>
       isDefeated(
@@ -50,10 +50,10 @@ export const getRules = (
     ),
     new Effect((unit: Unit, destroyingPlayer: Player | null): void => {
       // Checked here rather than as a `Criterion`: every `Criterion` is evaluated before any `Effect` runs, and an
-      //  earlier `Effect` of this same rule set can be what defeats the player. civ1-city disbands the units a
+      //  earlier `Effect` of this same rule set can be what defeats the player. `city` disbands the units a
       //  captured or destroyed city supported, and when it was the player's last, the first of those to go defeats the
       //  player, taking the rest with it; defeating it again here brought another civilization back for each
-      //  (civ-clone/web-renderer#600).
+      //.
       defeat(unit.player(), destroyingPlayer, playerRegistry, ruleRegistry);
     })
   ),

@@ -61,7 +61,7 @@ export const getRules = (
   ),
   // `civ3-city:player/turn-start/auto-build`: a city on Auto that had nothing it would choose, such as one whose player
   //  knew nothing that unlocks an improvement, tries again each turn, once production has finished what it could
-  //  (civ-clone/web-renderer#194).
+  //.
   autoBuildAtTurnStart(
     { cityBuildRegistry, cityRegistry, ruleRegistry },
     { include: autoBuildable, prefix: 'civ3-city' }

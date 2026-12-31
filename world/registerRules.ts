@@ -19,7 +19,7 @@ import { Game, defaultGame } from '@civ-clone/core-game';
 
 export const register = (game: Game): void => {
   // Where tile improvements can go, from the entries in `Requirements`: their rules come first, as they always did
-  //  (civ-clone/web-renderer#37).
+  //.
   game.requirements.add(
     deriveAvailableRules(game.playerResearch, game.tileImprovements),
     ...availableRequirements

@@ -60,7 +60,7 @@ export const getRules: (
   ruleRegistry: RuleRegistry = ruleRegistryInstance
 ): Destroyed[] => [
   // Through the `Removed` rules, as clearing pollution does, so the square's yields are worked out again and
-  //  `tile-improvement:removed` is raised for whoever shows the square (civ-clone/web-renderer#401).
+  //  `tile-improvement:removed` is raised for whoever shows the square.
   new Destroyed(
     'civ3-city:city/destroyed/remove-irrigation',
     new Effect((city: City): void =>
@@ -88,7 +88,7 @@ export const getRules: (
     new Effect((city: City): void =>
       unitRegistry.getByCity(city).forEach((unit: Unit): void => {
         // Not one the disbanding of another took with it already: when the city was its player's last, the first unit
-        //  to go defeats the player, which destroys the rest (civ-clone/web-renderer#600).
+        //  to go defeats the player, which destroys the rest.
         if (unit.destroyed()) {
           return;
         }
@@ -116,8 +116,6 @@ export const getRules: (
     )
   ),
 
-  // A destroyed city is cleared from every route, both the ones it held and the ones held to it (v474.05
-  //  `Segment_1ade.cs` `F0_1ade_018e`, civ-clone/web-renderer#57).
   new Destroyed(
     'civ3-city:city/destroyed/remove-trade-routes',
     new Effect((city: City): void =>

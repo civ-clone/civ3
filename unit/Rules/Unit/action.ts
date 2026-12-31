@@ -75,6 +75,7 @@ import { ITransport } from '@civ-clone/core-unit-transport/Transport';
 import Stowed from '@civ-clone/base-unit-action-embark/Busy/Stowed';
 import { Sleep as SleepAboard, isLandUnitAtSea } from '../../lib/sleepAboard';
 import RoutePlanner from '@civ-clone/base-unit-action-rules/lib/RoutePlanner';
+import { mayAttackAgain } from './attacks';
 import routeOrders from '../../lib/routeOrders';
 import BuildOnCitySquare from '../BuildOnCitySquare';
 import MayEnterLand from '@civ-clone/base-diplomacy/Rules/MayEnterLand';
@@ -216,7 +217,10 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
       peaceWithOwner,
     } = peaceCriteria({ cityRegistry, interactionRegistry, unitRegistry }),
     // A `NonCombatant`, a unit with no attack and one that only bombards never attack.
-    attackCriteria = buildAttackCriteria({ cityRegistry, unitRegistry }),
+    attackCriteria = [
+      ...buildAttackCriteria({ cityRegistry, unitRegistry }),
+      new Criterion((unit: Unit): boolean => mayAttackAgain(unit, game)),
+    ],
     captureCityCriteria = buildCaptureCityCriteria({
       cityRegistry,
       ruleRegistry,

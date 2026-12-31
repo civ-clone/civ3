@@ -8,13 +8,16 @@ import { EntityRegistry } from '@civ-clone/core-registry/EntityRegistry';
 export declare class CityHeritage extends DataObject {
   private _built;
   private _city;
-  constructor(city: City);
+  private _foundedOn;
+  constructor(city: City, foundedOn?: number);
   /** The year `building`, by its class's name, was built here by the city's owner, or `null` if it wasn't. */
   builtIn(building: string): number | null;
   built(): {
     [building: string]: number;
   };
   city(): City;
+  /** The turn the city was founded. */
+  foundedOn(): number;
   clear(): void;
   record(building: string, year: number): void;
 }

@@ -7,7 +7,8 @@ import { defineExtension } from '@civ-clone/core-game/Extension';
 /** How many turns `player` has been learning what they are learning now. */
 export class ResearchTime extends DataObject {
   private _player: Player;
-  private _subject: typeof Advance | null = null;
+  /** By its class's name, which a save keeps. */
+  private _subject: string | null = null;
   private _turns: number = 0;
 
   constructor(player: Player) {
@@ -15,7 +16,7 @@ export class ResearchTime extends DataObject {
 
     this._player = player;
 
-    this.addKey('player', 'turns');
+    this.addKey('player', 'subject', 'turns');
   }
 
   /** Counts a turn. */
@@ -29,11 +30,11 @@ export class ResearchTime extends DataObject {
 
   /** Begins on `subject`, at no turns: whether it's a different one from before. */
   start(subject: typeof Advance): boolean {
-    if (this._subject === subject) {
+    if (this._subject === subject.name) {
       return false;
     }
 
-    this._subject = subject;
+    this._subject = subject.name;
     this._turns = 0;
 
     return true;
@@ -43,6 +44,10 @@ export class ResearchTime extends DataObject {
   stop(): void {
     this._subject = null;
     this._turns = 0;
+  }
+
+  subject(): string | null {
+    return this._subject;
   }
 
   turns(): number {

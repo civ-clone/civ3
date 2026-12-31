@@ -10,6 +10,8 @@ import Player from '@civ-clone/core-player/Player';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import { atWar } from '../../../diplomacy/lib/standing';
 import governmentOf from '../../../government/lib/governmentOf';
+import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
+import isHuman from '../../../difficulty/isHuman';
 import { tileOwners } from '@civ-clone/core-territory/TileOwner';
 import { warWeariness } from '../../WarWeariness';
 
@@ -29,6 +31,23 @@ export const getRules = (game: Game): TurnStart[] => {
       new High(),
       new Effect((player: Player): void => {
         const wars = game.extension(warWeariness);
+
+        // Being on a rival's land counts from the first turn of it, before anything else has happened in the war.
+        if (isHuman(player, game.clients)) {
+          game.players
+            .filter(
+              (rival) =>
+                rival !== player &&
+                !isBarbarian(rival) &&
+                atWar(
+                  { interactionRegistry: game.interactions } as any,
+                  player,
+                  rival
+                ) &&
+                abroad(player, rival)
+            )
+            .forEach((rival) => wars.between(player, rival));
+        }
 
         wars.getByPlayer(player).forEach((war) => {
           const rival = war.rival(),

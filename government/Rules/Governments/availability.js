@@ -9,11 +9,11 @@ const availability_1 = require("@civ-clone/base-government-change/lib/availabili
  *
  * Each entry is one alternative way to its government, not a condition every way must meet: `PlayerGovernment`
  * offers a government if *any* `Availability` rule allows it, so a second entry for the same government (as the
- * Pyramids' rule in `civ1-wonder` is) opens another way rather than closing this one.
+ * Wonder's rule is) opens another way rather than closing this one.
  *
  * An entry with no targets (Despotism) is always met, so its rule only checks the government, as it always has.
  *
- * The rule itself moved to base-government-change (civ-clone/web-renderer#1008).
+ * The rule itself moved to base-government-change.
  */
 const availabilityRulesFor = (entry, playerResearchRegistry = PlayerResearchRegistry_1.instance) => (0, availability_1.availabilityRulesFor)(entry, playerResearchRegistry);
 exports.availabilityRulesFor = availabilityRulesFor;

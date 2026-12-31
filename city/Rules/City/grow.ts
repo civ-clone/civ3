@@ -153,7 +153,7 @@ export const getRules: (
     )
   ),
 
-  // Last, so a listener sees the city with its new citizen already at work, and is told why it grew (civ-clone/web-renderer#400).
+  // Last, so a listener sees the city with its new citizen already at work, and is told why it grew.
   new Grow(
     'civ3-city:city/grow/emit',
     new Effect((cityGrowth: CityGrowth, cause: unknown): void => {

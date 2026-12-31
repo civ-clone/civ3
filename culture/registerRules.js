@@ -7,12 +7,12 @@ const Foreigners_1 = require("./Foreigners");
 const buildings_1 = require("./Rules/City/buildings");
 const changes_1 = require("./Rules/City/changes");
 const yield_1 = require("./Rules/City/yield");
-const yield_modifier_1 = require("./Rules/City/yield-modifier");
+const resistance_1 = require("./Rules/City/resistance");
 const turn_start_1 = require("./Rules/Player/turn-start");
 const start_1 = require("./Rules/Turn/start");
 const register = (game) => {
     game.classes.register(CityHeritage_1.default, Foreigners_1.default);
-    game.rules.register(...(0, buildings_1.default)(game), ...(0, changes_1.default)(game), ...(0, yield_1.default)(game), ...(0, yield_modifier_1.default)(game), ...(0, turn_start_1.default)(game), ...(0, start_1.default)(game));
+    game.rules.register(...(0, buildings_1.default)(game), ...(0, changes_1.default)(game), ...(0, yield_1.default)(game), ...(0, resistance_1.default)(game), ...(0, turn_start_1.default)(game), ...(0, start_1.default)(game));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect.

@@ -1,4 +1,6 @@
 import action, { pillageOrder, pillageable } from './Rules/Unit/action';
+import attacks from './Rules/Unit/attacks';
+import wheels from './Rules/Unit/wheels';
 import activate from './Rules/Unit/activate';
 import { buildRequirements, describedRequirements } from './Requirements';
 import { Requirement } from '@civ-clone/core-requirement/Requirement';
@@ -48,7 +50,7 @@ export const register = (game: Game): void => {
   );
 
   // Which units a city may build, from the entries in `Requirements`: their rules land where the build rules always
-  //  were, between the rules above and below, so nothing else moves in the order rules run (civ-clone/web-renderer#37).
+  //  were, between the rules above and below, so nothing else moves in the order rules run.
   game.requirements.add(deriveBuildRules(game), ...buildRequirements);
   game.requirements.add(null, ...describedRequirements);
 
@@ -67,13 +69,7 @@ export const register = (game: Game): void => {
     ...canStow(),
     ...cityCaptured(game),
     ...created(game.units, game.engine),
-    ...defeated(
-      game.cities,
-      game.rules,
-      game.tileImprovements,
-      game.units,
-      game.engine
-    ),
+    ...defeated(game),
     ...destroyed(
       game.units,
       game.unitImprovements,
@@ -119,19 +115,10 @@ export const register = (game: Game): void => {
       pillageOrder
     ),
     ...stowed(game.rules, game.turn, game.units),
-    ...transferred(
-      game.unitImprovements,
-      game.engine,
-      game.strategyNotes,
-      game.rules
-    ),
-    ...turnEnd(
-      game.units,
-      game.cities,
-      game.transports,
-      game.strategyNotes,
-      game.rules
-    ),
+    ...transferred(game.unitImprovements, game.engine, game.rules),
+    ...turnEnd(game),
+    ...attacks(game),
+    ...wheels(game),
     ...strength(game),
     ...combat(game),
     ...healing(game),

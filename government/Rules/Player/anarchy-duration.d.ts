@@ -1,8 +1,15 @@
 import AnarchyDuration from '../AnarchyDuration';
-/** The turns of Anarchy a revolution brings, and twice that when civil disorder overthrows a Democracy. */
-export declare const REVOLUTION_TURNS: [min: number, max: number],
-  CIVIL_DISORDER_TURNS: [min: number, max: number];
-export declare const getRules: (
-  randomNumberGenerator?: () => number
-) => AnarchyDuration[];
+import { Game } from '@civ-clone/core-game';
+/** The turns of Anarchy every revolution brings, and all of them for a Religious civilization. */
+export declare const LEAST_TURNS = 2;
+/** The most turns chance adds to them, from 1, and the most that having many cities does. */
+export declare const CHANCE_TURNS = 4,
+  CITY_TURNS = 3;
+/** The turns that `cities` cities add, where `optimal` are as many as a civilization of this world keeps in order. */
+export declare const cityTurns: (cities: number, optimal: number) => number;
+/** How long the Anarchy after a revolution lasts, whatever brought the revolution about. */
+export declare const getRules: ({
+  cities,
+  rng,
+}: Pick<Game, 'cities' | 'rng'>) => AnarchyDuration[];
 export default getRules;

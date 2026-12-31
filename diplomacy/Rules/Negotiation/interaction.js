@@ -13,12 +13,8 @@ const warCall_1 = require("../../lib/warCall");
 const meeting_1 = require("../../lib/meeting");
 const getRules = (dependencies) => [
     new Interaction_1.default('civ3-diplomacy:negotiation/interaction/register', new Effect_1.default((interaction) => dependencies.interactionRegistry.register(interaction))),
-    // A computer player that backed off from a treaty partner it wanted to threaten keeps the peace for now, and means
-    //  to drop it (`MeetWithKing.cs` L644-660, flag 0x100).
     new Interaction_1.default('civ3-diplomacy:negotiation/interaction/sham-peace', new Effect_1.default((interaction, negotiation) => {
         const meeting = (0, meeting_1.knownMeeting)(negotiation);
-        // Only an audience with the human leaves one (civd `AUDIENCE.C:219`): two computer players' meeting sets no such
-        //  flag.
         if (!(interaction instanceof Terminate_1.default) ||
             meeting === null ||
             meeting.computer !== null ||
@@ -31,9 +27,6 @@ const getRules = (dependencies) => [
         }
         dependencies.interactionRegistry.register(new ShamPeace_1.default(meeting.player, meeting.other, new Never_1.default(), dependencies.ruleRegistry));
     })),
-    // An audience with the person, at its end, clears what the two have fought, both ways (civd `AUDIENCE.C` ~629;
-    //  civ-clone/web-renderer#1788). Not a leader's call to war, which is held apart (`DIPLOMAC.C` ~66-114) and works
-    //  out no meeting.
     new Interaction_1.default('civ3-diplomacy:negotiation/interaction/clears-fought', new Effect_1.default((interaction, negotiation) => {
         const meeting = (0, meeting_1.knownMeeting)(negotiation);
         if (!(interaction instanceof Terminate_1.default) ||

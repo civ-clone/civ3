@@ -2,7 +2,6 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = void 0;
 const AttackEndsTurn_1 = require("@civ-clone/base-unit-trait-attack-ends-turn/AttackEndsTurn");
-const CoastBound_1 = require("@civ-clone/base-unit-trait-coast-bound/CoastBound");
 const CityRegistry_1 = require("@civ-clone/core-city/CityRegistry");
 const Actions_1 = require("../../Actions");
 const Engine_1 = require("@civ-clone/core-engine/Engine");
@@ -14,7 +13,6 @@ const UnitRegistry_1 = require("@civ-clone/core-unit/UnitRegistry");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const High_1 = require("@civ-clone/core-rule/Priorities/High");
-const LostAtSea_1 = require("@civ-clone/core-unit-transport/Rules/LostAtSea");
 const Moved_1 = require("@civ-clone/core-unit/Rules/Moved");
 const Sleeping_1 = require("@civ-clone/base-unit-action-sleep/Rules/Sleeping");
 const Types_1 = require("../../Types");
@@ -59,14 +57,14 @@ turn = Turn_1.instance, interactionRegistry = InteractionRegistry_1.instance, un
         new Moved_1.default(
         // A transport leaving one of its player's cities takes only the units sentried aboard (`Stowed`, or `Sleeping`
         // as `moved/collect-sleeping` reads it), and the units sleeping in the city that it has room for, as in Civ1:
-        // the rest have orders of their own there, or none yet, and stay behind (civ-clone/web-renderer#553, #1937). At sea, all of its cargo goes with it. So does an aircraft aboard a
+        // the rest have orders of their own there, or none yet, and stay behind. At sea, all of its cargo goes with it. So does an aircraft aboard a
         // Carrier, awake or not: one aboard has no orders but to take off, which leaves it (`moved/take-off`).
         'civ3-unit:unit/moved/move-cargo', new Criterion_1.default((unit) => unit instanceof Types_1.NavalTransport), new Criterion_1.default((unit, action) => (0, stepOf_1.default)(action) instanceof Actions_1.Move), new Effect_1.default((unit, action) => {
             var _a;
             const transport = unit, leftPort = ((_a = cityRegistry.getByTile(action.from())) === null || _a === void 0 ? void 0 : _a.player()) === unit.player();
             // Leaving port, the cargo given other orders there, or none yet, goes ashore first, so it doesn't take the room
             //  of the units sleeping there. Then the transport takes on those it can carry, as in Civ1, so one put to sleep
-            //  after the transport came in (or was built there) sails too (civ-clone/web-renderer#1937): `collect-sleeping`
+            //  after the transport came in (or was built there) sails too: `collect-sleeping`
             //  only picks up those there when it arrives.
             if (leftPort) {
                 transport
@@ -81,10 +79,6 @@ turn = Turn_1.instance, interactionRegistry = InteractionRegistry_1.instance, un
             }
             transport.cargo().forEach((cargo) => {
                 cargo.action((0, stepOf_1.default)(action).forUnit(cargo));
-                // A ship that sails on at sea puts every land unit it carries back to sleep, as in v474.05 (CONTROL.C,
-                //  `status |= 1`), so one woken aboard doesn't ask for orders until it's picked out again. Not into port:
-                //  there v474.05 wakes a sleeping unit an enemy comes beside, which `Stowed` never does, so cargo is left as
-                //  it was (civ-clone/web-renderer#1031).
                 if ((0, sleepAboard_1.isLandUnitAtSea)(cargo) &&
                     transportRegistry.hasUnit(cargo) &&
                     !(cargo.busy() instanceof Stowed_1.default)) {
@@ -105,7 +99,7 @@ turn = Turn_1.instance, interactionRegistry = InteractionRegistry_1.instance, un
             manifest.transport().unload(unit);
             transportRegistry.unregister(manifest);
             // Woken, as a unit that leaves a transport with a plain `Move` is (`moved/take-off`): asleep ashore, nothing
-            //  would ever wake it (civ-clone/web-renderer#1109).
+            //  would ever wake it.
             if (unit.busy() instanceof Stowed_1.default) {
                 unit.setBusy();
             }
@@ -123,9 +117,6 @@ turn = Turn_1.instance, interactionRegistry = InteractionRegistry_1.instance, un
             if (unit.busy() instanceof Stowed_1.default) {
                 unit.setBusy();
             }
-        })),
-        new Moved_1.default('civ3-unit:unit/moved/trireme-lost-at-sea', new Criterion_1.default((unit) => unit.hasTrait(CoastBound_1.default)), new Criterion_1.default((unit) => unit.moves().value() === 0), new Criterion_1.default((unit) => !unit.tile().isCoast()), new Criterion_1.default(() => randomNumberGenerator() <= 0.5), new Effect_1.default((unit) => {
-            ruleRegistry.process(LostAtSea_1.default, unit);
         })),
         new Moved_1.default(
         // A unit that `AttackEndsTurn` (a `Bomber`, which drops its whole payload in one attack) can't attack again until

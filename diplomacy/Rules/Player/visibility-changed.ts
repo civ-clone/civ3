@@ -5,7 +5,7 @@ import sightings, { SightingDependencies } from '../../lib/sightings';
 export const getRules = (
   dependencies: SightingDependencies
 ): VisibilityChanged[] => [
-  // A player that discovers a tile with a city on it learns of the city's holder and founder (civ-clone/web-renderer#955).
+  // A player that discovers a tile with a city on it learns of the city's holder and founder.
   new VisibilityChanged(
     'civ3-diplomacy:player/visibility-changed/sighting',
     new Effect(sightings(dependencies).tileDiscovered)

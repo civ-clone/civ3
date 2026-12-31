@@ -1,0 +1,36 @@
+import { Attack, SneakAttack } from '../../Actions';
+import { BattlesGame, attacks, wins } from '../../lib/battles';
+import Action from '@civ-clone/core-unit/Action';
+import Criterion from '@civ-clone/core-rule/Criterion';
+import Destroyed from '@civ-clone/core-unit/Rules/Destroyed';
+import Effect from '@civ-clone/core-rule/Effect';
+import High from '@civ-clone/core-rule/Priorities/High';
+import Moved from '@civ-clone/core-unit/Rules/Moved';
+import Unit from '@civ-clone/core-unit/Unit';
+import { unitEntry } from '../../unitTable';
+
+/** Whether `unit` may attack again this turn: once is all but a few have. What moves it has left, it may still make. */
+export const mayAttackAgain = (unit: Unit, game: BattlesGame): boolean =>
+  (unitEntry(unit)?.abilities?.includes('blitz') ?? false) ||
+  attacks.of(unit, game) === 0;
+
+export const getRules = (game: BattlesGame): (Destroyed | Moved)[] => [
+  new Moved(
+    'civ3-unit:unit/moved/attacked',
+    new High(),
+    new Criterion(
+      (unit: Unit, action: Action): boolean =>
+        action instanceof Attack || action instanceof SneakAttack
+    ),
+    new Effect((unit: Unit): void => attacks.add(unit, game))
+  ),
+  new Destroyed(
+    'civ3-unit:unit/destroyed/forget-battles',
+    new Effect((unit: Unit): void => {
+      attacks.forget(unit, game);
+      wins.forget(unit, game);
+    })
+  ),
+];
+
+export default getRules;

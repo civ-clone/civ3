@@ -6,8 +6,6 @@ import Interaction from '@civ-clone/core-diplomacy/Interaction';
 import Peace from '@civ-clone/base-diplomacy-declaration-peace/Peace';
 import { forgetFought } from '../../lib/warCall';
 
-// A peace made clears what the two have fought, both ways (civd `relation_set`, `DIPLOMAC.C` ~251;
-//  civ-clone/web-renderer#1788). A loaded game's peaces aren't made again: loading builds no interaction anew.
 export const getRules = (dependencies: Dependencies): Created[] => [
   new Created(
     'civ3-diplomacy:interaction/created/peace-clears-fought',

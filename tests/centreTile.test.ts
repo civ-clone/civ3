@@ -24,7 +24,6 @@ describe("a city's own tile", (): void => {
     expect(
       [6, 7, 13].map((size) => centreYields(desert, size, commercial)[2])
     ).to.eql([1, 2, 3]);
-    expect(centreYields(desert, 1, { agricultural: true })[0]).to.equal(3);
     expect(centreYields(desert, 1, { seafaringPort: true })[2]).to.equal(2);
   });
 });

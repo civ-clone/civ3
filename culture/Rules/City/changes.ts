@@ -15,7 +15,7 @@ import Shrink from '@civ-clone/core-city-growth/Rules/Shrink';
 import TerrainWorkSite from '@civ-clone/base-strategy-terrain-work/Rules/TerrainWorkSite';
 import Tile from '@civ-clone/core-world/Tile';
 import Transferred from '@civ-clone/core-city/Rules/Transferred';
-import { cityHeritages } from '../../CityHeritage';
+import CityHeritage, { cityHeritages } from '../../CityHeritage';
 import { cultureStores } from '@civ-clone/base-yield-culture/CultureStore';
 import { empireCulture, standingOf } from '../../lib/standing';
 import { foreigners } from '../../Foreigners';
@@ -49,7 +49,7 @@ export const getRules = (
         ours = people.of(city, player),
         turn = game.turn.value(),
         since = Math.max(
-          0,
+          game.extension(cityHeritages).getByCity(city)?.foundedOn() ?? 0,
           ...people.getByCity(city).map((entry) => entry.lostOn())
         );
 
@@ -69,7 +69,12 @@ export const getRules = (
     new Created(
       'civ3-culture:city/created/borders',
       new High(),
-      new Effect((city: City): void => drawBorders(game, city))
+      new Effect((city: City): void => {
+        game
+          .extension(cityHeritages)
+          .register(new CityHeritage(city, game.turn.value()));
+        drawBorders(game, city);
+      })
     ),
     new Destroyed(
       'civ3-culture:city/destroyed/borders',

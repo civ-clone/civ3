@@ -8,6 +8,7 @@ const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Advances_1 = require("../../../science/Advances");
 const Start_1 = require("@civ-clone/core-turn-based-game/Rules/Start");
+const Uprising_1 = require("../../Uprising");
 const anyoneHas_1 = require("../../lib/anyoneHas");
 const era_1 = require("../../../science/lib/era");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
@@ -79,16 +80,19 @@ const eraReached = (game) => {
  *  may send somebody out; and all of them do, on horseback, when the second civilization reaches a new era.
  */
 const getRules = (game) => {
-    // The era two civilizations had reached when last looked at: a loaded game starts from where it is.
-    let era = null;
     return [
         new Start_1.default('civ3-barbarians:turn/start/camps', new Criterion_1.default((turn) => turn.value() >= exports.FIRST_CAMP_TURN), new Effect_1.default(() => {
             const world = (0, worldOf_1.default)(game);
             if (world === null) {
                 return;
             }
-            const camps = campsIn(game), reached = eraReached(game), uprising = era !== null && reached > era;
-            era = reached;
+            const camps = campsIn(game), reached = eraReached(game), [last] = game.extension(Uprising_1.uprisings).entries(), uprising = last !== undefined && reached > last.era();
+            if (last === undefined) {
+                game.extension(Uprising_1.uprisings).register(new Uprising_1.default(reached));
+            }
+            else {
+                last.set(reached);
+            }
             camps.forEach((camp) => {
                 if (uprising || game.rng() < exports.PARTY_CHANCE) {
                     send(camp, uprising ? exports.UPRISING : 1, world, game);

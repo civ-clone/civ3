@@ -7,20 +7,6 @@ const NonCombatant_1 = require("@civ-clone/base-unit-trait-non-combatant/NonComb
 const treatyLevel_1 = require("@civ-clone/base-diplomacy/lib/treatyLevel");
 const traits_1 = require("@civ-clone/core-unit/traits");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
-/**
- * The player `unit` has a peace treaty with whose land `tile` is, or `null`:
- * an improved tile (irrigation, a mine, a road or a railroad) one of that
- * player's cities is working, and a land unit that isn't a `NonCombatant` (a
- * Diplomat or a Caravan). Moving onto or pillaging such a tile breaks the treaty
- * (civ-clone/web-renderer#287).
- *
- * v474.05 keeps a map of who owns each tile (a city's radius when it's
- * founded, and every tile a city works, until a foreign unit steps on it):
- * here a tile counts while it's worked. In a game with borders (core-territory,
- * the Culture add-on), every tile a player holds is their land, improved or
- * not, as v474.05's map meant, sea as well as land, and a ship trespasses on it
- * as a land unit does.
- */
 const treatyPartner = (unit, tile, interactionRegistry, tileImprovementRegistry, workedTileRegistry, holderOf = TileOwner_1.holderOf) => {
     const onLand = (0, traits_1.isA)(unit, Types_1.Land);
     if ((!onLand && !(0, traits_1.isA)(unit, Types_1.Naval)) || unit.hasTrait(NonCombatant_1.default)) {

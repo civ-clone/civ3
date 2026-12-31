@@ -14,11 +14,17 @@ The numbers are read from the game's own rules file by
 
 ## What isn't Civilization III's yet
 
-- How computer players meet and talk (`diplomacy`) is Civilization's, with its numbers: its comments say where each
-  comes from. So are where a civilization starts (`world/Rules/Player/pick-start-tile`) and a leader's personality
-  (`civilization/registerPersonality`), but for what each leader favours.
-- Not made yet: hurrying with citizens, drafting, retreat from battle, armies, bombardment from land and sea,
-  colonies and airfields, Policemen and Civil Engineers, and a person's own vote in the United Nations.
+- How computer players meet and talk (`diplomacy`) is Civilization's, with its numbers. So are where a civilization
+  starts (`world/Rules/Player/pick-start-tile`) and a leader's personality (`civilization/registerPersonality`), but for
+  what each leader favours.
+- Bombardment, from land, sea and air. Until it is made nobody can build artillery, aircraft or missiles, nuclear ones
+  included, so the Wonders and buildings about them do nothing.
+- In battle: retreat, armies and leaders, the free shots of defending artillery and zones of control, enslaving, and
+  units that hide whose they are.
+- In cities: hurrying with citizens, drafting, Policemen and Civil Engineers, and unhappiness at war with one's own people.
+- On the map: colonies, airfields, radar towers, outposts and barricades, strategic resources running out, volcanoes
+  erupting and disease.
+- Upgrading units, a person's choice of the advance that comes free, and a person's own vote in the United Nations.
 
 ## Working on it
 

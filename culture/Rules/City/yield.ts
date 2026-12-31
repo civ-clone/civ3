@@ -26,21 +26,30 @@ const makers = allBuildings.filter(({ culture }) => culture !== undefined),
 
 /** What a city's owner has built there makes culture, twice as much once it is a thousand years old. */
 export const getRules = (
-  game: Pick<Game, 'extension' | 'year'>
+  game: Pick<Game, 'cityImprovements' | 'extension' | 'year'>
 ): CityYield[] => {
-  const madeIn = (city: City): number =>
-    Object.entries(
-      game.extension(cityHeritages).getByCity(city)?.built() ?? {}
-    ).reduce(
-      (total, [building, builtIn]) =>
-        total +
-        cultureMade(
-          cultureByName.get(building) ?? 0,
-          builtIn,
-          game.year.value()
-        ),
-      0
-    );
+  // Of what was built there, what still stands: a building sold or lost makes no more.
+  const madeIn = (city: City): number => {
+    const built = game.extension(cityHeritages).getByCity(city)?.built() ?? {},
+      standing = new Set(
+        game.cityImprovements
+          .getByCity(city)
+          .map((building) => building.constructor.name)
+      );
+
+    return Object.entries(built)
+      .filter(([building]) => standing.has(building))
+      .reduce(
+        (total, [building, builtIn]) =>
+          total +
+          cultureMade(
+            cultureByName.get(building) ?? 0,
+            builtIn,
+            game.year.value()
+          ),
+        0
+      );
+  };
 
   return [
     new CityYield(

@@ -10,13 +10,15 @@ import { defineExtension } from '@civ-clone/core-game/Extension';
 export class CityHeritage extends DataObject {
   private _built: { [building: string]: number } = {};
   private _city: City;
+  private _foundedOn: number;
 
-  constructor(city: City) {
+  constructor(city: City, foundedOn: number = 0) {
     super();
 
     this._city = city;
+    this._foundedOn = foundedOn;
 
-    this.addKey('built', 'city');
+    this.addKey('built', 'city', 'foundedOn');
   }
 
   /** The year `building`, by its class's name, was built here by the city's owner, or `null` if it wasn't. */
@@ -30,6 +32,11 @@ export class CityHeritage extends DataObject {
 
   city(): City {
     return this._city;
+  }
+
+  /** The turn the city was founded. */
+  foundedOn(): number {
+    return this._foundedOn;
   }
 
   clear(): void {

@@ -2,7 +2,7 @@ import Description from '@civ-clone/core-rule/Description';
 import Rule from '@civ-clone/core-rule/Rule';
 /**
  * `rule`, made by a helper that takes no `Description`, as a rule of its own type that says what it does
- *  (civ-clone/web-renderer#1196): the same id and priority, asking `rule` whether it applies and having it apply, so
+ *: the same id and priority, asking `rule` whether it applies and having it apply, so
  *  it behaves as `rule` does.
  */
 export declare const describedRule: <R extends Rule<any, any>>(

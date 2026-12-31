@@ -25,11 +25,11 @@ const getRules = (game) => {
     const owners = game.extension(TileOwner_1.tileOwners), size = (city) => game.cityGrowth.getByCity(city).size(), 
     // Its new owner's culture there starts from what they had before, if it was ever theirs. Its old owner's is kept.
     handOver = (city, player, loser) => {
-        var _a;
-        const store = game.extension(CultureStore_1.cultureStores).forCity(city), people = game.extension(Foreigners_1.foreigners), theirs = people.forPlayer(city, loser), ours = people.of(city, player), turn = game.turn.value(), since = Math.max(0, ...people.getByCity(city).map((entry) => entry.lostOn()));
+        var _a, _b, _c;
+        const store = game.extension(CultureStore_1.cultureStores).forCity(city), people = game.extension(Foreigners_1.foreigners), theirs = people.forPlayer(city, loser), ours = people.of(city, player), turn = game.turn.value(), since = Math.max((_b = (_a = game.extension(CityHeritage_1.cityHeritages).getByCity(city)) === null || _a === void 0 ? void 0 : _a.foundedOn()) !== null && _b !== void 0 ? _b : 0, ...people.getByCity(city).map((entry) => entry.lostOn()));
         theirs.setCulture(store.value());
         theirs.setLost(turn, turn - since);
-        store.add(((_a = ours === null || ours === void 0 ? void 0 : ours.culture()) !== null && _a !== void 0 ? _a : 0) - store.value());
+        store.add(((_c = ours === null || ours === void 0 ? void 0 : ours.culture()) !== null && _c !== void 0 ? _c : 0) - store.value());
         if (ours !== null) {
             people.unregister(ours);
         }
@@ -37,7 +37,12 @@ const getRules = (game) => {
     };
     return [
         // First, before the city's citizen is given a tile to work, which has to be one of its own.
-        new Created_1.default('civ3-culture:city/created/borders', new Priorities_1.High(), new Effect_1.default((city) => (0, borders_1.drawBorders)(game, city))),
+        new Created_1.default('civ3-culture:city/created/borders', new Priorities_1.High(), new Effect_1.default((city) => {
+            game
+                .extension(CityHeritage_1.cityHeritages)
+                .register(new CityHeritage_1.default(city, game.turn.value()));
+            (0, borders_1.drawBorders)(game, city);
+        })),
         new Destroyed_1.default('civ3-culture:city/destroyed/borders', new Effect_1.default((city) => {
             const heritage = game.extension(CityHeritage_1.cityHeritages).getByCity(city), people = game.extension(Foreigners_1.foreigners);
             if (heritage !== null) {

@@ -5,7 +5,7 @@ const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 /**
  * `rule`, made by a helper that takes no `Description`, as a rule of its own type that says what it does
- *  (civ-clone/web-renderer#1196): the same id and priority, asking `rule` whether it applies and having it apply, so
+ *: the same id and priority, asking `rule` whether it applies and having it apply, so
  *  it behaves as `rule` does.
  */
 const describedRule = (rule, description) => {

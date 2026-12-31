@@ -7,7 +7,7 @@ export const getRules = (dependencies: SightingDependencies): Transferred[] => {
   const { cityAppeared } = sightings(dependencies);
 
   return [
-    // Whoever has seen a city learns of the player it is handed to (civ-clone/web-renderer#955).
+    // Whoever has seen a city learns of the player it is handed to.
     new Transferred(
       'civ3-diplomacy:city/transferred/sighting',
       new Effect((city: City): void => cityAppeared(city))

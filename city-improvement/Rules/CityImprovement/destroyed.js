@@ -5,7 +5,7 @@ const CityImprovementRegistry_1 = require("@civ-clone/core-city-improvement/City
 const Engine_1 = require("@civ-clone/core-engine/Engine");
 const CityImprovements_1 = require("../../CityImprovements");
 const capitalChanged_1 = require("@civ-clone/base-city-improvement-rules/lib/capitalChanged");
-// A Palace sold or sabotaged moves its player's capital (civ-clone/web-renderer#460).
+// A Palace sold or sabotaged moves its player's capital.
 const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, engine = Engine_1.instance) => (0, capitalChanged_1.capitalDestroyedRules)({ cityImprovementRegistry, engine }, { Capital: CityImprovements_1.Palace, idPrefix: 'civ3-city-improvement' });
 exports.getRules = getRules;
 exports.default = exports.getRules;

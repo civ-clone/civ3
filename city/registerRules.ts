@@ -24,7 +24,6 @@ import cityYield from './Rules/City/yield';
 import centreTile from './Rules/Tile/centre';
 import playerAction from './Rules/Player/action';
 import playerTurnStart from './Rules/Player/turn-start';
-import unitDefeated from './Rules/Unit/defeated';
 import unitMoved from './Rules/Unit/moved';
 import unitUnsupported from './Rules/Unit/unsupported';
 import tileImprovementBuilt from './Rules/TileImprovement/built';
@@ -126,13 +125,6 @@ export const register = (game: Game): void => {
       game.workedTiles,
       game.rules,
       game.cityBuilds
-    ),
-    ...unitDefeated(
-      game.cities,
-      game.cityGrowth,
-      game.cityImprovements,
-      game.difficulty,
-      game.clients
     ),
     ...unitMoved(game.rules, game.workedTiles),
     ...unitUnsupported(),

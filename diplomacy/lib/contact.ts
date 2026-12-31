@@ -18,11 +18,8 @@ export type ContactDependencies = Pick<
 
 export interface ContactMaker {
   // `unit`'s player makes contact with each player the rules have `unit` make contact with where it stands
-  //  (`MakesContact`), once per pair. Barbarians make contact with no one (civ-clone/web-renderer#169).
+  //  (`MakesContact`), once per pair. Barbarians make contact with no one.
   lookRound: (unit: Unit) => void;
-  // Each of `player`'s units looks round, as v474.05 has each of a civilization's units do as its turn starts (civd
-  //  `CONTROL.C` ~91). Nothing is asked once the player has met every other player with a unit or a city, and then
-  //  `lookRound` asks nothing either until another player is registered.
   lookRoundAll: (player: Player) => void;
 }
 
@@ -43,7 +40,7 @@ const sameRegistries = (
   one.unitRegistry === other.unitRegistry;
 
 // Contact made by a unit where it stands, for the rules that have a unit look round: after a move, when it's made, as
-//  its player's turn starts, and when Settlers finish a road or a fortress (civ-clone/web-renderer#1811, #1812).
+//  its player's turn starts, and when Settlers finish a road or a fortress.
 export const contactMaker = (
   dependencies: ContactDependencies
 ): ContactMaker => {
@@ -55,7 +52,7 @@ export const contactMaker = (
 
   // The players each player has a `Contact` with, filled in from the registry the first time a pair is asked about.
   //  One is all "having met" needs: a late game held tens of thousands when every step added one, each slowing every
-  //  search of the registry (civ-clone/web-renderer#377).
+  //  search of the registry.
   const met = new WeakMap<Player, WeakSet<Player>>(),
     metOf = (player: Player): WeakSet<Player> => {
       if (!met.has(player)) {
@@ -81,7 +78,7 @@ export const contactMaker = (
       return found;
     },
     // The players in the registry when `player` was last found, as its turn started, to have no one left to meet
-    //  (civ-clone/web-renderer#1914). While the registry holds just these, no one has come to meet since: a civil war
+    //. While the registry holds just these, no one has come to meet since: a civil war
     //  or a respawn registers a new player. A unit's look round is skipped then. Any change to the registry ends it,
     //  a defeated player leaving included, until the player's next turn start finds everyone met again.
     metEveryone = new WeakMap<Player, Player[]>(),

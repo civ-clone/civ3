@@ -1,52 +1,38 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.turnsAloftKey = exports.aircraftRange = void 0;
-const Units_1 = require("../../Units");
-const CityRegistry_1 = require("@civ-clone/core-city/CityRegistry");
-const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
-const StrategyNote_1 = require("@civ-clone/core-strategy/StrategyNote");
-const StrategyNoteRegistry_1 = require("@civ-clone/core-strategy/StrategyNoteRegistry");
-const TransportRegistry_1 = require("@civ-clone/core-unit-transport/TransportRegistry");
-const UnitRegistry_1 = require("@civ-clone/core-unit/UnitRegistry");
+exports.getRules = exports.mightSink = exports.SEAFARING_SINKS = exports.SINKS = void 0;
+const Terrains_1 = require("../../../world/Terrains");
+const buildings_1 = require("../../../city-improvement/lib/buildings");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const LostAtSea_1 = require("@civ-clone/core-unit-transport/Rules/LostAtSea");
 const TurnEnd_1 = require("@civ-clone/core-player/Rules/TurnEnd");
-// How many turns each aircraft can end away from a `City` or `Carrier`, including the one it took off in. A `Bomber`
-// can stay out for one turn, but must land by the end of the second.
-exports.aircraftRange = [
-    [Units_1.Bomber, 2],
-    [Units_1.Fighter, 1],
-    [Units_1.Nuclear, 1],
-];
-const turnsAloftKey = (unit) => (0, StrategyNote_1.generateKey)('civ3-unit:aircraft/turns-aloft', unit);
-exports.turnsAloftKey = turnsAloftKey;
-const getRules = (unitRegistry = UnitRegistry_1.instance, cityRegistry = CityRegistry_1.instance, transportRegistry = TransportRegistry_1.instance, strategyNoteRegistry = StrategyNoteRegistry_1.instance, ruleRegistry = RuleRegistry_1.instance) => [
-    new TurnEnd_1.default('civ3-unit:player/turn-end/aircraft/fuel', new Effect_1.default((player) => unitRegistry.getByPlayer(player).forEach((unit) => {
-        var _a, _b, _c;
-        const [, range] = (_a = exports.aircraftRange.find(([UnitType]) => unit instanceof UnitType)) !== null && _a !== void 0 ? _a : [];
-        if (range === undefined || unit.destroyed()) {
-            return;
-        }
-        // Kept as a `StrategyNote` so the count survives a save.
-        const key = (0, exports.turnsAloftKey)(unit), note = strategyNoteRegistry.getByKey(key), landed = ((_b = cityRegistry.getByTile(unit.tile())) === null || _b === void 0 ? void 0 : _b.player()) === unit.player() ||
-            transportRegistry.hasUnit(unit);
-        if (landed) {
-            if (note) {
-                strategyNoteRegistry.unregister(note);
+const hasCivilizationTrait_1 = require("../../../civilization/lib/hasCivilizationTrait");
+const unitTable_1 = require("../../unitTable");
+/** How likely a ship is to sink where it isn't safe, each turn it ends there, and one of a Seafaring civilization's. */
+exports.SINKS = 1 / 2, exports.SEAFARING_SINKS = 1 / 4;
+/** Whether `unit` could sink where it is: the sea is safe for all the ships of a civilization that has `safeAtSea`. */
+const mightSink = (unit, safeAtSea) => {
+    var _a, _b;
+    const terrain = unit.tile().terrain(), abilities = (_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.abilities) !== null && _b !== void 0 ? _b : [];
+    return ((terrain instanceof Terrains_1.Sea &&
+        !safeAtSea &&
+        abilities.includes('sinksInSea')) ||
+        (terrain instanceof Terrains_1.Ocean && abilities.includes('sinksInOcean')));
+};
+exports.mightSink = mightSink;
+const getRules = (game) => [
+    new TurnEnd_1.default('civ3-unit:player/turn-end/lost-at-sea', new Effect_1.default((player) => {
+        const safeAtSea = (0, buildings_1.playerBuildings)(player, game).some(({ entry }) => entry.safeAtSea), chance = (0, hasCivilizationTrait_1.default)(player, 'seafaring')
+            ? exports.SEAFARING_SINKS
+            : exports.SINKS;
+        [...game.units.getByPlayer(player)].forEach((unit) => {
+            if (!unit.destroyed() &&
+                (0, exports.mightSink)(unit, safeAtSea) &&
+                game.rng() < chance) {
+                game.rules.process(LostAtSea_1.default, unit);
             }
-            return;
-        }
-        const turnsAloft = ((_c = note === null || note === void 0 ? void 0 : note.value()) !== null && _c !== void 0 ? _c : 0) + 1;
-        if (turnsAloft < range) {
-            strategyNoteRegistry.replace(new StrategyNote_1.default(key, turnsAloft));
-            return;
-        }
-        if (note) {
-            strategyNoteRegistry.unregister(note);
-        }
-        // TODO: New `Rule` here
-        ruleRegistry.process(LostAtSea_1.default, unit);
-    }))),
+        });
+    })),
 ];
 exports.getRules = getRules;
 exports.default = exports.getRules;

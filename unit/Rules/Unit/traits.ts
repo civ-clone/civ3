@@ -1,5 +1,4 @@
 import {
-  CruiseMissile,
   Fighter,
   F15,
   JetFighter,
@@ -38,7 +37,6 @@ const isLand = ({ unit }: UnitEntry): boolean =>
   own = new Map<typeof Unit, Traits>([
     [Settlers, [FoundsCities]],
     [Workers, [Terraforms]],
-    [CruiseMissile, [Detonates]],
     [TacticalNuclear, [Detonates]],
     [Nuclear, [Detonates]],
     // May attack a tile holding only aircraft.
@@ -57,8 +55,8 @@ export const traitsOf = (entry: UnitEntry): Traits => [
   // Nothing stops a unit walking past an enemy here: at most it is shot at as it goes.
   IgnoresZoneOfControl,
   ...(isLand(entry) ? [Fortifies] : []),
-  // Never attacks or captures. Artillery only bombards.
-  ...(entry.attack === 0 && entry.bombard === undefined ? [NonCombatant] : []),
+  // Never attacks or captures: artillery included, which only bombards.
+  ...(entry.attack === 0 ? [NonCombatant] : []),
   ...(entry.abilities?.includes('sinksInSea') ? [CoastBound] : []),
   ...(entry.carries === undefined
     ? []

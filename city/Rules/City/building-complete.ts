@@ -26,7 +26,7 @@ export const getRules: (
     })
   ),
   // `civ3-city:city/building-complete/auto`: a city on Auto goes straight on to what it needs next
-  //  (civ-clone/web-renderer#194).
+  //.
   autoBuildOnComplete(
     { ruleRegistry },
     { include: autoBuildable, prefix: 'civ3-city' }

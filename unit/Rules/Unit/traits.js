@@ -22,7 +22,6 @@ const isLand = ({ unit }) => Object.prototype.isPrototypeOf.call(Types_1.Land, u
 own = new Map([
     [Units_1.Settlers, [FoundsCities_1.default]],
     [Units_1.Workers, [Terraforms_1.default]],
-    [Units_1.CruiseMissile, [Detonates_1.default]],
     [Units_1.TacticalNuclear, [Detonates_1.default]],
     [Units_1.Nuclear, [Detonates_1.default]],
     // May attack a tile holding only aircraft.
@@ -41,8 +40,8 @@ const traitsOf = (entry) => {
         // Nothing stops a unit walking past an enemy here: at most it is shot at as it goes.
         IgnoresZoneOfControl_1.default,
         ...(isLand(entry) ? [Fortifies_1.default] : []),
-        // Never attacks or captures. Artillery only bombards.
-        ...(entry.attack === 0 && entry.bombard === undefined ? [NonCombatant_1.default] : []),
+        // Never attacks or captures: artillery included, which only bombards.
+        ...(entry.attack === 0 ? [NonCombatant_1.default] : []),
         ...(((_a = entry.abilities) === null || _a === void 0 ? void 0 : _a.includes('sinksInSea')) ? [CoastBound_1.default] : []),
         ...(entry.carries === undefined
             ? []

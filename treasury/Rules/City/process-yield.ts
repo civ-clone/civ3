@@ -24,6 +24,7 @@ import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import ProcessYield from '@civ-clone/core-city/Rules/ProcessYield';
 import Yield from '@civ-clone/core-yield/Yield';
+import inCivilDisorder from '@civ-clone/base-city-happiness/lib/civilDisorder';
 import collectsGold from '../../lib/collects';
 import collectYields from '@civ-clone/base-treasury/lib/collect';
 
@@ -33,26 +34,39 @@ export const getRules = (
   cityImprovementRegistry: CityImprovementRegistry = cityImprovementRegistryInstance,
   engine: Engine = engineInstance,
   playerGovernmentRegistry: PlayerGovernmentRegistry = playerGovernmentRegistryInstance
-): ProcessYield[] => [
-  new ProcessYield(
-    'civ3-treasury:city/process-yield/gold',
-    new Criterion((cityYield: Yield): boolean => cityYield instanceof Gold),
-    // None under Anarchy (`collectsGold`), which `treasury/income/cities` counts the same way.
-    new Criterion((cityYield: Yield, city: City): boolean =>
-      collectsGold(city.player(), playerGovernmentRegistry)
-    ),
-    // An improvement whose upkeep the treasury can't pay is sold for its cost in shields.
-    new Effect(
-      collectYields(
-        Gold,
-        CityImprovementMaintenanceGold,
-        playerTreasuryRegistry,
-        ruleRegistry,
-        cityImprovementRegistry,
-        engine
+): ProcessYield[] => {
+  const collect = collectYields(
+    Gold,
+    CityImprovementMaintenanceGold,
+    playerTreasuryRegistry,
+    ruleRegistry,
+    cityImprovementRegistry,
+    engine
+  );
+
+  return [
+    new ProcessYield(
+      'civ3-treasury:city/process-yield/gold',
+      new Criterion((cityYield: Yield): boolean => cityYield instanceof Gold),
+      // None under Anarchy (`collectsGold`), which `treasury/income/cities` counts the same way.
+      new Criterion((cityYield: Yield, city: City): boolean =>
+        collectsGold(city.player(), playerGovernmentRegistry)
+      ),
+      // An improvement whose upkeep the treasury can't pay is sold for its cost in shields. In disorder the city's gold is
+      //  lost, and its upkeep is still due.
+      new Effect((cityYield: Yield, city: City, yields: Yield[]): void =>
+        collect(
+          cityYield,
+          city,
+          inCivilDisorder(city, yields, ruleRegistry)
+            ? yields.filter(
+                (each) => each instanceof CityImprovementMaintenanceGold
+              )
+            : yields
+        )
       )
-    )
-  ),
-];
+    ),
+  ];
+};
 
 export default getRules;

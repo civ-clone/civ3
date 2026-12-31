@@ -49,16 +49,10 @@ const getRules = (dependencies, random) => {
             //  offer is accepted, as in Civ1, even between two already at peace.
             (0, withdraw_1.withdrawOnPeace)(dependencies, proposal.by(), resolution.by());
         })),
-        // The person answers a leader's call to war (`lib/warCall`; civd `DIPLOMAC.C` ~78-108,
-        //  civ-clone/web-renderer#1788): the two make peace, the person's peace with the leader's enemy ends, as a
-        //  cancelled treaty does (`accord`), and the enemy won't forget it. The leader pays any gold it offered, as much as
-        //  it has, and the person gets all of it.
         new Resolved_1.default('civ3-diplomacy:proposal/resolved/join-war', new Criterion_1.default((resolution, proposal) => resolution instanceof Accept_1.default &&
             proposal instanceof JoinWar_1.default &&
             (0, warCall_1.warCallIn)(dependencies, (0, meeting_1.negotiationOf)(proposal)) !== null), new Effect_1.default(async (resolution, proposal) => {
             const caller = proposal.by(), person = resolution.by(), enemy = proposal.against();
-            // Only the relation changes (`relation_set`): the caller's units near the person's cities stay, as a peace
-            //  made in an audience would withdraw them (`make_peace`, `AUDIENCE.C` ~773-789).
             if (given(proposal) === null) {
                 if (proposal instanceof JoinWarWithGift_1.default) {
                     (0, warCall_1.payForCall)(dependencies, caller, person, proposal.gift().value());
@@ -112,14 +106,10 @@ const getRules = (dependencies, random) => {
             (0, meeting_1.calm)(proposal);
         })),
         new Resolved_1.default('civ3-diplomacy:proposal/resolved/declare-war', acknowledged('declare-war', 'computer.war'), new Effect_1.default(async (resolution, proposal) => (0, declareWar_1.declareWar)(dependencies, proposal.by(), resolution.by()))),
-        // The other player's senate signs the peace it refused (`meetingSteps`' `overruled`; civd `AUDIENCE.C` ~409, "You
-        //  are overruled by the Senate. Treaty signed.", then `make_peace(civ)`). civ-clone/web-renderer#133.
         new Resolved_1.default('civ3-diplomacy:proposal/resolved/overruled', acknowledged('overruled'), new Effect_1.default(async (resolution, proposal) => {
             (0, declareWar_1.makePeace)(dependencies, proposal.by(), resolution.by());
             (0, withdraw_1.withdrawOnPeace)(dependencies, proposal.by(), resolution.by());
         })),
-        // Two computer players make peace, each giving the other an advance first if both have one to give
-        //  (`Segment_2517.cs` `F0_2517_0cef`).
         new Resolved_1.default('civ3-diplomacy:proposal/resolved/computer-peace', acknowledged('computer.peace'), new Effect_1.default(async (resolution, proposal) => {
             const [player, other] = [proposal.by(), resolution.by()], theirs = (0, knowledge_1.advancesLacked)(dependencies, other, player), ours = (0, knowledge_1.advancesLacked)(dependencies, player, other);
             if (theirs.length > 0 && ours.length > 0) {

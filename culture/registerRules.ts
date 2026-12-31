@@ -4,7 +4,7 @@ import Foreigners from './Foreigners';
 import cityBuildings from './Rules/City/buildings';
 import cityChanges from './Rules/City/changes';
 import cityYield from './Rules/City/yield';
-import cityYieldModifier from './Rules/City/yield-modifier';
+import cityResistance from './Rules/City/resistance';
 import playerTurnStart from './Rules/Player/turn-start';
 import turnStart from './Rules/Turn/start';
 
@@ -15,7 +15,7 @@ export const register = (game: Game): void => {
     ...cityBuildings(game),
     ...cityChanges(game),
     ...cityYield(game),
-    ...cityYieldModifier(game),
+    ...cityResistance(game),
     ...playerTurnStart(game),
     ...turnStart(game)
   );

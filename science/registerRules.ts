@@ -10,6 +10,7 @@ import {
 import requiresAdvances from './Requirements';
 import { ResearchTime } from './ResearchTime';
 import started from './Rules/Research/started';
+import freeAdvances from './Rules/Research/free-advances';
 import time from './Rules/Research/time';
 import turnStart from './Rules/Player/turn-start';
 import { Game, defaultGame } from '@civ-clone/core-game';
@@ -29,23 +30,19 @@ export const register = (game: Game): void => {
       playerRegistry: game.players,
       playerResearchRegistry: game.playerResearch,
     }),
-    ...processYield(
-      game.playerResearch,
-      game.rules,
-      game.playerGovernments,
-      game.turn
-    )
+    ...processYield(game.playerResearch, game.rules, game.playerGovernments)
   );
 
   // Which advances a player can research, from the entries in `Requirements`: their rules land where the research
-  //  rules always were, so nothing else moves in the order rules run (civ-clone/web-renderer#37).
+  //  rules always were, so nothing else moves in the order rules run.
   game.requirements.add(deriveRequirementsRules, ...requiresAdvances);
 
   game.rules.register(
     futureTechnology(game.advances),
     ...started(game.engine),
     ...turnStart(game.playerResearch, game.rules),
-    ...time(game)
+    ...time(game),
+    ...freeAdvances(game)
   );
 };
 

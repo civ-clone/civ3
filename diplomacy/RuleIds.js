@@ -1,8 +1,8 @@
 "use strict";
-// The ids of this package's rules that another package names (civ-clone/web-renderer#954).
+// The ids of this package's rules that another package names.
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MEETING_STEP_RULE = exports.CONTACT_ON_LAND_RULE = exports.RESTARTS_CLOCK_RULE = exports.MEETS_NEIGHBOURS_RULE = exports.MEETS_ON_LAND_RULE = exports.DIPLOMAT_AUDIENCE_RULE = void 0;
-/** Notes a person's Diplomat's request for an audience (`Rules/Unit/leader-met`, civ-clone/web-renderer#1746). */
+/** Notes a person's Diplomat's request for an audience (`Rules/Unit/leader-met`). */
 exports.DIPLOMAT_AUDIENCE_RULE = 'civ3-diplomacy:unit/leader-met/audience';
 /** Has a land unit on land meet only the owners of units beside it on land, not aircraft (`Rules/Unit/meets`). */
 exports.MEETS_ON_LAND_RULE = 'civ3-diplomacy:unit/meets-beside/on-land';

@@ -12,8 +12,14 @@ import { BaseYield } from '@civ-clone/core-unit/Rules/Yield';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { ITransport } from '@civ-clone/core-unit-transport/Transport';
+import { Movement } from '@civ-clone/core-unit/Yields';
+import { Naval } from '../../Types';
 import Unit from '@civ-clone/core-unit/Unit';
 import Yield from '@civ-clone/core-yield/Yield';
+import hasCivilizationTrait from '../../../civilization/lib/hasCivilizationTrait';
+
+/** What a Seafaring civilization's ships have besides. */
+export const SEAFARING_MOVES = 1;
 
 /**
  * Each unit's attack, defence, movement and visibility before any modifier, as the unit table has them.
@@ -41,6 +47,22 @@ export const getRules = (
       number?
     ]): (UnitYield | BaseYield)[] =>
       unitYield(UnitType, attack, defence, movement, visibility)
+  ),
+
+  new UnitYield(
+    'civ3-unit:unit/yield/seafaring',
+    new Criterion(
+      (unit: Unit, unitYield: Yield): unitYield is Movement =>
+        unitYield instanceof Movement
+    ),
+    new Criterion(
+      (unit: Unit): boolean =>
+        unit instanceof Naval &&
+        hasCivilizationTrait(unit.player(), 'seafaring')
+    ),
+    new Effect((unit: Unit, unitYield: Yield): void =>
+      unitYield.add(SEAFARING_MOVES, 'seafaring')
+    )
   ),
 
   ...unitTable

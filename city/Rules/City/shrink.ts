@@ -67,7 +67,7 @@ export const getRules: (
   ),
 
   // With what caused it, so a listener can tell Settlers built from a battle lost. A city shrunk to nothing is destroyed
-  //  instead, which emits `city:destroyed` (civ-clone/web-renderer#400).
+  //  instead, which emits `city:destroyed`.
   new Shrink(
     'civ3-city:city/shrink/emit',
     new Criterion((cityGrowth: CityGrowth): boolean => cityGrowth.size() > 0),

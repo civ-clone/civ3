@@ -10,8 +10,6 @@ const getEvents = (playerRegistry = PlayerRegistry_1.instance, currentPlayerRegi
     [
         'turn:start',
         () => {
-            // The barbarians move first, as v474.05's slot 0 does (civ-clone/web-renderer#169), then everyone else in the
-            //  order they joined.
             const players = playerRegistry.entries();
             (0, turns_1.startTurn)([
                 ...players.filter((player) => (0, isBarbarian_1.default)(player)),

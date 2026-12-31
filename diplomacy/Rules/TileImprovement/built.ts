@@ -6,9 +6,6 @@ import Tile from '@civ-clone/core-world/Tile';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import contactMaker, { ContactDependencies } from '../../lib/contact';
 
-// Settlers that finish a road, a railroad or a fortress look round, and make contact at once, as v474.05's do (civd
-//  `CONTROL.C` ~463 and ~490, civ-clone/web-renderer#1812). Every unit on the square looks: they're all one player's,
-//  and they stand beside the same squares.
 export const getRules = (dependencies: ContactDependencies): Built[] => [
   new Built(
     'civ3-diplomacy:tile-improvement/built/contact',

@@ -9,10 +9,6 @@ const stance_1 = require("./stance");
 const wouldGoToWar_1 = require("./wouldGoToWar");
 var meeting_2 = require("@civ-clone/base-diplomacy/lib/meeting");
 Object.defineProperty(exports, "knownMeeting", { enumerable: true, get: function () { return meeting_2.knownMeeting; } });
-// The computer pair's decision (OpenCivOne `Segment_2517.cs` `F0_2517_0737`, L821-1000): war if either would go to
-//  war with the other (neither with the owner of the Great Wall, nor from a Republic or Democracy), otherwise peace.
-//  v474.05 swaps an advance each way at every peaceful meeting, treaty or not (`F0_2517_0cef`). A Republic or
-//  Democracy that can't win its Senate over becomes a Monarchy.
 const rulesFor = (dependencies) => ({
     isHuman: (player) => (0, isHuman_1.default)(player, dependencies.clientRegistry),
     hasSenate: (player) => (0, standing_1.republican)(dependencies, player),

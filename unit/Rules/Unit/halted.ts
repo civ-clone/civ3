@@ -9,7 +9,7 @@ import { emitHalted } from '@civ-clone/base-unit-lifecycle/lib/halted';
 export const getRules: (engine?: Engine) => Halted[] = (
   engine: Engine = engineInstance
 ): Halted[] => [
-  // A GoTo stopped next to its destination for the player to choose what to do there (civ-clone/web-renderer#357).
+  // A GoTo stopped next to its destination for the player to choose what to do there.
   new Halted('civ3-unit:unit/halted/emit', new Effect(emitHalted(engine))),
 ];
 

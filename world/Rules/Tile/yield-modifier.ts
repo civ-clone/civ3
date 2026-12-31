@@ -21,11 +21,13 @@ import { High, Low, Normal } from '@civ-clone/core-rule/Priorities';
 import { Land } from '@civ-clone/core-terrain/Types';
 import Player from '@civ-clone/core-player/Player';
 import PlayerGovernment from '@civ-clone/core-government/PlayerGovernment';
-import { Pollution, Railroad } from '../../TileImprovements';
+import { Desert } from '../../Terrains';
+import { Irrigation, Pollution } from '../../TileImprovements';
 import Tile from '@civ-clone/core-world/Tile';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import Yield from '@civ-clone/core-yield/Yield';
 import YieldModifier from '@civ-clone/core-world/Rules/YieldModifier';
+import hasCivilizationTrait from '../../../civilization/lib/hasCivilizationTrait';
 
 const playerGovernment = (
   player: Player | null,
@@ -57,10 +59,23 @@ export const getRules: (
   tileImprovementRegistry: TileImprovementRegistry = tileImprovementRegistryInstance,
   playerGovernmentRegistry: PlayerGovernmentRegistry = playerGovernmentRegistryInstance
 ) => [
-  // Anarchy and Despotism take 1 off a yield of more than 2, then The Republic and Democracy add 1 to any trade, after
-  //  the railroad and before pollution (v474.05 `CityWorker.cs` L4102-4134, civ-clone/web-renderer#401). This is for
-  //  a city that isn't celebrating; civ1-city-happiness adds the difference for one that is. The two are added as
-  //  separate yields, so the city can find what the tile yielded before them.
+  // Irrigated Desert feeds an Agricultural civilization better, before what its government takes off.
+  new YieldModifier(
+    'civ3-world:tile/yield-modifier/agricultural-desert',
+    new High(),
+    new Criterion(
+      (tile: Tile, player: Player | null): boolean =>
+        tile.terrain() instanceof Desert &&
+        player !== null &&
+        hasCivilizationTrait(player, 'agricultural') &&
+        tileImprovementRegistry
+          .getByTile(tile)
+          .some((improvement) => improvement instanceof Irrigation)
+    ),
+    new Effect((tile: Tile, player: Player | null, yields: Yield[]): void => {
+      yields.push(new Food(1, Irrigation.name));
+    })
+  ),
   ...(
     [
       [
@@ -103,8 +118,7 @@ export const getRules: (
     )
   ),
 
-  // Pollution halves a tile's food, shields and trade, rounded up, after everything else (v474.05 `CityWorker.cs`
-  //  ~L4138, civ-clone/web-renderer#32).
+  // Pollution takes one off each of a tile's food, shields and commerce, after everything else.
   ...([Food, Production, Trade] as (typeof Yield)[]).map(
     (YieldType: typeof Yield): YieldModifier =>
       new YieldModifier(
@@ -120,22 +134,20 @@ export const getRules: (
         new Effect(
           (tile: Tile, player: Player | null, yields: Yield[]): void => {
             const currentTotal = yields
-                .filter((tileYield) => tileYield instanceof YieldType)
-                .reduce((total, tileYield) => total + tileYield.value(), 0),
-              halved = Math.ceil(currentTotal / 2);
+              .filter((tileYield) => tileYield instanceof YieldType)
+              .reduce((total, tileYield) => total + tileYield.value(), 0);
 
-            if (halved === currentTotal) {
-              return;
+            if (currentTotal > 0) {
+              yields.push(new YieldType(-1, Pollution.name));
             }
-
-            yields.push(new YieldType(halved - currentTotal, Pollution.name));
           }
         ),
-        // What it does, for the Civilopedia (civ-clone/web-renderer#621).
+        // What it does, for the Civilopedia.
         new Description({
-          type: 'tile_yield_halved',
+          type: 'tile_yield',
           subject: Pollution,
           yield: YieldType,
+          value: -1,
         })
       )
   ),

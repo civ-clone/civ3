@@ -9,11 +9,12 @@ const Extension_1 = require("@civ-clone/core-game/Extension");
  *  once it is old. A city that changes hands starts afresh.
  */
 class CityHeritage extends DataObject_1.DataObject {
-    constructor(city) {
+    constructor(city, foundedOn = 0) {
         super();
         this._built = {};
         this._city = city;
-        this.addKey('built', 'city');
+        this._foundedOn = foundedOn;
+        this.addKey('built', 'city', 'foundedOn');
     }
     /** The year `building`, by its class's name, was built here by the city's owner, or `null` if it wasn't. */
     builtIn(building) {
@@ -25,6 +26,10 @@ class CityHeritage extends DataObject_1.DataObject {
     }
     city() {
         return this._city;
+    }
+    /** The turn the city was founded. */
+    foundedOn() {
+        return this._foundedOn;
     }
     clear() {
         this._built = {};

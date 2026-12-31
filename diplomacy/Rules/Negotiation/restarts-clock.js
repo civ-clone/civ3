@@ -8,11 +8,6 @@ const warCall_1 = require("../../lib/warCall");
 const RuleIds_1 = require("../../RuleIds");
 const OpenedTalks_1 = require("@civ-clone/base-diplomacy/OpenedTalks");
 const RestartsClock_1 = require("./RestartsClock");
-// A meeting at a border sets the meeting clock to its turn, and a Diplomat's audience doesn't (civd `AUDIENCE.C` ~78:
-//  `if (mode == 0) last_met_turn[civ] = turn_tick;`; civ-clone/web-renderer#1797). A peace made in an audience, or
-//  tribute paid in one, still sets it. Nor does a leader's call to war, held apart from `AUDIENCE.C` (`DIPLOMAC.C`
-//  ~66-114; civ-clone/web-renderer#1788), though a crusade accepted in one sets it 16 turns on (`lib/clock`).
-//  Nor do talks an add-on lets a person open (`OpenedTalks`), so that a leader still comes when it would have.
 const getRules = (dependencies) => [
     new RestartsClock_1.default(RuleIds_1.RESTARTS_CLOCK_RULE, new Criterion_1.default((negotiation) => negotiation instanceof OpenedTalks_1.default ||
         (0, audience_1.wasAudience)(dependencies, negotiation) ||

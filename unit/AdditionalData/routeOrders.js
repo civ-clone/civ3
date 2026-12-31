@@ -8,7 +8,7 @@ const routeOrders_1 = require("../lib/routeOrders");
 const DataObject_1 = require("@civ-clone/core-data-object/DataObject");
 /**
  * The route orders (`RoadTo`, `RailroadTo`) a unit may be given for a distant square, by name, so a renderer can offer
- * them beside Go to without knowing the rule (civ-clone/web-renderer#195). The engine still decides, when one is
+ * them beside Go to without knowing the rule. The engine still decides, when one is
  * chosen, whether there is a route.
  */
 const getAdditionalData = (playerResearchRegistry = PlayerResearchRegistry_1.instance) => [

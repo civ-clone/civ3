@@ -13,14 +13,14 @@ const defeat_1 = require("@civ-clone/base-player/lib/defeat");
 const isDefeated_1 = require("../../lib/isDefeated");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 // A player that loses a city, taken or destroyed, and with it the last that kept them in the game, is defeated, by
-//  whoever took or destroyed it (civ-clone/web-renderer#627). Once for each loss, as the player who held the city: a
+//  whoever took or destroyed it. Once for each loss, as the player who held the city: a
 //  size 1 city razed in its capture is the old owner's loss alone, never the capturer's.
 const getRules = (cityRegistry = CityRegistry_1.instance, ruleRegistry = RuleRegistry_1.instance, unitRegistry = UnitRegistry_1.instance, clientRegistry = ClientRegistry_1.instance, playerRegistry = PlayerRegistry_1.instance) => [
     new Lost_1.default('civ3-player:city/lost/defeat-when-last-city', 
-    // Barbarians are never defeated (civ-clone/web-renderer#169).
+    // Barbarians are never defeated.
     new Criterion_1.default((city, player) => !(0, isBarbarian_1.default)(player)), new Criterion_1.default((city, player) => (0, isDefeated_1.default)(player, cityRegistry, unitRegistry, clientRegistry, city)), 
-    // `defeat` passes over a player already out: civ1-city disbands the units a lost city supported, and when it was
-    //  the player's last, the first of those to go can be what defeats them (civ-clone/web-renderer#600).
+    // `defeat` passes over a player already out: `city` disbands the units a lost city supported, and when it was
+    //  the player's last, the first of those to go can be what defeats them.
     new Effect_1.default((city, player, by) => (0, defeat_1.defeat)(player, by, playerRegistry, ruleRegistry))),
 ];
 exports.getRules = getRules;

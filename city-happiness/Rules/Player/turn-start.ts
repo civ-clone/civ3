@@ -21,6 +21,7 @@ import { Low } from '@civ-clone/core-rule/Priorities';
 import { Palace } from '../../../city-improvement/CityImprovements';
 import Player from '@civ-clone/core-player/Player';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
+import { SmallWonder } from '../../../wonder/SmallWonders';
 import Wonder from '@civ-clone/core-wonder/Wonder';
 import { updateCityStatus } from '@civ-clone/base-city-happiness-status/lib/cityStatus';
 
@@ -55,7 +56,9 @@ export const getRules = (game: Game): TurnStart[] => {
         .getByCity(city)
         .filter(
           (building) =>
-            !(building instanceof Palace) && !(building instanceof Wonder)
+            !(building instanceof Palace) &&
+            !(building instanceof Wonder) &&
+            !(building instanceof SmallWonder)
         );
 
       buildings[Math.floor(rng() * buildings.length)]?.destroy();

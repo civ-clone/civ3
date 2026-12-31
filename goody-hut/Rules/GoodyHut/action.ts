@@ -27,6 +27,7 @@ import { eraIndex } from '../../../science/lib/era';
 import hasCivilizationTrait from '../../../civilization/lib/hasCivilizationTrait';
 import opensVillages from '../../lib/opensVillages';
 import { resourceEntry } from '../../../resources/resourceTable';
+import { unitEntry } from '../../../unit/unitTable';
 import { terrainEntry } from '../../../world/terrainTable';
 
 /** Each thing a village can hold, by the class of what happens. */
@@ -112,6 +113,11 @@ export const getRules = (game: Game): Action[] => {
       (hut, unit) =>
         !hasCivilizationTrait(unit.player(), 'expansionist') &&
         citiesOf(unit).length > 0 &&
+        // Nor for those with nobody to fight them, or for a scout.
+        game.units
+          .getByPlayer(unit.player())
+          .some((other) => other.attack().value() > 0) &&
+        !unitEntry(unit)?.abilities?.includes('allTerrainAsRoad') &&
         noCityWithin(1, game.cities)(hut)
     ),
   ];

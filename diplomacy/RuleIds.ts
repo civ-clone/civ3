@@ -1,6 +1,6 @@
-// The ids of this package's rules that another package names (civ-clone/web-renderer#954).
+// The ids of this package's rules that another package names.
 
-/** Notes a person's Diplomat's request for an audience (`Rules/Unit/leader-met`, civ-clone/web-renderer#1746). */
+/** Notes a person's Diplomat's request for an audience (`Rules/Unit/leader-met`). */
 export const DIPLOMAT_AUDIENCE_RULE = 'civ3-diplomacy:unit/leader-met/audience';
 
 /** Has a land unit on land meet only the owners of units beside it on land, not aircraft (`Rules/Unit/meets`). */

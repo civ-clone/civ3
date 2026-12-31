@@ -12,12 +12,12 @@ export const register = (game: Game): void => {
   game.rules.register(
     ...action(game.playerGovernments, game.pendingEffects, game.turn),
     ...added(game.availableGovernments, game.playerGovernments, game.rules),
-    ...anarchyDuration(game.rng)
+    ...anarchyDuration(game)
   );
 
   // Which governments a player may choose, from the entries in `Requirements`: their rules land where the availability
   //  rules always were, between the rules above and below, so nothing else moves in the order rules run
-  //  (civ-clone/web-renderer#37).
+  //.
   game.requirements.add(
     deriveAvailabilityRules(game.playerResearch),
     ...availability

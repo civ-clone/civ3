@@ -3,7 +3,7 @@ import { Anarchy } from './Governments';
 import { Requirement, table } from '@civ-clone/core-requirement/Requirement';
 
 // What Civilization III's governments need before a player may choose them, as the entries
-//  `Rules/Governments/availability` makes its rules from (civ-clone/web-renderer#37). `registerRules` adds them to the
+//  `Rules/Governments/availability` makes its rules from. `registerRules` adds them to the
 //  game's `requirements`.
 
 /**

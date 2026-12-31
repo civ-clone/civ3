@@ -10,7 +10,7 @@ import Lost from '@civ-clone/core-city/Rules/Lost';
 import { Palace } from '../../CityImprovements';
 import { capitalLostRules } from '@civ-clone/base-city-improvement-rules/lib/capitalChanged';
 
-// A capital lost with its city, captured or destroyed, is told for its old owner (civ-clone/web-renderer#460).
+// A capital lost with its city, captured or destroyed, is told for its old owner.
 export const getRules = (
   cityImprovementRegistry: CityImprovementRegistry = cityImprovementRegistryInstance,
   engine: Engine = engineInstance

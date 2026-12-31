@@ -4,6 +4,7 @@ exports.getRules = exports.promotionChance = void 0;
 const Yields_1 = require("@civ-clone/core-unit/Yields");
 const UnitImprovements_1 = require("../../UnitImprovements");
 const rank_1 = require("../../lib/rank");
+const battles_1 = require("../../lib/battles");
 const CombatResolver_1 = require("@civ-clone/core-unit/Rules/CombatResolver");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Defeated_1 = require("@civ-clone/core-unit/Rules/Defeated");
@@ -46,7 +47,9 @@ const getRules = (game) => [
         !winner.destroyed() &&
         (0, veteranPromotionRules_1.isBattle)(loser, winner, action)), new Effect_1.default((loser, winner) => {
         const rank = (0, rank_1.rankOf)(winner, game), chance = (0, exports.promotionChance)(winner, loser, game);
-        if (chance === 0 || game.rng() >= chance) {
+        battles_1.wins.add(winner, game);
+        // A second win in one turn is sure to bring it, for one that can be promoted at all.
+        if (chance === 0 || (battles_1.wins.of(winner, game) < 2 && game.rng() >= chance)) {
             return;
         }
         // Up from a conscript is only to lose what made it one.

@@ -1,7 +1,4 @@
+import { MoodsGame } from '../../lib/moods';
 import CivilDisorder from '@civ-clone/core-city-happiness/Rules/CivilDisorder';
-import { Game } from '@civ-clone/core-game';
-export declare const getRules: ({
-  cityGrowth,
-  specialists,
-}: Pick<Game, 'cityGrowth' | 'specialists'>) => CivilDisorder[];
+export declare const getRules: (game: MoodsGame) => CivilDisorder[];
 export default getRules;

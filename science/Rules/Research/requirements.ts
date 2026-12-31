@@ -12,7 +12,7 @@ import knowsEveryNonRepeatableAdvance from '@civ-clone/base-science-advance-futu
 import requiresAdvances from '../../Requirements';
 import { requirementsRulesFor } from '@civ-clone/base-science-research/lib/requirements';
 
-// The rule each entry is played by moved to base-science-research (civ-clone/web-renderer#1008): these are the same
+// The rule each entry is played by moved to base-science-research: these are the same
 //  functions.
 export {
   deriveRequirementsRules,
@@ -33,7 +33,7 @@ export const futureTechnology = (
       (CheckAdvance: typeof Advance, discoveredAdvances: Advance[]): boolean =>
         knowsEveryNonRepeatableAdvance(advanceRegistry, discoveredAdvances)
     ),
-    // What it needs, for the Civilopedia (civ-clone/web-renderer#621), as no requirement entry can say it.
+    // What it needs, for the Civilopedia, as no requirement entry can say it.
     new Description({
       type: 'needs_every_other_advance',
       subject: FutureTechnology,

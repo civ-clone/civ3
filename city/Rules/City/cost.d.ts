@@ -8,10 +8,9 @@ export declare const specialistYields: [
   new (value: number, provider: string) => Yield,
   number
 ][];
-/** What a citizen eats a turn. */
+/** What a citizen eats a turn, but for those who resist, who go without. */
 export declare const FOOD_EATEN = 2;
-export declare const getRules: ({
-  cityGrowth,
-  specialists,
-}: Pick<Game, 'cityGrowth' | 'specialists'>) => Cost[];
+export declare const getRules: (
+  game: Pick<Game, 'cityGrowth' | 'extension' | 'specialists'>
+) => Cost[];
 export default getRules;

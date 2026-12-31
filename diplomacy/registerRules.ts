@@ -66,8 +66,6 @@ export const register = (game: Game): void => {
     ...negotiationInteraction(dependencies),
     ...negotiationRestartsClock(dependencies),
     ...negotiationStep(dependencies, game.rng),
-    // Peace one person offers another. A Republic's or a Democracy's Senate makes it accept, as in a leader's meeting
-    //  (civd `AUDIENCE.C` ~408, `overruled`).
     ...offerRules('civ3-diplomacy', dependencies, {
       senateAccepts: (player: Player): boolean =>
         republican(dependencies, player),
@@ -78,7 +76,7 @@ export const register = (game: Game): void => {
     ...playerVisibilityChanged(sightingDependencies),
     ...proposalResolved(dependencies, game.rng),
     ...unitDefeated(dependencies, game.engine),
-    // A sham peace only marks a sneak attack where its holder dropped the peace (civ-clone/web-renderer#2283).
+    // A sham peace only marks a sneak attack where its holder dropped the peace.
     ...shamPeaceEndedRules('civ3-diplomacy', dependencies),
     ...unitLeaderMet(dependencies),
     ...unitDetonated(dependencies, (city: City): boolean =>

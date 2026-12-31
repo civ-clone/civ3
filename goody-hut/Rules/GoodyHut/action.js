@@ -14,6 +14,7 @@ const era_1 = require("../../../science/lib/era");
 const hasCivilizationTrait_1 = require("../../../civilization/lib/hasCivilizationTrait");
 const opensVillages_1 = require("../../lib/opensVillages");
 const resourceTable_1 = require("../../../resources/resourceTable");
+const unitTable_1 = require("../../../unit/unitTable");
 const terrainTable_1 = require("../../../world/terrainTable");
 /** Each thing a village can hold, by the class of what happens. */
 exports.villages = new Map([
@@ -55,9 +56,17 @@ const getRules = (game) => {
                 !cities.some((city) => { var _a; return ((_a = game.cityBuilds.getByCity(city).building()) === null || _a === void 0 ? void 0 : _a.item()) === Units_1.Settlers; }));
         }),
         offer('warrior', (hut, unit) => new Outcomes_1.Unit(hut, unit, game.rng, game.rules)),
-        offer('barbarians', (hut, unit) => new Outcomes_1.Barbarians(hut, unit, game.rules), (hut, unit) => !(0, hasCivilizationTrait_1.default)(unit.player(), 'expansionist') &&
-            citiesOf(unit).length > 0 &&
-            (0, outcomes_1.noCityWithin)(1, game.cities)(hut)),
+        offer('barbarians', (hut, unit) => new Outcomes_1.Barbarians(hut, unit, game.rules), (hut, unit) => {
+            var _a, _b;
+            return !(0, hasCivilizationTrait_1.default)(unit.player(), 'expansionist') &&
+                citiesOf(unit).length > 0 &&
+                // Nor for those with nobody to fight them, or for a scout.
+                game.units
+                    .getByPlayer(unit.player())
+                    .some((other) => other.attack().value() > 0) &&
+                !((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.abilities) === null || _b === void 0 ? void 0 : _b.includes('allTerrainAsRoad')) &&
+                (0, outcomes_1.noCityWithin)(1, game.cities)(hut);
+        }),
     ];
 };
 exports.getRules = getRules;

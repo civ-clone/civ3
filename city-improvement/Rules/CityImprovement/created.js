@@ -11,7 +11,7 @@ const capitalChanged_1 = require("@civ-clone/base-city-improvement-rules/lib/cap
 const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, engine = Engine_1.instance) => [
     new Created_1.default(new Effect_1.default((cityImprovement) => cityImprovementRegistry.register(cityImprovement))),
     // Building a Palace moves the capital: the player's old Palace is removed, and the move is told once, from the old
-    //  capital to the new (civ-clone/web-renderer#460), or from none for a first Palace.
+    //  capital to the new, or from none for a first Palace.
     new Created_1.default(new Criterion_1.default((cityImprovement) => cityImprovement instanceof CityImprovements_1.Palace), new Effect_1.default((palace, city) => {
         var _a, _b;
         const oldPalaces = cityImprovementRegistry.filter((cityImprovement) => cityImprovement instanceof CityImprovements_1.Palace &&

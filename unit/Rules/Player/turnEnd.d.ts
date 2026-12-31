@@ -1,17 +1,12 @@
-import { CityRegistry } from '@civ-clone/core-city/CityRegistry';
-import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
-import { StrategyNoteRegistry } from '@civ-clone/core-strategy/StrategyNoteRegistry';
-import { TransportRegistry } from '@civ-clone/core-unit-transport/TransportRegistry';
-import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
+import { BuildingsGame } from '../../../city-improvement/lib/buildings';
+import { Game } from '@civ-clone/core-game';
 import TurnEnd from '@civ-clone/core-player/Rules/TurnEnd';
 import Unit from '@civ-clone/core-unit/Unit';
-export declare const aircraftRange: [typeof Unit, number][];
-export declare const turnsAloftKey: (unit: Unit) => string;
+/** How likely a ship is to sink where it isn't safe, each turn it ends there, and one of a Seafaring civilization's. */
+export declare const SINKS: number, SEAFARING_SINKS: number;
+/** Whether `unit` could sink where it is: the sea is safe for all the ships of a civilization that has `safeAtSea`. */
+export declare const mightSink: (unit: Unit, safeAtSea: boolean) => boolean;
 export declare const getRules: (
-  unitRegistry?: UnitRegistry,
-  cityRegistry?: CityRegistry,
-  transportRegistry?: TransportRegistry,
-  strategyNoteRegistry?: StrategyNoteRegistry,
-  ruleRegistry?: RuleRegistry
+  game: BuildingsGame & Pick<Game, 'rng' | 'rules' | 'units'>
 ) => TurnEnd[];
 export default getRules;

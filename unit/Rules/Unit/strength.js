@@ -3,11 +3,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = exports.defenceBonuses = exports.terrainDefence = exports.METROPOLIS = exports.CITY = exports.CITY_SIZE = exports.TOWN_SIZE = exports.RIVER = exports.FORTRESS = exports.FORTIFIED = void 0;
 const Types_1 = require("../../Types");
 const buildings_1 = require("../../../city-improvement/lib/buildings");
+const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Description_1 = require("@civ-clone/core-rule/Description");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const UnitImprovements_1 = require("../../UnitImprovements");
 const TileImprovements_1 = require("../../../world/TileImprovements");
 const Strength_1 = require("@civ-clone/core-unit/Rules/Strength");
+const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const river_1 = require("../../../world/lib/river");
 const terrainTable_1 = require("../../../world/terrainTable");
 /** What a fortified unit, one in a Fortress and one attacked over a river add to their defence, in percent. */
@@ -31,14 +33,22 @@ exports.terrainDefence = terrainTable_1.terrainTable
  *  counts.
  */
 const defenceBonuses = (defender, attacker, game) => {
-    var _a, _b;
-    if (defender instanceof Types_1.Air || defender instanceof Types_1.Naval) {
+    var _a, _b, _c, _d;
+    const tile = defender.tile();
+    if (defender instanceof Types_1.Air) {
         return [];
     }
-    const tile = defender.tile(), bonuses = [
+    if (defender instanceof Types_1.Naval) {
+        // At sea, what its terrain gives; in port, nothing.
+        const percent = (_b = (_a = (0, terrainTable_1.terrainEntry)(tile.terrain())) === null || _a === void 0 ? void 0 : _a.defence) !== null && _b !== void 0 ? _b : 0;
+        return tile.isWater() && percent > 0
+            ? [[tile.terrain().constructor.name, percent]]
+            : [];
+    }
+    const bonuses = [
         [
             tile.terrain().constructor.name,
-            (_b = (_a = (0, terrainTable_1.terrainEntry)(tile.terrain())) === null || _a === void 0 ? void 0 : _a.defence) !== null && _b !== void 0 ? _b : 0,
+            (_d = (_c = (0, terrainTable_1.terrainEntry)(tile.terrain())) === null || _c === void 0 ? void 0 : _c.defence) !== null && _d !== void 0 ? _d : 0,
         ],
     ], city = game.cities.getByTile(tile);
     if (city !== null) {
@@ -75,6 +85,16 @@ const defenceBonuses = (defender, attacker, game) => {
 };
 exports.defenceBonuses = defenceBonuses;
 const getRules = (game) => [
+    // One Wonder doubles its civilization's units against the barbarians, attacked or attacking.
+    new Strength_1.default('civ3-unit:unit/strength/against-barbarians', new Criterion_1.default((attacker, defender) => (0, isBarbarian_1.default)(attacker.player()) !== (0, isBarbarian_1.default)(defender.player())), new Effect_1.default((attacker, defender, attack, defence) => {
+        const [player, strength] = (0, isBarbarian_1.default)(attacker.player())
+            ? [defender.player(), defence]
+            : [attacker.player(), attack];
+        (0, buildings_1.playerBuildings)(player, game)
+            .filter(({ entry }) => entry.doubleAgainstBarbarians)
+            .slice(0, 1)
+            .forEach(({ entry }) => strength.add(strength.value(), entry.building.name));
+    })),
     new Strength_1.default('civ3-unit:unit/strength/defence-bonuses', new Effect_1.default((attacker, defender, attack, defence) => {
         const own = defence.value();
         (0, exports.defenceBonuses)(defender, attacker, game).forEach(([name, percent]) => defence.add((own * percent) / 100, name));

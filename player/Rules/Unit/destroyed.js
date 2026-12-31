@@ -14,13 +14,13 @@ const isDefeated_1 = require("../../lib/isDefeated");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const getRules = (cityRegistry = CityRegistry_1.instance, ruleRegistry = RuleRegistry_1.instance, unitRegistry = UnitRegistry_1.instance, clientRegistry = ClientRegistry_1.instance, playerRegistry = PlayerRegistry_1.instance) => [
     new Destroyed_1.default('civ3-player:unit/destroyed/defeat-when-no-cities', 
-    // Barbarians are never defeated (civ-clone/web-renderer#169).
+    // Barbarians are never defeated.
     new Criterion_1.default((unit) => !(0, isBarbarian_1.default)(unit.player())), new Criterion_1.default((unit) => (0, isDefeated_1.default)(unit.player(), cityRegistry, unitRegistry, clientRegistry, unit, true)), new Effect_1.default((unit, destroyingPlayer) => {
         // Checked here rather than as a `Criterion`: every `Criterion` is evaluated before any `Effect` runs, and an
-        //  earlier `Effect` of this same rule set can be what defeats the player. civ1-city disbands the units a
+        //  earlier `Effect` of this same rule set can be what defeats the player. `city` disbands the units a
         //  captured or destroyed city supported, and when it was the player's last, the first of those to go defeats the
         //  player, taking the rest with it; defeating it again here brought another civilization back for each
-        //  (civ-clone/web-renderer#600).
+        //.
         (0, defeat_1.defeat)(unit.player(), destroyingPlayer, playerRegistry, ruleRegistry);
     })),
 ];

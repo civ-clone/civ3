@@ -10,6 +10,7 @@ const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Priorities_1 = require("@civ-clone/core-rule/Priorities");
 const CityImprovements_1 = require("../../../city-improvement/CityImprovements");
 const TurnStart_1 = require("@civ-clone/core-player/Rules/TurnStart");
+const SmallWonders_1 = require("../../../wonder/SmallWonders");
 const Wonder_1 = require("@civ-clone/core-wonder/Wonder");
 const cityStatus_2 = require("@civ-clone/base-city-happiness-status/lib/cityStatus");
 /** How often, in each turn of disorder, a building is destroyed. */
@@ -29,7 +30,9 @@ const getRules = (game) => {
         }
         const buildings = game.cityImprovements
             .getByCity(city)
-            .filter((building) => !(building instanceof CityImprovements_1.Palace) && !(building instanceof Wonder_1.default));
+            .filter((building) => !(building instanceof CityImprovements_1.Palace) &&
+            !(building instanceof Wonder_1.default) &&
+            !(building instanceof SmallWonders_1.SmallWonder));
         (_a = buildings[Math.floor(rng() * buildings.length)]) === null || _a === void 0 ? void 0 : _a.destroy();
     }, overthrow = (player, city) => {
         const playerGovernment = playerGovernments.getByPlayer(player);

@@ -14,7 +14,7 @@ const endOfTurnRule: Action = new Action(
   // `Low` is probably enough in most cases, but just to make sure, it's over 9000
   new Priority(9001),
   // Switched off while it asks, to prevent infinite recursion; only whether there is another is asked
-  //  (civ-clone/web-renderer#314).
+  //.
   new Criterion((player: Player) =>
     hasNoOtherMandatoryActions(player, endOfTurnRule)
   ),

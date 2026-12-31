@@ -7,7 +7,7 @@ const Turn_1 = require("@civ-clone/core-turn-based-game/Turn");
 const revolution_1 = require("@civ-clone/base-government-change/lib/revolution");
 Object.defineProperty(exports, "applyChosenGovernment", { enumerable: true, get: function () { return revolution_1.applyChosenGovernment; } });
 const Governments_1 = require("../Governments");
-// The revolution itself moved to base-government-change (civ-clone/web-renderer#1008). These keep their signatures and
+// The revolution itself moved to base-government-change. These keep their signatures and
 //  pass it this package's save key and Anarchy.
 /**
  * Recorded in the save for a revolution whose new government has not been
@@ -35,11 +35,6 @@ exports.turnsUntilChoice = turnsUntilChoice;
  */
 const revolution = (playerGovernment, pendingEffects = core_pending_effect_1.instance, ruleRegistry = RuleRegistry_1.instance, turn = Turn_1.instance, cause = 'chosen') => {
     (0, revolution_1.revolution)(exports.REVOLUTION, Governments_1.Anarchy, playerGovernment, pendingEffects, ruleRegistry, turn, cause);
-    // A government brought down by civil disorder falls into Anarchy at once, however short a rule (the Pyramids) makes
-    //  the Anarchy: v474.05 calls `set_government(selected_owner, 0)` (`CITYMGT.C` ~1798) whatever Wonders the player
-    //  has. The Pyramids end the Anarchy at the `city_phase` (`DIPLOMAC.C` ~40) that follows the player's cities being
-    //  worked that turn (`TURN.C` ~159-162), so the new government can be chosen straight away, and the cities still to
-    //  be judged for disorder and celebration that turn see Anarchy (civ-clone/web-renderer#1018).
     if (cause === 'civil-disorder' && !playerGovernment.is(Governments_1.Anarchy)) {
         playerGovernment.set(new Governments_1.Anarchy());
     }

@@ -21,7 +21,7 @@ const pick_generator_1 = require("./Rules/WorldGenerator/pick-generator");
 const core_game_1 = require("@civ-clone/core-game");
 const register = (game) => {
     // Where tile improvements can go, from the entries in `Requirements`: their rules come first, as they always did
-    //  (civ-clone/web-renderer#37).
+    //.
     game.requirements.add((0, available_1.deriveAvailableRules)(game.playerResearch, game.tileImprovements), ...Requirements_1.default);
     game.rules.register(...(0, built_1.default)(game.tileImprovements, game.engine), ...(0, created_1.default)(game.rules, game.availableTerrainFeatures), ...(0, distribution_1.default)(), ...(0, distribution_groups_1.default)(), ...(0, pillaged_1.default)(game.tileImprovements, game.engine), ...(0, removed_1.default)(game.tileImprovements, game.engine), ...(0, pick_start_tile_1.default)(game.engine, game.rng, game.goodyHuts, game.terrainFeatures, game.rules), ...(0, start_1.default)(game.rules, game.engine, game.landMasses), ...(0, terrain_changed_1.default)(game.terrainFeatures, game.players, game.tileImprovements, game.rules), ...(0, yield_1.default)(game.tileImprovements, game.terrainFeatures), ...(0, global_warming_1.default)(game.engine, game.pendingEffects, game.rules, game.tileImprovements, game.turn, 
     // The world a warming changes: there is one, and the land masses are of it.

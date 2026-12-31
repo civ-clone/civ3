@@ -1,43 +1,27 @@
 import Tile from '@civ-clone/core-world/Tile';
 
-/**
- * The longer axis plus half the shorter, rounded down. Both gaps are magnitudes.
- */
-const longerPlusHalfShorter = (dx: number, dy: number): number =>
-  Math.max(dx, dy) + Math.floor(Math.min(dx, dy) / 2);
+/** The longer axis plus half the shorter, rounded down. */
+export const longerPlusHalfShorter = ([longer, shorter]: [
+  number,
+  number
+]): number => longer + Math.floor(shorter / 2);
 
-/**
- * The distance Civ1 uses for its rules (corruption, trade routes, the Diplomat's costs, start-position spacing): the
- * longer axis plus half the shorter, rounded down, so a diagonal counts about 1.5. Both axes wrap, taking the short way
- * round as the world does. v474.05's map doesn't wrap top to bottom, so its y never wraps; here it does, or a city
- * across the seam from its capital would pay corruption as if a whole map away (civ-clone/web-renderer#437).
- *
- * The axes are the world's logical ones (`ITopology.logicalDelta`): `x` and `y` on the square grid, so the result
- * there is what it has always been, and the logical (`a`, `b`) on a staggered isometric grid, so a city's distance
- * from its capital means the same on either.
- *
- * A grid with no square axes, the hexagonal one, has no diagonal steps to count as half either: every neighbour shares
- * an edge and is one step away. There, the distance is the topology's own, the fewest steps between the two, the short
- * way round (civ-clone/web-renderer#95). A world from a copy of core-world that predates `logicalDelta` falls back to
- * the storage `x` and `y`, as before.
- *
- * `GetShortestDistance` in v474.05, and p. 224 of Wilson, J.L & Emrich A. (1992). Sid Meier's Civilization, or Rome
- * on 640K a Day. Rocklin, CA: Prima Publishing. `Tile#distanceFrom` stays the engine's general straight-line measure.
- */
-export const civ1Distance = (from: Tile, to: Tile): number => {
+/** How many steps apart two tiles are along each axis, the longer first, or `null` on a grid without two. */
+export const stepsBetween = (
+  from: Tile,
+  to: Tile
+): [longer: number, shorter: number] | null => {
   const map = from.map(),
     topology = typeof map.topology === 'function' ? map.topology() : null,
-    delta =
-      topology && typeof topology.logicalDelta === 'function'
-        ? topology.logicalDelta(from.x(), from.y(), to.x(), to.y())
-        : null;
-
-  if (delta) {
-    return longerPlusHalfShorter(Math.abs(delta[0]), Math.abs(delta[1]));
-  }
+    inOrder = (dx: number, dy: number): [number, number] => [
+      Math.max(dx, dy),
+      Math.min(dx, dy),
+    ];
 
   if (topology && typeof topology.logicalDelta === 'function') {
-    return topology.distance(from.x(), from.y(), to.x(), to.y());
+    const delta = topology.logicalDelta(from.x(), from.y(), to.x(), to.y());
+
+    return delta ? inOrder(Math.abs(delta[0]), Math.abs(delta[1])) : null;
   }
 
   const width = map.width(),
@@ -45,10 +29,18 @@ export const civ1Distance = (from: Tile, to: Tile): number => {
     directX = Math.abs(from.x() - to.x()),
     directY = Math.abs(from.y() - to.y());
 
-  return longerPlusHalfShorter(
+  return inOrder(
     Math.min(directX, width - directX),
     Math.min(directY, height - directY)
   );
+};
+
+export const civ1Distance = (from: Tile, to: Tile): number => {
+  const steps = stepsBetween(from, to);
+
+  return steps === null
+    ? from.map().topology().distance(from.x(), from.y(), to.x(), to.y())
+    : longerPlusHalfShorter(steps);
 };
 
 export default civ1Distance;

@@ -16,7 +16,7 @@ const WorkedTileRegistry_1 = require("@civ-clone/core-city/WorkedTileRegistry");
 const SpecialistRegistry_1 = require("@civ-clone/core-city/SpecialistRegistry");
 const getRules = (tileImprovementRegistry = TileImprovementRegistry_1.instance, cityRegistry = CityRegistry_1.instance, engine = Engine_1.instance, unitRegistry = UnitRegistry_1.instance, workedTileRegistry = WorkedTileRegistry_1.instance, specialistRegistry = SpecialistRegistry_1.instance, tradeRouteRegistry = TradeRouteRegistry_1.instance, ruleRegistry = RuleRegistry_1.instance) => [
     // Through the `Removed` rules, as clearing pollution does, so the square's yields are worked out again and
-    //  `tile-improvement:removed` is raised for whoever shows the square (civ-clone/web-renderer#401).
+    //  `tile-improvement:removed` is raised for whoever shows the square.
     new Destroyed_1.default('civ3-city:city/destroyed/remove-irrigation', new Effect_1.default((city) => tileImprovementRegistry
         .getByTile(city.tile())
         .filter((improvement) => improvement instanceof TileImprovements_1.Irrigation)
@@ -28,7 +28,7 @@ const getRules = (tileImprovementRegistry = TileImprovementRegistry_1.instance, 
     })),
     new Destroyed_1.default('civ3-city:city/destroyed/destroy-supported-units', new Effect_1.default((city) => unitRegistry.getByCity(city).forEach((unit) => {
         // Not one the disbanding of another took with it already: when the city was its player's last, the first unit
-        //  to go defeats the player, which destroys the rest (civ-clone/web-renderer#600).
+        //  to go defeats the player, which destroys the rest.
         if (unit.destroyed()) {
             return;
         }
@@ -40,8 +40,6 @@ const getRules = (tileImprovementRegistry = TileImprovementRegistry_1.instance, 
     new Destroyed_1.default('civ3-city:city/destroyed/release-specialists', new Effect_1.default((city) => specialistRegistry
         .getByCity(city)
         .forEach((specialist) => specialistRegistry.unregister(specialist)))),
-    // A destroyed city is cleared from every route, both the ones it held and the ones held to it (v474.05
-    //  `Segment_1ade.cs` `F0_1ade_018e`, civ-clone/web-renderer#57).
     new Destroyed_1.default('civ3-city:city/destroyed/remove-trade-routes', new Effect_1.default((city) => (0, removeTradeRoutes_1.default)(city, tradeRouteRegistry))),
 ];
 exports.getRules = getRules;

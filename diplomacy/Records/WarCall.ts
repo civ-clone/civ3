@@ -4,12 +4,6 @@ import RelationRecord from '@civ-clone/core-diplomacy/Records/RelationRecord';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import Turn from '@civ-clone/core-turn-based-game/Turn';
 
-/**
- * A leader's call to a person to declare war on `against`, with `gold` if it pays for it (civd `DIPLOMAC.C` ~66-114,
- *  civ-clone/web-renderer#1788; `lib/warCall`). Made at the leader's turn start with no `negotiation`, it waits for
- *  the leader's next audience with the person; that audience then takes it up, and it's made again naming it. Kept
- *  in the `InteractionRegistry` so it's saved: the meeting clock reads it for as long as the game lasts (`lib/clock`).
- */
 export class WarCall extends RelationRecord {
   private _against: Player;
   private _gold: number;
@@ -40,7 +34,6 @@ export class WarCall extends RelationRecord {
     return this.players()[0];
   }
 
-  // The gold the caller pays for the call (civd's "*HELPME"); none for a call to a crusade ("*CRUSADE").
   gold(): number {
     return this._gold;
   }

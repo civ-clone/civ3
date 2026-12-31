@@ -15,7 +15,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.default = void 0;
-// Moved to base-diplomacy-interaction-contact, for Civilization II's rules too (civ-clone/web-renderer#2042).
+// Moved to base-diplomacy-interaction-contact, for Civilization II's rules too.
 __exportStar(require("@civ-clone/base-diplomacy-interaction-contact/sightings"), exports);
 var sightings_1 = require("@civ-clone/base-diplomacy-interaction-contact/sightings");
 Object.defineProperty(exports, "default", { enumerable: true, get: function () { return sightings_1.default; } });

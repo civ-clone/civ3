@@ -24,7 +24,7 @@ import Government from '@civ-clone/core-government/Government';
 import PlayerGovernment from '@civ-clone/core-government/PlayerGovernment';
 import { RevolutionCause } from '../Rules/AnarchyDuration';
 
-// The revolution itself moved to base-government-change (civ-clone/web-renderer#1008). These keep their signatures and
+// The revolution itself moved to base-government-change. These keep their signatures and
 //  pass it this package's save key and Anarchy.
 
 /**
@@ -82,11 +82,6 @@ export const revolution = (
     cause
   );
 
-  // A government brought down by civil disorder falls into Anarchy at once, however short a rule (the Pyramids) makes
-  //  the Anarchy: v474.05 calls `set_government(selected_owner, 0)` (`CITYMGT.C` ~1798) whatever Wonders the player
-  //  has. The Pyramids end the Anarchy at the `city_phase` (`DIPLOMAC.C` ~40) that follows the player's cities being
-  //  worked that turn (`TURN.C` ~159-162), so the new government can be chosen straight away, and the cities still to
-  //  be judged for disorder and celebration that turn see Anarchy (civ-clone/web-renderer#1018).
   if (cause === 'civil-disorder' && !playerGovernment.is(Anarchy)) {
     playerGovernment.set(new Anarchy());
   }

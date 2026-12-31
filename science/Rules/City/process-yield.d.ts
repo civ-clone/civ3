@@ -1,7 +1,6 @@
 import { PlayerGovernmentRegistry } from '@civ-clone/core-government/PlayerGovernmentRegistry';
 import { PlayerResearchRegistry } from '@civ-clone/core-science/PlayerResearchRegistry';
 import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
-import { Turn } from '@civ-clone/core-turn-based-game/Turn';
 import City from '@civ-clone/core-city/City';
 import ProcessYield from '@civ-clone/core-city/Rules/ProcessYield';
 import Yield from '@civ-clone/core-yield/Yield';
@@ -15,7 +14,6 @@ export declare const addsResearch: (
 export declare const getRules: (
   playerResearchRegistry?: PlayerResearchRegistry,
   ruleRegistry?: RuleRegistry,
-  playerGovernmentRegistry?: PlayerGovernmentRegistry,
-  turn?: Turn
+  playerGovernmentRegistry?: PlayerGovernmentRegistry
 ) => ProcessYield[];
 export default getRules;

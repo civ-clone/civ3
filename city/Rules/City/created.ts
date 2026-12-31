@@ -87,9 +87,6 @@ export const getRules: (
   specialistRegistry: SpecialistRegistry = specialistRegistryInstance,
   availableSpecialistRegistry: AvailableSpecialistRegistry = availableSpecialistRegistryInstance
 ): Created[] => [
-  // A Fortress or a Mine on the square goes when a city is founded there (v474.05 `CITY.C`, `unflag(36)`: 32 is the
-  //  Fortress, 4 the Mine; civ-clone/web-renderer#388, #1350), taken away through the `Removed` rules so the square is
-  //  redrawn.
   new Created(
     'civ3-city:city/created/remove-fortress-and-mine',
     new Effect((city: City): void =>
@@ -107,9 +104,6 @@ export const getRules: (
   ),
   ...(
     [
-      // A new city's square is irrigated only where its terrain can be irrigated, as the rule set's `Available` rules
-      //  have it (civ1-world's: Desert, Grassland, Hills, Plains and River), without the water nearby a worker would
-      //  need (v474.05 `CITY.C`, `work_rules[terrain][0] < -1`, civ-clone/web-renderer#1029)...
       [
         Irrigation,
         new Criterion((city: City): boolean =>
@@ -140,7 +134,9 @@ export const getRules: (
         ),
         ...criteria,
         new Effect((city: City): void =>
-          tileImprovementRegistry.register(new TileImprovementType(city.tile()))
+          tileImprovementRegistry.register(
+            new TileImprovementType(city.tile(), ruleRegistry)
+          )
         )
       )
   ),
@@ -153,7 +149,7 @@ export const getRules: (
         ruleRegistry
       );
 
-      // Its first build is asked for as a new city's (civ-clone/web-renderer#716).
+      // Its first build is asked for as a new city's.
       cityBuild.setCleared('created');
 
       cityBuildRegistry.register(cityBuild);

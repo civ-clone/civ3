@@ -116,7 +116,7 @@ export const getRules = (
     new Moved(
       // A transport leaving one of its player's cities takes only the units sentried aboard (`Stowed`, or `Sleeping`
       // as `moved/collect-sleeping` reads it), and the units sleeping in the city that it has room for, as in Civ1:
-      // the rest have orders of their own there, or none yet, and stay behind (civ-clone/web-renderer#553, #1937). At sea, all of its cargo goes with it. So does an aircraft aboard a
+      // the rest have orders of their own there, or none yet, and stay behind. At sea, all of its cargo goes with it. So does an aircraft aboard a
       // Carrier, awake or not: one aboard has no orders but to take off, which leaves it (`moved/take-off`).
       'civ3-unit:unit/moved/move-cargo',
       new Criterion((unit: Unit): boolean => unit instanceof NavalTransport),
@@ -130,7 +130,7 @@ export const getRules = (
 
         // Leaving port, the cargo given other orders there, or none yet, goes ashore first, so it doesn't take the room
         //  of the units sleeping there. Then the transport takes on those it can carry, as in Civ1, so one put to sleep
-        //  after the transport came in (or was built there) sails too (civ-clone/web-renderer#1937): `collect-sleeping`
+        //  after the transport came in (or was built there) sails too: `collect-sleeping`
         //  only picks up those there when it arrives.
         if (leftPort) {
           transport
@@ -156,10 +156,6 @@ export const getRules = (
         transport.cargo().forEach((cargo: Unit): void => {
           cargo.action(stepOf(action).forUnit(cargo));
 
-          // A ship that sails on at sea puts every land unit it carries back to sleep, as in v474.05 (CONTROL.C,
-          //  `status |= 1`), so one woken aboard doesn't ask for orders until it's picked out again. Not into port:
-          //  there v474.05 wakes a sleeping unit an enemy comes beside, which `Stowed` never does, so cargo is left as
-          //  it was (civ-clone/web-renderer#1031).
           if (
             isLandUnitAtSea(cargo) &&
             transportRegistry.hasUnit(cargo) &&
@@ -214,7 +210,7 @@ export const getRules = (
         transportRegistry.unregister(manifest);
 
         // Woken, as a unit that leaves a transport with a plain `Move` is (`moved/take-off`): asleep ashore, nothing
-        //  would ever wake it (civ-clone/web-renderer#1109).
+        //  would ever wake it.
         if (unit.busy() instanceof Stowed) {
           unit.setBusy();
         }
@@ -246,16 +242,6 @@ export const getRules = (
         if (unit.busy() instanceof Stowed) {
           unit.setBusy();
         }
-      })
-    ),
-    new Moved(
-      'civ3-unit:unit/moved/trireme-lost-at-sea',
-      new Criterion((unit: Unit): boolean => unit.hasTrait(CoastBound)),
-      new Criterion((unit: Unit): boolean => unit.moves().value() === 0),
-      new Criterion((unit: Unit): boolean => !unit.tile().isCoast()),
-      new Criterion((): boolean => randomNumberGenerator() <= 0.5),
-      new Effect((unit: Unit): void => {
-        ruleRegistry.process(LostAtSea, unit as unknown as ITransport);
       })
     ),
 

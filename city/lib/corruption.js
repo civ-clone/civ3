@@ -53,8 +53,9 @@ const empires = new WeakMap();
 // Every city asks this each time its yields are worked out, so what is the same for them all is kept until something it
 //  is worked out from changes.
 const knownEmpire = (player, game) => {
-    var _a;
+    var _a, _b;
     const known = (_a = empires.get(game)) !== null && _a !== void 0 ? _a : new Map(), state = [
+        (_b = (0, buildings_1.playerHas)(player, palace, game)) === null || _b === void 0 ? void 0 : _b.city().id(),
         game.turn.value(),
         game.cities.getByPlayer(player).length,
         game.cities.length,

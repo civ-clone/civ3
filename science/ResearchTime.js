@@ -8,10 +8,11 @@ const Extension_1 = require("@civ-clone/core-game/Extension");
 class ResearchTime extends DataObject_1.default {
     constructor(player) {
         super();
+        /** By its class's name, which a save keeps. */
         this._subject = null;
         this._turns = 0;
         this._player = player;
-        this.addKey('player', 'turns');
+        this.addKey('player', 'subject', 'turns');
     }
     /** Counts a turn. */
     pass() {
@@ -22,10 +23,10 @@ class ResearchTime extends DataObject_1.default {
     }
     /** Begins on `subject`, at no turns: whether it's a different one from before. */
     start(subject) {
-        if (this._subject === subject) {
+        if (this._subject === subject.name) {
             return false;
         }
-        this._subject = subject;
+        this._subject = subject.name;
         this._turns = 0;
         return true;
     }
@@ -33,6 +34,9 @@ class ResearchTime extends DataObject_1.default {
     stop() {
         this._subject = null;
         this._turns = 0;
+    }
+    subject() {
+        return this._subject;
     }
     turns() {
         return this._turns;

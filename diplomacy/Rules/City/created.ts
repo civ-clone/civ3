@@ -3,7 +3,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import sightings, { SightingDependencies } from '../../lib/sightings';
 
 export const getRules = (dependencies: SightingDependencies): Created[] => [
-  // A city founded where a player has already looked is one it sees (civ-clone/web-renderer#955).
+  // A city founded where a player has already looked is one it sees.
   new Created(
     'civ3-diplomacy:city/created/sighting',
     new Effect(sightings(dependencies).cityAppeared)

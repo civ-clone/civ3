@@ -12,7 +12,7 @@ const sameRegistries = (one, other) => one.cityRegistry === other.cityRegistry &
     one.turn === other.turn &&
     one.unitRegistry === other.unitRegistry;
 // Contact made by a unit where it stands, for the rules that have a unit look round: after a move, when it's made, as
-//  its player's turn starts, and when Settlers finish a road or a fortress (civ-clone/web-renderer#1811, #1812).
+//  its player's turn starts, and when Settlers finish a road or a fortress.
 const contactMaker = (dependencies) => {
     const known = makers.get(dependencies.interactionRegistry);
     if (known && sameRegistries(known.dependencies, dependencies)) {
@@ -20,7 +20,7 @@ const contactMaker = (dependencies) => {
     }
     // The players each player has a `Contact` with, filled in from the registry the first time a pair is asked about.
     //  One is all "having met" needs: a late game held tens of thousands when every step added one, each slowing every
-    //  search of the registry (civ-clone/web-renderer#377).
+    //  search of the registry.
     const met = new WeakMap(), metOf = (player) => {
         if (!met.has(player)) {
             met.set(player, new WeakSet());
@@ -40,7 +40,7 @@ const contactMaker = (dependencies) => {
         return found;
     }, 
     // The players in the registry when `player` was last found, as its turn started, to have no one left to meet
-    //  (civ-clone/web-renderer#1914). While the registry holds just these, no one has come to meet since: a civil war
+    //. While the registry holds just these, no one has come to meet since: a civil war
     //  or a respawn registers a new player. A unit's look round is skipped then. Any change to the registry ends it,
     //  a defeated player leaving included, until the player's next turn start finds everyone met again.
     metEveryone = new WeakMap(), hasMetEveryone = (player) => {

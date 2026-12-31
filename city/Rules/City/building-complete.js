@@ -12,7 +12,7 @@ const getRules = (engine = Engine_1.instance, ruleRegistry = RuleRegistry_1.inst
         engine.emit('city:building-complete', cityBuild, built);
     })),
     // `civ3-city:city/building-complete/auto`: a city on Auto goes straight on to what it needs next
-    //  (civ-clone/web-renderer#194).
+    //.
     (0, autoBuildRules_1.autoBuildOnComplete)({ ruleRegistry }, { include: autoBuild_1.autoBuildable, prefix: 'civ3-city' }),
 ];
 exports.getRules = getRules;

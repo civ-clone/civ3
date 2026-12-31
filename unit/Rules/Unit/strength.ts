@@ -4,7 +4,9 @@ import {
   BuildingsGame,
   activeBuildings,
   allBuildings,
+  playerBuildings,
 } from '../../../city-improvement/lib/buildings';
+import Criterion from '@civ-clone/core-rule/Criterion';
 import Description from '@civ-clone/core-rule/Description';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Fortified } from '../../UnitImprovements';
@@ -14,6 +16,7 @@ import Strength from '@civ-clone/core-unit/Rules/Strength';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
+import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import hasRiver from '../../../world/lib/river';
 import { terrainEntry, terrainTable } from '../../../world/terrainTable';
 
@@ -52,12 +55,22 @@ export const defenceBonuses = (
   attacker: Unit | null,
   game: StrengthGame
 ): [name: string, percent: number][] => {
-  if (defender instanceof Air || defender instanceof Naval) {
+  const tile: Tile = defender.tile();
+
+  if (defender instanceof Air) {
     return [];
   }
 
-  const tile: Tile = defender.tile(),
-    bonuses: [string, number][] = [
+  if (defender instanceof Naval) {
+    // At sea, what its terrain gives; in port, nothing.
+    const percent = terrainEntry(tile.terrain())?.defence ?? 0;
+
+    return tile.isWater() && percent > 0
+      ? [[tile.terrain().constructor.name, percent]]
+      : [];
+  }
+
+  const bonuses: [string, number][] = [
       [
         tile.terrain().constructor.name,
         terrainEntry(tile.terrain())?.defence ?? 0,
@@ -111,6 +124,33 @@ export const defenceBonuses = (
 };
 
 export const getRules = (game: StrengthGame): Strength[] => [
+  // One Wonder doubles its civilization's units against the barbarians, attacked or attacking.
+  new Strength(
+    'civ3-unit:unit/strength/against-barbarians',
+    new Criterion(
+      (attacker: Unit, defender: Unit): boolean =>
+        isBarbarian(attacker.player()) !== isBarbarian(defender.player())
+    ),
+    new Effect(
+      (
+        attacker: Unit,
+        defender: Unit,
+        attack: Attack,
+        defence: Defence
+      ): void => {
+        const [player, strength] = isBarbarian(attacker.player())
+          ? [defender.player(), defence]
+          : [attacker.player(), attack];
+
+        playerBuildings(player, game)
+          .filter(({ entry }) => entry.doubleAgainstBarbarians)
+          .slice(0, 1)
+          .forEach(({ entry }) =>
+            strength.add(strength.value(), entry.building.name)
+          );
+      }
+    )
+  ),
   new Strength(
     'civ3-unit:unit/strength/defence-bonuses',
     new Effect(

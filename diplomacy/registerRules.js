@@ -53,13 +53,10 @@ const register = (game) => {
         turn: game.turn,
     };
     (0, terms_1.default)(game, dependencies);
-    game.rules.register(...(0, captured_1.default)(game.interactions, sightingDependencies), ...(0, created_1.default)(sightingDependencies), ...(0, transferred_1.default)(sightingDependencies), ...(0, expired_1.default)(game.engine), ...(0, created_2.default)(dependencies), ...(0, interaction_1.default)(dependencies), ...(0, restarts_clock_1.default)(dependencies), ...(0, step_1.default)(dependencies, game.rng), 
-    // Peace one person offers another. A Republic's or a Democracy's Senate makes it accept, as in a leader's meeting
-    //  (civd `AUDIENCE.C` ~408, `overruled`).
-    ...(0, offers_1.default)('civ3-diplomacy', dependencies, {
+    game.rules.register(...(0, captured_1.default)(game.interactions, sightingDependencies), ...(0, created_1.default)(sightingDependencies), ...(0, transferred_1.default)(sightingDependencies), ...(0, expired_1.default)(game.engine), ...(0, created_2.default)(dependencies), ...(0, interaction_1.default)(dependencies), ...(0, restarts_clock_1.default)(dependencies), ...(0, step_1.default)(dependencies, game.rng), ...(0, offers_1.default)('civ3-diplomacy', dependencies, {
         senateAccepts: (player) => (0, standing_1.republican)(dependencies, player),
     }), ...(0, government_changed_1.default)(dependencies), ...(0, may_negotiate_1.default)(dependencies), ...(0, turn_start_1.default)(dependencies, game.rng, game.engine), ...(0, visibility_changed_1.default)(sightingDependencies), ...(0, resolved_1.default)(dependencies, game.rng), ...(0, defeated_1.default)(dependencies, game.engine), 
-    // A sham peace only marks a sneak attack where its holder dropped the peace (civ-clone/web-renderer#2283).
+    // A sham peace only marks a sneak attack where its holder dropped the peace.
     ...(0, shamPeaceEnded_1.default)('civ3-diplomacy', dependencies), ...(0, leader_met_1.default)(dependencies), ...(0, detonated_1.default)(dependencies, (city) => game.cityImprovements
         .getByCity(city)
         .some((improvement) => improvement instanceof CityImprovements_1.SdiDefence)), ...(0, meets_1.default)(dependencies), ...(0, built_1.default)(dependencies), ...(0, created_3.default)(dependencies), ...(0, makes_contact_1.default)(dependencies), ...(0, moved_1.default)(dependencies));

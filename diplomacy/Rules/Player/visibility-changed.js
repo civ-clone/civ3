@@ -5,7 +5,7 @@ const Effect_1 = require("@civ-clone/core-rule/Effect");
 const VisibilityChanged_1 = require("@civ-clone/core-player-world/Rules/Player/VisibilityChanged");
 const sightings_1 = require("../../lib/sightings");
 const getRules = (dependencies) => [
-    // A player that discovers a tile with a city on it learns of the city's holder and founder (civ-clone/web-renderer#955).
+    // A player that discovers a tile with a city on it learns of the city's holder and founder.
     new VisibilityChanged_1.default('civ3-diplomacy:player/visibility-changed/sighting', new Effect_1.default((0, sightings_1.default)(dependencies).tileDiscovered)),
 ];
 exports.getRules = getRules;

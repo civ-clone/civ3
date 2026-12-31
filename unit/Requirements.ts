@@ -71,7 +71,7 @@ export const waterNearby = new Condition('civ3-unit:water-nearby');
 
 /**
  * A Worker irrigates only with water nearby. The action's rule (`civ3-unit:unit/action/improvement/Irrigation`) is
- * written by hand, and asks civ1-world's entries for the terrain; this entry names the water for the civilopedia. It
+ * written by hand, and asks `world`'s entries for the terrain; this entry names the water for the civilopedia. It
  * has an id of its own, as that rule refuses for other reasons too.
  */
 export const irrigationNeedsWater = new Requirement({

@@ -106,6 +106,7 @@ const empires = new WeakMap<Game, Map<Player, [string, Empire]>>();
 const knownEmpire = (player: Player, game: Game): Empire => {
   const known = empires.get(game) ?? new Map<Player, [string, Empire]>(),
     state = [
+      playerHas(player, palace, game)?.city().id(),
       game.turn.value(),
       game.cities.getByPlayer(player).length,
       game.cities.length,

@@ -13,25 +13,6 @@ import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isHuman from '../../difficulty/isHuman';
 import { power } from '@civ-clone/base-diplomacy/lib/standing';
 
-// A leader's call to a person to join its war (civd `DIPLOMAC.C` ~66-114, civ-clone/web-renderer#1788).
-//
-// Every battle marks the two players as having fought (`BATTLE.C` ~145: `treaties[a][d] |= 0x20` both ways), until a
-//  peace between them (`relation_set`, `DIPLOMAC.C` ~251), the end of an audience between them (`AUDIENCE.C` ~629),
-//  or the check below clears it. Once every 32 turns, on its own turn (`(turn_tick & 0x1f) == civ * 4`; `turnOf`), a computer
-//  player that has fought another the person is at peace with, and hasn't fought the person, asks the person to join
-//  its war on it: with gold if the enemy is more than twice as strong ("*HELPME", 50 for each 100 it holds, from 50 to
-//  500), or without if the enemy is stronger but no more than twice as strong ("*CRUSADE"). Accepted, the caller and
-//  the person make peace, the person goes to war with the enemy, who holds a Vendetta against them, and the caller
-//  pays the gold (civd adds it to the caller's treasury too; Dom ruled that a bug). The check then clears what the
-//  caller has fought.
-//
-// civd can ask about each enemy in turn; the person's client hears a leader once at each hand-over, so the first is
-//  asked.
-//
-// civd makes the call in an audience there and then. Here it waits for the person's next hand-over, so the caller only
-//  calls a person it has talked to before, and a call is only made while its terms still hold, no more than a turn
-//  after the check (`stillHolds`): otherwise it is dropped.
-
 /** Whether `fighter` has fought `foe` since it was last cleared. */
 export const fought = (
   dependencies: Dependencies,
@@ -96,9 +77,6 @@ export const forgetFought = (
       dependencies.interactionRegistry.unregister(record)
     );
 
-// Which of the 32 turns is `player`'s: civd's civilisation number, 1 to 7, times four. A player's place in the
-//  registry moves as players before it are defeated, so a number that holds all game stands in for it
-//  (`civilizationNumber`, as the meeting turns use), taken modulo 8.
 const turnOf = (player: Player): number => (civilizationNumber(player) % 8) * 4;
 
 const human = (dependencies: Dependencies, player: Player): boolean =>

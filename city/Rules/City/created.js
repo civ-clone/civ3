@@ -24,9 +24,6 @@ const assignWorkers_1 = require("../../lib/assignWorkers");
 const AvailableSpecialistRegistry_1 = require("@civ-clone/core-city/AvailableSpecialistRegistry");
 const SpecialistRegistry_1 = require("@civ-clone/core-city/SpecialistRegistry");
 const getRules = (tileImprovementRegistry = TileImprovementRegistry_1.instance, cityBuildRegistry = CityBuildRegistry_1.instance, cityGrowthRegistry = CityGrowthRegistry_1.instance, cityRegistry = CityRegistry_1.instance, playerWorldRegistry = PlayerWorldRegistry_1.instance, ruleRegistry = RuleRegistry_1.instance, availableBuildItemsRegistry = AvailableCityBuildItemsRegistry_1.instance, engine = Engine_1.instance, workedTileRegistry = WorkedTileRegistry_1.instance, specialistRegistry = SpecialistRegistry_1.instance, availableSpecialistRegistry = AvailableSpecialistRegistry_1.instance) => [
-    // A Fortress or a Mine on the square goes when a city is founded there (v474.05 `CITY.C`, `unflag(36)`: 32 is the
-    //  Fortress, 4 the Mine; civ-clone/web-renderer#388, #1350), taken away through the `Removed` rules so the square is
-    //  redrawn.
     new Created_1.default('civ3-city:city/created/remove-fortress-and-mine', new Effect_1.default((city) => tileImprovementRegistry
         .getByTile(city.tile())
         .filter((tileImprovement) => tileImprovement instanceof TileImprovements_1.Fortress ||
@@ -35,9 +32,6 @@ const getRules = (tileImprovementRegistry = TileImprovementRegistry_1.instance, 
         ruleRegistry.process(Removed_1.default, city.tile(), tileImprovement);
     }))),
     ...[
-        // A new city's square is irrigated only where its terrain can be irrigated, as the rule set's `Available` rules
-        //  have it (civ1-world's: Desert, Grassland, Hills, Plains and River), without the water nearby a worker would
-        //  need (v474.05 `CITY.C`, `work_rules[terrain][0] < -1`, civ-clone/web-renderer#1029)...
         [
             TileImprovements_1.Irrigation,
             new Criterion_1.default((city) => ruleRegistry
@@ -48,10 +42,10 @@ const getRules = (tileImprovementRegistry = TileImprovementRegistry_1.instance, 
         [TileImprovements_1.Road],
     ].map(([TileImprovementType, ...criteria]) => new Created_1.default(`civ3-city:city/created/add-improvement/${TileImprovementType.name}`, new Criterion_1.default((city) => tileImprovementRegistry
         .getByTile(city.tile())
-        .every((tileImprovement) => !(tileImprovement instanceof TileImprovementType))), ...criteria, new Effect_1.default((city) => tileImprovementRegistry.register(new TileImprovementType(city.tile()))))),
+        .every((tileImprovement) => !(tileImprovement instanceof TileImprovementType))), ...criteria, new Effect_1.default((city) => tileImprovementRegistry.register(new TileImprovementType(city.tile(), ruleRegistry))))),
     new Created_1.default('civ3-city:city/created/register-city-build', new Effect_1.default((city) => {
         const cityBuild = new CityBuild_1.default(city, availableBuildItemsRegistry, ruleRegistry);
-        // Its first build is asked for as a new city's (civ-clone/web-renderer#716).
+        // Its first build is asked for as a new city's.
         cityBuild.setCleared('created');
         cityBuildRegistry.register(cityBuild);
     })),

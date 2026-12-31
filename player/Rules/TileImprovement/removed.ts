@@ -9,7 +9,7 @@ import {
 import Removed from '@civ-clone/core-tile-improvement/Rules/Removed';
 import updatePlayerTiles from './lib/updatePlayerTiles';
 
-// As for a built improvement: each player who knows the tile sees its yields change (civ-clone/web-renderer#32).
+// As for a built improvement: each player who knows the tile sees its yields change.
 export const getRules = (
   playerRegistry: PlayerRegistry = playerRegistryInstance,
   playerWorldRegistry: PlayerWorldRegistry = playerWorldRegistryInstance

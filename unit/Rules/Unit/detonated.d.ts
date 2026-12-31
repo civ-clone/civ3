@@ -6,6 +6,8 @@ import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 import { TileImprovementRegistry } from '@civ-clone/core-tile-improvement/TileImprovementRegistry';
 import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 import Detonated from '@civ-clone/base-unit-action-nuclear-attack/Rules/Detonated';
+/** How likely each unit near where a nuclear weapon goes off is to be destroyed. */
+export declare const UNITS_KILLED: number;
 export declare const getRules: (
   cityRegistry?: CityRegistry,
   cityImprovementRegistry?: CityImprovementRegistry,

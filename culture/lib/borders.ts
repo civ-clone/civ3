@@ -4,7 +4,7 @@ import { Ocean } from '../../world/Terrains';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import TileReassigned from '@civ-clone/core-city/Rules/TileReassigned';
-import { civ1Distance } from '../../world/lib/civ1Distance';
+import { civ1Distance, stepsBetween } from '../../world/lib/civ1Distance';
 import { cultureStores } from '@civ-clone/base-yield-culture/CultureStore';
 import { tileOwners } from '@civ-clone/core-territory/TileOwner';
 
@@ -52,6 +52,15 @@ export const nextExpansion = (culture: number): number | null => {
 export const cultureOf = (city: City, game: Pick<Game, 'extension'>): number =>
   game.extension(cultureStores).getByCity(city)?.value() ?? 0;
 
+// What the last ring takes in that the others' sum would leave out, as steps along the longer axis and the shorter.
+const alsoInLastRing = ['5,4', '6,2'];
+
+/** Which of the rings round `centre` a tile is in, from 1. */
+const ringOf = (centre: Tile, tile: Tile): number =>
+  alsoInLastRing.includes(String(stepsBetween(centre, tile)))
+    ? HIGHEST_LEVEL + 1
+    : civ1Distance(centre, tile);
+
 const rings = new WeakMap<Tile, Map<number, [Tile, number][]>>();
 
 /** The tiles as many rings from `centre` as a city whose borders have grown `level` times claims, each with its ring. */
@@ -66,7 +75,7 @@ export const claimedFrom = (centre: Tile, level: number): [Tile, number][] => {
       centre
         .getSurroundingArea(level + 1)
         .entries()
-        .map((tile): [Tile, number] => [tile, civ1Distance(centre, tile)])
+        .map((tile): [Tile, number] => [tile, ringOf(centre, tile)])
         .filter(([, rank]) => rank <= level + 1)
     );
   }

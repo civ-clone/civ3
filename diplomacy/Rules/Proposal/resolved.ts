@@ -89,10 +89,6 @@ export const getRules = (
       )
     ),
 
-    // The person answers a leader's call to war (`lib/warCall`; civd `DIPLOMAC.C` ~78-108,
-    //  civ-clone/web-renderer#1788): the two make peace, the person's peace with the leader's enemy ends, as a
-    //  cancelled treaty does (`accord`), and the enemy won't forget it. The leader pays any gold it offered, as much as
-    //  it has, and the person gets all of it.
     new Resolved(
       'civ3-diplomacy:proposal/resolved/join-war',
       new Criterion(
@@ -107,8 +103,6 @@ export const getRules = (
             person = resolution.by(),
             enemy = (proposal as JoinWar).against();
 
-          // Only the relation changes (`relation_set`): the caller's units near the person's cities stay, as a peace
-          //  made in an audience would withdraw them (`make_peace`, `AUDIENCE.C` ~773-789).
           if (given(proposal) === null) {
             if (proposal instanceof JoinWarWithGift) {
               payForCall(dependencies, caller, person, proposal.gift().value());
@@ -240,8 +234,6 @@ export const getRules = (
       )
     ),
 
-    // The other player's senate signs the peace it refused (`meetingSteps`' `overruled`; civd `AUDIENCE.C` ~409, "You
-    //  are overruled by the Senate. Treaty signed.", then `make_peace(civ)`). civ-clone/web-renderer#133.
     new Resolved(
       'civ3-diplomacy:proposal/resolved/overruled',
       acknowledged('overruled'),
@@ -254,8 +246,6 @@ export const getRules = (
       )
     ),
 
-    // Two computer players make peace, each giving the other an advance first if both have one to give
-    //  (`Segment_2517.cs` `F0_2517_0cef`).
     new Resolved(
       'civ3-diplomacy:proposal/resolved/computer-peace',
       acknowledged('computer.peace'),

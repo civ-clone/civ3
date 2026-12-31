@@ -10,14 +10,14 @@ const Requirements_1 = require("@civ-clone/core-science/Rules/Requirements");
 const knowsEveryNonRepeatableAdvance_1 = require("@civ-clone/base-science-advance-future-technology/lib/knowsEveryNonRepeatableAdvance");
 const Requirements_2 = require("../../Requirements");
 const requirements_1 = require("@civ-clone/base-science-research/lib/requirements");
-// The rule each entry is played by moved to base-science-research (civ-clone/web-renderer#1008): these are the same
+// The rule each entry is played by moved to base-science-research: these are the same
 //  functions.
 var requirements_2 = require("@civ-clone/base-science-research/lib/requirements");
 Object.defineProperty(exports, "deriveRequirementsRules", { enumerable: true, get: function () { return requirements_2.deriveRequirementsRules; } });
 Object.defineProperty(exports, "requirementsRulesFor", { enumerable: true, get: function () { return requirements_2.requirementsRulesFor; } });
 /** Future Technology needs every advance that can't be repeated: not an edge of the graph, so a rule of its own. */
 const futureTechnology = (advanceRegistry = AdvanceRegistry_1.instance) => new Requirements_1.default('civ3-science:research/requirements/FutureTechnology', new Criterion_1.default((CheckAdvance) => CheckAdvance === Advances_1.FutureTechnology), new Effect_1.default((CheckAdvance, discoveredAdvances) => (0, knowsEveryNonRepeatableAdvance_1.default)(advanceRegistry, discoveredAdvances)), 
-// What it needs, for the Civilopedia (civ-clone/web-renderer#621), as no requirement entry can say it.
+// What it needs, for the Civilopedia, as no requirement entry can say it.
 new Description_1.default({
     type: 'needs_every_other_advance',
     subject: Advances_1.FutureTechnology,

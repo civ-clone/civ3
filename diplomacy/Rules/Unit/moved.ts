@@ -15,11 +15,6 @@ import { instance as ruleRegistryInstance } from '@civ-clone/core-rule/RuleRegis
 import { instance as turnInstance } from '@civ-clone/core-turn-based-game/Turn';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 
-// A unit that has moved looks round, and makes contact with whoever the rules have it make contact with
-//  (`MakesContact`, civd `CONTROL.C` ~945).
-//
-// Takes the game's registries, or, as it did before (for callers not yet moved on), an interaction registry and a unit
-//  registry, with the rest the defaults.
 export const getRules = (
   supplied:
     | ContactDependencies
@@ -41,7 +36,7 @@ export const getRules = (
   return [
     new Moved(
       'civ3-diplomacy:unit/moved/contact',
-      // Barbarians make contact with no one (civ-clone/web-renderer#169).
+      // Barbarians make contact with no one.
       new Criterion((unit: Unit): boolean => !isBarbarian(unit.player())),
       new Effect((unit: Unit): void =>
         contactMaker(dependencies).lookRound(unit)

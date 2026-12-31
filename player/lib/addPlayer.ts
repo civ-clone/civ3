@@ -1,4 +1,3 @@
-// Moved to base-player; kept here for importers (civ1-game-end, civ1-barbarians, web-renderer).
 export type {
   AddPlayerGame,
   AddPlayerOptions,

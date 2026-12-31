@@ -2,7 +2,6 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.register = void 0;
 const lifecycleRules_1 = require("@civ-clone/base-wonder/lib/lifecycleRules");
-const freeResearch_1 = require("@civ-clone/base-wonder/lib/freeResearch");
 const core_game_1 = require("@civ-clone/core-game");
 const Wonders_1 = require("./Wonders");
 const Requirements_1 = require("./Requirements");
@@ -10,6 +9,7 @@ const Types_1 = require("../unit/Types");
 const Yields_1 = require("../city/Yields");
 const buildRules_1 = require("@civ-clone/base-wonder/lib/buildRules");
 const build_1 = require("./Rules/City/build");
+const building_complete_1 = require("./Rules/City/building-complete");
 const build_cost_1 = require("../city-improvement/Rules/City/build-cost");
 const deriveBuildRules_1 = require("../city/lib/deriveBuildRules");
 const traits_1 = require("@civ-clone/core-unit/traits");
@@ -20,7 +20,7 @@ const smallWonderTable_1 = require("./smallWonderTable");
 const yield_1 = require("./Rules/Unit/yield");
 const buildPriority_1 = require("@civ-clone/base-wonder/lib/buildPriority");
 const wonderTable_1 = require("./wonderTable");
-const AREA = 'civ3-wonder', FREE_ADVANCES = 'civ3-wonder:free-advances', wonders = [...wonderTable_1.wonderTable, ...smallWonderTable_1.smallWonderTable];
+const AREA = 'civ3-wonder', wonders = [...wonderTable_1.wonderTable, ...smallWonderTable_1.smallWonderTable];
 /** What is a Wonder's own: what it does as a building does is `city-improvement`'s. */
 const register = (game) => {
     game.rules.register((0, buildRules_1.builtOnceRule)(AREA, game.wonders, game.cityImprovements), ...(0, build_1.default)(smallWonderTable_1.smallWonderTable, game), ...(0, build_2.siteRules)(wonders, AREA, game));
@@ -33,8 +33,7 @@ const register = (game) => {
             .filter(({ shipMoves }) => shipMoves !== undefined)
             .map(({ building }) => building),
         neverWanted: [Wonders_1.ManhattanProject],
-    }, game.cities, game.cityBuilds, game.playerResearch, game.units, game.requirements), ...(0, lifecycleRules_1.wonderBuiltRules)(game.cityBuilds, game.wonders, game.engine), (0, freeResearch_1.freeResearchOnCompletion)(Wonders_1.TheoryOfEvolution, FREE_ADVANCES, wonderTable_1.wonderTable.find(({ building }) => building === Wonders_1.TheoryOfEvolution)
-        .freeAdvances, game.playerResearch, game.pendingEffects), ...(0, freeResearch_1.freeResearchStartedRules)(FREE_ADVANCES, game.pendingEffects), ...(0, lifecycleRules_1.wonderDestroyedRules)(game.wonders), ...(0, lifecycleRules_1.dropBuiltWonderRules)(AREA, Yields_1.Production, game.cityBuilds, game.wonders, game.cityImprovements), ...(0, research_complete_1.default)(wonderTable_1.wonderTable, game), ...(0, turn_start_1.default)(wonders, game), ...(0, yield_1.default)(wonderTable_1.wonderTable, game), ...(0, lifecycleRules_1.wonderObsoleteRules)(game.engine));
+    }, game.cities, game.cityBuilds, game.playerResearch, game.units, game.requirements), ...(0, lifecycleRules_1.wonderBuiltRules)(game.cityBuilds, game.wonders, game.engine), ...(0, building_complete_1.default)(wonderTable_1.wonderTable, game), ...(0, lifecycleRules_1.wonderDestroyedRules)(game.wonders), ...(0, lifecycleRules_1.dropBuiltWonderRules)(AREA, Yields_1.Production, game.cityBuilds, game.wonders, game.cityImprovements), ...(0, research_complete_1.default)(wonderTable_1.wonderTable, game), ...(0, turn_start_1.default)(wonders, game), ...(0, yield_1.default)(wonderTable_1.wonderTable, game), ...(0, lifecycleRules_1.wonderObsoleteRules)(game.engine));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect.

@@ -15,9 +15,15 @@ exports.cultureMade = cultureMade;
 const makers = buildings_1.allBuildings.filter(({ culture }) => culture !== undefined), cultureByName = new Map(makers.map(({ building, culture }) => [building.name, culture]));
 /** What a city's owner has built there makes culture, twice as much once it is a thousand years old. */
 const getRules = (game) => {
+    // Of what was built there, what still stands: a building sold or lost makes no more.
     const madeIn = (city) => {
         var _a, _b;
-        return Object.entries((_b = (_a = game.extension(CityHeritage_1.cityHeritages).getByCity(city)) === null || _a === void 0 ? void 0 : _a.built()) !== null && _b !== void 0 ? _b : {}).reduce((total, [building, builtIn]) => {
+        const built = (_b = (_a = game.extension(CityHeritage_1.cityHeritages).getByCity(city)) === null || _a === void 0 ? void 0 : _a.built()) !== null && _b !== void 0 ? _b : {}, standing = new Set(game.cityImprovements
+            .getByCity(city)
+            .map((building) => building.constructor.name));
+        return Object.entries(built)
+            .filter(([building]) => standing.has(building))
+            .reduce((total, [building, builtIn]) => {
             var _a;
             return total +
                 (0, exports.cultureMade)((_a = cultureByName.get(building)) !== null && _a !== void 0 ? _a : 0, builtIn, game.year.value());

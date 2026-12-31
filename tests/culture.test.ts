@@ -22,7 +22,7 @@ describe('borders', (): void => {
     ]);
   });
 
-  it('should hold 9 tiles, then 21, 37, 61 and 89', (): void => {
+  it('should hold 9 tiles, then 21, 37, 61, 89 and 137', (): void => {
     // Open ground without end, as far as a city's borders can tell.
     const at = (x: number, y: number): any => ({
       x: () => x,
@@ -40,8 +40,8 @@ describe('borders', (): void => {
     });
 
     expect(
-      [0, 1, 2, 3, 4].map((level) => claimedFrom(at(50, 50), level).length)
-    ).to.eql([9, 21, 37, 61, 89]);
+      [0, 1, 2, 3, 4, 5].map((level) => claimedFrom(at(50, 50), level).length)
+    ).to.eql([9, 21, 37, 61, 89, 137]);
   });
 });
 

@@ -4,9 +4,6 @@ import Low from '@civ-clone/core-rule/Priorities/Low';
 import Unit from '@civ-clone/core-unit/Unit';
 import contactMaker, { ContactDependencies } from '../../lib/contact';
 
-// A unit just made looks round, and makes contact at once, as v474.05's does (civd `UNITS.C` ~304,
-//  civ-clone/web-renderer#1812). A loaded game's units aren't made by their constructor, so a load makes none. Late, so
-//  the unit is registered and set up before anyone reads it.
 export const getRules = (dependencies: ContactDependencies): Created[] => [
   new Created(
     'civ3-diplomacy:unit/created/contact',

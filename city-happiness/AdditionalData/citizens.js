@@ -9,7 +9,7 @@ const AdditionalData_1 = require("@civ-clone/core-data-object/AdditionalData");
 const City_1 = require("@civ-clone/core-city/City");
 /**
  * The mood of each of a city's working citizens, so a renderer can draw them without knowing the rule
- * (civ-clone/web-renderer#277). `causes` has one entry per `Happiness` or `Unhappiness` yield, in order, with the moods
+ *. `causes` has one entry per `Happiness` or `Unhappiness` yield, in order, with the moods
  * once that yield and the ones before it are applied, for a report that shows what each one changes.
  */
 const getAdditionalData = (cityGrowthRegistry = CityGrowthRegistry_1.instance, specialistRegistry = SpecialistRegistry_1.instance) => [

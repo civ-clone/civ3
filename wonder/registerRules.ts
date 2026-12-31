@@ -4,18 +4,15 @@ import {
   wonderDestroyedRules,
   wonderObsoleteRules,
 } from '@civ-clone/base-wonder/lib/lifecycleRules';
-import {
-  freeResearchOnCompletion,
-  freeResearchStartedRules,
-} from '@civ-clone/base-wonder/lib/freeResearch';
 import { Game, defaultGame } from '@civ-clone/core-game';
-import { ManhattanProject, TheoryOfEvolution } from './Wonders';
+import { ManhattanProject } from './Wonders';
 import { buildRequirements, describedRequirements } from './Requirements';
 import { Naval } from '../unit/Types';
 import { Production } from '../city/Yields';
 import Wonder from '@civ-clone/core-wonder/Wonder';
 import { builtOnceRule } from '@civ-clone/base-wonder/lib/buildRules';
 import cityBuild from './Rules/City/build';
+import cityBuildingComplete from './Rules/City/building-complete';
 import { costRules } from '../city-improvement/Rules/City/build-cost';
 import deriveBuildRules from '../city/lib/deriveBuildRules';
 import { isA } from '@civ-clone/core-unit/traits';
@@ -28,7 +25,6 @@ import { wonderPriorityRules } from '@civ-clone/base-wonder/lib/buildPriority';
 import { wonderTable } from './wonderTable';
 
 const AREA = 'civ3-wonder',
-  FREE_ADVANCES = 'civ3-wonder:free-advances',
   wonders = [...wonderTable, ...smallWonderTable];
 
 /** What is a Wonder's own: what it does as a building does is `city-improvement`'s. */
@@ -61,15 +57,7 @@ export const register = (game: Game): void => {
       game.requirements
     ),
     ...wonderBuiltRules(game.cityBuilds, game.wonders, game.engine),
-    freeResearchOnCompletion(
-      TheoryOfEvolution,
-      FREE_ADVANCES,
-      wonderTable.find(({ building }) => building === TheoryOfEvolution)!
-        .freeAdvances!,
-      game.playerResearch,
-      game.pendingEffects
-    ),
-    ...freeResearchStartedRules(FREE_ADVANCES, game.pendingEffects),
+    ...cityBuildingComplete(wonderTable, game),
     ...wonderDestroyedRules(game.wonders),
     ...dropBuiltWonderRules(
       AREA,

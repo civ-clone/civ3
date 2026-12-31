@@ -26,8 +26,6 @@ export const getEvents: (
   [
     'turn:start',
     (): void => {
-      // The barbarians move first, as v474.05's slot 0 does (civ-clone/web-renderer#169), then everyone else in the
-      //  order they joined.
       const players = playerRegistry.entries();
 
       startTurn(

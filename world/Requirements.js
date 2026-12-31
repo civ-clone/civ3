@@ -8,7 +8,7 @@ const Requirement_1 = require("@civ-clone/core-requirement/Requirement");
 const Types_1 = require("@civ-clone/core-terrain/Types");
 const terrainTable_1 = require("./terrainTable");
 // Where Civilization III's tile improvements can be built, and what else they need, as the entries
-//  `Rules/TileImprovement/available` makes its rules from (civ-clone/web-renderer#37). `registerRules` adds them to the
+//  `Rules/TileImprovement/available` makes its rules from. `registerRules` adds them to the
 //  game's `requirements`. A tile improvement can be built by any one of its entries.
 const tileImprovement = (id, subject, targets, where) => new Requirement_1.Requirement({
     id: `civ3-world:tile-improvement/available/${id}`,

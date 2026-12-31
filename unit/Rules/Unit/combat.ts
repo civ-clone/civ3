@@ -7,6 +7,7 @@ import {
   rankHitPoints,
   rankOf,
 } from '../../lib/rank';
+import { BattlesGame, wins } from '../../lib/battles';
 import Action from '@civ-clone/core-unit/Action';
 import CombatResolver, {
   CombatResult,
@@ -38,7 +39,7 @@ export const promotionChance = (
 
 /** Battles fought a round at a time, the hit points each rank has, and the ranks winning earns. */
 export const getRules = (
-  game: Pick<Game, 'rng' | 'rules' | 'unitImprovements'>
+  game: BattlesGame & Pick<Game, 'rng' | 'rules' | 'unitImprovements'>
 ): (CombatResolver | Defeated | UnitYield)[] => [
   new UnitYield(
     'civ3-unit:unit/yield/hit-points',
@@ -95,7 +96,10 @@ export const getRules = (
       const rank = rankOf(winner, game),
         chance = promotionChance(winner, loser, game);
 
-      if (chance === 0 || game.rng() >= chance) {
+      wins.add(winner, game);
+
+      // A second win in one turn is sure to bring it, for one that can be promoted at all.
+      if (chance === 0 || (wins.of(winner, game) < 2 && game.rng() >= chance)) {
         return;
       }
 

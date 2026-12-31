@@ -9,24 +9,13 @@ const holds_1 = require("@civ-clone/library-diplomacy/lib/holds");
 const isHuman_1 = require("../../../difficulty/isHuman");
 const clock_1 = require("../../lib/clock");
 const mayNegotiate_1 = require("@civ-clone/library-diplomacy/lib/mayNegotiate");
-// A number for `player`'s civilization that holds all game, in place of v474.05's slot: a player's place in the player
-//  registry would move as players before it are defeated. Only how the numbers of two players add up, four apart,
-//  matters: which turns in four they meet on.
 const civilizationNumber = (player) => Array.from(player.civilization().sourceClass().name).reduce((sum, character) => sum + character.charCodeAt(0), 0);
 exports.civilizationNumber = civilizationNumber;
-// How often players meet in v474.05:
-// - a computer player and the human, 16 turns after the clock their last meeting left, which is 32 after a peace
-//  made in it, re-accepted ones too (`lib/clock`; OpenCivOne `Segment_2517.cs` L760-790 against
-//  `ContactPlayerCountdown`; civ-clone/web-renderer#1797);
-// - two computer players at first contact, then on one turn in four, the same turns for the two all game (civd
-//  `DIPLOMAC.C` `diplomacy_event`: `(a + b + turn_tick) & 3`, from the two civilizations' slots, here
-//  `civilizationNumber`), and once in a turn however many of their units meet; never while either holds a Vendetta
-//  against the other, first contact included (civ-clone/web-renderer#1801).
 const getRules = (dependencies) => {
     const humanInvolved = (player, other) => (0, isHuman_1.default)(player, dependencies.clientRegistry) ||
         (0, isHuman_1.default)(other, dependencies.clientRegistry);
     return [
-        // Barbarians can't be talked to (civ-clone/web-renderer#169). A rule that answers no, rather than a criterion on
+        // Barbarians can't be talked to. A rule that answers no, rather than a criterion on
         //  the two below: with no rule applying, `mayNegotiate` falls back to its default spacing and says yes.
         new MayNegotiate_1.default('civ3-diplomacy:player/may-negotiate/not-the-barbarians', new Criterion_1.default((player, other) => (0, isBarbarian_1.default)(player) || (0, isBarbarian_1.default)(other)), new Effect_1.default(() => false)),
         new MayNegotiate_1.default('civ3-diplomacy:player/may-negotiate/with-the-human', new Criterion_1.default(humanInvolved), new Effect_1.default((player, other) => {

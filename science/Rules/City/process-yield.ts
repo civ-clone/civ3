@@ -10,10 +10,6 @@ import {
   RuleRegistry,
   instance as ruleRegistryInstance,
 } from '@civ-clone/core-rule/RuleRegistry';
-import {
-  Turn,
-  instance as turnInstance,
-} from '@civ-clone/core-turn-based-game/Turn';
 import { ADD_RESEARCH_RULE } from '../../RuleIds';
 import { Anarchy } from '../../../government/Governments';
 import City from '@civ-clone/core-city/City';
@@ -24,7 +20,6 @@ import { Research } from '../../Yields';
 import Yield from '@civ-clone/core-yield/Yield';
 import governedBy from '@civ-clone/base-government-change/lib/governedBy';
 import inCivilDisorder from '@civ-clone/base-city-happiness/lib/civilDisorder';
-import withinPace from '../../lib/pace';
 
 /** Whether a city's research adds to its player's at all: not in civil disorder, nor under Anarchy. */
 export const addsResearch = (
@@ -39,8 +34,7 @@ export const addsResearch = (
 export const getRules = (
   playerResearchRegistry: PlayerResearchRegistry = playerResearchRegistryInstance,
   ruleRegistry: RuleRegistry = ruleRegistryInstance,
-  playerGovernmentRegistry: PlayerGovernmentRegistry = playerGovernmentRegistryInstance,
-  turn: Turn = turnInstance
+  playerGovernmentRegistry: PlayerGovernmentRegistry = playerGovernmentRegistryInstance
 ): ProcessYield[] => [
   new ProcessYield(
     ADD_RESEARCH_RULE,
@@ -49,14 +43,9 @@ export const getRules = (
       addsResearch(city, yields, ruleRegistry, playerGovernmentRegistry)
     ),
     new Effect((cityYield: Yield, city: City): void => {
-      const playerResearch = playerResearchRegistry.getByPlayer(city.player());
-
-      playerResearch.add(
-        new Research(
-          withinPace(playerResearch, cityYield.value(), turn.value()),
-          city.name()
-        )
-      );
+      playerResearchRegistry
+        .getByPlayer(city.player())
+        .add(new Research(cityYield.value(), city.name()));
     })
   ),
 ];

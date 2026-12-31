@@ -15,8 +15,6 @@ export const getRules: (
   interactionRegistry: InteractionRegistry = interactionRegistryInstance,
   sightingDependencies?: SightingDependencies
 ): Captured[] => [
-  // A city can be robbed by a Diplomat once, until it changes hands (v474.05 clears its `TechnologyStolen` flag in
-  //  `CityTakeover`, civ-clone/web-renderer#58).
   new Captured(
     'civ3-diplomacy:city/captured/forget-thefts',
     new Effect((city: City): void =>
@@ -30,7 +28,7 @@ export const getRules: (
         .forEach((interaction) => interactionRegistry.unregister(interaction))
     )
   ),
-  // Whoever has seen a city learns of the player that takes it (civ-clone/web-renderer#955).
+  // Whoever has seen a city learns of the player that takes it.
   ...(sightingDependencies === undefined
     ? []
     : [

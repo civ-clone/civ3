@@ -15,10 +15,6 @@ import wouldGoToWar from './wouldGoToWar';
 export type { Meeting } from '@civ-clone/base-diplomacy/lib/meeting';
 export { knownMeeting } from '@civ-clone/base-diplomacy/lib/meeting';
 
-// The computer pair's decision (OpenCivOne `Segment_2517.cs` `F0_2517_0737`, L821-1000): war if either would go to
-//  war with the other (neither with the owner of the Great Wall, nor from a Republic or Democracy), otherwise peace.
-//  v474.05 swaps an advance each way at every peaceful meeting, treaty or not (`F0_2517_0cef`). A Republic or
-//  Democracy that can't win its Senate over becomes a Monarchy.
 const rulesFor = (dependencies: Dependencies): MeetingRules => ({
   isHuman: (player: Player): boolean =>
     isHuman(player, dependencies.clientRegistry),

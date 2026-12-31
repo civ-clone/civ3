@@ -1,3 +1,4 @@
+import CityCreated from '@civ-clone/core-city/Rules/Created';
 import Created from '@civ-clone/core-city-improvement/Rules/Created';
 import Destroyed from '@civ-clone/core-city-improvement/Rules/Destroyed';
 import { Game } from '@civ-clone/core-game';
@@ -14,22 +15,29 @@ export declare const centreYields: (
   { food, shields, commerce }: Record<'food' | 'shields' | 'commerce', number>,
   size: number,
   {
-    agricultural,
     capital,
     commercial,
     industrious,
     seafaringPort,
   }?: {
-    agricultural?: boolean | undefined;
     capital?: boolean | undefined;
     commercial?: boolean | undefined;
     industrious?: boolean | undefined;
     seafaringPort?: boolean | undefined;
   }
 ) => [number, number, number];
-type CentreGame = Pick<Game, 'cities' | 'cityGrowth' | 'cityImprovements'>;
+type CentreGame = Pick<
+  Game,
+  | 'cities'
+  | 'cityGrowth'
+  | 'cityImprovements'
+  | 'playerGovernments'
+  | 'terrainFeatures'
+>;
+/** The food an Agricultural civilization's cities' own tiles give besides. */
+export declare const AGRICULTURAL_FOOD = 1;
 /** Before what a government takes off or adds, so Despotism's penalty counts what the city's own tile gives too. */
 export declare const getRules: (
   game: CentreGame
-) => (Created | Destroyed | Grow | Shrink | YieldModifier)[];
+) => (CityCreated | Created | Destroyed | Grow | Shrink | YieldModifier)[];
 export default getRules;

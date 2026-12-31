@@ -12,11 +12,11 @@ const getRules = (engine = Engine_1.instance) => [
     new Expired_1.default('civ3-diplomacy:declaration/expired/announce', 
     // A peace dropped by a player that only pretended to keep it ends unannounced (`Rules/Player/turn-start`), as
     //  does the pretence itself, and a grudge forgotten when its holder's government changes. A peace that ends any
-    //  other way, even with a pretence standing, is announced (civ-clone/web-renderer#2285).
+    //  other way, even with a pretence standing, is announced.
     new Criterion_1.default((declaration) => !(declaration instanceof ShamPeace_1.default) &&
         !(declaration instanceof Vendetta_1.default) &&
         !(0, shamPeace_1.isDroppingShamPeace)(declaration)), 
-    // `by` is the player who ended it, if one did (civ-clone/web-renderer#641): whoever breaks a treaty isn't told
+    // `by` is the player who ended it, if one did: whoever breaks a treaty isn't told
     //  they've been attacked.
     new Effect_1.default((declaration, by = null) => {
         engine.emit('diplomacy:declaration-expired', declaration, by);

@@ -5,7 +5,7 @@ const governmentTable_1 = require("./governmentTable");
 const Governments_1 = require("./Governments");
 const Requirement_1 = require("@civ-clone/core-requirement/Requirement");
 // What Civilization III's governments need before a player may choose them, as the entries
-//  `Rules/Governments/availability` makes its rules from (civ-clone/web-renderer#37). `registerRules` adds them to the
+//  `Rules/Governments/availability` makes its rules from. `registerRules` adds them to the
 //  game's `requirements`.
 /**
  * The advance a player needs before it may choose each government: one rule each. Despotism needs none, so it is

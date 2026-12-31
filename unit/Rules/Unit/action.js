@@ -16,6 +16,7 @@ const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Stowed_1 = require("@civ-clone/base-unit-action-embark/Busy/Stowed");
 const sleepAboard_1 = require("../../lib/sleepAboard");
 const RoutePlanner_1 = require("@civ-clone/base-unit-action-rules/lib/RoutePlanner");
+const attacks_1 = require("./attacks");
 const routeOrders_1 = require("../../lib/routeOrders");
 const BuildOnCitySquare_1 = require("../BuildOnCitySquare");
 const MayEnterLand_1 = require("@civ-clone/base-diplomacy/Rules/MayEnterLand");
@@ -89,7 +90,10 @@ const getRules = (game) => {
     //  active one.
     const { atPeace, allPeaceExpired, allAtPeace, ownerPeaceExpired, peaceWithOwner, } = (0, peace_1.default)({ cityRegistry, interactionRegistry, unitRegistry }), 
     // A `NonCombatant`, a unit with no attack and one that only bombards never attack.
-    attackCriteria = (0, attack_1.attackCriteria)({ cityRegistry, unitRegistry }), captureCityCriteria = (0, attack_1.captureCityCriteria)({
+    attackCriteria = [
+        ...(0, attack_1.attackCriteria)({ cityRegistry, unitRegistry }),
+        new Criterion_1.default((unit) => (0, attacks_1.mayAttackAgain)(unit, game)),
+    ], captureCityCriteria = (0, attack_1.captureCityCriteria)({
         cityRegistry,
         ruleRegistry,
         unitRegistry,
