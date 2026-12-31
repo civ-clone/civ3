@@ -13,6 +13,8 @@ const City_1 = require("@civ-clone/core-city/City");
 const Advances_1 = require("../../../science/Advances");
 const freshWater_1 = require("../../../world/lib/freshWater");
 const abilities_1 = require("../../lib/abilities");
+const RansackCity_1 = require("../../../barbarians/RansackCity");
+const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Stowed_1 = require("@civ-clone/base-unit-action-embark/Busy/Stowed");
 const sleepAboard_1 = require("../../lib/sleepAboard");
@@ -304,6 +306,9 @@ const getRules = (game) => {
             ],
             effect: (unit, to, from = unit.tile()) => {
                 const city = cityRegistry.getByTile(to);
+                if ((0, isBarbarian_1.default)(unit.player())) {
+                    return new RansackCity_1.default(from, to, unit, city, ruleRegistry, game);
+                }
                 return new Actions_1.CaptureCity(from, to, unit, city, ruleRegistry);
             },
         },
