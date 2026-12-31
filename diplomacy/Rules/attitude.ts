@@ -96,7 +96,7 @@ export const getRules = (
       })
     ),
 
-    // A right of passage broken off, by either side, is worse with an army let in by it.
+    // A right of passage broken off, by either side, is worse with an army let in by it. Each one broken counts.
     new AgreementEnded(
       'civ3-diplomacy:agreement/ended/broke-passage',
       new Criterion(
@@ -107,19 +107,21 @@ export const getRules = (
       new Effect(
         (agreement: Agreement, { brokenBy }: AgreementEnding): void => {
           const other = agreement
-            .players()
-            .find((player) => player !== brokenBy)!;
-
-          remember(
-            game,
-            other,
-            brokenBy!,
-            'broke-passage',
-            game.units
+              .players()
+              .find((player) => player !== brokenBy)!,
+            isInside = game.units
               .getByPlayer(brokenBy!)
-              .some((unit) => holderOf(unit.tile()) === other)
-              ? 6
-              : 4
+              .some((unit) => holderOf(unit.tile()) === other);
+
+          remember(game, other, brokenBy!, 'broke-passage', isInside ? 6 : 4);
+          witnesses(game, brokenBy!, other).forEach((witness) =>
+            remember(
+              game,
+              witness,
+              brokenBy!,
+              'broke-passage-with-another',
+              isInside ? 2 : 1
+            )
           );
         }
       )

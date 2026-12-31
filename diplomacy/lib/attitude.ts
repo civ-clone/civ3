@@ -15,7 +15,7 @@ import { levelOf } from '../../difficulty/level';
 
 // How a computer player feels about another civilization: everything it knows of them, each counting below 0 for them or
 //  above it against. The numbers are what players found by testing (the CivFanatics "AI Attitude Study"), not the game's
-//  own. Left out until there's something to count: pacts and alliances.
+//  own. Left out until there's something to count: pacts, alliances and resources lent.
 
 export type AttitudeGame = Pick<
   Game,

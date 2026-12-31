@@ -46,17 +46,16 @@ const getRules = (game) => {
                 .filter((other) => !atWarWith(other, victim))
                 .forEach((other) => (0, attitude_1.remember)(game, other, by, 'broke-peace-with-another', signed ? 2 : 1));
         })),
-        // A right of passage broken off, by either side, is worse with an army let in by it.
+        // A right of passage broken off, by either side, is worse with an army let in by it. Each one broken counts.
         new AgreementEnded_1.default('civ3-diplomacy:agreement/ended/broke-passage', new Criterion_1.default((agreement, { brokenBy }) => brokenBy !== null &&
             agreement.running().some((term) => term instanceof RightOfPassageTerm_1.default)), new Effect_1.default((agreement, { brokenBy }) => {
             const other = agreement
                 .players()
-                .find((player) => player !== brokenBy);
-            (0, attitude_1.remember)(game, other, brokenBy, 'broke-passage', game.units
+                .find((player) => player !== brokenBy), isInside = game.units
                 .getByPlayer(brokenBy)
-                .some((unit) => (0, TileOwner_1.holderOf)(unit.tile()) === other)
-                ? 6
-                : 4);
+                .some((unit) => (0, TileOwner_1.holderOf)(unit.tile()) === other);
+            (0, attitude_1.remember)(game, other, brokenBy, 'broke-passage', isInside ? 6 : 4);
+            (0, attitude_1.witnesses)(game, brokenBy, other).forEach((witness) => (0, attitude_1.remember)(game, witness, brokenBy, 'broke-passage-with-another', isInside ? 2 : 1));
         })),
         new Lost_1.default('civ3-diplomacy:city/lost/razed', new Criterion_1.default((city, player, by, cause, destroyed) => destroyed && by !== null && by !== player), new Effect_1.default((city, player, by) => {
             (0, attitude_1.remember)(game, player, by, 'razed-our-city', 12);
