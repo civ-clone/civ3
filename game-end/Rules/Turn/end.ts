@@ -2,7 +2,9 @@ import {
   VictoryGame,
   contenders,
   dominates,
-  elected,
+  electedBy,
+  standingOn,
+  votesOn,
   winsByCulture,
 } from '../../lib/victory';
 import { conqueror, isConquest } from '@civ-clone/base-game-end/lib/conquest';
@@ -19,7 +21,7 @@ import { yearReached } from '@civ-clone/base-game-end/lib/year';
 
 /** The endings looked for once every player has moved. The first to apply ends the game, and none applies after it. */
 export const getRules = (
-  game: Pick<Game, 'gameResult' | 'rules' | 'year'> & VictoryGame
+  game: Pick<Game, 'engine' | 'gameResult' | 'rules' | 'year'> & VictoryGame
 ): End[] => {
   const end = (reason: string, winner: Player | null, turn: Turn): void => {
       endGame(reason, winner, game.gameResult, game.rules, turn);
@@ -59,7 +61,21 @@ export const getRules = (
     wonBy('culture', () =>
       contenders(game).find((player) => winsByCulture(player, game))
     ),
-    wonBy('diplomacy', (turn) => elected(turn.value(), game)),
+    wonBy('diplomacy', (turn) => {
+      const votes = votesOn(turn.value(), game),
+        winner = electedBy(votes);
+
+      // Whoever stood or voted hears that it came to nothing: a winner is the end of the game.
+      if (votes.length > 0 && winner === null) {
+        game.engine.emit(
+          'united-nations:inconclusive',
+          standingOn(turn.value(), game),
+          votes
+        );
+      }
+
+      return winner;
+    }),
 
     // The final year has come, and the highest score wins.
     new End(

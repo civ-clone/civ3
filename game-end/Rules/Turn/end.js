@@ -28,7 +28,14 @@ const getRules = (game) => {
         new End_1.default('civ3-game-end:turn/end/conquest', new Criterion_1.default(() => (0, conquest_1.isConquest)(game.players, game.playerWorlds, game.rules)), new Effect_1.default((turn) => end('conquest', (0, conquest_1.conqueror)(game.players, game.rules), turn))),
         wonBy('domination', () => (0, victory_1.contenders)(game).find((player) => (0, victory_1.dominates)(player, game))),
         wonBy('culture', () => (0, victory_1.contenders)(game).find((player) => (0, victory_1.winsByCulture)(player, game))),
-        wonBy('diplomacy', (turn) => (0, victory_1.elected)(turn.value(), game)),
+        wonBy('diplomacy', (turn) => {
+            const votes = (0, victory_1.votesOn)(turn.value(), game), winner = (0, victory_1.electedBy)(votes);
+            // Whoever stood or voted hears that it came to nothing: a winner is the end of the game.
+            if (votes.length > 0 && winner === null) {
+                game.engine.emit('united-nations:inconclusive', (0, victory_1.standingOn)(turn.value(), game), votes);
+            }
+            return winner;
+        }),
         // The final year has come, and the highest score wins.
         new End_1.default('civ3-game-end:turn/end/date', new Criterion_1.default((turn) => (0, year_1.yearReached)(game.year, turn.value(), scoring_1.END_YEAR)), new Effect_1.default((turn) => { var _a; return end('date', (_a = (0, rank_1.rankings)((0, victory_1.contenders)(game), game.rules)[0]) !== null && _a !== void 0 ? _a : null, turn); })),
     ];
