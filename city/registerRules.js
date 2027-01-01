@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.register = void 0;
+const TileImprovements_1 = require("../world/TileImprovements");
+const Yields_1 = require("./Yields");
 const build_once_1 = require("./Rules/City/build-once");
 const borders_1 = require("../culture/lib/borders");
 const cost_1 = require("./Rules/City/cost");
@@ -20,38 +22,29 @@ const Structure_1 = require("../structures/Structure");
 const isHuman_1 = require("../difficulty/isHuman");
 const removeTradeRoutes_1 = require("@civ-clone/base-city-trade-route/lib/removeTradeRoutes");
 const cityRules_1 = require("@civ-clone/base-city-lifecycle/lib/cityRules");
-const TileImprovements_1 = require("../world/TileImprovements");
-const TileImprovements_2 = require("../world/TileImprovements");
-const TileImprovements_3 = require("../world/TileImprovements");
-const TileImprovements_4 = require("../world/TileImprovements");
-const TileImprovements_5 = require("../world/TileImprovements");
-const Yields_1 = require("./Yields");
-const Yields_2 = require("./Yields");
 const buildings_1 = require("../city-improvement/lib/buildings");
 const growthLimit_1 = require("../city-improvement/lib/growthLimit");
-const autoBuild_1 = require("@civ-clone/base-city-auto-build/lib/autoBuild");
+const autoBuild_1 = require("./lib/autoBuild");
 const inTheWay_1 = require("./lib/inTheWay");
 const revolt_1 = require("../unit/lib/revolt");
 const register = (game) => {
     const shared = (0, cityRules_1.cityRules)('civ3-city', game, {
-        // Improvements and Wonders (which are improvements too), never units or anything else a city can build, such as
-        //  spaceship parts.
-        autoBuildable: autoBuild_1.improvementsOnly,
+        autoBuildable: autoBuild_1.autoBuildable,
         isHuman: (player) => (0, isHuman_1.default)(player, game.clients),
         clearedByCity: (improvement) => improvement instanceof TileImprovements_1.Barricade ||
             improvement instanceof Structure_1.default ||
-            improvement instanceof TileImprovements_2.Fortress ||
-            improvement instanceof TileImprovements_4.Mine,
-        clearedWithCity: (improvement) => improvement instanceof TileImprovements_3.Irrigation,
+            improvement instanceof TileImprovements_1.Fortress ||
+            improvement instanceof TileImprovements_1.Mine,
+        clearedWithCity: (improvement) => improvement instanceof TileImprovements_1.Irrigation,
         givenToTile: [
             [
-                TileImprovements_3.Irrigation,
+                TileImprovements_1.Irrigation,
                 (city) => game.rules
                     .get(Available_1.default)
-                    .some((rule) => rule.validate(city.tile(), TileImprovements_3.Irrigation, city.player())),
+                    .some((rule) => rule.validate(city.tile(), TileImprovements_1.Irrigation, city.player())),
             ],
             // ...and it has a Road whatever its terrain.
-            [TileImprovements_5.Road],
+            [TileImprovements_1.Road],
         ],
         inTheWay: (unit, player) => (0, inTheWay_1.isInTheWay)(unit, player, game.interactions, game.rules),
         // A captured city loses a citizen, unless it went over of its own accord. One with a single citizen keeps them if it
@@ -72,7 +65,7 @@ const register = (game) => {
         // Longevity's second citizen, if there's room for one.
         growsAgain: (cityGrowth) => (0, buildings_1.activeBuildings)(cityGrowth.city(), game).some(({ entry }) => entry.growsByTwo),
         UnitSupportFood: Yields_1.UnitSupportFood,
-        produce: (0, cityRules_1.produceWithSupport)(Yields_2.UnitSupportProduction, game),
+        produce: (0, cityRules_1.produceWithSupport)(Yields_1.UnitSupportProduction, game),
     });
     (0, registerAvailableSpecialists_1.default)(game.availableSpecialists);
     game.classes.register(Specialists_1.CivilEngineer, Specialists_1.Policeman);

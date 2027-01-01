@@ -1,3 +1,11 @@
+import {
+  Barricade,
+  Fortress,
+  Irrigation,
+  Mine,
+  Road,
+} from '../world/TileImprovements';
+import { UnitSupportFood, UnitSupportProduction } from './Yields';
 import cityBuildOnce from './Rules/City/build-once';
 import { hasCulture } from '../culture/lib/borders';
 import cityCost from './Rules/City/cost';
@@ -21,24 +29,15 @@ import {
   cityRules,
   produceWithSupport,
 } from '@civ-clone/base-city-lifecycle/lib/cityRules';
-import { Barricade } from '../world/TileImprovements';
-import { Fortress } from '../world/TileImprovements';
-import { Irrigation } from '../world/TileImprovements';
-import { Mine } from '../world/TileImprovements';
-import { Road } from '../world/TileImprovements';
-import { UnitSupportFood } from './Yields';
-import { UnitSupportProduction } from './Yields';
 import { activeBuildings } from '../city-improvement/lib/buildings';
 import { growthLimit } from '../city-improvement/lib/growthLimit';
-import { improvementsOnly } from '@civ-clone/base-city-auto-build/lib/autoBuild';
+import { autoBuildable } from './lib/autoBuild';
 import { isInTheWay } from './lib/inTheWay';
 import { isRevolt } from '../unit/lib/revolt';
 
 export const register = (game: Game): void => {
   const shared = cityRules('civ3-city', game, {
-    // Improvements and Wonders (which are improvements too), never units or anything else a city can build, such as
-    //  spaceship parts.
-    autoBuildable: improvementsOnly,
+    autoBuildable,
     isHuman: (player) => isHuman(player, game.clients),
     clearedByCity: (improvement) =>
       improvement instanceof Barricade ||
