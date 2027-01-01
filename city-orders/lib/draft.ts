@@ -2,7 +2,7 @@ import City from '@civ-clone/core-city/City';
 import { Conscript, Elite, Veteran } from '../../unit/UnitImprovements';
 import { Game } from '@civ-clone/core-game';
 import Unit from '@civ-clone/core-unit/Unit';
-import { cityStrains } from '../CityStrain';
+import { TURNS_A_CITIZEN, cityStrains } from '../CityStrain';
 import { foreigners } from '../../culture/Foreigners';
 import governmentOf from '../../government/lib/governmentOf';
 import { obeys } from './hurry';
@@ -88,7 +88,10 @@ export const draft = (city: City, game: Game): Unit | null => {
   game.unitImprovements.register(new Conscript(unit));
   unit.moves().set(0);
   unit.setActive(false);
-  game.extension(cityStrains).forCity(city).draft(game.turn.value());
+  game
+    .extension(cityStrains)
+    .forCity(city)
+    .draft(game.turn.value(), TURNS_A_CITIZEN);
   game.cityGrowth.getByCity(city).shrink(unit);
   game.engine.emit('city:drafted', city, unit);
 

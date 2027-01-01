@@ -50,6 +50,7 @@
     "@civ-clone/base-city-improvement-university": "^0.1.0",
     "@civ-clone/base-city-lifecycle": "^0.1.6",
     "@civ-clone/base-city-pollution": "^0.1.0",
+    "@civ-clone/base-city-strain": "^0.1.0",
     "@civ-clone/base-city-trade-route": "^0.1.1",
     "@civ-clone/base-city-yield-city-improvement-content": "^0.1.2",
     "@civ-clone/base-city-yield-city-improvement-maintenance-gold": "^0.1.2",

@@ -1,3 +1,4 @@
+import { extensionNamed } from '@civ-clone/core-game/Extension';
 import { Rifleman, Settlers, Swordman, Warrior, Workers } from '../unit/Units';
 import { Communism, Despotism, Monarchy } from '../government/Governments';
 import { DraftCitizen, HurryWithCitizens } from '../city-orders/PlayerActions';
@@ -161,5 +162,13 @@ describe('shields a city is given', function (): void {
     tile.setTerrain(new Forest());
     tile.setTerrain(new Plains());
     expect(cityBuild.progress().value()).to.equal(10);
+  });
+});
+
+describe('games saved before the strain moved', (): void => {
+  it('should still load: the name it was saved under is known', (): void => {
+    expect(extensionNamed('civ3-city-orders:strain')?.disposition).to.equal(
+      'state'
+    );
   });
 });

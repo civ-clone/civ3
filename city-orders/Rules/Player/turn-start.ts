@@ -5,27 +5,8 @@ import Player from '@civ-clone/core-player/Player';
 import Wonder from '@civ-clone/core-wonder/Wonder';
 import { forgetHanded } from '../../lib/handed';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
-import { cityStrains } from '../../CityStrain';
 
-/** Each turn, those spent, drafted and won over are a turn nearer to being forgotten. */
 export const getRules = (game: Game): TurnStart[] => [
-  new TurnStart(
-    'civ3-city-orders:player/turn-start/strain',
-    new Effect((player: Player): void => {
-      const strains = game.extension(cityStrains);
-
-      strains
-        .filter((strain) => strain.city().player() === player)
-        .forEach((strain) => {
-          strain.pass();
-
-          if (strain.isOver()) {
-            strains.unregister(strain);
-          }
-        });
-    })
-  ),
-
   // What a city turned to a Wonder with last turn is lost for good, and not to be taken again from what it makes.
   new TurnStart(
     'civ3-city-orders:player/turn-start/forget-handed',

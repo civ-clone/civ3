@@ -1,18 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.HurryWithCitizens = void 0;
-const PlayerAction_1 = require("@civ-clone/core-player/PlayerAction");
-/** Finishing what a city builds by spending `citizens` of its people. */
-class HurryWithCitizens extends PlayerAction_1.default {
-    constructor(player, city, citizens) {
-        super(player, city);
-        this._citizens = citizens;
-        this.addKey('citizens');
-    }
-    citizens() {
-        return this._citizens;
-    }
-}
-exports.HurryWithCitizens = HurryWithCitizens;
-exports.default = HurryWithCitizens;
+exports.default = exports.HurryWithCitizens = void 0;
+// Moved to base-city-strain: this path re-exports the same class.
+var HurryWithCitizens_1 = require("@civ-clone/base-city-strain/PlayerActions/HurryWithCitizens");
+Object.defineProperty(exports, "HurryWithCitizens", { enumerable: true, get: function () { return HurryWithCitizens_1.HurryWithCitizens; } });
+Object.defineProperty(exports, "default", { enumerable: true, get: function () { return HurryWithCitizens_1.HurryWithCitizens; } });
 //# sourceMappingURL=HurryWithCitizens.js.map
