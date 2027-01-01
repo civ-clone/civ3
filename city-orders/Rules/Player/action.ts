@@ -1,4 +1,10 @@
-import { DraftCitizen, HurryWithCitizens } from '../../PlayerActions';
+import {
+  AbandonCity,
+  DraftCitizen,
+  HurryWithCitizens,
+  RazeCity,
+} from '../../PlayerActions';
+import { canAbandon, canRaze } from '../../lib/raze';
 import Action from '@civ-clone/core-player/Rules/Action';
 import City from '@civ-clone/core-city/City';
 import Effect from '@civ-clone/core-rule/Effect';
@@ -9,7 +15,7 @@ import PlayerAction from '@civ-clone/core-player/PlayerAction';
 import { canDraft } from '../../lib/draft';
 import { citizensToHurry } from '../../lib/hurry';
 
-/** The cities that can hurry with citizens now, and those that can draft one. */
+/** The cities that can hurry with citizens now, those that can draft one, and those that can be left or razed. */
 export const getRules = (game: Game): Action[] => [
   new Action(
     'civ3-city-orders:player/action/citizens',
@@ -25,6 +31,8 @@ export const getRules = (game: Game): Action[] => [
             ? []
             : [new HurryWithCitizens(player, city, citizens)]),
           ...(unit === null ? [] : [new DraftCitizen(player, city, unit)]),
+          ...(canRaze(city, game) ? [new RazeCity(player, city)] : []),
+          ...(canAbandon(city, game) ? [new AbandonCity(player, city)] : []),
         ];
       })
     )

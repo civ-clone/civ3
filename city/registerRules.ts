@@ -3,6 +3,7 @@ import cityBuildingCancelled from './Rules/City/building-cancelled';
 import cityBuildingComplete from './Rules/City/building-complete';
 import cityBuildingHeld from './Rules/City/building-held';
 import cityCanBeWorked from './Rules/City/can-be-worked';
+import { hasCulture } from '../culture/lib/borders';
 import cityCaptured from './Rules/City/captured';
 import cityCost from './Rules/City/cost';
 import cityCreated from './Rules/City/created';
@@ -57,7 +58,9 @@ export const register = (game: Game): void => {
       game.workedTiles,
       game.specialists,
       game.availableSpecialists,
-      game.clients
+      game.clients,
+      (city, captor) =>
+        city.originalPlayer() === captor || hasCulture(city, game)
     ),
     ...cityCost(game),
     ...cityCreated(

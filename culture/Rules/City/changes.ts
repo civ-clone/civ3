@@ -101,11 +101,21 @@ export const getRules = (
     new Captured(
       'civ3-culture:city/captured/culture',
       new High(),
-      new Effect((city: City, player: Player, loser: Player): void => {
-        handOver(city, player, loser);
-        drawBorders(game);
-        tellOfTiles(game, city);
-      })
+      new Effect(
+        (city: City, player: Player, loser: Player, cause: unknown): void => {
+          handOver(city, player, loser);
+
+          if (!isRevolt(cause)) {
+            game
+              .extension(cityHeritages)
+              .forCity(city)
+              .setTaken(game.turn.value(), loser);
+          }
+
+          drawBorders(game);
+          tellOfTiles(game, city);
+        }
+      )
     ),
     // Last, once the city is the size its capture leaves it.
     new Captured(

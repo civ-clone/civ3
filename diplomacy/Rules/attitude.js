@@ -11,6 +11,7 @@ const DemandTribute_1 = require("@civ-clone/library-diplomacy/Proposals/DemandTr
 const AllianceAgainstTerm_1 = require("@civ-clone/base-deal-term-alliance-against/AllianceAgainstTerm");
 const allies_1 = require("@civ-clone/base-deal-term-alliance-against/allies");
 const MutualProtectionTerm_1 = require("@civ-clone/base-deal-term-mutual-protection/MutualProtectionTerm");
+const Razed_1 = require("../../city-orders/Razed");
 const RightOfPassageTerm_1 = require("@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
@@ -35,7 +36,11 @@ const getRules = (game) => {
     strangersTo = (player, other) => (0, attitude_1.witnesses)(game, player, other).filter((witness) => !(0, allies_1.areAlliedAgainst)(game, player, witness, other)), beatenOpenly = new Criterion_1.default((loser, winner) => winner !== null &&
         winner.player() !== loser.player() &&
         !(0, nationality_1.hidesNationality)(loser) &&
-        !(0, nationality_1.hidesNationality)(winner)), beaten = new Effect_1.default((loser, winner) => enemiesOf(loser.player(), winner.player()).forEach((other) => (0, attitude_1.remember)(game, other, winner.player(), 'fought-our-enemy', -1)));
+        !(0, nationality_1.hidesNationality)(winner)), beaten = new Effect_1.default((loser, winner) => enemiesOf(loser.player(), winner.player()).forEach((other) => (0, attitude_1.remember)(game, other, winner.player(), 'fought-our-enemy', -1))), razed = (loser, by) => {
+        (0, attitude_1.remember)(game, loser, by, 'razed-our-city', 12);
+        (0, attitude_1.witnesses)(game, by, loser).forEach((other) => (0, attitude_1.remember)(game, other, by, 'razed-a-city', 1));
+        enemiesOf(loser, by).forEach((other) => (0, attitude_1.remember)(game, other, by, 'fought-our-enemy', -7));
+    };
     return [
         new TurnStart_1.default('civ3-diplomacy:player/turn-start/attitude-fades', new Effect_1.default((player) => (0, attitude_1.forget)(game, player))),
         // The peace two civilizations meet in counts for half what one they signed after a war does.
@@ -83,11 +88,12 @@ const getRules = (game) => {
                 .filter((witness) => witness !== (0, allies_1.enemyIn)(agreement))
                 .forEach((witness) => (0, attitude_1.remember)(game, witness, brokenBy, `${cause}-with-another`, 2));
         }))),
-        new Lost_1.default('civ3-diplomacy:city/lost/razed', new Criterion_1.default((city, player, by, cause, destroyed) => destroyed && by !== null && by !== player), new Effect_1.default((city, player, by) => {
-            (0, attitude_1.remember)(game, player, by, 'razed-our-city', 12);
-            (0, attitude_1.witnesses)(game, by, player).forEach((other) => (0, attitude_1.remember)(game, other, by, 'razed-a-city', 1));
-            enemiesOf(player, by).forEach((other) => (0, attitude_1.remember)(game, other, by, 'fought-our-enemy', -7));
-        })),
+        new Lost_1.default('civ3-diplomacy:city/lost/razed', new Criterion_1.default((city, player, by, cause, destroyed) => destroyed && by !== null && by !== player), new Effect_1.default((city, player, by) => razed(player, by))),
+        // One its captor held first, if only until they had been asked.
+        new Lost_1.default('civ3-diplomacy:city/lost/razed-after', new Criterion_1.default((city, player, by, cause) => by === null &&
+            cause instanceof Razed_1.default &&
+            // Nobody is left to mind, where it was their last.
+            game.players.includes(cause.loser())), new Effect_1.default((city, player, by, cause) => razed(cause.loser(), cause.by()))),
         new Defeated_1.default('civ3-diplomacy:unit/defeated/fought-our-enemy', beatenOpenly, beaten),
         new Taken_1.default('civ3-diplomacy:unit/taken/fought-our-enemy', beatenOpenly, beaten),
         new Resolved_1.default('civ3-diplomacy:proposal/resolved/tribute-remembered', new Criterion_1.default((resolution, proposal) => proposal instanceof DemandTribute_1.default &&

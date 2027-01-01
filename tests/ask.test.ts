@@ -25,6 +25,11 @@ class Person extends Client {
   asked: { key: string; choices: any[]; answer: (choice: any) => void }[] = [];
 
   chooseFromList(meta: ChoiceMeta<any>): Promise<any> {
+    // Asked about each city they take, which isn't what is looked for here.
+    if (meta.key() === 'city.raze') {
+      return Promise.resolve(null);
+    }
+
     return new Promise((resolve) =>
       this.asked.push({
         key: meta.key(),
