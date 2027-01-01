@@ -12,10 +12,11 @@ class CityHeritage extends DataObject_1.DataObject {
     constructor(city, foundedOn = 0) {
         super();
         this._built = {};
+        this._takenFrom = null;
         this._takenOn = null;
         this._city = city;
         this._foundedOn = foundedOn;
-        this.addKey('built', 'city', 'foundedOn', 'takenOn');
+        this.addKey('built', 'city', 'foundedOn', 'takenFrom', 'takenOn');
     }
     /** The year `building`, by its class's name, was built here by the city's owner, or `null` if it wasn't. */
     builtIn(building) {
@@ -32,16 +33,25 @@ class CityHeritage extends DataObject_1.DataObject {
     foundedOn() {
         return this._foundedOn;
     }
-    /** The turn the city was last taken by force, or `null` if it never was. */
+    /** Who the city's owner took it from by force, or `null` if it came to them any other way. */
+    takenFrom() {
+        var _a;
+        return (_a = this._takenFrom) !== null && _a !== void 0 ? _a : null;
+    }
+    /** The turn they took it, or `null`. */
     takenOn() {
         var _a;
         return (_a = this._takenOn) !== null && _a !== void 0 ? _a : null;
     }
-    setTaken(turn) {
+    setTaken(turn, from) {
+        this._takenFrom = from;
         this._takenOn = turn;
     }
+    /** Forgets it all, as the city changes hands. */
     clear() {
         this._built = {};
+        this._takenFrom = null;
+        this._takenOn = null;
     }
     record(building, year) {
         this._built[building] = year;

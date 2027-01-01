@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.askToRaze = exports.wouldRaze = exports.abandon = exports.raze = exports.canAbandon = exports.takenFrom = exports.canRaze = exports.PEOPLE_A_WORKER = void 0;
+exports.askToRaze = exports.wouldRaze = exports.abandon = exports.raze = exports.canAbandon = exports.canRaze = exports.takenFrom = exports.PEOPLE_A_WORKER = void 0;
 const nationOf_1 = require("../../unit/lib/nationOf");
 const ChoiceMeta_1 = require("@civ-clone/core-client/ChoiceMeta");
 const Razed_1 = require("../Razed");
@@ -13,40 +13,37 @@ const Foreigners_1 = require("../../culture/Foreigners");
 const isHuman_1 = require("../../difficulty/isHuman");
 /** How many of a razed city's people make one lot of Workers. */
 exports.PEOPLE_A_WORKER = 2;
-/** Whether `city` can be razed now: only on the turn it was taken. */
-const canRaze = (city, game) => {
-    var _a;
-    return !city.destroyed() &&
-        ((_a = game.extension(CityHeritage_1.cityHeritages).getByCity(city)) === null || _a === void 0 ? void 0 : _a.takenOn()) ===
-            game.turn.value();
-};
-exports.canRaze = canRaze;
+const hasAnother = (city, { cities }) => cities
+    .getByPlayer(city.player())
+    .some((other) => other !== city && !other.destroyed());
 /** Who `city` was taken from this turn, or `null`. */
 const takenFrom = (city, game) => {
-    var _a, _b;
-    return (0, exports.canRaze)(city, game)
-        ? (_b = (_a = game
-            .extension(Foreigners_1.foreigners)
-            .getByCity(city)
-            .find((entry) => entry.lostOn() === game.turn.value() &&
-            entry.player() !== city.player())) === null || _a === void 0 ? void 0 : _a.player()) !== null && _b !== void 0 ? _b : null
+    const heritage = game.extension(CityHeritage_1.cityHeritages).getByCity(city);
+    return !city.destroyed() && (heritage === null || heritage === void 0 ? void 0 : heritage.takenOn()) === game.turn.value()
+        ? heritage.takenFrom()
         : null;
 };
 exports.takenFrom = takenFrom;
-/** Whether its owner can abandon `city`: any but their last. */
-const canAbandon = (city, game) => !city.destroyed() &&
-    game.cities
-        .getByPlayer(city.player())
-        .some((other) => other !== city && !other.destroyed());
+/** Whether its owner can raze `city`: only on the turn they took it, and not when it is all they have. */
+const canRaze = (city, game) => (0, exports.takenFrom)(city, game) !== null && hasAnother(city, game);
+exports.canRaze = canRaze;
+/** Whether its owner can abandon `city`: any but their last, and one just taken is razed instead. */
+const canAbandon = (city, game) => !city.destroyed() && (0, exports.takenFrom)(city, game) === null && hasAnother(city, game);
 exports.canAbandon = canAbandon;
-/** Destroys a city just taken from `loser`, and puts half those left in it to work. */
-const raze = (city, loser, game) => {
-    var _a;
-    const player = city.player(), tile = city.tile(), workers = Math.floor(game.cityGrowth.getByCity(city).size() / exports.PEOPLE_A_WORKER), [most] = game
-        .extension(Foreigners_1.foreigners)
-        .getByCity(city)
-        .filter((entry) => entry.citizens() > 0)
-        .sort((a, b) => b.citizens() - a.citizens()), nation = (_a = most === null || most === void 0 ? void 0 : most.player()) !== null && _a !== void 0 ? _a : player;
+/** Whose people most of those in `city` are: its owner's, unless there are more of another's. */
+const nationOfMost = (city, game) => {
+    const others = game.extension(Foreigners_1.foreigners).getByCity(city), own = others.reduce((left, entry) => left - entry.citizens(), game.cityGrowth.getByCity(city).size()), [most] = [...others].sort((a, b) => b.citizens() - a.citizens());
+    return most !== undefined && most.citizens() > own
+        ? most.player()
+        : city.player();
+};
+/** Destroys a city just taken, and puts half those left in it to work. */
+const raze = (city, game) => {
+    const loser = (0, exports.takenFrom)(city, game);
+    if (loser === null || !(0, exports.canRaze)(city, game)) {
+        return false;
+    }
+    const player = city.player(), tile = city.tile(), workers = Math.floor(game.cityGrowth.getByCity(city).size() / exports.PEOPLE_A_WORKER), nation = nationOfMost(city, game);
     city.destroy(null, new Razed_1.default(player, loser));
     for (let made = 0; made < workers; made++) {
         const unit = new Units_1.Workers(null, player, tile, game.rules);
@@ -54,6 +51,7 @@ const raze = (city, loser, game) => {
         (0, nationOf_1.setNation)(unit, nation, game);
     }
     game.engine.emit('city:razed', city, player, loser, workers);
+    return true;
 };
 exports.raze = raze;
 /** Has everybody leave `city`, which is gone with them. */
@@ -62,7 +60,7 @@ const abandon = (city, game) => {
         return false;
     }
     city.destroy();
-    game.engine.emit('city:abandoned', city, city.player());
+    game.engine.emit('city:deserted', city, city.player());
     return true;
 };
 exports.abandon = abandon;
@@ -77,7 +75,7 @@ const FAR_AHEAD = 3;
  *  one with no Wonder, nearer a city of its old owner's than any of its captor's, when their culture is so far ahead
  *  that it would only go back to them.
  */
-const wouldRaze = (city, player, loser, game) => (0, exports.canAbandon)(city, game) &&
+const wouldRaze = (city, player, loser, game) => hasAnother(city, game) &&
     !game.cityImprovements
         .getByCity(city)
         .some((building) => building instanceof Wonder_1.default) &&
@@ -88,12 +86,17 @@ exports.wouldRaze = wouldRaze;
 /** Asks a person whether to keep a city they have just taken. They can still raze it later that turn. */
 const askToRaze = async (city, player, loser, game) => {
     const [client] = game.clients.getBy('player', player);
-    if (client === undefined || !(0, isHuman_1.default)(player, game.clients)) {
+    if (!(0, exports.canRaze)(city, game) ||
+        client === undefined ||
+        !(0, isHuman_1.default)(player, game.clients)) {
         return;
     }
-    const answer = await client.chooseFromList(new ChoiceMeta_1.default([false, true], 'city.raze', city));
-    if (answer === true && city.player() === player && (0, exports.canRaze)(city, game)) {
-        (0, exports.raze)(city, loser, game);
+    const answer = await client.chooseFromList(new ChoiceMeta_1.default([false, true], 'city.raze', { city }));
+    // It may have changed hands again before they answered.
+    if (answer === true &&
+        city.player() === player &&
+        (0, exports.takenFrom)(city, game) === loser) {
+        (0, exports.raze)(city, game);
     }
 };
 exports.askToRaze = askToRaze;

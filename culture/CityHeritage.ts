@@ -1,5 +1,6 @@
 import City from '@civ-clone/core-city/City';
 import { DataObject } from '@civ-clone/core-data-object/DataObject';
+import Player from '@civ-clone/core-player/Player';
 import { EntityRegistry } from '@civ-clone/core-registry/EntityRegistry';
 import { defineExtension } from '@civ-clone/core-game/Extension';
 
@@ -11,6 +12,7 @@ export class CityHeritage extends DataObject {
   private _built: { [building: string]: number } = {};
   private _city: City;
   private _foundedOn: number;
+  private _takenFrom: Player | null = null;
   private _takenOn: number | null = null;
 
   constructor(city: City, foundedOn: number = 0) {
@@ -19,7 +21,7 @@ export class CityHeritage extends DataObject {
     this._city = city;
     this._foundedOn = foundedOn;
 
-    this.addKey('built', 'city', 'foundedOn', 'takenOn');
+    this.addKey('built', 'city', 'foundedOn', 'takenFrom', 'takenOn');
   }
 
   /** The year `building`, by its class's name, was built here by the city's owner, or `null` if it wasn't. */
@@ -40,17 +42,26 @@ export class CityHeritage extends DataObject {
     return this._foundedOn;
   }
 
-  /** The turn the city was last taken by force, or `null` if it never was. */
+  /** Who the city's owner took it from by force, or `null` if it came to them any other way. */
+  takenFrom(): Player | null {
+    return this._takenFrom ?? null;
+  }
+
+  /** The turn they took it, or `null`. */
   takenOn(): number | null {
     return this._takenOn ?? null;
   }
 
-  setTaken(turn: number): void {
+  setTaken(turn: number, from: Player): void {
+    this._takenFrom = from;
     this._takenOn = turn;
   }
 
+  /** Forgets it all, as the city changes hands. */
   clear(): void {
     this._built = {};
+    this._takenFrom = null;
+    this._takenOn = null;
   }
 
   record(building: string, year: number): void {

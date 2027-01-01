@@ -31,7 +31,7 @@ export const getRules = (game: Game): Captured[] => [
       if (isHuman(player, game.clients)) {
         askToRaze(city, player, loser, game).catch(console.error);
       } else if (wouldRaze(city, player, loser, game)) {
-        raze(city, loser, game);
+        raze(city, game);
       }
     })
   ),

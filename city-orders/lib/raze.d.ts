@@ -8,27 +8,27 @@ declare global {
 }
 /** How many of a razed city's people make one lot of Workers. */
 export declare const PEOPLE_A_WORKER = 2;
-/** Whether `city` can be razed now: only on the turn it was taken. */
-export declare const canRaze: (
-  city: City,
-  game: Pick<Game, 'extension' | 'turn'>
-) => boolean;
 /** Who `city` was taken from this turn, or `null`. */
 export declare const takenFrom: (
   city: City,
   game: Pick<Game, 'extension' | 'turn'>
 ) => Player | null;
-/** Whether its owner can abandon `city`: any but their last. */
+/** Whether its owner can raze `city`: only on the turn they took it, and not when it is all they have. */
+export declare const canRaze: (
+  city: City,
+  game: Pick<Game, 'cities' | 'extension' | 'turn'>
+) => boolean;
+/** Whether its owner can abandon `city`: any but their last, and one just taken is razed instead. */
 export declare const canAbandon: (
   city: City,
-  game: Pick<Game, 'cities'>
+  game: Pick<Game, 'cities' | 'extension' | 'turn'>
 ) => boolean;
-/** Destroys a city just taken from `loser`, and puts half those left in it to work. */
-export declare const raze: (city: City, loser: Player, game: Game) => void;
+/** Destroys a city just taken, and puts half those left in it to work. */
+export declare const raze: (city: City, game: Game) => boolean;
 /** Has everybody leave `city`, which is gone with them. */
 export declare const abandon: (
   city: City,
-  game: Pick<Game, 'cities' | 'engine'>
+  game: Pick<Game, 'cities' | 'engine' | 'extension' | 'turn'>
 ) => boolean;
 /**
  * Whether a computer player would sooner have the city gone. Nobody has found how the original's decide: here, it is

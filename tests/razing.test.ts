@@ -1,5 +1,5 @@
 import { AbandonCity, RazeCity } from '../city-orders/PlayerActions';
-import { abandon, canRaze, takenFrom } from '../city-orders/lib/raze';
+import { abandon, canRaze, raze, takenFrom } from '../city-orders/lib/raze';
 import ChoiceMeta from '@civ-clone/core-client/ChoiceMeta';
 import City from '@civ-clone/core-city/City';
 import Client from '@civ-clone/core-client/Client';
@@ -7,7 +7,12 @@ import { GreatLibrary } from '../wonder/Wonders';
 import { Revolt } from '../unit/lib/revolt';
 import { attitudeReasons } from '../diplomacy/lib/attitude';
 import { cultureStores } from '@civ-clone/base-yield-culture/CultureStore';
+import OnePartLayout from '../spaceship/OnePartLayout';
+import { Palace } from '../city-improvement/CityImprovements';
+import { Spaceship } from '@civ-clone/core-spaceship/Spaceship';
+import { Warrior } from '../unit/Units';
 import { expect } from 'chai';
+import { foreigners } from '../culture/Foreigners';
 import { nationOf } from '../unit/lib/nationOf';
 import { setUp } from './lib/game';
 
@@ -38,7 +43,7 @@ describe('razing a city', function (): void {
       addCity(enemy, 12, 18);
       game.clients.unregister(...game.clients.getBy('player', player));
       game.clients.register(person);
-      ['city:razed', 'city:abandoned', 'city:destroyed'].forEach((event) =>
+      ['city:razed', 'city:deserted', 'city:destroyed'].forEach((event) =>
         game.engine.on(event, (city: City, ...rest: any[]) =>
           told.push([event, city, ...rest])
         )
@@ -133,7 +138,9 @@ describe('razing a city', function (): void {
     await settle();
     expect(city.destroyed()).to.equal(false);
     expect(takenFrom(city, game) === enemy).to.equal(true);
-    expect([offered(RazeCity), offered(AbandonCity)]).to.eql([true, true]);
+    // One just taken is razed, with all that brings, and not only left.
+    expect([offered(RazeCity), offered(AbandonCity)]).to.eql([true, false]);
+    expect(abandon(city, game)).to.equal(false);
     game.turn.increment();
     expect([offered(RazeCity), offered(AbandonCity)]).to.eql([false, true]);
   });
@@ -176,10 +183,112 @@ describe('razing a city', function (): void {
     expect(there(city)).to.eql([]);
     expect(told.map(([event]) => event)).to.eql([
       'city:destroyed',
-      'city:abandoned',
+      'city:deserted',
     ]);
     expect(reasons()).not.to.include('razed-our-city');
     // The last can't be left.
     expect(abandon(game.cities.getByPlayer(player)[0], game)).to.equal(false);
+  });
+
+  it('should leave the units made there, wherever they are', async (): Promise<void> => {
+    const { addCity, at, enemy, game, player } = await start(),
+      [left, taken] = [addCity(player, 5, 5, 6), addCity(enemy, 9, 9, 6)],
+      [ours, theirs] = [
+        new Warrior(left, player, at(2, 2), game.rules),
+        new Warrior(taken, enemy, at(12, 18), game.rules),
+      ];
+
+    abandon(left, game);
+    taken.capture(player);
+    expect(raze(taken, game)).to.equal(true);
+    expect([ours, theirs].map((unit) => unit.destroyed())).to.eql([
+      false,
+      false,
+    ]);
+    expect([ours, theirs].map((unit) => unit.city())).to.eql([null, null]);
+  });
+
+  it('should move the capital of who abandons it, and lose them their ship', async (): Promise<void> => {
+    const { addCity, game, player } = await start(),
+      capital = addCity(player, 5, 5, 6),
+      largest = addCity(player, 9, 9, 4);
+
+    game.cityImprovements
+      .entries()
+      .filter((building) => building instanceof Palace)
+      .filter((building) => building.city().player() === player)
+      .forEach((building) => game.cityImprovements.unregister(building));
+    new Palace(capital, game.rules);
+
+    const ship = new Spaceship(player, new OnePartLayout() as any, game.rules);
+
+    // One with a part, as one with none has nothing to lose.
+    ship.activeParts = () => [{}] as any;
+    game.spaceships.register(ship);
+    abandon(capital, game);
+    expect(
+      game.cityImprovements
+        .entries()
+        .filter((building) => building instanceof Palace)
+        .map((building) => building.city())
+        .filter((city) => city.player() === player && !city.destroyed())
+    ).to.eql([largest]);
+    expect(ship.successful()).to.equal(false);
+  });
+
+  it('should put to work whoever most of them are', async (): Promise<void> => {
+    const { addCity, enemy, game, player, there } = await start(),
+      city = addCity(player, 5, 5, 9);
+
+    city.capture(enemy);
+    city.capture(player);
+    // A few of the enemy's stayed.
+    game.extension(foreigners).forPlayer(city, enemy).setCitizens(2);
+    expect(raze(city, game)).to.equal(true);
+    expect(there(city).length).to.be.greaterThan(0);
+    expect(
+      there(city).every((unit) => nationOf(unit, game) === player)
+    ).to.equal(true);
+  });
+
+  it('should be held against them by who they took it from, not by who had it before', async (): Promise<void> => {
+    const { addCity, addPlayer, enemy, game, person, player } = await start(),
+      third = addPlayer(),
+      city = addCity(enemy, 5, 5, 8);
+
+    addCity(third, 9, 2);
+    city.capture(third);
+    city.capture(player);
+    expect(takenFrom(city, game) === third).to.equal(true);
+    // One that comes over by itself wasn't taken.
+    person.answer = false;
+    city.capture(enemy, new Revolt());
+    expect(takenFrom(city, game)).to.equal(null);
+    city.capture(player);
+    city.transfer(third);
+    expect(takenFrom(city, game)).to.equal(null);
+  });
+
+  it('should not be asked of somebody with nothing else, nor done once the turn is over', async (): Promise<void> => {
+    const { addCity, enemy, game, person, player } = await start(),
+      city = addCity(enemy, 5, 5, 6);
+
+    person.answer = true;
+    city.capture(player);
+    game.turn.increment();
+    await settle();
+    expect(city.destroyed()).to.equal(false);
+    expect(raze(city, game)).to.equal(false);
+
+    const other = addCity(enemy, 9, 9, 6);
+
+    game.cities
+      .getByPlayer(player)
+      .forEach((own) => game.cities.unregister(own));
+    person.asked = [];
+    other.capture(player);
+    await settle();
+    expect(person.asked).to.eql([]);
+    expect(canRaze(other, game)).to.equal(false);
   });
 });

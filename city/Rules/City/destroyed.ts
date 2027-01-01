@@ -84,17 +84,12 @@ export const getRules: (
   ),
 
   new Destroyed(
-    'civ3-city:city/destroyed/destroy-supported-units',
+    'civ3-city:city/destroyed/release-units',
+    // Units are kept by their whole civilization, not by the city that made them, so they outlast it.
     new Effect((city: City): void =>
-      unitRegistry.getByCity(city).forEach((unit: Unit): void => {
-        // Not one the disbanding of another took with it already: when the city was its player's last, the first unit
-        //  to go defeats the player, which destroys the rest.
-        if (unit.destroyed()) {
-          return;
-        }
-
-        unit.destroy();
-      })
+      unitRegistry
+        .getByCity(city)
+        .forEach((unit: Unit): void => unit.setCity(null!))
     )
   ),
 

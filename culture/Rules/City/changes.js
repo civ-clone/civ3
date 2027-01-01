@@ -65,7 +65,7 @@ const getRules = (game) => {
                 game
                     .extension(CityHeritage_1.cityHeritages)
                     .forCity(city)
-                    .setTaken(game.turn.value());
+                    .setTaken(game.turn.value(), loser);
             }
             (0, borders_2.drawBorders)(game);
             (0, territory_1.tellOfTiles)(game, city);

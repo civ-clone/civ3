@@ -22,7 +22,7 @@ const getRules = (game) => [
             (0, raze_1.askToRaze)(city, player, loser, game).catch(console.error);
         }
         else if ((0, raze_1.wouldRaze)(city, player, loser, game)) {
-            (0, raze_1.raze)(city, loser, game);
+            (0, raze_1.raze)(city, game);
         }
     })),
 ];

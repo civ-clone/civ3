@@ -109,7 +109,7 @@ export const getRules = (
             game
               .extension(cityHeritages)
               .forCity(city)
-              .setTaken(game.turn.value());
+              .setTaken(game.turn.value(), loser);
           }
 
           drawBorders(game);
