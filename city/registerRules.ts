@@ -1,39 +1,95 @@
+import {
+  Barricade,
+  Fortress,
+  Irrigation,
+  Mine,
+  Road,
+} from '../world/TileImprovements';
+import { UnitSupportFood, UnitSupportProduction } from './Yields';
 import cityBuildOnce from './Rules/City/build-once';
-import cityBuildingCancelled from './Rules/City/building-cancelled';
-import cityBuildingComplete from './Rules/City/building-complete';
-import cityBuildingHeld from './Rules/City/building-held';
-import cityCanBeWorked from './Rules/City/can-be-worked';
 import { hasCulture } from '../culture/lib/borders';
-import cityCaptured from './Rules/City/captured';
 import cityCost from './Rules/City/cost';
-import cityCreated from './Rules/City/created';
-import cityDestroyed from './Rules/City/destroyed';
-import cityLost from './Rules/City/lost';
-import cityFoodExhausted from './Rules/City/food-exhausted';
-import cityFoodStorage from './Rules/City/food-storage';
-import cityGrow from './Rules/City/grow';
 import cityGrowthCost from './Rules/City/growth-cost';
 import cityPlunder from './Rules/City/plunder';
-import cityProcessYield from './Rules/City/process-yield';
-import cityRenamed from './Rules/City/renamed';
-import cityShrink from './Rules/City/shrink';
 import citySpecialistAvailable from './Rules/City/specialist-available';
-import cityTileReassigned from './Rules/City/tile-reassigned';
-import cityTileReleased from './Rules/City/tile-released';
-import cityTileWorked from './Rules/City/tile-worked';
-import cityTiles from './Rules/City/tiles';
 import cityYield from './Rules/City/yield';
 import centreTile from './Rules/Tile/centre';
-import playerAction from './Rules/Player/action';
-import playerTurnStart from './Rules/Player/turn-start';
-import unitMoved from './Rules/Unit/moved';
-import unitUnsupported from './Rules/Unit/unsupported';
 import tileImprovementBuilt from './Rules/TileImprovement/built';
 import { Game, defaultGame } from '@civ-clone/core-game';
 import { CivilEngineer, Policeman } from './Specialists';
 import registerAvailableSpecialists from './registerAvailableSpecialists';
+import Available from '@civ-clone/core-tile-improvement/Rules/Available';
+import City from '@civ-clone/core-city/City';
+import Destroyed from '@civ-clone/core-city/Rules/Destroyed';
+import Effect from '@civ-clone/core-rule/Effect';
+import Structure from '../structures/Structure';
+import isHuman from '../difficulty/isHuman';
+import removeTradeRoutes from '@civ-clone/base-city-trade-route/lib/removeTradeRoutes';
+import {
+  cityRules,
+  produceWithSupport,
+} from '@civ-clone/base-city-lifecycle/lib/cityRules';
+import { activeBuildings } from '../city-improvement/lib/buildings';
+import { growthLimit } from '../city-improvement/lib/growthLimit';
+import { autoBuildable } from './lib/autoBuild';
+import { isInTheWay } from './lib/inTheWay';
+import { isRevolt } from '../unit/lib/revolt';
 
 export const register = (game: Game): void => {
+  const shared = cityRules('civ3-city', game, {
+    autoBuildable,
+    isHuman: (player) => isHuman(player, game.clients),
+    clearedByCity: (improvement) =>
+      improvement instanceof Barricade ||
+      improvement instanceof Structure ||
+      improvement instanceof Fortress ||
+      improvement instanceof Mine,
+    clearedWithCity: (improvement) => improvement instanceof Irrigation,
+    givenToTile: [
+      [
+        Irrigation,
+        (city) =>
+          game.rules
+            .get(Available)
+            .some((rule: Available): boolean =>
+              rule.validate(city.tile(), Irrigation, city.player())
+            ),
+      ],
+      // ...and it has a Road whatever its terrain.
+      [Road],
+    ],
+    inTheWay: (unit, player) =>
+      isInTheWay(unit, player, game.interactions, game.rules),
+    // A captured city loses a citizen, unless it went over of its own accord. One with a single citizen keeps them if it
+    //  has any culture, or is its captor's own again, and is destroyed if not.
+    shrinksWhenCaptured: (city, captor, cause) => !isRevolt(cause),
+    outlastsCapture: (city, captor) =>
+      city.originalPlayer() === captor || hasCulture(city, game),
+    // A Granary keeps half of what the city had to store.
+    keptOnGrowth: (cityGrowth) => {
+      const granary = activeBuildings(cityGrowth.city(), game).find(
+        ({ entry }) => entry.growthStore !== undefined
+      );
+
+      return granary === undefined
+        ? null
+        : [
+            Math.floor(
+              (cityGrowth.cost().value() * granary.entry.growthStore!) / 100
+            ),
+            granary.source.constructor.name,
+          ];
+    },
+    cannotGrow: (cityGrowth) => growthLimit(cityGrowth, game) !== null,
+    // Longevity's second citizen, if there's room for one.
+    growsAgain: (cityGrowth) =>
+      activeBuildings(cityGrowth.city(), game).some(
+        ({ entry }) => entry.growsByTwo
+      ),
+    UnitSupportFood,
+    produce: produceWithSupport(UnitSupportProduction, game),
+  });
+
   registerAvailableSpecialists(game.availableSpecialists);
 
   game.classes.register(CivilEngineer, Policeman);
@@ -46,103 +102,39 @@ export const register = (game: Game): void => {
       engine: game.engine,
       playerTreasuryRegistry: game.playerTreasuries,
     }),
-    ...cityBuildingCancelled(game.rules, game.engine),
-    ...cityBuildingComplete(game.engine, game.rules),
-    ...cityBuildingHeld(game.engine),
-    ...cityCanBeWorked(
-      game.cities,
-      game.units,
-      game.workedTiles,
-      game.rules,
-      game.interactions
-    ),
-    ...cityCaptured(
-      game.cityGrowth,
-      game.cityBuilds,
-      game.engine,
-      game.playerWorlds,
-      game.workedTiles,
-      game.specialists,
-      game.availableSpecialists,
-      game.clients,
-      (city, captor) =>
-        city.originalPlayer() === captor || hasCulture(city, game)
-    ),
+    ...shared.buildingCancelled,
+    ...shared.buildingComplete,
+    ...shared.buildingHeld,
+    ...shared.canBeWorked,
+    ...shared.captured,
     ...cityCost(game),
-    ...cityCreated(
-      game.tileImprovements,
-      game.cityBuilds,
-      game.cityGrowth,
-      game.cities,
-      game.playerWorlds,
-      game.rules,
-      game.availableCityBuildItems,
-      game.engine,
-      game.workedTiles,
-      game.specialists,
-      game.availableSpecialists
+    ...shared.created,
+    ...shared.lost,
+    ...shared.destroyed,
+    new Destroyed(
+      'civ3-city:city/destroyed/remove-trade-routes',
+      new Effect((city: City): void =>
+        removeTradeRoutes(city, game.tradeRoutes)
+      )
     ),
-    ...cityLost(game.engine, game.units),
-    ...cityDestroyed(
-      game.tileImprovements,
-      game.cities,
-      game.engine,
-      game.units,
-      game.workedTiles,
-      game.specialists,
-      game.tradeRoutes,
-      game.rules
-    ),
-    ...cityFoodExhausted(game.engine),
-    ...cityFoodStorage(game),
-    ...cityGrow(
-      game.cityGrowth,
-      game.playerWorlds,
-      game.workedTiles,
-      game.specialists,
-      game.availableSpecialists,
-      game.engine,
-      game
-    ),
+    ...shared.foodExhausted,
+    ...shared.foodStorage,
+    ...shared.grow,
     ...cityGrowthCost(game.difficulty, game.clients),
-    ...cityRenamed(game.cityNames),
-    ...cityProcessYield(
-      game.cityBuilds,
-      game.cityGrowth,
-      game.units,
-      game.rules
-    ),
-    ...cityShrink(
-      game.cityGrowth,
-      game.playerWorlds,
-      game.workedTiles,
-      game.specialists,
-      game.engine
-    ),
+    ...shared.renamed,
+    ...shared.processYield,
+    ...shared.shrink,
     ...citySpecialistAvailable(game),
-    ...cityTiles(),
-    ...cityTileReassigned(
-      game.playerWorlds,
-      game.cityGrowth,
-      game.workedTiles,
-      game.specialists,
-      game.availableSpecialists
-    ),
-    ...cityTileReleased(game.engine),
-    ...cityTileWorked(game.engine),
+    ...shared.tiles,
+    ...shared.tileReassigned,
+    ...shared.tileReleased,
+    ...shared.tileWorked,
     ...cityYield(game),
     ...centreTile(game),
-    ...playerAction(game.cityBuilds, game.cities, game.specialists),
-    ...playerTurnStart(
-      game.cities,
-      game.units,
-      game.workedTiles,
-      game.rules,
-      game.cityBuilds,
-      game.interactions
-    ),
-    ...unitMoved(game.rules, game.workedTiles, game.interactions),
-    ...unitUnsupported(),
+    ...shared.playerAction,
+    ...shared.turnStart,
+    ...shared.unitMoved,
+    ...shared.unitUnsupported,
     ...tileImprovementBuilt(game.cities, game.rules, game.tileImprovements)
   );
 };

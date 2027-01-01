@@ -12,10 +12,8 @@ import { Production } from '../city/Yields';
 import Wonder from '@civ-clone/core-wonder/Wonder';
 import { builtOnceRule } from '@civ-clone/base-wonder/lib/buildRules';
 import cityBuild from './Rules/City/build';
-import cityBuildingComplete, {
-  dropRepeatRules,
-  oneEachRules,
-} from './Rules/City/building-complete';
+import { SmallWonder } from './SmallWonders';
+import cityBuildingComplete from './Rules/City/building-complete';
 import { costRules } from '../city-improvement/Rules/City/build-cost';
 import deriveBuildRules from '../city/lib/deriveBuildRules';
 import { isA } from '@civ-clone/core-unit/traits';
@@ -23,6 +21,7 @@ import playerResearchComplete, {
   sharedAtTurnStart,
 } from './Rules/Player/research-complete';
 import playerTurnStart from './Rules/Player/turn-start';
+import { oneEachRules } from '@civ-clone/base-wonder/lib/oneEach';
 import { siteRules } from '../city-improvement/Rules/City/build';
 import { smallWonderTable } from './smallWonderTable';
 import tourists from './Rules/City/tourists';
@@ -64,8 +63,7 @@ export const register = (game: Game): void => {
     ),
     ...wonderBuiltRules(game.cityBuilds, game.wonders, game.engine),
     ...cityBuildingComplete(wonderTable, game),
-    ...oneEachRules(game),
-    ...dropRepeatRules(game),
+    ...oneEachRules(AREA, SmallWonder, Production, game),
     ...wonderDestroyedRules(game.wonders),
     ...dropBuiltWonderRules(
       AREA,
