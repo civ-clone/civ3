@@ -134,7 +134,7 @@ const getRules = (game) => {
                 (0, enemies_1.default)(holder, unit.player(), game));
         }),
     ];
-    const { partners: { isLetIn }, routePlanner, rows, } = (0, base_unit_orders_1.unitOrders)(game, {
+    const { routePlanner, rows, } = (0, base_unit_orders_1.unitOrders)(game, {
         partnerOf,
         pillageable: exports.pillageable,
         pillagedPartnerOf,
@@ -311,11 +311,7 @@ const getRules = (game) => {
             criteria: (0, worker_1.cleanPollution)({ tileImprovementRegistry }, TileImprovements_1.Pollution),
             effect: (unit, to, from = unit.tile()) => new Actions_1.CleanPollution(from, to, unit, ruleRegistry, tileImprovementRegistry, turn, game.pendingEffects),
         },
-        (0, base_unit_orders_1.alsoIf)(rows.embark, 
-        // Nobody boards a ship in waters they may not enter themselves, unless they are on that land already.
-        new Criterion_1.default((unit, to, from = unit.tile()) => partnerOf(unit, to) === null ||
-            isLetIn(unit, to) ||
-            partnerOf(unit, from) === partnerOf(unit, to))),
+        rows.embark,
         // `transportRegistry.hasUnit` first, as in `movementCost.ts`: it's asked of every tile beside every unit the AI
         //  considers moving. An aircraft takes off with a plain `Move` instead (`moved/take-off` unloads it), because
         //  `Disembark` ends the unit's turn, and an aircraft that has just taken off needs its moves. `moved/take-off`

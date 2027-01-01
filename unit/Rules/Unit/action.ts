@@ -261,11 +261,7 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
       }),
     ];
 
-  const {
-      partners: { isLetIn },
-      routePlanner,
-      rows,
-    } = unitOrders(
+  const { routePlanner, rows } = unitOrders(
       game,
       {
         partnerOf,
@@ -603,16 +599,7 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
             ),
         },
 
-        alsoIf(
-          rows.embark,
-          // Nobody boards a ship in waters they may not enter themselves, unless they are on that land already.
-          new Criterion(
-            (unit: Unit, to: Tile, from: Tile = unit.tile()): boolean =>
-              partnerOf(unit, to) === null ||
-              isLetIn(unit, to) ||
-              partnerOf(unit, from) === partnerOf(unit, to)
-          )
-        ),
+        rows.embark,
 
         // `transportRegistry.hasUnit` first, as in `movementCost.ts`: it's asked of every tile beside every unit the AI
         //  considers moving. An aircraft takes off with a plain `Move` instead (`moved/take-off` unloads it), because
