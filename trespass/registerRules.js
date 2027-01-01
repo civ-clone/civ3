@@ -8,7 +8,7 @@ const action_1 = require("./Rules/Player/action");
 const turn_start_1 = require("./Rules/Player/turn-start");
 const register = (game) => {
     game.classes.register(ToldToLeave_1.default);
-    game.rules.register(...(0, may_enter_land_1.default)(), ...(0, action_1.default)(game), ...(0, turn_start_1.default)(game));
+    game.rules.register(...(0, may_enter_land_1.default)(game), ...(0, action_1.default)(game), ...(0, turn_start_1.default)(game));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect.

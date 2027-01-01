@@ -89,13 +89,22 @@ describe('trespass', function (): void {
   };
 
   it('should let anybody over a border without breaking the peace', async (): Promise<void> => {
-    const { at, dependencies, enemy, player, unit } = await start(),
+    const { at, dependencies, enemy, person, player, unit } = await start(),
       warrior = unit(Warrior, player, 6, 8),
       to = [at(7, 7), at(7, 8), at(7, 9)].find(
         (tile) => holderOf(tile) === enemy
       )!;
 
     expect(holderOf(at(6, 8))).to.equal(null);
+
+    const moves = (who: Unit): boolean =>
+      who.actions(to).some((action) => action instanceof Move);
+
+    // A computer player's army keeps off, and its Workers don't.
+    expect(moves(warrior)).to.equal(false);
+    expect(moves(unit(Workers, player, 6, 8))).to.equal(true);
+
+    person(player);
 
     const actions = warrior.actions(to);
 

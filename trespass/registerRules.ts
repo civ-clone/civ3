@@ -8,7 +8,7 @@ export const register = (game: Game): void => {
   game.classes.register(ToldToLeave);
 
   game.rules.register(
-    ...mayEnterLand(),
+    ...mayEnterLand(game),
     ...playerAction(game),
     ...playerTurnStart(game)
   );
