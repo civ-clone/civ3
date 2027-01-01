@@ -14,9 +14,9 @@ const Roles_1 = require("@civ-clone/base-unit-role/Roles");
 const unitTable_1 = require("../../../unit/unitTable");
 const UnitRoles_1 = require("@civ-clone/base-unit-role/Rules/UnitRoles");
 /** How much each is wanted by a player with none, where an attacker is worth 4 and a defender for another city 3. */
-exports.GUN_NEED = 2;
-exports.BOMBER_NEED = 2;
-exports.FIGHTER_NEED = 1.5;
+exports.GUN_NEED = 3;
+exports.BOMBER_NEED = 3;
+exports.FIGHTER_NEED = 2;
 /** How many cities have a bomber between them, and a fighter, and how many bombers are enough. */
 exports.CITIES_A_BOMBER = 3;
 exports.CITIES_A_FIGHTER = 5;

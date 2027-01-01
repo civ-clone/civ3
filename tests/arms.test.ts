@@ -1,3 +1,5 @@
+import { Attack, Defence } from '@civ-clone/core-unit/Yields';
+import { battleOdds } from '@civ-clone/base-strategy-ai/Rules/BattleOdds';
 import {
   Battleship,
   Bomber,
@@ -201,6 +203,34 @@ describe('what computer players at war build and do with it', function (): void 
     }
 
     expect(wanted(5, Cannon, Bomber, Fighter)).to.eql([]);
+  });
+
+  it('should see a battle as this game fights it, whatever moves are left', async (): Promise<void> => {
+    const { game, player, enemy, at } = await setUp(),
+      battleship = new Battleship(null, player, at(16, 5), game.rules),
+      galleon = new Galleon(null, enemy, at(17, 5), game.rules),
+      privateer = new Privateer(null, player, at(16, 7), game.rules),
+      odds = (attacker: Unit, strength: number, against: number) =>
+        battleOdds(
+          game.rules,
+          attacker,
+          galleon,
+          new Attack(strength),
+          new Defence(against)
+        )!;
+
+    expect(odds(battleship, 3, 3)).to.be.closeTo(0.5, 0.001);
+
+    const fresh = odds(battleship, 4, 3);
+
+    expect(fresh).to.be.greaterThan(0.5);
+    battleship.moves().set(1 / 3);
+    expect(odds(battleship, 4, 3)).to.equal(fresh);
+
+    // A Privateer may attack anybody, but is only sent after those its player is at war with.
+    expect(odds(privateer, 4, 3)).to.be.greaterThan(0.5);
+    makePeace(dependenciesOf(game), player, enemy);
+    expect(odds(privateer, 4, 3)).to.equal(0);
   });
 
   it('should leave everybody else to do what they do', async (): Promise<void> => {

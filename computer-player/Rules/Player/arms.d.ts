@@ -2,9 +2,9 @@ import UnitsWanted from '@civ-clone/base-strategy-ai/Rules/UnitsWanted';
 import { Game } from '@civ-clone/core-game';
 import UnitRoles from '@civ-clone/base-unit-role/Rules/UnitRoles';
 /** How much each is wanted by a player with none, where an attacker is worth 4 and a defender for another city 3. */
-export declare const GUN_NEED = 2;
-export declare const BOMBER_NEED = 2;
-export declare const FIGHTER_NEED = 1.5;
+export declare const GUN_NEED = 3;
+export declare const BOMBER_NEED = 3;
+export declare const FIGHTER_NEED = 2;
 /** How many cities have a bomber between them, and a fighter, and how many bombers are enough. */
 export declare const CITIES_A_BOMBER = 3;
 export declare const CITIES_A_FIGHTER = 5;

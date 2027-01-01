@@ -12,6 +12,7 @@ import Errands from './lib/Errands';
 import Guns from './Strategies/Guns';
 import Leaders from './Strategies/Leaders';
 import arms from './Rules/Player/arms';
+import battleOdds from './Rules/Player/battle-odds';
 import bombardment from './Rules/Player/bombardment';
 import budget from './Rules/Player/budget';
 import emergency from './Rules/Player/emergency';
@@ -74,6 +75,7 @@ export const register = (game: Game): void => {
     ),
     ...playerSettling(game),
     ...arms(game),
+    ...battleOdds(game),
     ...bombardment(),
     ...budget(game),
     ...emergency(game),

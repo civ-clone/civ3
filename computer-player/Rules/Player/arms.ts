@@ -24,9 +24,9 @@ import {
 import UnitRoles, { unitRole } from '@civ-clone/base-unit-role/Rules/UnitRoles';
 
 /** How much each is wanted by a player with none, where an attacker is worth 4 and a defender for another city 3. */
-export const GUN_NEED = 2;
-export const BOMBER_NEED = 2;
-export const FIGHTER_NEED = 1.5;
+export const GUN_NEED = 3;
+export const BOMBER_NEED = 3;
+export const FIGHTER_NEED = 2;
 
 /** How many cities have a bomber between them, and a fighter, and how many bombers are enough. */
 export const CITIES_A_BOMBER = 3;
