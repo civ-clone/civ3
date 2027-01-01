@@ -33,7 +33,12 @@ const describedBuilding = (entry) => [
         type: 'growth_store',
         value: entry.growthStore / 100,
     }),
-    ...when(entry.growsPast, { type: 'size_limit', value: entry.growsPast }),
+    ...when(entry.growsPast, {
+        type: 'size_limit',
+        value: entry.growsPast,
+        // A town by fresh water grows without one (`growthLimit`).
+        ...(entry.building === CityImprovements_1.Aqueduct ? { unless: 'fresh_water' } : {}),
+    }),
     ...when(entry.growsByTwo, { type: 'grows_by_two' }),
     ...when(entry.lessCorruption, { type: 'less_corruption' }),
     ...when(entry.resistsPropaganda, { type: 'resists_propaganda' }),

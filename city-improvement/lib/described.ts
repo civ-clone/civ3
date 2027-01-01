@@ -3,7 +3,7 @@ import { Economics } from '../../science/Advances';
 import { Gold, Production } from '../../city/Yields';
 import BuildingEntry from '../BuildingEntry';
 import { EffectDescription } from '@civ-clone/core-rule/Description';
-import { Airport, Palace } from '../CityImprovements';
+import { Airport, Aqueduct, Palace } from '../CityImprovements';
 import { smallWonderTable } from '../../wonder/smallWonderTable';
 
 /** The units each kind of building trains, and mends. */
@@ -39,7 +39,12 @@ export const describedBuilding = (entry: BuildingEntry): EffectDescription[] =>
       type: 'growth_store',
       value: entry.growthStore! / 100,
     }),
-    ...when(entry.growsPast, { type: 'size_limit', value: entry.growsPast }),
+    ...when(entry.growsPast, {
+      type: 'size_limit',
+      value: entry.growsPast,
+      // A town by fresh water grows without one (`growthLimit`).
+      ...(entry.building === Aqueduct ? { unless: 'fresh_water' } : {}),
+    }),
     ...when(entry.growsByTwo, { type: 'grows_by_two' }),
     ...when(entry.lessCorruption, { type: 'less_corruption' }),
     ...when(entry.resistsPropaganda, { type: 'resists_propaganda' }),

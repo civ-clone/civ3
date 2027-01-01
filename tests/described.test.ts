@@ -71,7 +71,7 @@ describe('What the rules say they do', function (): void {
   it('should say what the plainest of them do', (): void => {
     expect(
       saidOf(Aqueduct).find(({ type }) => type === 'size_limit')
-    ).to.include({ value: 6 });
+    ).to.include({ value: 6, unless: 'fresh_water' });
     expect(typesOf(Palace)).to.include('relocates');
     expect(typesOf(HeroicEpic)).to.include('one_each');
     expect(saidOf(Capitalization).map(({ value }) => value)).to.eql([4, 2]);
