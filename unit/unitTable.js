@@ -10,6 +10,7 @@ const Civilizations_1 = require("../civilization/Civilizations");
 exports.unitTable = [
     {
         unit: Units_1.Settlers,
+        jobs: ['settlers'],
         cost: 30,
         attack: 0,
         defence: 0,
@@ -18,6 +19,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Workers,
+        jobs: ['workers'],
         cost: 10,
         attack: 0,
         defence: 0,
@@ -26,6 +28,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Scout,
+        jobs: ['exploration'],
         cost: 10,
         attack: 0,
         defence: 0,
@@ -34,6 +37,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Explorer,
+        jobs: ['exploration'],
         cost: 20,
         attack: 0,
         defence: 0,
@@ -43,6 +47,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Marine,
+        jobs: ['offence'],
         cost: 120,
         attack: 12,
         defence: 6,
@@ -53,6 +58,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.ModernParatrooper,
+        jobs: ['offence'],
         cost: 110,
         attack: 6,
         defence: 11,
@@ -64,6 +70,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Warrior,
+        jobs: ['offence'],
         cost: 10,
         attack: 1,
         defence: 1,
@@ -72,6 +79,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Archer,
+        jobs: ['offence'],
         cost: 20,
         attack: 2,
         defence: 1,
@@ -82,6 +90,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Spearman,
+        jobs: ['defence'],
         cost: 20,
         attack: 1,
         defence: 2,
@@ -92,6 +101,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Swordman,
+        jobs: ['offence'],
         cost: 30,
         attack: 3,
         defence: 2,
@@ -102,6 +112,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Chariot,
+        jobs: ['offence'],
         cost: 20,
         attack: 1,
         defence: 1,
@@ -113,6 +124,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Horseman,
+        jobs: ['offence'],
         cost: 30,
         attack: 2,
         defence: 1,
@@ -123,6 +135,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Pikeman,
+        jobs: ['defence'],
         cost: 30,
         attack: 1,
         defence: 3,
@@ -134,6 +147,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Longbowman,
+        jobs: ['offence'],
         cost: 40,
         attack: 4,
         defence: 1,
@@ -144,6 +158,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Musketman,
+        jobs: ['defence'],
         cost: 60,
         attack: 2,
         defence: 4,
@@ -155,6 +170,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Knight,
+        jobs: ['offence'],
         cost: 70,
         attack: 4,
         defence: 3,
@@ -165,6 +181,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Rifleman,
+        jobs: ['offence', 'defence'],
         cost: 80,
         attack: 4,
         defence: 6,
@@ -175,6 +192,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Cavalry,
+        jobs: ['offence'],
         cost: 80,
         attack: 6,
         defence: 3,
@@ -185,6 +203,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Infantry,
+        jobs: ['offence', 'defence'],
         cost: 90,
         attack: 6,
         defence: 10,
@@ -196,6 +215,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Tank,
+        jobs: ['offence'],
         cost: 100,
         attack: 16,
         defence: 8,
@@ -207,6 +227,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.MechanizedInfantry,
+        jobs: ['offence', 'defence'],
         cost: 110,
         attack: 12,
         defence: 18,
@@ -217,6 +238,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.ModernArmor,
+        jobs: ['offence'],
         cost: 120,
         attack: 24,
         defence: 16,
@@ -227,6 +249,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Catapult,
+        jobs: ['artillery'],
         cost: 20,
         attack: 0,
         defence: 0,
@@ -238,6 +261,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Cannon,
+        jobs: ['artillery'],
         cost: 40,
         attack: 0,
         defence: 0,
@@ -250,6 +274,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Artillery,
+        jobs: ['artillery'],
         cost: 80,
         attack: 0,
         defence: 0,
@@ -260,6 +285,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.RadarArtillery,
+        jobs: ['artillery'],
         cost: 120,
         attack: 0,
         defence: 0,
@@ -271,6 +297,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.CruiseMissile,
+        jobs: ['cruiseMissile'],
         cost: 60,
         attack: 0,
         defence: 0,
@@ -282,6 +309,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.TacticalNuclear,
+        jobs: ['nuke'],
         cost: 300,
         attack: 0,
         defence: 0,
@@ -292,6 +320,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Nuclear,
+        jobs: ['icbm'],
         cost: 500,
         attack: 0,
         defence: 0,
@@ -302,6 +331,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Galley,
+        jobs: ['transport'],
         cost: 30,
         attack: 1,
         defence: 1,
@@ -313,6 +343,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Caravel,
+        jobs: ['transport'],
         cost: 40,
         attack: 1,
         defence: 2,
@@ -324,6 +355,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Frigate,
+        jobs: ['warship'],
         cost: 60,
         attack: 2,
         defence: 2,
@@ -334,6 +366,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Galleon,
+        jobs: ['transport'],
         cost: 50,
         attack: 1,
         defence: 2,
@@ -344,6 +377,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Ironclad,
+        jobs: ['warship'],
         cost: 90,
         attack: 5,
         defence: 6,
@@ -355,6 +389,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Transport,
+        jobs: ['transport'],
         cost: 100,
         attack: 1,
         defence: 2,
@@ -365,6 +400,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Carrier,
+        jobs: ['carrier'],
         cost: 180,
         attack: 1,
         defence: 8,
@@ -377,6 +413,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Submarine,
+        jobs: ['warship'],
         cost: 100,
         attack: 8,
         defence: 4,
@@ -387,6 +424,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Destroyer,
+        jobs: ['warship'],
         cost: 120,
         attack: 12,
         defence: 8,
@@ -399,6 +437,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Battleship,
+        jobs: ['warship'],
         cost: 200,
         attack: 18,
         defence: 12,
@@ -410,6 +449,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.MissileCruiser,
+        jobs: ['warship'],
         cost: 160,
         attack: 15,
         defence: 10,
@@ -422,6 +462,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.NuclearSubmarine,
+        jobs: ['warship', 'missileCarrier'],
         cost: 140,
         attack: 8,
         defence: 4,
@@ -433,6 +474,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Fighter,
+        jobs: ['airSuperiority'],
         cost: 80,
         attack: 4,
         defence: 2,
@@ -446,6 +488,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Bomber,
+        jobs: ['bombing'],
         cost: 100,
         attack: 0,
         defence: 2,
@@ -458,6 +501,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Helicopter,
+        jobs: ['airlift'],
         cost: 100,
         attack: 0,
         defence: 2,
@@ -469,6 +513,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.JetFighter,
+        jobs: ['airSuperiority'],
         cost: 100,
         attack: 8,
         defence: 4,
@@ -481,6 +526,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.StealthFighter,
+        jobs: ['bombing'],
         cost: 120,
         attack: 8,
         defence: 6,
@@ -493,6 +539,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.StealthBomber,
+        jobs: ['bombing'],
         cost: 240,
         attack: 0,
         defence: 5,
@@ -505,6 +552,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.ArmyUnit,
+        jobs: ['army'],
         cost: 400,
         attack: 0,
         defence: 0,
@@ -513,6 +561,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Privateer,
+        jobs: ['warship'],
         cost: 50,
         attack: 2,
         defence: 1,
@@ -524,6 +573,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.MedievalInfantry,
+        jobs: ['offence'],
         cost: 40,
         attack: 4,
         defence: 2,
@@ -535,6 +585,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Guerrilla,
+        jobs: ['offence', 'defence'],
         cost: 90,
         attack: 6,
         defence: 6,
@@ -546,6 +597,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Trebuchet,
+        jobs: ['artillery'],
         cost: 30,
         attack: 0,
         defence: 0,
@@ -557,6 +609,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Cruiser,
+        jobs: ['warship'],
         cost: 160,
         attack: 15,
         defence: 10,
@@ -570,6 +623,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Curragh,
+        jobs: ['warship'],
         cost: 15,
         attack: 1,
         defence: 1,
@@ -580,6 +634,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Paratrooper,
+        jobs: ['offence'],
         cost: 90,
         attack: 4,
         defence: 9,
@@ -592,6 +647,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.TowInfantry,
+        jobs: ['offence', 'defence'],
         cost: 120,
         attack: 12,
         defence: 14,
@@ -602,6 +658,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Flak,
+        jobs: ['defence'],
         cost: 70,
         attack: 1,
         defence: 6,
@@ -612,6 +669,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.MobileSam,
+        jobs: ['defence'],
         cost: 100,
         attack: 1,
         defence: 6,
@@ -621,6 +679,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.JaguarWarrior,
+        jobs: ['offence'],
         cost: 15,
         attack: 1,
         defence: 1,
@@ -632,6 +691,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Bowman,
+        jobs: ['offence'],
         cost: 20,
         attack: 2,
         defence: 2,
@@ -644,6 +704,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Hoplite,
+        jobs: ['defence'],
         cost: 20,
         attack: 1,
         defence: 3,
@@ -655,6 +716,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Impi,
+        jobs: ['offence', 'defence'],
         cost: 20,
         attack: 1,
         defence: 2,
@@ -666,6 +728,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Legionary,
+        jobs: ['offence', 'defence'],
         cost: 30,
         attack: 3,
         defence: 3,
@@ -678,6 +741,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Immortals,
+        jobs: ['offence'],
         cost: 30,
         attack: 4,
         defence: 2,
@@ -690,6 +754,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.WarChariot,
+        jobs: ['offence'],
         cost: 20,
         attack: 2,
         defence: 1,
@@ -703,6 +768,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Rider,
+        jobs: ['offence'],
         cost: 70,
         attack: 4,
         defence: 3,
@@ -715,6 +781,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.MountedWarrior,
+        jobs: ['offence'],
         cost: 30,
         attack: 3,
         defence: 1,
@@ -727,6 +794,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Musketeer,
+        jobs: ['offence', 'defence'],
         cost: 60,
         attack: 2,
         defence: 5,
@@ -740,6 +808,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Samurai,
+        jobs: ['offence', 'defence'],
         cost: 70,
         attack: 4,
         defence: 4,
@@ -752,6 +821,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.WarElephant,
+        jobs: ['offence'],
         cost: 70,
         attack: 4,
         defence: 3,
@@ -764,6 +834,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Cossack,
+        jobs: ['offence'],
         cost: 90,
         attack: 6,
         defence: 3,
@@ -776,6 +847,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Panzer,
+        jobs: ['offence'],
         cost: 100,
         attack: 16,
         defence: 8,
@@ -789,6 +861,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.ManOWar,
+        jobs: ['warship'],
         cost: 65,
         attack: 4,
         defence: 2,
@@ -802,6 +875,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.F15,
+        jobs: ['bombing', 'airSuperiority'],
         cost: 100,
         attack: 8,
         defence: 4,
@@ -816,6 +890,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Keshik,
+        jobs: ['offence'],
         cost: 60,
         attack: 4,
         defence: 2,
@@ -829,6 +904,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Conquistador,
+        jobs: ['offence', 'exploration'],
         cost: 70,
         attack: 3,
         defence: 2,
@@ -842,6 +918,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Berserk,
+        jobs: ['offence'],
         cost: 70,
         attack: 6,
         defence: 2,
@@ -854,6 +931,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Sipahi,
+        jobs: ['offence'],
         cost: 100,
         attack: 8,
         defence: 3,
@@ -867,6 +945,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.GallicSwordsman,
+        jobs: ['offence'],
         cost: 40,
         attack: 3,
         defence: 2,
@@ -879,6 +958,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.AnsarWarrior,
+        jobs: ['offence'],
         cost: 60,
         attack: 4,
         defence: 2,
@@ -891,6 +971,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.NumidianMercenary,
+        jobs: ['offence', 'defence'],
         cost: 30,
         attack: 2,
         defence: 3,
@@ -903,6 +984,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Hwacha,
+        jobs: ['artillery'],
         cost: 40,
         attack: 0,
         defence: 0,
@@ -917,6 +999,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.EnkiduWarrior,
+        jobs: ['defence'],
         cost: 10,
         attack: 1,
         defence: 2,
@@ -927,6 +1010,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.ThreeManChariot,
+        jobs: ['offence'],
         cost: 30,
         attack: 2,
         defence: 2,
@@ -940,6 +1024,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Carrack,
+        jobs: ['warship', 'transport'],
         cost: 40,
         attack: 2,
         defence: 2,
@@ -952,6 +1037,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.SwissMercenary,
+        jobs: ['defence'],
         cost: 30,
         attack: 1,
         defence: 4,
@@ -965,6 +1051,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.ChasquiScout,
+        jobs: ['offence', 'exploration'],
         cost: 20,
         attack: 1,
         defence: 1,
@@ -975,6 +1062,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.JavelinThrower,
+        jobs: ['offence', 'defence'],
         cost: 30,
         attack: 2,
         defence: 2,
@@ -987,6 +1075,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Dromon,
+        jobs: ['warship', 'transport'],
         cost: 30,
         attack: 2,
         defence: 1,
@@ -1001,6 +1090,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.Crusader,
+        jobs: ['offence'],
         cost: 70,
         attack: 5,
         defence: 3,
@@ -1009,6 +1099,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.AncientCavalry,
+        jobs: ['offence'],
         cost: 40,
         attack: 3,
         defence: 2,
@@ -1018,6 +1109,7 @@ exports.unitTable = [
     },
     {
         unit: Units_1.MilitaryLeader,
+        jobs: ['leader'],
         cost: 0,
         attack: 0,
         defence: 0,

@@ -205,8 +205,31 @@ export type Bombard = {
 };
 
 /** A unit as the rules list it. */
+/** What a computer player can use a unit for, as the rules file lists them. */
+export type UnitJob =
+  | 'offence'
+  | 'defence'
+  | 'artillery'
+  | 'exploration'
+  | 'army'
+  | 'cruiseMissile'
+  | 'bombing'
+  | 'airSuperiority'
+  | 'warship'
+  | 'airlift'
+  | 'transport'
+  | 'carrier'
+  | 'workers'
+  | 'settlers'
+  | 'leader'
+  | 'nuke'
+  | 'icbm'
+  | 'missileCarrier';
+
 export interface UnitEntry {
   unit: typeof Unit;
+  /** What a computer player uses it for, the first of them foremost. */
+  jobs?: UnitJob[];
   /** The shields it costs. */
   cost: number;
   attack: number;
@@ -243,6 +266,7 @@ export interface UnitEntry {
 export const unitTable: UnitEntry[] = [
   {
     unit: Settlers,
+    jobs: ['settlers'],
     cost: 30,
     attack: 0,
     defence: 0,
@@ -251,6 +275,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Workers,
+    jobs: ['workers'],
     cost: 10,
     attack: 0,
     defence: 0,
@@ -259,6 +284,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Scout,
+    jobs: ['exploration'],
     cost: 10,
     attack: 0,
     defence: 0,
@@ -267,6 +293,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Explorer,
+    jobs: ['exploration'],
     cost: 20,
     attack: 0,
     defence: 0,
@@ -276,6 +303,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Marine,
+    jobs: ['offence'],
     cost: 120,
     attack: 12,
     defence: 6,
@@ -286,6 +314,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: ModernParatrooper,
+    jobs: ['offence'],
     cost: 110,
     attack: 6,
     defence: 11,
@@ -297,6 +326,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Warrior,
+    jobs: ['offence'],
     cost: 10,
     attack: 1,
     defence: 1,
@@ -305,6 +335,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Archer,
+    jobs: ['offence'],
     cost: 20,
     attack: 2,
     defence: 1,
@@ -315,6 +346,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Spearman,
+    jobs: ['defence'],
     cost: 20,
     attack: 1,
     defence: 2,
@@ -325,6 +357,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Swordman,
+    jobs: ['offence'],
     cost: 30,
     attack: 3,
     defence: 2,
@@ -335,6 +368,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Chariot,
+    jobs: ['offence'],
     cost: 20,
     attack: 1,
     defence: 1,
@@ -346,6 +380,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Horseman,
+    jobs: ['offence'],
     cost: 30,
     attack: 2,
     defence: 1,
@@ -356,6 +391,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Pikeman,
+    jobs: ['defence'],
     cost: 30,
     attack: 1,
     defence: 3,
@@ -367,6 +403,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Longbowman,
+    jobs: ['offence'],
     cost: 40,
     attack: 4,
     defence: 1,
@@ -377,6 +414,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Musketman,
+    jobs: ['defence'],
     cost: 60,
     attack: 2,
     defence: 4,
@@ -388,6 +426,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Knight,
+    jobs: ['offence'],
     cost: 70,
     attack: 4,
     defence: 3,
@@ -398,6 +437,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Rifleman,
+    jobs: ['offence', 'defence'],
     cost: 80,
     attack: 4,
     defence: 6,
@@ -408,6 +448,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Cavalry,
+    jobs: ['offence'],
     cost: 80,
     attack: 6,
     defence: 3,
@@ -418,6 +459,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Infantry,
+    jobs: ['offence', 'defence'],
     cost: 90,
     attack: 6,
     defence: 10,
@@ -429,6 +471,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Tank,
+    jobs: ['offence'],
     cost: 100,
     attack: 16,
     defence: 8,
@@ -440,6 +483,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: MechanizedInfantry,
+    jobs: ['offence', 'defence'],
     cost: 110,
     attack: 12,
     defence: 18,
@@ -450,6 +494,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: ModernArmor,
+    jobs: ['offence'],
     cost: 120,
     attack: 24,
     defence: 16,
@@ -460,6 +505,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Catapult,
+    jobs: ['artillery'],
     cost: 20,
     attack: 0,
     defence: 0,
@@ -471,6 +517,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Cannon,
+    jobs: ['artillery'],
     cost: 40,
     attack: 0,
     defence: 0,
@@ -483,6 +530,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Artillery,
+    jobs: ['artillery'],
     cost: 80,
     attack: 0,
     defence: 0,
@@ -493,6 +541,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: RadarArtillery,
+    jobs: ['artillery'],
     cost: 120,
     attack: 0,
     defence: 0,
@@ -504,6 +553,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: CruiseMissile,
+    jobs: ['cruiseMissile'],
     cost: 60,
     attack: 0,
     defence: 0,
@@ -515,6 +565,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: TacticalNuclear,
+    jobs: ['nuke'],
     cost: 300,
     attack: 0,
     defence: 0,
@@ -525,6 +576,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Nuclear,
+    jobs: ['icbm'],
     cost: 500,
     attack: 0,
     defence: 0,
@@ -535,6 +587,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Galley,
+    jobs: ['transport'],
     cost: 30,
     attack: 1,
     defence: 1,
@@ -546,6 +599,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Caravel,
+    jobs: ['transport'],
     cost: 40,
     attack: 1,
     defence: 2,
@@ -557,6 +611,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Frigate,
+    jobs: ['warship'],
     cost: 60,
     attack: 2,
     defence: 2,
@@ -567,6 +622,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Galleon,
+    jobs: ['transport'],
     cost: 50,
     attack: 1,
     defence: 2,
@@ -577,6 +633,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Ironclad,
+    jobs: ['warship'],
     cost: 90,
     attack: 5,
     defence: 6,
@@ -588,6 +645,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Transport,
+    jobs: ['transport'],
     cost: 100,
     attack: 1,
     defence: 2,
@@ -598,6 +656,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Carrier,
+    jobs: ['carrier'],
     cost: 180,
     attack: 1,
     defence: 8,
@@ -610,6 +669,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Submarine,
+    jobs: ['warship'],
     cost: 100,
     attack: 8,
     defence: 4,
@@ -620,6 +680,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Destroyer,
+    jobs: ['warship'],
     cost: 120,
     attack: 12,
     defence: 8,
@@ -632,6 +693,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Battleship,
+    jobs: ['warship'],
     cost: 200,
     attack: 18,
     defence: 12,
@@ -643,6 +705,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: MissileCruiser,
+    jobs: ['warship'],
     cost: 160,
     attack: 15,
     defence: 10,
@@ -655,6 +718,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: NuclearSubmarine,
+    jobs: ['warship', 'missileCarrier'],
     cost: 140,
     attack: 8,
     defence: 4,
@@ -666,6 +730,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Fighter,
+    jobs: ['airSuperiority'],
     cost: 80,
     attack: 4,
     defence: 2,
@@ -679,6 +744,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Bomber,
+    jobs: ['bombing'],
     cost: 100,
     attack: 0,
     defence: 2,
@@ -691,6 +757,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Helicopter,
+    jobs: ['airlift'],
     cost: 100,
     attack: 0,
     defence: 2,
@@ -702,6 +769,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: JetFighter,
+    jobs: ['airSuperiority'],
     cost: 100,
     attack: 8,
     defence: 4,
@@ -714,6 +782,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: StealthFighter,
+    jobs: ['bombing'],
     cost: 120,
     attack: 8,
     defence: 6,
@@ -726,6 +795,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: StealthBomber,
+    jobs: ['bombing'],
     cost: 240,
     attack: 0,
     defence: 5,
@@ -738,6 +808,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: ArmyUnit,
+    jobs: ['army'],
     cost: 400,
     attack: 0,
     defence: 0,
@@ -746,6 +817,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Privateer,
+    jobs: ['warship'],
     cost: 50,
     attack: 2,
     defence: 1,
@@ -757,6 +829,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: MedievalInfantry,
+    jobs: ['offence'],
     cost: 40,
     attack: 4,
     defence: 2,
@@ -768,6 +841,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Guerrilla,
+    jobs: ['offence', 'defence'],
     cost: 90,
     attack: 6,
     defence: 6,
@@ -779,6 +853,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Trebuchet,
+    jobs: ['artillery'],
     cost: 30,
     attack: 0,
     defence: 0,
@@ -790,6 +865,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Cruiser,
+    jobs: ['warship'],
     cost: 160,
     attack: 15,
     defence: 10,
@@ -803,6 +879,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Curragh,
+    jobs: ['warship'],
     cost: 15,
     attack: 1,
     defence: 1,
@@ -813,6 +890,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Paratrooper,
+    jobs: ['offence'],
     cost: 90,
     attack: 4,
     defence: 9,
@@ -825,6 +903,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: TowInfantry,
+    jobs: ['offence', 'defence'],
     cost: 120,
     attack: 12,
     defence: 14,
@@ -835,6 +914,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Flak,
+    jobs: ['defence'],
     cost: 70,
     attack: 1,
     defence: 6,
@@ -845,6 +925,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: MobileSam,
+    jobs: ['defence'],
     cost: 100,
     attack: 1,
     defence: 6,
@@ -854,6 +935,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: JaguarWarrior,
+    jobs: ['offence'],
     cost: 15,
     attack: 1,
     defence: 1,
@@ -865,6 +947,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Bowman,
+    jobs: ['offence'],
     cost: 20,
     attack: 2,
     defence: 2,
@@ -877,6 +960,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Hoplite,
+    jobs: ['defence'],
     cost: 20,
     attack: 1,
     defence: 3,
@@ -888,6 +972,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Impi,
+    jobs: ['offence', 'defence'],
     cost: 20,
     attack: 1,
     defence: 2,
@@ -899,6 +984,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Legionary,
+    jobs: ['offence', 'defence'],
     cost: 30,
     attack: 3,
     defence: 3,
@@ -911,6 +997,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Immortals,
+    jobs: ['offence'],
     cost: 30,
     attack: 4,
     defence: 2,
@@ -923,6 +1010,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: WarChariot,
+    jobs: ['offence'],
     cost: 20,
     attack: 2,
     defence: 1,
@@ -936,6 +1024,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Rider,
+    jobs: ['offence'],
     cost: 70,
     attack: 4,
     defence: 3,
@@ -948,6 +1037,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: MountedWarrior,
+    jobs: ['offence'],
     cost: 30,
     attack: 3,
     defence: 1,
@@ -960,6 +1050,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Musketeer,
+    jobs: ['offence', 'defence'],
     cost: 60,
     attack: 2,
     defence: 5,
@@ -973,6 +1064,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Samurai,
+    jobs: ['offence', 'defence'],
     cost: 70,
     attack: 4,
     defence: 4,
@@ -985,6 +1077,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: WarElephant,
+    jobs: ['offence'],
     cost: 70,
     attack: 4,
     defence: 3,
@@ -997,6 +1090,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Cossack,
+    jobs: ['offence'],
     cost: 90,
     attack: 6,
     defence: 3,
@@ -1009,6 +1103,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Panzer,
+    jobs: ['offence'],
     cost: 100,
     attack: 16,
     defence: 8,
@@ -1022,6 +1117,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: ManOWar,
+    jobs: ['warship'],
     cost: 65,
     attack: 4,
     defence: 2,
@@ -1035,6 +1131,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: F15,
+    jobs: ['bombing', 'airSuperiority'],
     cost: 100,
     attack: 8,
     defence: 4,
@@ -1049,6 +1146,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Keshik,
+    jobs: ['offence'],
     cost: 60,
     attack: 4,
     defence: 2,
@@ -1062,6 +1160,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Conquistador,
+    jobs: ['offence', 'exploration'],
     cost: 70,
     attack: 3,
     defence: 2,
@@ -1075,6 +1174,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Berserk,
+    jobs: ['offence'],
     cost: 70,
     attack: 6,
     defence: 2,
@@ -1087,6 +1187,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Sipahi,
+    jobs: ['offence'],
     cost: 100,
     attack: 8,
     defence: 3,
@@ -1100,6 +1201,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: GallicSwordsman,
+    jobs: ['offence'],
     cost: 40,
     attack: 3,
     defence: 2,
@@ -1112,6 +1214,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: AnsarWarrior,
+    jobs: ['offence'],
     cost: 60,
     attack: 4,
     defence: 2,
@@ -1124,6 +1227,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: NumidianMercenary,
+    jobs: ['offence', 'defence'],
     cost: 30,
     attack: 2,
     defence: 3,
@@ -1136,6 +1240,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Hwacha,
+    jobs: ['artillery'],
     cost: 40,
     attack: 0,
     defence: 0,
@@ -1150,6 +1255,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: EnkiduWarrior,
+    jobs: ['defence'],
     cost: 10,
     attack: 1,
     defence: 2,
@@ -1160,6 +1266,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: ThreeManChariot,
+    jobs: ['offence'],
     cost: 30,
     attack: 2,
     defence: 2,
@@ -1173,6 +1280,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Carrack,
+    jobs: ['warship', 'transport'],
     cost: 40,
     attack: 2,
     defence: 2,
@@ -1185,6 +1293,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: SwissMercenary,
+    jobs: ['defence'],
     cost: 30,
     attack: 1,
     defence: 4,
@@ -1198,6 +1307,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: ChasquiScout,
+    jobs: ['offence', 'exploration'],
     cost: 20,
     attack: 1,
     defence: 1,
@@ -1208,6 +1318,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: JavelinThrower,
+    jobs: ['offence', 'defence'],
     cost: 30,
     attack: 2,
     defence: 2,
@@ -1220,6 +1331,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Dromon,
+    jobs: ['warship', 'transport'],
     cost: 30,
     attack: 2,
     defence: 1,
@@ -1234,6 +1346,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: Crusader,
+    jobs: ['offence'],
     cost: 70,
     attack: 5,
     defence: 3,
@@ -1242,6 +1355,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: AncientCavalry,
+    jobs: ['offence'],
     cost: 40,
     attack: 3,
     defence: 2,
@@ -1251,6 +1365,7 @@ export const unitTable: UnitEntry[] = [
   },
   {
     unit: MilitaryLeader,
+    jobs: ['leader'],
     cost: 0,
     attack: 0,
     defence: 0,

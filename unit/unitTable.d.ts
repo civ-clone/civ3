@@ -28,8 +28,30 @@ export type Bombard = {
   craters?: boolean;
 };
 /** A unit as the rules list it. */
+/** What a computer player can use a unit for, as the rules file lists them. */
+export type UnitJob =
+  | 'offence'
+  | 'defence'
+  | 'artillery'
+  | 'exploration'
+  | 'army'
+  | 'cruiseMissile'
+  | 'bombing'
+  | 'airSuperiority'
+  | 'warship'
+  | 'airlift'
+  | 'transport'
+  | 'carrier'
+  | 'workers'
+  | 'settlers'
+  | 'leader'
+  | 'nuke'
+  | 'icbm'
+  | 'missileCarrier';
 export interface UnitEntry {
   unit: typeof Unit;
+  /** What a computer player uses it for, the first of them foremost. */
+  jobs?: UnitJob[];
   /** The shields it costs. */
   cost: number;
   attack: number;
