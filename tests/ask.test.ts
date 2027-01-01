@@ -287,6 +287,11 @@ describe('what a person is asked', function (): void {
       )
     ).to.deep.equal([2, 1, 1]);
 
+    // No election, no word.
+    game.turn.set(TURNS_BETWEEN_ELECTIONS * 2 + 3);
+    game.rules.process(End, game.turn);
+    expect(told).to.have.length(1);
+
     // Nor is it where somebody wins that turn, by another ending here: a city has the culture for it.
     game.turn.set(TURNS_BETWEEN_ELECTIONS * 2 + 2);
     game.extension(cultureStores).forCity(city).add(CITY_CULTURE);
@@ -294,10 +299,12 @@ describe('what a person is asked', function (): void {
     expect(game.gameResult.get()).to.not.equal(null);
     expect(told).to.have.length(1);
 
-    // No election, no word.
-    game.turn.set(TURNS_BETWEEN_ELECTIONS * 2 + 3);
-    game.rules.process(End, game.turn);
-    expect(told).to.have.length(1);
+    // Whoever plays on is asked nothing of votes, which could elect nobody.
+    const before = asked.length;
+
+    game.rules.process(TurnStart, player);
+    await settle();
+    expect(asked).to.have.length(before);
   });
 
   it('should be whether to hold an election, where they founded the United Nations', async (): Promise<void> => {
