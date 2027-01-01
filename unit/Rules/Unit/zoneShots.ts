@@ -9,7 +9,7 @@ import { Game } from '@civ-clone/core-game';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
 import Unit from '@civ-clone/core-unit/Unit';
 import { activeBuildings } from '../../../city-improvement/lib/buildings';
-import { counted } from '../../lib/battles';
+import { countedEachTurn } from '@civ-clone/base-unit-orders/countedEachTurn';
 import { defenceBonuses } from './strength';
 import isEnemy from '../../../bombard/lib/enemies';
 import { isLandUnitAtSea } from '@civ-clone/base-unit-orders/sleepAboard';
@@ -19,7 +19,7 @@ import hasAbility from '../../lib/abilities';
 import { unitEntry } from '../../unitTable';
 
 /** How often each unit, and each city's guns, have fired on somebody passing this turn. */
-export const zoneShots = counted('zone-shots');
+export const zoneShots = countedEachTurn('civ3-unit:zone-shots');
 
 /**
  * A unit with a zone of control, or in a Fortress, fires on an enemy that goes from one tile next to it to another: once

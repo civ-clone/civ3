@@ -4,7 +4,7 @@ exports.getsThrough = exports.interceptions = exports.STEALTH_FOUND = exports.FO
 const Defeated_1 = require("@civ-clone/core-unit/Rules/Defeated");
 const Patrolling_1 = require("../Patrolling");
 const buildings_1 = require("../../city-improvement/lib/buildings");
-const battles_1 = require("../../unit/lib/battles");
+const countedEachTurn_1 = require("@civ-clone/base-unit-orders/countedEachTurn");
 const rounds_1 = require("../../unit/lib/rounds");
 const targets_1 = require("./targets");
 const enemies_1 = require("./enemies");
@@ -15,7 +15,7 @@ exports.FLAK_UNITS = 4;
 /** How likely a fighter, or a city's missiles, are to find an aircraft, and one that is hard to see. */
 exports.FOUND = 1 / 2, exports.STEALTH_FOUND = 1 / 20;
 /** The fighters that have met an aircraft this turn, which each does once. */
-exports.interceptions = (0, battles_1.counted)('interceptions');
+exports.interceptions = (0, countedEachTurn_1.countedEachTurn)('civ3-unit:interceptions');
 const isStealthy = (unit) => { var _a, _b, _c; return (_c = (_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.abilities) === null || _b === void 0 ? void 0 : _b.includes('stealthAttack')) !== null && _c !== void 0 ? _c : false; };
 /**
  * Meets `aircraft` on its way to bomb `tile`: with the fighters near enough on air superiority, then the guns and the

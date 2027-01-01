@@ -148,7 +148,11 @@ describe('governments', function (): void {
         game.difficulty.set(level);
 
         return Math.min(
-          ...(game.rules.process(AnarchyDuration, player) as number[])
+          ...(game.rules.process(
+            AnarchyDuration,
+            player,
+            undefined as any
+          ) as number[])
         );
       };
 

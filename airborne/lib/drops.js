@@ -5,10 +5,10 @@ const CityImprovements_1 = require("../../city-improvement/CityImprovements");
 const Units_1 = require("../../unit/Units");
 const Types_1 = require("../../unit/Types");
 const buildings_1 = require("../../city-improvement/lib/buildings");
-const battles_1 = require("../../unit/lib/battles");
+const countedEachTurn_1 = require("@civ-clone/base-unit-orders/countedEachTurn");
 const unitTable_1 = require("../../unit/unitTable");
 /** How many units each Helicopter has flown out this turn. */
-exports.lifts = (0, battles_1.counted)('lifts');
+exports.lifts = (0, countedEachTurn_1.countedEachTurn)('civ3-unit:lifts');
 /** Whether `city` can send a unit by air, or be sent one. */
 const hasAirport = (city, game) => (0, buildings_1.activeBuildings)(city, game).some(({ entry }) => entry.building === CityImprovements_1.Airport);
 exports.hasAirport = hasAirport;

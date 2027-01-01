@@ -377,7 +377,7 @@ describe('trespass', function (): void {
           ({ cause }) => cause === 'told-to-leave'
         )?.value;
 
-    game.unitImprovements.register(new Fortified(warrior, game.rules));
+    game.unitImprovements.register(new Fortified(warrior));
     withdraw([warrior], game);
     expect(holderOf(warrior.tile())).to.equal(null);
     expect(

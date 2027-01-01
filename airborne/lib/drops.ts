@@ -6,11 +6,11 @@ import { Land } from '../../unit/Types';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { activeBuildings } from '../../city-improvement/lib/buildings';
-import { counted } from '../../unit/lib/battles';
+import { countedEachTurn } from '@civ-clone/base-unit-orders/countedEachTurn';
 import { unitEntry } from '../../unit/unitTable';
 
 /** How many units each Helicopter has flown out this turn. */
-export const lifts = counted('lifts');
+export const lifts = countedEachTurn('civ3-unit:lifts');
 
 /** Whether `city` can send a unit by air, or be sent one. */
 export const hasAirport = (city: City, game: Game): boolean =>

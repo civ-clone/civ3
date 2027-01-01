@@ -144,13 +144,7 @@ describe('units that hide whose they are', function (): void {
   it('should attack, and be attacked, without a war', async (): Promise<void> => {
     const { game, player, at, addCity, addPlayer } = await setUp(),
       other = addPlayer(),
-      raider = new Privateer(
-        null,
-        player,
-        at(15, 5),
-        game.rules,
-        game.transports
-      ),
+      raider = new Privateer(null, player, at(15, 5), game.rules),
       honest = new Frigate(
         null,
         player,

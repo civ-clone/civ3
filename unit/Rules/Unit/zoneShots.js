@@ -9,7 +9,7 @@ const TileImprovements_1 = require("../../../world/TileImprovements");
 const Moved_1 = require("@civ-clone/core-unit/Rules/Moved");
 const Unit_1 = require("@civ-clone/core-unit/Unit");
 const buildings_1 = require("../../../city-improvement/lib/buildings");
-const battles_1 = require("../../lib/battles");
+const countedEachTurn_1 = require("@civ-clone/base-unit-orders/countedEachTurn");
 const strength_1 = require("./strength");
 const enemies_1 = require("../../../bombard/lib/enemies");
 const sleepAboard_1 = require("@civ-clone/base-unit-orders/sleepAboard");
@@ -18,7 +18,7 @@ const rounds_1 = require("../../lib/rounds");
 const abilities_1 = require("../../lib/abilities");
 const unitTable_1 = require("../../unitTable");
 /** How often each unit, and each city's guns, have fired on somebody passing this turn. */
-exports.zoneShots = (0, battles_1.counted)('zone-shots');
+exports.zoneShots = (0, countedEachTurn_1.countedEachTurn)('civ3-unit:zone-shots');
 /**
  * A unit with a zone of control, or in a Fortress, fires on an enemy that goes from one tile next to it to another: once
  *  a turn, for a hit point, and never the last. A city with a Coastal Fortress does the same to ships.

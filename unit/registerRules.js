@@ -52,7 +52,7 @@ const yield_1 = require("./Rules/Unit/yield");
 const upgrade_1 = require("./Rules/Unit/upgrade");
 const upgradedRules_1 = require("@civ-clone/base-unit-upgrade/lib/upgradedRules");
 const unsupported_1 = require("./Rules/Unit/unsupported");
-const ownWork_1 = require("./lib/ownWork");
+const ownWork_1 = require("@civ-clone/base-unit-orders/ownWork");
 const unitTable_1 = require("./unitTable");
 const validateMove_1 = require("./Rules/Unit/validateMove");
 const core_game_1 = require("@civ-clone/core-game");
@@ -60,7 +60,7 @@ const register = (game) => {
     // No city builds these, so they are nowhere else a loaded game could find them.
     game.classes.register(...unitTable_1.unitTable.filter(({ neverBuilt }) => neverBuilt).map(({ unit }) => unit));
     game.classes.register(ArmyMembers_1.default, UnitNationality_1.default);
-    (0, ownWork_1.default)(game);
+    (0, ownWork_1.knowWork)(game);
     // First, so that no rule below can be asked about a unit before its traits are declared.
     game.rules.register(...(0, traits_1.default)());
     game.rules.register(...(0, action_1.default)(game), ...(0, activate_1.default)(game.unitImprovements), ...(0, build_1.default)(game));

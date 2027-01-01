@@ -15,7 +15,7 @@ describe('civ3', () => {
       rules
         .entries()
         .map((rule) => rule.id())
-        .filter((id: string) => /^civ[12]-/.test(id))
+        .filter((id) => /^civ[12]-/.test(id ?? ''))
     ).to.deep.equal([]);
   });
 
