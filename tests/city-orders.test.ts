@@ -1,4 +1,3 @@
-import { extensionNamed } from '@civ-clone/core-game/Extension';
 import { Rifleman, Settlers, Swordman, Warrior, Workers } from '../unit/Units';
 import { Communism, Despotism, Monarchy } from '../government/Governments';
 import { DraftCitizen, HurryWithCitizens } from '../city-orders/PlayerActions';
@@ -12,7 +11,12 @@ import Player from '@civ-clone/core-player/Player';
 import { Production } from '../world/Yields';
 import { Pyramids } from '../wonder/Wonders';
 import { citizensFor, hurryWithCitizens } from '../city-orders/lib/hurry';
-import { cityStrains } from '../city-orders/CityStrain';
+import {
+  CityStrain,
+  cityStrains,
+  formerStrains,
+} from '../city-orders/CityStrain';
+import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import draft from '../city-orders/lib/draft';
 import { expect } from 'chai';
 import { getRules as strainYield } from '../city-orders/Rules/City/yield';
@@ -166,9 +170,23 @@ describe('shields a city is given', function (): void {
 });
 
 describe('games saved before the strain moved', (): void => {
-  it('should still load: the name it was saved under is known', (): void => {
-    expect(extensionNamed('civ3-city-orders:strain')?.disposition).to.equal(
-      'state'
-    );
+  it('should have what was held under the old name go in with the rest', async (): Promise<void> => {
+    const { game, player, addCity } = await setUp(),
+      city = addCity(player, 5, 5, 4),
+      strain = new CityStrain(city);
+
+    strain.hurry(20);
+    // As one from before there was propaganda.
+    Object.assign(strain, { _swayed: undefined, _swayedTurns: undefined });
+    game.extension(formerStrains).register(strain);
+
+    expect(game.extension(formerStrains).entries()).to.eql([]);
+    expect(unhappy(game, city, HurryUnhappiness)).to.equal(1);
+
+    for (let turn = 0; turn < 20; turn++) {
+      game.rules.process(TurnStart, player);
+    }
+
+    expect(game.extension(cityStrains).getByCity(city)).to.equal(null);
   });
 });

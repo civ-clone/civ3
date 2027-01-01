@@ -15,9 +15,24 @@ exports.TURNS_A_CITIZEN = 20;
  *  espionage found that they are for a while, and not for how long.
  */
 exports.TURNS_SWAYED = 5;
-/** Where games saved before the move kept them, so that those still load. What they held against their owner then is forgotten. */
+/**
+ * The name games saved before the move kept them under: what those have goes in with the rest, and nothing is kept here.
+ */
 exports.formerStrains = (0, Extension_1.defineExtension)('civ3-city-orders:strain', {
-    create: () => new CityStrain_1.CityStrainRegistry(),
+    create: (game) => ({
+        entries: () => [],
+        register: (...strains) => {
+            // One from before there was propaganda has neither of these.
+            strains.forEach((strain) => {
+                var _a, _b;
+                return Object.assign(strain, {
+                    _swayed: (_a = strain['_swayed']) !== null && _a !== void 0 ? _a : 0,
+                    _swayedTurns: (_b = strain['_swayedTurns']) !== null && _b !== void 0 ? _b : 0,
+                });
+            });
+            game.extension(CityStrain_1.cityStrains).register(...strains);
+        },
+    }),
     disposition: 'state',
 });
 exports.default = CityStrain_1.default;

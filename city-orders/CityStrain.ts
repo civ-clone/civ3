@@ -1,6 +1,6 @@
 // Moved to base-city-strain: this path re-exports the same classes.
 import CityStrain, {
-  CityStrainRegistry,
+  cityStrains,
 } from '@civ-clone/base-city-strain/CityStrain';
 import { defineExtension } from '@civ-clone/core-game/Extension';
 
@@ -19,9 +19,23 @@ export const TURNS_A_CITIZEN = 20;
  */
 export const TURNS_SWAYED = 5;
 
-/** Where games saved before the move kept them, so that those still load. What they held against their owner then is forgotten. */
+/**
+ * The name games saved before the move kept them under: what those have goes in with the rest, and nothing is kept here.
+ */
 export const formerStrains = defineExtension('civ3-city-orders:strain', {
-  create: () => new CityStrainRegistry(),
+  create: (game) => ({
+    entries: (): CityStrain[] => [],
+    register: (...strains: CityStrain[]): void => {
+      // One from before there was propaganda has neither of these.
+      strains.forEach((strain) =>
+        Object.assign(strain, {
+          _swayed: strain['_swayed'] ?? 0,
+          _swayedTurns: strain['_swayedTurns'] ?? 0,
+        })
+      );
+      game.extension(cityStrains).register(...strains);
+    },
+  }),
   disposition: 'state',
 });
 

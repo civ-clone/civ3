@@ -1,6 +1,4 @@
-import CityStrain, {
-  CityStrainRegistry,
-} from '@civ-clone/base-city-strain/CityStrain';
+import CityStrain from '@civ-clone/base-city-strain/CityStrain';
 export {
   CityStrain,
   CityStrainRegistry,
@@ -13,6 +11,11 @@ export declare const TURNS_A_CITIZEN = 20;
  *  espionage found that they are for a while, and not for how long.
  */
 export declare const TURNS_SWAYED = 5;
-/** Where games saved before the move kept them, so that those still load. What they held against their owner then is forgotten. */
-export declare const formerStrains: import('@civ-clone/core-game/Extension').Extension<CityStrainRegistry>;
+/**
+ * The name games saved before the move kept them under: what those have goes in with the rest, and nothing is kept here.
+ */
+export declare const formerStrains: import('@civ-clone/core-game/Extension').Extension<{
+  entries: () => CityStrain[];
+  register: (...strains: CityStrain[]) => void;
+}>;
 export default CityStrain;
