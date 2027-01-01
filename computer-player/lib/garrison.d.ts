@@ -15,7 +15,7 @@ export declare const isGuarded: (
 /** Whether `unit` is aboard a ship, and so goes when it does. */
 export declare const isAboard: (unit: Unit) => boolean;
 /**
- * Whether `unit` can leave `city`: nobody near is about to attack it, nobody in it resists, and enough guards stay. They are as many as the shared
+ * Whether `unit` can leave `city`: nobody its player knows of near is about to attack it, nobody in it resists, and enough guards stay. They are as many as the shared
  *  computer player keeps, one and another for each four citizens, and all that martial law has a use for, or it would only
  *  send for them to come back.
  */
@@ -24,6 +24,11 @@ export declare const canLeave: (
   city: City,
   game: Pick<
     Game,
-    'cityGrowth' | 'extension' | 'interactions' | 'playerGovernments' | 'units'
+    | 'cityGrowth'
+    | 'extension'
+    | 'interactions'
+    | 'playerGovernments'
+    | 'rules'
+    | 'units'
   >
 ) => boolean;

@@ -9,6 +9,8 @@ import High from '@civ-clone/core-rule/Priorities/High';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
 import Unit from '@civ-clone/core-unit/Unit';
 import hasAbility from '../../lib/abilities';
+import { Low } from '@civ-clone/core-rule/Priorities';
+import { forgetFound } from '../../lib/unseen';
 
 /** Whether `unit` may attack again this turn: once is all but a few have. What moves it has left, it may still make. */
 export const mayAttackAgain = (
@@ -37,6 +39,20 @@ export const getRules = (game: BattlesGame): (Destroyed | Moved)[] => [
       attacks.forget(unit, game);
       wins.forget(unit, game);
     })
+  ),
+  // After they're announced, as whoever hears of it asks who knew it was there.
+  new Moved(
+    'civ3-unit:unit/moved/forget-found',
+    new Low(),
+    new Criterion(
+      (unit: Unit, action: Action): boolean => unit.tile() !== action.from()
+    ),
+    new Effect((unit: Unit): void => forgetFound(unit, game))
+  ),
+  new Destroyed(
+    'civ3-unit:unit/destroyed/forget-found',
+    new Low(),
+    new Effect((unit: Unit): void => forgetFound(unit, game))
   ),
 ];
 

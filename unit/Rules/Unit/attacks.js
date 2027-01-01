@@ -9,6 +9,8 @@ const Effect_1 = require("@civ-clone/core-rule/Effect");
 const High_1 = require("@civ-clone/core-rule/Priorities/High");
 const Moved_1 = require("@civ-clone/core-unit/Rules/Moved");
 const abilities_1 = require("../../lib/abilities");
+const Priorities_1 = require("@civ-clone/core-rule/Priorities");
+const unseen_1 = require("../../lib/unseen");
 /** Whether `unit` may attack again this turn: once is all but a few have. What moves it has left, it may still make. */
 const mayAttackAgain = (unit, game) => (0, abilities_1.default)(unit, 'blitz', game) || battles_1.attacks.of(unit, game) === 0;
 exports.mayAttackAgain = mayAttackAgain;
@@ -23,6 +25,9 @@ const getRules = (game) => [
         battles_1.attacks.forget(unit, game);
         battles_1.wins.forget(unit, game);
     })),
+    // After they're announced, as whoever hears of it asks who knew it was there.
+    new Moved_1.default('civ3-unit:unit/moved/forget-found', new Priorities_1.Low(), new Criterion_1.default((unit, action) => unit.tile() !== action.from()), new Effect_1.default((unit) => (0, unseen_1.forgetFound)(unit, game))),
+    new Destroyed_1.default('civ3-unit:unit/destroyed/forget-found', new Priorities_1.Low(), new Effect_1.default((unit) => (0, unseen_1.forgetFound)(unit, game))),
 ];
 exports.getRules = getRules;
 exports.default = exports.getRules;

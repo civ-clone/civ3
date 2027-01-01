@@ -20,12 +20,8 @@ const getRules = (game) => {
             (0, trespassers_1.trespassersOn)(player, record.trespasser(), game).length === 0)
             .forEach((record) => game.interactions.unregister(record)))),
         // After all that a turn starts with, so that those who leave have moved for the turn.
-        new TurnStart_1.default('civ3-trespass:player/turn-start/answer-orders', new Priorities_1.Low(), 
-        // One at a time: a person is asked about each.
-        new Effect_1.default((player) => {
-            void told(player)
-                .filter((record) => record.trespasser() === player && record.isOrder())
-                .reduce((before, record) => before.then(() => (0, telling_1.answerOrder)(player, record.holder(), game)), Promise.resolve());
+        new TurnStart_1.default('civ3-trespass:player/turn-start/answer-orders', new Priorities_1.Low(), new Effect_1.default((player) => {
+            void (0, telling_1.answerOrders)(player, game);
         })),
         new TurnStart_1.default('civ3-trespass:player/turn-start/tell-to-leave', new Priorities_1.Low(), new Criterion_1.default((player) => !(0, isBarbarian_1.default)(player) && !(0, isHuman_1.default)(player, game.clients)), new Effect_1.default((player) => game.players
             .entries()

@@ -1,4 +1,4 @@
-import { answerOrder, tellToLeave } from '../../lib/telling';
+import { answerOrders, tellToLeave } from '../../lib/telling';
 import { Game } from '@civ-clone/core-game';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
@@ -36,17 +36,8 @@ export const getRules = (game: Game): TurnStart[] => {
     new TurnStart(
       'civ3-trespass:player/turn-start/answer-orders',
       new Low(),
-      // One at a time: a person is asked about each.
       new Effect((player: Player): void => {
-        void told(player)
-          .filter(
-            (record) => record.trespasser() === player && record.isOrder()
-          )
-          .reduce(
-            (before, record) =>
-              before.then(() => answerOrder(player, record.holder(), game)),
-            Promise.resolve()
-          );
+        void answerOrders(player, game);
       })
     ),
     new TurnStart(

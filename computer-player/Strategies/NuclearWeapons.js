@@ -4,11 +4,13 @@ exports.NuclearWeapons = exports.WORTH_A_MISSILE = void 0;
 const Actions_1 = require("../../unit/Actions");
 const NuclearAttack_1 = require("@civ-clone/base-unit-action-nuclear-attack/NuclearAttack");
 const Strategy_1 = require("@civ-clone/core-strategy/Strategy");
+const Unit_1 = require("@civ-clone/core-unit/Unit");
 const holds_1 = require("@civ-clone/library-diplomacy/lib/holds");
 const isUnitAction_1 = require("@civ-clone/base-strategy-ai/Strategies/lib/isUnitAction");
 const nuclear_1 = require("../../bombard/lib/nuclear");
 const enemies_1 = require("../../bombard/lib/enemies");
 const steps_1 = require("../../unit/lib/steps");
+const seen_1 = require("@civ-clone/base-unit-seen/lib/seen");
 /** The least people a city must have to be worth one. */
 exports.WORTH_A_MISSILE = 5;
 /**
@@ -28,7 +30,9 @@ class NuclearWeapons extends Strategy_1.default {
         const unit = action.value(), game = this._game, player = unit.player(), spared = [...game.cities.entries(), ...game.units.entries()]
             .filter((item) => item !== unit &&
             !item.destroyed() &&
-            !(0, enemies_1.default)(player, item.player(), game))
+            !(0, enemies_1.default)(player, item.player(), game) &&
+            // Not for a submarine nobody has found.
+            (!(item instanceof Unit_1.default) || (0, seen_1.isSeenBy)(item, player, game.rules)))
             .map((item) => item.tile()), worth = (tile) => {
             const city = game.cities.getByTile(tile);
             return city === null ||

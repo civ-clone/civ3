@@ -8,6 +8,7 @@ const governmentOf_1 = require("../../government/lib/governmentOf");
 const enemies_1 = require("../../bombard/lib/enemies");
 const resisting_1 = require("../../culture/lib/resisting");
 const unitTable_1 = require("../../unit/unitTable");
+const seen_1 = require("@civ-clone/base-unit-seen/lib/seen");
 /** How many guards a city always keeps, however small. */
 const FEWEST_GUARDS = 2;
 /** How near an enemy that can attack is, in tiles, for a city to keep everybody in it. */
@@ -34,7 +35,7 @@ exports.isGuarded = isGuarded;
 const isAboard = (unit) => unit.busy() instanceof Stowed_1.default;
 exports.isAboard = isAboard;
 /**
- * Whether `unit` can leave `city`: nobody near is about to attack it, nobody in it resists, and enough guards stay. They are as many as the shared
+ * Whether `unit` can leave `city`: nobody its player knows of near is about to attack it, nobody in it resists, and enough guards stay. They are as many as the shared
  *  computer player keeps, one and another for each four citizens, and all that martial law has a use for, or it would only
  *  send for them to come back.
  */
@@ -54,6 +55,7 @@ const canLeave = (unit, city, game) => (0, resisting_1.default)(city, game) === 
         .getByTile(tile)
         .some((other) => !other.destroyed() &&
         other.attack().value() > 0 &&
-        (0, enemies_1.default)(unit.player(), other.player(), game)));
+        (0, enemies_1.default)(unit.player(), other.player(), game) &&
+        (0, seen_1.isSeenBy)(other, unit.player(), game.rules)));
 exports.canLeave = canLeave;
 //# sourceMappingURL=garrison.js.map

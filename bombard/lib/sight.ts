@@ -8,7 +8,7 @@ import { RECONNAISSANCE_SIGHT, reconnoitred } from './reconnaissance';
 import stepsBetween from '../../unit/lib/steps';
 import { tilesInPlans } from '../../espionage/lib/plans';
 
-type SightGame = Pick<
+export type SightGame = Pick<
   Game,
   'cities' | 'strategyNotes' | 'tileImprovements' | 'turn' | 'units'
 >;

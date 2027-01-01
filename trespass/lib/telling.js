@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.tellToLeave = exports.answerOrder = exports.canTell = void 0;
+exports.tellToLeave = exports.answerOrders = exports.answerOrder = exports.canTell = void 0;
 const trespassers_1 = require("./trespassers");
 const ChoiceMeta_1 = require("@civ-clone/core-client/ChoiceMeta");
 const ToldToLeave_1 = require("../Records/ToldToLeave");
@@ -13,11 +13,11 @@ const wouldGoToWar_1 = require("../../diplomacy/lib/wouldGoToWar");
 /** How much worse whoever is told thinks of whoever tells them, which passes. */
 const ASKED = 1, ORDERED = 4;
 /**
- * What `holder` can tell `player` whose units are on its land: to please go, and from the next turn on, if they are still
+ * What `holder` can tell `player` whose units it sees on its land: to please go, and from the next turn on, if they are still
  *  there and could fight, to leave or go to war, unless there is nowhere for them to go. `null` if it can say nothing.
  */
 const canTell = (holder, player, game) => {
-    const units = (0, trespassers_1.trespassersOn)(holder, player, game);
+    const units = (0, trespassers_1.trespassersSeen)(holder, player, game);
     if (units.length === 0) {
         return null;
     }
@@ -45,8 +45,7 @@ const leave = (player, holder, game) => {
         game.engine.emit('units:withdrawn', player, holder, gone);
     }
 };
-/** What `player` does about an order of `holder`'s: a person is asked, and a computer player leaves unless it would fight. */
-const answerOrder = async (player, holder, game) => {
+const answer = async (player, holder, game) => {
     const dependencies = (0, registerRules_1.dependenciesOf)(game), told = (0, trespassers_1.toldToLeave)(holder, player, game), 
     // This order, and not one given since.
     stands = () => told !== null &&
@@ -80,7 +79,33 @@ const answerOrder = async (player, holder, game) => {
         leave(player, holder, game);
     }
 };
+/** The orders being answered, and when each has been. */
+const answering = new WeakMap();
+/**
+ * What `player` does about an order of `holder`'s: a person is asked, once however often this is called before they answer,
+ *  and a computer player leaves unless it would fight.
+ */
+const answerOrder = (player, holder, game) => {
+    const told = (0, trespassers_1.toldToLeave)(holder, player, game), already = told === null ? undefined : answering.get(told);
+    if (told === null || already !== undefined) {
+        return already !== null && already !== void 0 ? already : Promise.resolve();
+    }
+    const answered = answer(player, holder, game).finally(() => answering.delete(told));
+    answering.set(told, answered);
+    return answered;
+};
 exports.answerOrder = answerOrder;
+/**
+ * `player` answers every order to leave there is, one at a time, as a person is asked about each. Settles once they all are,
+ *  those already being asked about too, so it can be called again to wait for them, or to ask after a load.
+ */
+const answerOrders = (player, game) => game.interactions
+    .getByPlayer(player)
+    .filter((interaction) => interaction instanceof ToldToLeave_1.default &&
+    interaction.trespasser() === player &&
+    interaction.isOrder())
+    .reduce((before, told) => before.then(() => (0, exports.answerOrder)(player, told.holder(), game)), Promise.resolve());
+exports.answerOrders = answerOrders;
 /**
  * `holder` tells `player` to get off its land, as far as it has come to (`canTell`). A computer player answers an order at
  *  once, and a person as their turn starts. Whether anything was said.
@@ -98,7 +123,7 @@ const tellToLeave = (holder, player, game) => {
         told.setOrder(isOrder);
     }
     (0, attitude_1.remember)(game, player, holder, 'told-to-leave', isOrder ? ORDERED : ASKED);
-    game.engine.emit('player:told-to-leave', player, holder, isOrder, (0, trespassers_1.trespassersOn)(holder, player, game));
+    game.engine.emit('player:told-to-leave', player, holder, isOrder, (0, trespassers_1.trespassersSeen)(holder, player, game));
     if (isOrder && !(0, isHuman_1.default)(player, game.clients)) {
         void (0, exports.answerOrder)(player, holder, game);
     }

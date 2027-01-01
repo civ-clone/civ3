@@ -7,6 +7,7 @@ import {
   TacticalNuclear,
   Transport,
 } from '../unit/Units';
+import { Attack } from '../unit/Actions';
 import Bombard from '../bombard/Bombard';
 import CanBeWorked from '@civ-clone/core-city/Rules/CanBeWorked';
 import { Contact } from '../diplomacy/Interactions';
@@ -22,6 +23,7 @@ import { declareWar } from '../diplomacy/lib/declareWar';
 import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
 import { isSeenBy } from '@civ-clone/base-unit-seen/lib/seen';
+import { isDangerous } from '../computer-player/lib/danger';
 import { nuclearTargets } from '../bombard/lib/nuclear';
 import { setUp } from './lib/game';
 import { unitTable } from '../unit/unitTable';
@@ -245,5 +247,118 @@ describe('submarines', function (): void {
       false,
       0,
     ]);
+  });
+
+  it('should give nothing away by the orders beside it, and stop whoever runs into it', async (): Promise<void> => {
+    const { game, player, enemy, at, addCity, addPlayer } = await setUp(),
+      stranger = addPlayer(),
+      put = (Type: any, owner: any, x: number, y: number): Unit =>
+        new Type(null, owner, at(x, y), game.rules, game.transports),
+      orders = (ship: Unit, x: number, y: number): string[] =>
+        ship.actions(at(x, y)).map((action) => action.constructor.name),
+      theirs = put(Submarine, enemy, 17, 5),
+      nobodys = put(Submarine, stranger, 17, 9),
+      ship = put(Battleship, player, 16, 6),
+      other = put(Battleship, player, 16, 10),
+      found: Unit[][] = [];
+
+    addCity(enemy, 3, 3);
+    addCity(stranger, 3, 14);
+    game.interactions.register(new Contact(player, stranger, game.rules));
+    game.engine.on('unit:found', (...units: Unit[]) => found.push(units));
+
+    // At war and at peace.
+    expect(orders(ship, 17, 5)).to.deep.equal(orders(ship, 16, 5));
+    expect(orders(ship, 17, 5)).to.include('Move');
+    expect(orders(other, 17, 9)).to.deep.equal(orders(other, 16, 9));
+    expect(orders(other, 17, 9)).to.include('Move');
+    // Its own player's ships know, and so do those they fight.
+    expect(orders(theirs, 16, 6)).to.include('Attack');
+
+    const run = (into: Unit, by: Unit): void => {
+      const moves = by.moves().value(),
+        from = by.tile();
+
+      by.action(
+        by.actions(into.tile()).find((action) => action instanceof Move)!
+      );
+      expect([by.tile() === from, by.moves().value() < moves]).to.deep.equal([
+        true,
+        true,
+      ]);
+      expect(into.destroyed() || by.destroyed()).to.equal(false);
+    };
+
+    run(theirs, ship);
+    run(nobodys, other);
+    expect(found).to.deep.equal([
+      [theirs, ship],
+      [nobodys, other],
+    ]);
+    expect(
+      [theirs, nobodys].map((one) => isSeenBy(one, player, game.rules))
+    ).to.deep.equal([true, true]);
+    // Only by whoever ran into it.
+    expect(isSeenBy(theirs, stranger, game.rules)).to.equal(false);
+
+    expect(orders(ship, 17, 5)).to.include('Attack');
+    expect(orders(ship, 17, 5)).to.not.include('Move');
+    expect(orders(other, 17, 9)).to.include('SneakAttack');
+    expect(orders(other, 17, 9)).to.not.include('Move');
+
+    // Until it moves, even if it comes back.
+    const sail = (x: number, y: number): void => {
+      nobodys.moves().set(nobodys.movement().value());
+      nobodys.action(
+        nobodys.actions(at(x, y)).find((action) => action instanceof Move)!
+      );
+    };
+
+    sail(18, 9);
+    expect(isSeenBy(nobodys, player, game.rules)).to.equal(false);
+    expect(orders(other, 17, 9)).to.include('Move');
+    sail(17, 9);
+    expect(isSeenBy(nobodys, player, game.rules)).to.equal(false);
+
+    theirs.destroy();
+    expect(
+      game.strategyNotes.filter((note) => note.key().includes('found')).length
+    ).to.equal(0);
+  });
+
+  it('should be left out of a fight with the ship it is under', async (): Promise<void> => {
+    const { game, player, enemy, at, addCity } = await setUp(),
+      put = (Type: any, owner: any, x: number, y: number): Unit =>
+        new Type(null, owner, at(x, y), game.rules, game.transports),
+      // It would stand up to an attack better.
+      submarine = put(Submarine, enemy, 17, 5),
+      transport = put(Transport, enemy, 17, 5),
+      ship = put(Battleship, player, 16, 6);
+
+    addCity(enemy, 3, 3);
+
+    const attack = ship
+      .actions(at(17, 5))
+      .find((action) => action instanceof Attack)!;
+
+    ship.action(attack);
+    expect([submarine.destroyed(), submarine.damage()]).to.deep.equal([
+      false,
+      0,
+    ]);
+    expect(
+      [transport, ship].some((one) => one.destroyed() || one.damage() > 0)
+    ).to.equal(true);
+  });
+
+  it('should not worry a computer player who has not found it', async (): Promise<void> => {
+    const { game, player, enemy, at } = await setUp(),
+      put = (Type: any, owner: any, x: number, y: number): Unit =>
+        new Type(null, owner, at(x, y), game.rules, game.transports);
+
+    put(Submarine, enemy, 14, 5);
+    expect(isDangerous(player, at(13, 5), game)).to.equal(false);
+    put(Destroyer, player, 15, 5);
+    expect(isDangerous(player, at(13, 5), game)).to.equal(true);
   });
 });
