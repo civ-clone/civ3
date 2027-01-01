@@ -12,12 +12,15 @@ export declare const persuasion: (
   player: Player,
   game: Game
 ) => number;
-/**
- * Whether `player` wins over enough of `city`'s people for it to come over. In the original, those won over in vain are
- *  unhappy for a while, which isn't done here: nothing says for how long.
- */
-export declare const isWonOver: (
+/** How many of `city`'s people `player` wins over, each on their own. */
+export declare const wonOver: (
   city: City,
   player: Player,
+  game: Game
+) => number;
+/** Whether `citizens` are enough of `city`'s people for it to come over. */
+export declare const isEnough: (
+  citizens: number,
+  city: City,
   game: Game
 ) => boolean;

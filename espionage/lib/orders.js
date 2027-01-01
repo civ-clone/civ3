@@ -6,6 +6,7 @@ const Interactions_1 = require("../../diplomacy/Interactions");
 const standing_1 = require("../../diplomacy/lib/standing");
 const agents_1 = require("./agents");
 const propaganda_1 = require("./propaganda");
+const CityStrain_1 = require("../../city-orders/CityStrain");
 const City_1 = require("@civ-clone/core-city/City");
 const Embassy_1 = require("@civ-clone/base-unit-action-establish-embassy/Embassy");
 const Yields_1 = require("../../city/Yields");
@@ -152,9 +153,12 @@ const carryOut = (mission, city, player, game) => {
             break;
         }
         case 'propaganda': {
-            const succeeded = (0, propaganda_1.isWonOver)(city, player, game);
+            const citizens = (0, propaganda_1.wonOver)(city, player, game), succeeded = (0, propaganda_1.isEnough)(citizens, city, game);
             if (succeeded) {
                 city.capture(player, new revolt_1.Revolt());
+            }
+            else if (citizens > 0) {
+                game.extension(CityStrain_1.cityStrains).forCity(city).sway(citizens);
             }
             return { succeeded };
         }

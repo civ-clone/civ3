@@ -56,11 +56,8 @@ export const persuasion = (city: City, player: Player, game: Game): number => {
   );
 };
 
-/**
- * Whether `player` wins over enough of `city`'s people for it to come over. In the original, those won over in vain are
- *  unhappy for a while, which isn't done here: nothing says for how long.
- */
-export const isWonOver = (city: City, player: Player, game: Game): boolean => {
+/** How many of `city`'s people `player` wins over, each on their own. */
+export const wonOver = (city: City, player: Player, game: Game): number => {
   const size = game.cityGrowth.getByCity(city).size(),
     ownPeople = Math.min(
       size,
@@ -68,11 +65,12 @@ export const isWonOver = (city: City, player: Player, game: Game): boolean => {
     ),
     chance = persuasion(city, player, game);
 
-  return (
-    Array.from({ length: size }).filter(
-      (_, index) =>
-        game.rng() * 100 < chance + (index < ownPeople ? OWN_PEOPLE : 0)
-    ).length >=
-    size * ENOUGH
-  );
+  return Array.from({ length: size }).filter(
+    (_, index) =>
+      game.rng() * 100 < chance + (index < ownPeople ? OWN_PEOPLE : 0)
+  ).length;
 };
+
+/** Whether `citizens` are enough of `city`'s people for it to come over. */
+export const isEnough = (citizens: number, city: City, game: Game): boolean =>
+  citizens >= game.cityGrowth.getByCity(city).size() * ENOUGH;

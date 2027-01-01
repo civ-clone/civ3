@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isWonOver = exports.persuasion = exports.isImmune = void 0;
+exports.isEnough = exports.wonOver = exports.persuasion = exports.isImmune = void 0;
 const Governments_1 = require("../../government/Governments");
 const cityStatus_1 = require("../../city-happiness/lib/cityStatus");
 const standing_1 = require("../../culture/lib/standing");
@@ -37,15 +37,14 @@ const persuasion = (city, player, game) => {
         ((0, flips_1.capitalOf)(owner, game) === city ? CAPITAL : 0));
 };
 exports.persuasion = persuasion;
-/**
- * Whether `player` wins over enough of `city`'s people for it to come over. In the original, those won over in vain are
- *  unhappy for a while, which isn't done here: nothing says for how long.
- */
-const isWonOver = (city, player, game) => {
+/** How many of `city`'s people `player` wins over, each on their own. */
+const wonOver = (city, player, game) => {
     var _a, _b;
     const size = game.cityGrowth.getByCity(city).size(), ownPeople = Math.min(size, (_b = (_a = game.extension(Foreigners_1.foreigners).of(city, player)) === null || _a === void 0 ? void 0 : _a.citizens()) !== null && _b !== void 0 ? _b : 0), chance = (0, exports.persuasion)(city, player, game);
-    return (Array.from({ length: size }).filter((_, index) => game.rng() * 100 < chance + (index < ownPeople ? OWN_PEOPLE : 0)).length >=
-        size * ENOUGH);
+    return Array.from({ length: size }).filter((_, index) => game.rng() * 100 < chance + (index < ownPeople ? OWN_PEOPLE : 0)).length;
 };
-exports.isWonOver = isWonOver;
+exports.wonOver = wonOver;
+/** Whether `citizens` are enough of `city`'s people for it to come over. */
+const isEnough = (citizens, city, game) => citizens >= game.cityGrowth.getByCity(city).size() * ENOUGH;
+exports.isEnough = isEnough;
 //# sourceMappingURL=propaganda.js.map

@@ -13,7 +13,8 @@ import {
 import { Contact } from '../../diplomacy/Interactions';
 import { atWar } from '../../diplomacy/lib/standing';
 import { hasVeteranSpies, spyOf, watchFor } from './agents';
-import { isImmune, isWonOver } from './propaganda';
+import { isEnough, isImmune, wonOver } from './propaganda';
+import { cityStrains } from '../../city-orders/CityStrain';
 import Advance from '@civ-clone/core-science/Advance';
 import City from '@civ-clone/core-city/City';
 import Embassy from '@civ-clone/base-unit-action-establish-embassy/Embassy';
@@ -266,10 +267,13 @@ const carryOut = (
     }
 
     case 'propaganda': {
-      const succeeded = isWonOver(city, player, game);
+      const citizens = wonOver(city, player, game),
+        succeeded = isEnough(citizens, city, game);
 
       if (succeeded) {
         city.capture(player, new Revolt());
+      } else if (citizens > 0) {
+        game.extension(cityStrains).forCity(city).sway(citizens);
       }
 
       return { succeeded };
