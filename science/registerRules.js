@@ -11,12 +11,14 @@ const Requirements_1 = require("./Requirements");
 const ResearchTime_1 = require("./ResearchTime");
 const started_1 = require("./Rules/Research/started");
 const free_advances_1 = require("./Rules/Research/free-advances");
-const OwedAdvance_1 = require("./OwedAdvance");
+const freeAdvance_1 = require("./lib/freeAdvance");
+const freeAdvanceRules_1 = require("@civ-clone/base-science-free-advance/freeAdvanceRules");
 const time_1 = require("./Rules/Research/time");
 const turn_start_1 = require("./Rules/Player/turn-start");
 const core_game_1 = require("@civ-clone/core-game");
 const register = (game) => {
-    game.classes.register(OwedAdvance_1.default, ResearchTime_1.ResearchTime);
+    game.classes.register(ResearchTime_1.ResearchTime);
+    (0, freeAdvanceRules_1.registerFreeAdvances)(game, 'civ3-science', freeAdvance_1.costOf);
     game.rules.register(...(0, action_1.default)(game.playerResearch), ...(0, added_1.default)(game.advances, game.playerResearch, game.rules), ...(0, complete_1.default)(game.engine), ...(0, cost_1.default)({
         clientRegistry: game.clients,
         gameDifficultyRegistry: game.difficulty,

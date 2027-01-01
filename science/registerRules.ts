@@ -11,13 +11,15 @@ import requiresAdvances from './Requirements';
 import { ResearchTime } from './ResearchTime';
 import started from './Rules/Research/started';
 import freeAdvances from './Rules/Research/free-advances';
-import OwedAdvance from './OwedAdvance';
+import { costOf } from './lib/freeAdvance';
+import { registerFreeAdvances } from '@civ-clone/base-science-free-advance/freeAdvanceRules';
 import time from './Rules/Research/time';
 import turnStart from './Rules/Player/turn-start';
 import { Game, defaultGame } from '@civ-clone/core-game';
 
 export const register = (game: Game): void => {
-  game.classes.register(OwedAdvance, ResearchTime);
+  game.classes.register(ResearchTime);
+  registerFreeAdvances(game, 'civ3-science', costOf);
 
   game.rules.register(
     ...action(game.playerResearch),
