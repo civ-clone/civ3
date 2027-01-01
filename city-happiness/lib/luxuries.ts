@@ -7,9 +7,11 @@ import { resourceEntry } from '../../resources/resourceTable';
 
 /** The kinds of luxury `city` is joined to, by the trade network. */
 export const luxuriesOf = (city: City, game: Game): (typeof TerrainFeature)[] =>
-  [...networkOf(game).groupOf(city).resources.keys()].filter(
-    (Resource) => resourceEntry(Resource)?.kind === 'luxury'
-  );
+  (
+    [
+      ...networkOf(game).groupOf(city).resources.keys(),
+    ] as (typeof TerrainFeature)[]
+  ).filter((Resource) => resourceEntry(Resource)?.kind === 'luxury');
 
 /** How many happy faces the `nth` kind of luxury makes (from 1): one, or with a Marketplace 1, 1, 2, 2, 3, 3 and so on. */
 export const facesOf = (nth: number, hasMarketplace: boolean): number =>

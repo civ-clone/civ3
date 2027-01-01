@@ -2,12 +2,10 @@ import { foreigners } from '../Foreigners';
 import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
 import { Ocean } from '../../world/Terrains';
-import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import { civ1Distance, stepsBetween } from '../../world/lib/civ1Distance';
-import { releaseLostTiles, reveal } from '@civ-clone/base-territory/territory';
+import { holdTiles } from '@civ-clone/base-territory/territory';
 import { cultureStores } from '@civ-clone/base-yield-culture/CultureStore';
-import { tileOwners } from '@civ-clone/core-territory/TileOwner';
 
 export type BordersGame = Pick<
   Game,
@@ -172,26 +170,7 @@ export const claims = (game: BordersGame, founded?: City): Map<Tile, City> => {
 };
 
 /** Works out every border again, and has what changed take effect. */
-export const drawBorders = (game: BordersGame, founded?: City): void => {
-  const owners = game.extension(tileOwners),
-    wanted = claims(game, founded),
-    gained = new Map<Player, Tile[]>();
-
-  owners
-    .filter((holding) => wanted.get(holding.tile()) !== holding.city())
-    .forEach((holding) => owners.unregister(holding));
-
-  wanted.forEach((city, tile) => {
-    if (owners.cityOf(tile) !== null) {
-      return;
-    }
-
-    owners.claim(tile, city);
-    gained.set(city.player(), [...(gained.get(city.player()) ?? []), tile]);
-  });
-
-  gained.forEach((tiles, player) => reveal(game, player, tiles));
-  releaseLostTiles(game);
-};
+export const drawBorders = (game: BordersGame, founded?: City): void =>
+  holdTiles(game, claims(game, founded));
 
 export default drawBorders;
