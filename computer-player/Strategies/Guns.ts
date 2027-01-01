@@ -77,7 +77,7 @@ export class Guns extends Strategy {
           ).length < GUNS_A_CITY,
       atHome = game.cities.getByTile(here)?.player() === player;
 
-    if (atHome && (theirs.length === 0 || needs(here))) {
+    if (atHome && (theirs.length === 0 || (needs(here) && isPost(here)))) {
       return [];
     }
 

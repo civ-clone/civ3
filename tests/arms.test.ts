@@ -152,6 +152,15 @@ describe('what computer players at war build and do with it', function (): void 
     expect(another.tile() === front.tile()).to.equal(true);
   });
 
+  it('should take a gun out of a city near the enemy’s that has nobody left to guard it', async (): Promise<void> => {
+    const { act, front, second, unitIn } = await atWar(),
+      gun = unitIn(Cannon, front);
+
+    unitIn(Spearman, second);
+    expect(act(gun)).to.equal(true);
+    expect(gun.tile() === front.tile()).to.equal(false);
+  });
+
   it('should have a gun stand ready each turn, not dig in for good', async (): Promise<void> => {
     const { act, front, unitIn } = await atWar();
 

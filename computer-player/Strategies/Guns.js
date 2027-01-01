@@ -50,7 +50,7 @@ class Guns extends Strategy_1.default {
                 !other.destroyed() &&
                 other.player() === player &&
                 (0, guns_1.isGun)(other)).length < exports.GUNS_A_CITY, atHome = ((_a = game.cities.getByTile(here)) === null || _a === void 0 ? void 0 : _a.player()) === player;
-        if (atHome && (theirs.length === 0 || needs(here))) {
+        if (atHome && (theirs.length === 0 || (needs(here) && isPost(here)))) {
             return [];
         }
         const posts = (0, front_1.citiesByLand)(player, here, game)
