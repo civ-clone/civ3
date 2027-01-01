@@ -19,6 +19,7 @@ import './golden-age';
 import './goody-hut';
 import './government';
 import './leaders';
+import './mobilisation';
 import './nature';
 import './player';
 import './power';

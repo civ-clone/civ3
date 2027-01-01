@@ -5,6 +5,7 @@ const Defeated_1 = require("@civ-clone/core-unit/Rules/Defeated");
 const UnitImprovements_1 = require("../../unit/UnitImprovements");
 const Pillaged_1 = require("@civ-clone/core-tile-improvement/Rules/Pillaged");
 const targets_1 = require("./targets");
+const craters_1 = require("./craters");
 const PrecisionStrike_1 = require("../PrecisionStrike");
 const precision_1 = require("./precision");
 const unitTable_1 = require("../../unit/unitTable");
@@ -55,6 +56,7 @@ const strike = (unit, tile, action, game) => {
             struck.push(target);
         }
     }
+    (0, craters_1.leaveCrater)(unit, tile, struck, game);
     return struck;
 };
 exports.strike = strike;

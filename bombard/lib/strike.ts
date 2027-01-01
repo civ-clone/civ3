@@ -7,6 +7,7 @@ import Tile from '@civ-clone/core-world/Tile';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import Unit from '@civ-clone/core-unit/Unit';
 import { Target, hitChance, targetsOn } from './targets';
+import { leaveCrater } from './craters';
 import PrecisionStrike from '../PrecisionStrike';
 import { precisionTargetsOn } from './precision';
 import { unitEntry } from '../../unit/unitTable';
@@ -85,6 +86,8 @@ export const strike = (
       struck.push(target);
     }
   }
+
+  leaveCrater(unit, tile, struck, game);
 
   return struck;
 };

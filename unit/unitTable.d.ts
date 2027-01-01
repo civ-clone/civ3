@@ -24,6 +24,8 @@ export type Bombard = {
   strength: number;
   range: number;
   rate: number;
+  /** Whether it may leave a crater. */
+  craters?: boolean;
 };
 /** A unit as the rules list it. */
 export interface UnitEntry {

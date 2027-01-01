@@ -9,6 +9,7 @@ import { Game } from '@civ-clone/core-game';
 import Yield from '@civ-clone/core-yield/Yield';
 import { allBuildings } from '../../../city-improvement/lib/buildings';
 import { foreigners } from '../../Foreigners';
+import { isMobilised } from '../../../mobilisation/lib/mobilise';
 import governmentOf from '../../../government/lib/governmentOf';
 import { cityHeritages } from '../../CityHeritage';
 
@@ -70,12 +71,18 @@ export const getRules = (
       2 <=
       game.cityGrowth.getByCity(city).size();
 
+  // A civilization that has turned to making war has half the time for it.
+  const culture = (city: City): number =>
+    isMobilised(city.player(), game)
+      ? Math.floor(madeIn(city) / 2)
+      : madeIn(city);
+
   return [
     new CityYield(
       'civ3-culture:city/yield/culture',
-      new Criterion((city: City): boolean => madeIn(city) > 0),
+      new Criterion((city: City): boolean => culture(city) > 0),
       new Criterion(isWelcome),
-      new Effect((city: City): Yield => new Culture(madeIn(city))),
+      new Effect((city: City): Yield => new Culture(culture(city))),
       new Description(
         ...makers.map(
           ({ building, culture }): EffectDescription => ({
