@@ -3,7 +3,7 @@ import { Economics } from '../../science/Advances';
 import { Gold, Production } from '../../city/Yields';
 import BuildingEntry from '../BuildingEntry';
 import { EffectDescription } from '@civ-clone/core-rule/Description';
-import { Palace } from '../CityImprovements';
+import { Airport, Palace } from '../CityImprovements';
 
 /** The units each kind of building trains, and mends. */
 export const trained = { land: Land, sea: Naval, air: Air };
@@ -32,6 +32,11 @@ export const describedBuilding = (entry: BuildingEntry): EffectDescription[] =>
       type: 'heals',
       unit: trained[entry.veterans!],
     }),
+    ...when(entry.veterans, {
+      type: 'upgrades_here',
+      unit: trained[entry.veterans!],
+    }),
+    ...when(entry.building === Airport, { type: 'airlifts' }),
     ...when(entry.growthStore, {
       type: 'growth_store',
       value: entry.growthStore! / 100,
@@ -54,6 +59,7 @@ export const describedBuilding = (entry: BuildingEntry): EffectDescription[] =>
       type: 'bombard_defence',
       value: entry.bombardDefence,
       by: 'land',
+      ...(entry.townOnly ? { where: 'town' } : {}),
     }),
     ...when(entry.navalDefence, {
       type: 'bombard_defence',
@@ -61,9 +67,8 @@ export const describedBuilding = (entry: BuildingEntry): EffectDescription[] =>
       by: 'sea',
     }),
     ...when(entry.airDefence, {
-      type: 'bombard_defence',
+      type: 'shoots_aircraft',
       value: entry.airDefence,
-      by: 'air',
     }),
     ...when(entry.grants, {
       type: 'acts_as',
@@ -90,7 +95,11 @@ export const describedBuilding = (entry: BuildingEntry): EffectDescription[] =>
     ...when(entry.spaceship, { type: 'spaceship' }),
     ...when(entry.spies, { type: 'spies' }),
     ...when(entry.moreLeaders, { type: 'more_leaders' }),
-    ...when(entry.makesArmies, { type: 'makes_armies' }),
+    ...when(
+      entry.makesArmies,
+      { type: 'makes_armies' },
+      { type: 'stronger_armies' }
+    ),
     ...when(entry.largerArmies, { type: 'larger_armies' }),
     ...when(entry.healsInEnemyLand, { type: 'heals_in_enemy_land' }),
     ...when(entry.missileDefencePercent, {

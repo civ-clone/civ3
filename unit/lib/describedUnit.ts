@@ -1,6 +1,6 @@
 import { EffectDescription } from '@civ-clone/core-rule/Description';
 import { Helicopter } from '../Units';
-import { Land } from '../Types';
+import { Air, Land } from '../Types';
 import { UnitAbility, UnitEntry } from '../unitTable';
 
 /** Said by the rule that has them fire on whoever passes (`Rules/Unit/zoneShots`), and not by the unit. */
@@ -23,15 +23,16 @@ export const describedUnit = (entry: UnitEntry): EffectDescription[] => {
 
   return (
     [
-      ...(bombard === undefined
+      // A rate of 0 is no shots at all, in defence either. An aircraft's range is that of its missions.
+      ...(bombard === undefined || bombard.rate === 0
         ? []
-        : bombard.range === 0
+        : bombard.range === 0 && !(unit.prototype instanceof Air)
         ? [{ type: 'bombards_in_defence', value: bombard.strength }]
         : [
             {
               type: 'bombards',
               value: bombard.strength,
-              range: bombard.range,
+              range: bombard.range || operationalRange,
               rate: bombard.rate,
             },
           ]),

@@ -5,8 +5,16 @@ import {
   Harbour,
   Palace,
 } from '../city-improvement/CityImprovements';
-import { Galley, Tank } from '../unit/Units';
-import { LeonardosWorkshop, Pyramids } from '../wonder/Wonders';
+import {
+  Archer,
+  Bomber,
+  Galley,
+  Nuclear,
+  Paratrooper,
+  Privateer,
+  Tank,
+} from '../unit/Units';
+import { LeonardosWorkshop, Longevity, Pyramids } from '../wonder/Wonders';
 import { EffectDescription } from '@civ-clone/core-rule/Description';
 import { Naval } from '../unit/Types';
 import { allBuildings } from '../city-improvement/lib/buildings';
@@ -77,11 +85,43 @@ describe('What the rules say they do', function (): void {
     expect(typesOf(LeonardosWorkshop)).to.include('halves_upgrades');
   });
 
+  it('should say no more than they do', (): void => {
+    // Its own city alone grows by two.
+    expect(
+      saidOf(Longevity).find(({ type }) => type === 'grows_by_two')
+    ).not.to.have.property('scope');
+    // Walls do nothing above a town's size, against bombardment either.
+    expect(
+      saidOf(CityWalls).find(({ type }) => type === 'bombard_defence')
+    ).to.include({ where: 'town' });
+  });
+
   it('should say what a unit can do beyond its numbers', (): void => {
     expect(typesOf(Tank)).to.include.members(['unit_ability', 'zone_shot']);
     expect(saidOf(Galley).map(({ ability }) => ability)).to.eql([
       'sinksInSea',
       'sinksInOcean',
     ]);
+    expect(saidOf(Bomber).find(({ type }) => type === 'bombards')).to.include({
+      value: 12,
+      range: 10,
+      rate: 3,
+    });
+    expect(typesOf(Archer)).to.include('bombards_in_defence');
+    expect(typesOf(Privateer)).to.not.include.members(['bombards_in_defence']);
+    expect(typesOf(Paratrooper)).to.include('drops');
+    expect(
+      saidOf(Nuclear).find(({ type }) => type === 'nuclear_strike')
+    ).to.include({ reach: 'world' });
+  });
+
+  it('should give no number a page can’t be sent', (): void => {
+    expect(
+      described.filter((effect) =>
+        Object.values(effect).some(
+          (value) => typeof value === 'number' && !Number.isFinite(value)
+        )
+      )
+    ).to.eql([]);
   });
 });

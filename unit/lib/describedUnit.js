@@ -9,15 +9,16 @@ const saidElsewhere = ['controlsZone'];
 const describedUnit = (entry) => {
     const { abilities = [], airDefence, bombard, extraHitPoints, nuclearRange, operationalRange, population, unit, } = entry;
     return [
-        ...(bombard === undefined
+        // A rate of 0 is no shots at all, in defence either. An aircraft's range is that of its missions.
+        ...(bombard === undefined || bombard.rate === 0
             ? []
-            : bombard.range === 0
+            : bombard.range === 0 && !(unit.prototype instanceof Types_1.Air)
                 ? [{ type: 'bombards_in_defence', value: bombard.strength }]
                 : [
                     {
                         type: 'bombards',
                         value: bombard.strength,
-                        range: bombard.range,
+                        range: bombard.range || operationalRange,
                         rate: bombard.rate,
                     },
                 ]),

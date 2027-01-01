@@ -22,6 +22,11 @@ const describedBuilding = (entry) => [
         type: 'heals',
         unit: exports.trained[entry.veterans],
     }),
+    ...when(entry.veterans, {
+        type: 'upgrades_here',
+        unit: exports.trained[entry.veterans],
+    }),
+    ...when(entry.building === CityImprovements_1.Airport, { type: 'airlifts' }),
     ...when(entry.growthStore, {
         type: 'growth_store',
         value: entry.growthStore / 100,
@@ -44,6 +49,7 @@ const describedBuilding = (entry) => [
         type: 'bombard_defence',
         value: entry.bombardDefence,
         by: 'land',
+        ...(entry.townOnly ? { where: 'town' } : {}),
     }),
     ...when(entry.navalDefence, {
         type: 'bombard_defence',
@@ -51,9 +57,8 @@ const describedBuilding = (entry) => [
         by: 'sea',
     }),
     ...when(entry.airDefence, {
-        type: 'bombard_defence',
+        type: 'shoots_aircraft',
         value: entry.airDefence,
-        by: 'air',
     }),
     ...when(entry.grants, {
         type: 'acts_as',
@@ -80,7 +85,7 @@ const describedBuilding = (entry) => [
     ...when(entry.spaceship, { type: 'spaceship' }),
     ...when(entry.spies, { type: 'spies' }),
     ...when(entry.moreLeaders, { type: 'more_leaders' }),
-    ...when(entry.makesArmies, { type: 'makes_armies' }),
+    ...when(entry.makesArmies, { type: 'makes_armies' }, { type: 'stronger_armies' }),
     ...when(entry.largerArmies, { type: 'larger_armies' }),
     ...when(entry.healsInEnemyLand, { type: 'heals_in_enemy_land' }),
     ...when(entry.missileDefencePercent, {
