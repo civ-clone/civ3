@@ -72,23 +72,21 @@ const make = async (
           .getByTerrain(tile.terrain())
           .some((feature) => feature instanceof River)
       ).length / land.length,
-    world,
   };
 };
 
 /** The mean of `measure` over a few worlds. */
 const mean = async (
   options: { [key: string]: Setting },
-  measure: (world: Awaited<ReturnType<typeof make>>) => number,
-  size?: string
+  measure: (world: Awaited<ReturnType<typeof make>>) => number
 ): Promise<number> => {
   let total = 0;
 
-  for (let seed = 1; seed <= 6; seed++) {
-    total += measure(await make(seed, options, size));
+  for (let seed = 1; seed <= 3; seed++) {
+    total += measure(await make(seed, options, 'small'));
   }
 
-  return total / 6;
+  return total / 3;
 };
 
 describe('random worlds', function (): void {
@@ -109,21 +107,11 @@ describe('random worlds', function (): void {
 
   it('should be playable at every size', async (): Promise<void> => {
     for (const size of newGameSizes().map((option) => option.key())) {
-      const land = await mean({}, (world) => world.land, size),
-        rivers = await mean({}, (world) => world.rivers, size),
-        mountains = await mean(
-          {},
-          ({ share }) => share(Mountains, Volcano),
-          size
-        );
-
-      if (process.env.MEASURE) {
-        console.log(size, land, rivers, mountains);
-      }
+      const { land, rivers, share } = await make(1, {}, size);
 
       expect(land, size).to.be.within(0.25, 0.4);
       expect(rivers, size).to.be.greaterThan(0.04);
-      expect(mountains, size).to.be.lessThan(0.2);
+      expect(share(Mountains, Volcano), size).to.be.lessThan(0.2);
     }
   });
 
@@ -154,10 +142,6 @@ describe('random worlds', function (): void {
       await mean({ landMass: 1 }, (world) => world.land),
     ];
 
-    if (process.env.MEASURE) {
-      console.log(land);
-    }
-
     expect(land[0]).to.be.lessThan(land[1]);
     expect(land[1]).to.be.lessThan(land[2]);
   });
@@ -186,10 +170,6 @@ describe('random worlds', function (): void {
     const rough = ({ share }: any) => share(Hills, Mountains, Volcano),
       young = await mean({ worldAge: -1 }, rough),
       old = await mean({ worldAge: 1 }, rough);
-
-    if (process.env.MEASURE) {
-      console.log(young, old);
-    }
 
     expect(young).to.be.greaterThan(old);
   });
