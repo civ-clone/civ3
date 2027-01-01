@@ -158,7 +158,7 @@ const carryOut = (mission, city, player, game) => {
                 city.capture(player, new Revolt_1.Revolt());
             }
             else if (citizens > 0) {
-                game.extension(CityStrain_1.cityStrains).forCity(city).sway(citizens);
+                game.extension(CityStrain_1.cityStrains).forCity(city).sway(citizens, CityStrain_1.TURNS_SWAYED);
             }
             return { succeeded };
         }

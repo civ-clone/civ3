@@ -57,7 +57,10 @@ const draft = (city, game) => {
     game.unitImprovements.register(new UnitImprovements_1.Conscript(unit));
     unit.moves().set(0);
     unit.setActive(false);
-    game.extension(CityStrain_1.cityStrains).forCity(city).draft(game.turn.value());
+    game
+        .extension(CityStrain_1.cityStrains)
+        .forCity(city)
+        .draft(game.turn.value(), CityStrain_1.TURNS_A_CITIZEN);
     game.cityGrowth.getByCity(city).shrink(unit);
     game.engine.emit('city:drafted', city, unit);
     return unit;

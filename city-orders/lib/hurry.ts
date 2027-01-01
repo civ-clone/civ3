@@ -7,7 +7,7 @@ import { Production } from '../../world/Yields';
 import { SmallWonder } from '../../wonder/SmallWonders';
 import Unit from '@civ-clone/core-unit/Unit';
 import Wonder from '@civ-clone/core-wonder/Wonder';
-import { cityStrains } from '../CityStrain';
+import { TURNS_A_CITIZEN, cityStrains } from '../CityStrain';
 import { civilDisorder } from '../../city-happiness/lib/cityStatus';
 import governmentOf from '../../government/lib/governmentOf';
 import { isBuying } from '@civ-clone/base-treasury/lib/buy';
@@ -84,7 +84,10 @@ export const hurryWithCitizens = (city: City, game: HurryGame): boolean => {
 
   noteHanded(cityBuild, cityBuild.remaining(), game);
   cityBuild.add(new Production(cityBuild.remaining(), 'HurryWithCitizens'));
-  game.extension(cityStrains).forCity(city).hurry(citizens);
+  game
+    .extension(cityStrains)
+    .forCity(city)
+    .hurry(citizens * TURNS_A_CITIZEN);
 
   for (let spent = 0; spent < citizens; spent++) {
     growth.shrink(cityBuild);

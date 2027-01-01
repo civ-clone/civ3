@@ -54,7 +54,10 @@ const hurryWithCitizens = (city, game) => {
     const cityBuild = game.cityBuilds.getByCity(city), growth = game.cityGrowth.getByCity(city);
     (0, handed_1.noteHanded)(cityBuild, cityBuild.remaining(), game);
     cityBuild.add(new Yields_1.Production(cityBuild.remaining(), 'HurryWithCitizens'));
-    game.extension(CityStrain_1.cityStrains).forCity(city).hurry(citizens);
+    game
+        .extension(CityStrain_1.cityStrains)
+        .forCity(city)
+        .hurry(citizens * CityStrain_1.TURNS_A_CITIZEN);
     for (let spent = 0; spent < citizens; spent++) {
         growth.shrink(cityBuild);
     }

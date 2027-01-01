@@ -14,7 +14,7 @@ import { Contact } from '../../diplomacy/Interactions';
 import { atWar } from '../../diplomacy/lib/standing';
 import { hasVeteranSpies, spyOf, watchFor } from './agents';
 import { isEnough, isImmune, wonOver } from './propaganda';
-import { cityStrains } from '../../city-orders/CityStrain';
+import { TURNS_SWAYED, cityStrains } from '../../city-orders/CityStrain';
 import Advance from '@civ-clone/core-science/Advance';
 import City from '@civ-clone/core-city/City';
 import Embassy from '@civ-clone/base-unit-action-establish-embassy/Embassy';
@@ -273,7 +273,7 @@ const carryOut = (
       if (succeeded) {
         city.capture(player, new Revolt());
       } else if (citizens > 0) {
-        game.extension(cityStrains).forCity(city).sway(citizens);
+        game.extension(cityStrains).forCity(city).sway(citizens, TURNS_SWAYED);
       }
 
       return { succeeded };
