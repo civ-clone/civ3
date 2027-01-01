@@ -6,6 +6,8 @@ import {
   mobilise,
 } from '../mobilisation/lib/mobilise';
 import declareWar, { makePeace } from '../diplomacy/lib/declareWar';
+import { endPeace } from '../unit/lib/breakPeace';
+import { makesOneMore } from '../world/lib/makesOneMore';
 import { Mobilise } from '../mobilisation/PlayerActions';
 import { CeremonialBurial, Nationalism } from '../science/Advances';
 import { Monarchy } from '../government/Governments';
@@ -126,6 +128,32 @@ describe('mobilisation', function (): void {
         isFightingUnit(Type as any)
       )
     ).to.eql([true, true, false, false]);
+  });
+
+  it('should end with the peace that ends a war begun by an attack', async (): Promise<void> => {
+    const { game, enemy, player } = await start(),
+      dependencies = dependenciesOf(game);
+
+    // What they were at war over is settled; then one attacks the other.
+    makePeace(dependencies, player, enemy);
+    mobilise(player, game);
+    makePeace(dependencies, player, enemy);
+    expect(isMobilised(player, game)).to.equal(true);
+    endPeace(player, enemy, game.interactions);
+    expect(isMobilised(player, game)).to.equal(true);
+    makePeace(dependencies, player, enemy);
+    expect(isMobilised(player, game)).to.equal(false);
+  });
+
+  it('should add to a golden age, whatever the government takes', async (): Promise<void> => {
+    const { sum } = await start(),
+      tile: Yield[] = [new Production(2, 'mine')],
+      despotism = { is: () => true } as any;
+
+    makesOneMore(Production, 'golden age', tile, despotism);
+    expect(sum(tile, Production)).to.equal(2);
+    makesOneMore(Production, 'mobilisation', tile, despotism);
+    expect(sum(tile, Production)).to.equal(3);
   });
 
   it('should last until a peace is signed with anybody, or an enemy is no more', async (): Promise<void> => {

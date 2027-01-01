@@ -59,6 +59,8 @@ export declare class LandWork {
   gain(tile: Tile, player: Player, kind: 'irrigated' | 'mined'): number;
   /** What a road adds to `tile`: what trade its citizens make with one, and more where it joins a resource to the cities. */
   private roadGain;
+  /** What clearing pollution or a crater gives `tile` back: one of each thing it would make any of. */
+  private cleaningGain;
   private isDeposit;
   /** The jobs on `tile` that the shared computer players, who know Civ1's land, don't see for themselves. */
   jobs(tile: Tile, player: Player): TerrainJobValue[];

@@ -19,10 +19,12 @@ export const getRules = (
     new Effect((interaction: Interaction): void => {
       const [player, other] = interaction.players();
 
+      const earlier = game.interactions.getByPlayers(player, other);
+
+      // A war that began with an attack was never declared: what it left is the peace it ended.
       if (
-        game.interactions
-          .getByPlayers(player, other)
-          .some((earlier) => earlier instanceof War)
+        !earlier.some((each) => each instanceof Peace && each.active()) &&
+        earlier.some((each) => each instanceof Peace || each instanceof War)
       ) {
         [player, other].forEach((signatory) => demobilise(signatory, game));
       }

@@ -11,9 +11,10 @@ const mobilise_1 = require("../../lib/mobilise");
 const getRules = (game) => [
     new Created_1.default('civ3-mobilisation:interaction/created/demobilise', new Criterion_1.default((interaction) => interaction instanceof Peace_1.default), new Effect_1.default((interaction) => {
         const [player, other] = interaction.players();
-        if (game.interactions
-            .getByPlayers(player, other)
-            .some((earlier) => earlier instanceof War_1.default)) {
+        const earlier = game.interactions.getByPlayers(player, other);
+        // A war that began with an attack was never declared: what it left is the peace it ended.
+        if (!earlier.some((each) => each instanceof Peace_1.default && each.active()) &&
+            earlier.some((each) => each instanceof Peace_1.default || each instanceof War_1.default)) {
             [player, other].forEach((signatory) => (0, mobilise_1.demobilise)(signatory, game));
         }
     })),

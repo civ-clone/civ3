@@ -1,5 +1,6 @@
-import { BuildMine, ClearForest } from '../unit/Actions';
-import { Mine, Road } from '../world/TileImprovements';
+import { lookupActions } from '@civ-clone/base-strategy-ai/lib/actionLookup';
+import { BuildMine, CleanPollution, ClearForest } from '../unit/Actions';
+import { Crater, Mine, Road } from '../world/TileImprovements';
 import {
   Forest,
   Grassland,
@@ -138,6 +139,26 @@ describe('workers', function (): void {
 
     expect([mine.improvement, mine.turns]).to.deep.equal(['mine', 24]);
     expect(workRate(worker, game.rules)).to.equal(2);
+  });
+
+  it('should have the computer, and whoever is on Automate, clear a crater', async (): Promise<void> => {
+    const { game, player, at, addCity } = await setUp(() => Grassland),
+      tile = at(4, 4),
+      cleaning = () =>
+        new LandWork(game)
+          .jobs(tile, player)
+          .filter(({ action }) => action === 'cleanPollution');
+
+    addCity(player, 3, 3);
+    expect(cleaning()).to.eql([]);
+    new Crater(tile, game.rules);
+    expect(cleaning().map(({ value }) => value > 0)).to.eql([true]);
+
+    const worker = new Workers(null, player, tile, game.rules);
+
+    expect(lookupActions(worker.actions(tile)).cleanPollution).to.be.instanceOf(
+      CleanPollution
+    );
   });
 
   it('should stop clearing a forest the world has lost meanwhile', async (): Promise<void> => {

@@ -14,9 +14,11 @@ const makesOneMore = (YieldType, provider, yields, government) => {
     if (made < 1) {
         return;
     }
-    const added = (0, governmentTileYield_1.despotismPenalty)(made + 1, government) - now;
-    if (added > 0) {
-        yields.push(new YieldType(added, provider));
+    yields.push(new YieldType(1, provider));
+    const taken = now + 1 - (0, governmentTileYield_1.despotismPenalty)(made + 1, government);
+    // Said apart, so that whatever makes one more after this counts this one too.
+    if (taken > 0) {
+        yields.push(new YieldType(-taken, governmentTileYield_1.DESPOTISM_PENALTY));
     }
 };
 exports.makesOneMore = makesOneMore;

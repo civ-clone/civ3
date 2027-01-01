@@ -23,10 +23,13 @@ export const makesOneMore = (
     return;
   }
 
-  const added = despotismPenalty(made + 1, government) - now;
+  yields.push(new YieldType(1, provider));
 
-  if (added > 0) {
-    yields.push(new YieldType(added, provider));
+  const taken = now + 1 - despotismPenalty(made + 1, government);
+
+  // Said apart, so that whatever makes one more after this counts this one too.
+  if (taken > 0) {
+    yields.push(new YieldType(-taken, DESPOTISM_PENALTY));
   }
 };
 
