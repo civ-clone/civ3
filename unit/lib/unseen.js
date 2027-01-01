@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.feelingItsWay = exports.unseenOn = exports.forgetFound = exports.hasFound = void 0;
 const StrategyNote_1 = require("@civ-clone/core-strategy/StrategyNote");
 const Actions_1 = require("../Actions");
+const GoTo_1 = require("@civ-clone/base-unit-action-goto/GoTo");
 const seen_1 = require("@civ-clone/base-unit-seen/lib/seen");
 const submerged_1 = require("@civ-clone/base-unit-seen/lib/submerged");
 const keyFor = (vessel) => (0, StrategyNote_1.generateKey)('civ3-unit:found', vessel), foundOf = (vessel, tile, { strategyNotes }) => {
@@ -45,6 +46,7 @@ const feelingItsWay = (move, game) => {
     // Not one of the move's own keys: nothing sent or saved is to have it.
     return Object.defineProperty(move, 'perform', {
         value: (...args) => {
+            var _a;
             const unit = move.unit(), player = unit.player(), vessels = (0, exports.unseenOn)(move.to(), player, game);
             if (vessels.length === 0) {
                 return perform.apply(move, args);
@@ -53,6 +55,9 @@ const feelingItsWay = (move, game) => {
                 find(vessel, player, game);
                 game.engine.emit('unit:found', vessel, unit);
             });
+            // A journey ends here: it would otherwise carry on by itself once the way is clear, whatever its player had done since.
+            //  Emptied in place, as whatever is following it hands the unit back when there's no more of it.
+            (_a = game.strategyNotes.getByKey((0, GoTo_1.generateKey)(unit))) === null || _a === void 0 ? void 0 : _a.value().splice(0);
             new Actions_1.AbortMove(move.from(), move.to(), unit, vessels[0].player(), game.rules).perform();
         },
     });

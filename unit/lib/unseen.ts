@@ -2,6 +2,7 @@ import StrategyNote, {
   generateKey,
 } from '@civ-clone/core-strategy/StrategyNote';
 import { AbortMove } from '../Actions';
+import { generateKey as journeyOf } from '@civ-clone/base-unit-action-goto/GoTo';
 import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
@@ -89,6 +90,10 @@ export const feelingItsWay = <T extends UnitAction>(move: T, game: Game): T => {
         find(vessel, player, game);
         game.engine.emit('unit:found', vessel, unit);
       });
+
+      // A journey ends here: it would otherwise carry on by itself once the way is clear, whatever its player had done since.
+      //  Emptied in place, as whatever is following it hands the unit back when there's no more of it.
+      game.strategyNotes.getByKey<Tile[]>(journeyOf(unit))?.value().splice(0);
 
       new AbortMove(
         move.from(),

@@ -3,11 +3,13 @@ import {
   Destroyer,
   MissileCruiser,
   NuclearSubmarine,
+  Privateer,
   Submarine,
   TacticalNuclear,
   Transport,
 } from '../unit/Units';
-import { Attack } from '../unit/Actions';
+import { Attack, GoTo } from '../unit/Actions';
+import BasePathFinder from '@civ-clone/simple-world-path/BasePathFinder';
 import Bombard from '../bombard/Bombard';
 import CanBeWorked from '@civ-clone/core-city/Rules/CanBeWorked';
 import { Contact } from '../diplomacy/Interactions';
@@ -16,6 +18,7 @@ import Moved from '@civ-clone/core-unit/Rules/Moved';
 import { Move } from '@civ-clone/library-unit/Actions/Move';
 import Submerged from '@civ-clone/base-unit-trait-submerged/Submerged';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
+import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import WorkedTile from '@civ-clone/core-city/WorkedTile';
 import { bombardTargets, targetsOn } from '../bombard/lib/targets';
@@ -360,5 +363,78 @@ describe('submarines', function (): void {
     expect(isDangerous(player, at(13, 5), game)).to.equal(false);
     put(Destroyer, player, 15, 5);
     expect(isDangerous(player, at(13, 5), game)).to.equal(true);
+  });
+
+  it('should end the journey of a ship that runs into it', async (): Promise<void> => {
+    const { game, player, enemy, at, addCity } = await setUp(),
+      put = (Type: any, owner: any, x: number, y: number): Unit =>
+        new Type(null, owner, at(x, y), game.rules, game.transports);
+
+    addCity(enemy, 3, 3);
+    addCity(player, 3, 10);
+    game.pathFinders.register(
+      class extends BasePathFinder {
+        constructor(unit: Unit, from: Tile, to: Tile) {
+          super(unit, from, to, game.rules, game.cities, game.units);
+        }
+      } as any
+    );
+
+    const ship = put(Battleship, player, 15, 5);
+
+    // Whichever way it goes.
+    for (let y = 0; y < 20; y++) {
+      put(Submarine, enemy, 17, y);
+    }
+
+    ship.action(
+      ship.actions(at(19, 5)).find((action) => action instanceof GoTo)!
+    );
+    expect(ship.tile().x()).to.equal(16);
+    expect(ship.moves().value()).to.be.greaterThan(1);
+    expect([ship.busy(), ship.active()]).to.deep.equal([null, true]);
+    expect(
+      game.strategyNotes.filter((note) => note.value() instanceof Array).length
+    ).to.equal(0);
+  });
+
+  it('should not turn an attack on a Privateer it is under into one that breaks a peace', async (): Promise<void> => {
+    const { game, player, at, addCity, addPlayer } = await setUp(),
+      stranger = addPlayer(),
+      put = (Type: any, owner: any, x: number, y: number): Unit =>
+        new Type(null, owner, at(x, y), game.rules, game.transports),
+      ship = put(Battleship, player, 16, 9),
+      orders = (): string[] =>
+        ship.actions(at(17, 9)).map((action) => action.constructor.name);
+
+    addCity(stranger, 3, 14);
+    game.interactions.register(new Contact(player, stranger, game.rules));
+    put(Privateer, stranger, 17, 9);
+
+    const alone = orders();
+
+    expect(alone).to.include('Attack');
+    put(Submarine, stranger, 17, 9);
+    expect(orders()).to.deep.equal(alone);
+  });
+
+  it('should be noted by who found it and where, all of which a save keeps', async (): Promise<void> => {
+    const { game, player, enemy, at, addCity } = await setUp(),
+      put = (Type: any, owner: any, x: number, y: number): Unit =>
+        new Type(null, owner, at(x, y), game.rules, game.transports),
+      submarine = put(Submarine, enemy, 17, 5),
+      ship = put(Battleship, player, 16, 5);
+
+    addCity(enemy, 3, 3);
+    ship.action(
+      ship.actions(at(17, 5)).find((action) => action instanceof Move)!
+    );
+
+    const [note] = game.strategyNotes.filter((one) =>
+      one.key().includes('found')
+    );
+
+    expect(note.value().by).to.deep.equal([player]);
+    expect(note.value().tile).to.equal(submarine.tile());
   });
 });
