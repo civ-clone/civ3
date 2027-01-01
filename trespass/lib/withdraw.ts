@@ -9,6 +9,7 @@ import Withdrawal from '../Withdrawal';
 import { canEnter } from '@civ-clone/core-unit/Rules/CanEnter';
 import { civ1Distance } from '../../world/lib/civ1Distance';
 import { mightSink } from '../../unit/Rules/Player/turnEnd';
+import { isLake } from '../../world/lib/freshWater';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 
 export type WithdrawGame = Pick<
@@ -25,12 +26,57 @@ export type WithdrawGame = Pick<
 /** How far off the land somebody may be put: any farther and they are sent home. */
 const FARTHEST = 12;
 
+/** The fewest tiles of free ground or water together that are worth being sent to: a smaller gap between borders is a trap. */
+const ROOM = 30;
+
+const isFree = (unit: Unit, tile: Tile): boolean => {
+  const holder = holderOf(tile);
+
+  return holder === null || holder === unit.player();
+};
+
+/**
+ * Whether `unit` could go on from `tile` without crossing anybody's land: to land or waters of its own, or to plenty that
+ *  is nobody's. `shut` are tiles already found to lead nowhere, and is added to.
+ */
+const leadsOn = (
+  unit: Unit,
+  tile: Tile,
+  shut: Set<Tile>,
+  game: WithdrawGame
+): boolean => {
+  if (shut.has(tile)) {
+    return false;
+  }
+
+  const found = new Set<Tile>([tile]);
+
+  for (const reached of found) {
+    if (found.size >= ROOM || holderOf(reached) === unit.player()) {
+      return true;
+    }
+
+    reached
+      .getNeighbours()
+      .filter(
+        (next) =>
+          isFree(unit, next) &&
+          (next.isLand() === unit instanceof Land ||
+            game.cities.getByTile(next)?.player() === unit.player())
+      )
+      .forEach((next) => found.add(next));
+  }
+
+  found.forEach((reached) => shut.add(reached));
+
+  return false;
+};
+
 const mayStand = (unit: Unit, tile: Tile, game: WithdrawGame): boolean => {
-  const holder = holderOf(tile),
-    city = game.cities.getByTile(tile);
+  const city = game.cities.getByTile(tile);
 
   return (
-    (holder === null || holder === unit.player()) &&
+    isFree(unit, tile) &&
     (city === null || city.player() === unit.player()) &&
     (tile.isLand() === unit instanceof Land ||
       city?.player() === unit.player()) &&
@@ -70,6 +116,7 @@ const watersFrom = (from: Tile, game: WithdrawGame): Set<Tile> => {
 export const wayOut = (unit: Unit, game: WithdrawGame): Tile | null => {
   const from = unit.tile(),
     land = game.landMasses.getByTile(from),
+    shut = new Set<Tile>(),
     waters = unit instanceof Land ? null : watersFrom(from, game),
     nearest = <T>(items: T[], tileOf: (item: T) => Tile): T | null =>
       items.reduce<[T | null, number]>(
@@ -92,7 +139,8 @@ export const wayOut = (unit: Unit, game: WithdrawGame): Tile | null => {
             (waters === null
               ? game.landMasses.getByTile(tile) === land
               : waters.has(tile)) &&
-            mayStand(unit, tile, game)
+            mayStand(unit, tile, game) &&
+            leadsOn(unit, tile, shut, game)
         ),
       (tile) => tile
     );
@@ -104,12 +152,16 @@ export const wayOut = (unit: Unit, game: WithdrawGame): Tile | null => {
 
   return (
     nearest(
-      game.cities
-        .getByPlayer(unit.player())
-        .filter(
-          (city: City) =>
-            !city.destroyed() && (unit instanceof Land || city.tile().isCoast())
-        ),
+      game.cities.getByPlayer(unit.player()).filter(
+        (city: City) =>
+          !city.destroyed() &&
+          (unit instanceof Land ||
+            // A port on the sea, and not on a lake.
+            city
+              .tile()
+              .getNeighbours()
+              .some((tile) => tile.isWater() && !isLake(tile)))
+      ),
       (city) => city.tile()
     )?.tile() ?? null
   );

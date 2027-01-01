@@ -18,9 +18,9 @@ import { TellToLeave } from '../trespass/PlayerActions';
 import Tile from '@civ-clone/core-world/Tile';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
-import { Move } from '../unit/Actions';
+import { Embark, Move } from '../unit/Actions';
 import { Fortified } from '../unit/UnitImprovements';
-import { Sea } from '../world/Terrains';
+import { Coast, Sea } from '../world/Terrains';
 import { ArmyMembers, armyMembers } from '../unit/ArmyMembers';
 import { mightSink } from '../unit/Rules/Player/turnEnd';
 import { unitEntry } from '../unit/unitTable';
@@ -391,5 +391,80 @@ describe('trespass', function (): void {
     }
 
     expect(blame()).to.equal(5);
+  });
+
+  it('should not send anybody into a gap between borders, nor a ship to a lake', async (): Promise<void> => {
+    const { addCity, at, enemy, game, player, unit } = await start();
+
+    [
+      [5, 5],
+      [8, 4],
+      [11, 5],
+      [12, 8],
+      [11, 11],
+      [5, 11],
+      [4, 8],
+    ].forEach(([x, y]) => addCity(enemy, x, y, 1, true));
+
+    const gaps = new Set(
+      at(8, 8)
+        .getSurroundingArea(3)
+        .entries()
+        .filter((tile) => holderOf(tile) === null)
+    );
+
+    // There are some: the nearest free tiles to where it stands.
+    expect(gaps.size).to.be.greaterThan(0);
+
+    const warrior = unit(Warrior, player, 8, 6),
+      out = wayOut(warrior, game)!;
+
+    expect(holderOf(warrior.tile()) === enemy).to.equal(true);
+    expect(gaps.has(out)).to.equal(false);
+    expect(holderOf(out) !== enemy).to.equal(true);
+
+    // All the free water is deep, and the one town on the water is on a lake.
+    addCity(enemy, 13, 15, 1, true);
+    at(1, 3).setTerrain(new Coast(game.rules));
+
+    const galley = unit(Galley, player, 14, 15);
+
+    expect(holderOf(galley.tile()) === enemy).to.equal(true);
+    expect(wayOut(galley, game) === null).to.equal(true);
+  });
+
+  it('should have no computer player’s army follow its Workers in, or board a ship waiting there', async (): Promise<void> => {
+    const { addCity, at, enemy, player, unit } = await start(),
+      to = [at(7, 7), at(7, 8), at(7, 9)].find(
+        (tile) => holderOf(tile) === enemy
+      )!,
+      warrior = unit(Warrior, player, 6, 8),
+      can = (who: Unit, tile: Tile, Type: any): boolean =>
+        who.actions(tile).some((action) => action.constructor === Type);
+
+    unit(Workers, player, to.x(), to.y());
+    expect(can(warrior, to, Move)).to.equal(false);
+
+    addCity(enemy, 13, 15, 1, true);
+
+    const shore = at(13, 17),
+      waters = [at(14, 16), at(14, 17), at(14, 18)];
+
+    unit(Transport, player, 14, 16);
+
+    const soldier = unit(Warrior, player, shore.x(), shore.y());
+
+    expect(holderOf(shore)).to.equal(null);
+    expect(holderOf(waters[0]) === enemy).to.equal(true);
+    expect(can(soldier, waters[0], Embark)).to.equal(false);
+    unit(Transport, player, 14, 18);
+    expect(holderOf(waters[2])).to.equal(null);
+    expect(can(soldier, waters[2], Embark)).to.equal(true);
+  });
+
+  it('should be done with an order that was answered with war', async (): Promise<void> => {
+    const { enemy, game, player } = await ordered(true);
+
+    expect(toldToLeave(enemy, player, game)).to.equal(null);
   });
 });

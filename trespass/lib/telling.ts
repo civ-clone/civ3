@@ -55,14 +55,21 @@ export const canTell = (
     : null;
 };
 
+const forget = (
+  told: ToldToLeave | null,
+  game: Pick<Game, 'interactions'>
+): void => {
+  if (told !== null) {
+    game.interactions.unregister(told);
+  }
+};
+
 /** Every unit of `player`'s goes from `holder`'s land, and what they were told is done with. */
 const leave = (player: Player, holder: Player, game: Game): void => {
   const gone = withdraw(trespassersOn(holder, player, game), game),
     told = toldToLeave(holder, player, game);
 
-  if (told !== null) {
-    game.interactions.unregister(told);
-  }
+  forget(told, game);
 
   if (gone.length > 0) {
     game.engine.emit('units:withdrawn', player, holder, gone);
@@ -90,6 +97,7 @@ export const answerOrder = async (
 
   if (!isHuman(player, game.clients)) {
     if (wouldGoToWar(dependencies, player, holder)) {
+      forget(told, game);
       declareWar(dependencies, player, holder);
     } else {
       leave(player, holder, game);
@@ -113,6 +121,8 @@ export const answerOrder = async (
   }
 
   if (fights === true) {
+    // Answered: it mustn't be put to them again should they soon make peace.
+    forget(told, game);
     declareWar(dependencies, player, holder);
   } else {
     leave(player, holder, game);

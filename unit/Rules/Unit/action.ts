@@ -318,10 +318,15 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
     { movePartner, onPartnersLand, offPartnersLand } = partnerCriteria(
       {
         // Our own units on the tile already let another follow them without asking, but not one that was let in: a
-        //  Settlers a rule lets onto a partner's land doesn't bring an army in after it.
+        //  Settlers a rule lets onto a partner's land doesn't bring an army in after it, and nor do Workers, who need
+        //  nobody's leave.
         unitRegistry: {
           getByTile: (tile: Tile): Unit[] =>
-            unitRegistry.getByTile(tile).filter((unit) => !isLetIn(unit, tile)),
+            unitRegistry
+              .getByTile(tile)
+              .filter(
+                (unit) => !unit.hasTrait(NonCombatant) && !isLetIn(unit, tile)
+              ),
         } as UnitRegistry,
       },
       // One that a rule lets in breaks no treaty by walking there.
@@ -1019,7 +1024,16 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
 
       {
         name: 'embark',
-        criteria: [...embarkCriteria],
+        criteria: [
+          ...embarkCriteria,
+          // Nobody boards a ship in waters they may not enter themselves, unless they are on that land already.
+          new Criterion(
+            (unit: Unit, to: Tile, from: Tile = unit.tile()): boolean =>
+              partnerOf(unit, to) === null ||
+              isLetIn(unit, to) ||
+              partnerOf(unit, from) !== null
+          ),
+        ],
         effect: (
           unit: Unit,
           to: Tile,

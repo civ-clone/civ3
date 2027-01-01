@@ -32,12 +32,15 @@ const canTell = (holder, player, game) => {
         : null;
 };
 exports.canTell = canTell;
-/** Every unit of `player`'s goes from `holder`'s land, and what they were told is done with. */
-const leave = (player, holder, game) => {
-    const gone = (0, withdraw_1.withdraw)((0, trespassers_1.trespassersOn)(holder, player, game), game), told = (0, trespassers_1.toldToLeave)(holder, player, game);
+const forget = (told, game) => {
     if (told !== null) {
         game.interactions.unregister(told);
     }
+};
+/** Every unit of `player`'s goes from `holder`'s land, and what they were told is done with. */
+const leave = (player, holder, game) => {
+    const gone = (0, withdraw_1.withdraw)((0, trespassers_1.trespassersOn)(holder, player, game), game), told = (0, trespassers_1.toldToLeave)(holder, player, game);
+    forget(told, game);
     if (gone.length > 0) {
         game.engine.emit('units:withdrawn', player, holder, gone);
     }
@@ -55,6 +58,7 @@ const answerOrder = async (player, holder, game) => {
     }
     if (!(0, isHuman_1.default)(player, game.clients)) {
         if ((0, wouldGoToWar_1.default)(dependencies, player, holder)) {
+            forget(told, game);
             (0, declareWar_1.declareWar)(dependencies, player, holder);
         }
         else {
@@ -68,6 +72,8 @@ const answerOrder = async (player, holder, game) => {
         return;
     }
     if (fights === true) {
+        // Answered: it mustn't be put to them again should they soon make peace.
+        forget(told, game);
         (0, declareWar_1.declareWar)(dependencies, player, holder);
     }
     else {
