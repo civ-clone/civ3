@@ -285,7 +285,7 @@
     "@civ-clone/base-unit-horseman": "^0.1.0",
     "@civ-clone/base-unit-ironclad": "^0.1.1",
     "@civ-clone/base-unit-knight": "^0.1.0",
-    "@civ-clone/base-unit-lifecycle": "^0.1.10",
+    "@civ-clone/base-unit-lifecycle": "^0.1.11",
     "@civ-clone/base-unit-marine": "^0.1.1",
     "@civ-clone/base-unit-mechanizedinfantry": "^0.1.0",
     "@civ-clone/base-unit-missilecruiser": "^0.1.1",

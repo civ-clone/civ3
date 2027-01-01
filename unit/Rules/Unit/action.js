@@ -134,7 +134,7 @@ const getRules = (game) => {
                 (0, enemies_1.default)(holder, unit.player(), game));
         }),
     ];
-    const { routePlanner, rows, } = (0, base_unit_orders_1.unitOrders)(game, {
+    const { routePlanner, rows } = (0, base_unit_orders_1.unitOrders)(game, {
         partnerOf,
         pillageable: exports.pillageable,
         pillagedPartnerOf,
