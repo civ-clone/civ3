@@ -163,7 +163,7 @@ const getRules = (game) => {
         unitRegistry: {
             getByTile: (tile) => unitRegistry
                 .getByTile(tile)
-                .filter((unit) => !unit.hasTrait(NonCombatant_1.default) && !isLetIn(unit, tile)),
+                .filter((unit) => !(0, treatyPartner_1.isHarmless)(unit) && !isLetIn(unit, tile)),
         },
     }, 
     // One that a rule lets in breaks no treaty by walking there.
@@ -519,7 +519,7 @@ const getRules = (game) => {
                 // Nobody boards a ship in waters they may not enter themselves, unless they are on that land already.
                 new Criterion_1.default((unit, to, from = unit.tile()) => partnerOf(unit, to) === null ||
                     isLetIn(unit, to) ||
-                    partnerOf(unit, from) !== null),
+                    partnerOf(unit, from) === partnerOf(unit, to)),
             ],
             effect: (unit, to, from = unit.tile()) => {
                 const [transport] = unitRegistry

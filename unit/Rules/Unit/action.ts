@@ -88,7 +88,7 @@ import {
   hasTreatyLevel,
 } from '@civ-clone/base-diplomacy/lib/treatyLevel';
 import mayEnterLand from '@civ-clone/base-diplomacy/lib/mayEnterLand';
-import treatyPartner from '../../lib/treatyPartner';
+import treatyPartner, { isHarmless } from '../../lib/treatyPartner';
 import { joinableCity } from '@civ-clone/base-unit-action-join-city/joinableCity';
 import { Peace } from '@civ-clone/library-diplomacy/Declarations';
 import { standsBeside } from '../../../structures/lib/structures';
@@ -324,9 +324,7 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
           getByTile: (tile: Tile): Unit[] =>
             unitRegistry
               .getByTile(tile)
-              .filter(
-                (unit) => !unit.hasTrait(NonCombatant) && !isLetIn(unit, tile)
-              ),
+              .filter((unit) => !isHarmless(unit) && !isLetIn(unit, tile)),
         } as UnitRegistry,
       },
       // One that a rule lets in breaks no treaty by walking there.
@@ -1031,7 +1029,7 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
             (unit: Unit, to: Tile, from: Tile = unit.tile()): boolean =>
               partnerOf(unit, to) === null ||
               isLetIn(unit, to) ||
-              partnerOf(unit, from) !== null
+              partnerOf(unit, from) === partnerOf(unit, to)
           ),
         ],
         effect: (

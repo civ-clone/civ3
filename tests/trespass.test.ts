@@ -1,5 +1,6 @@
 import {
   ArmyUnit,
+  Catapult,
   Galley,
   Settlers,
   Transport,
@@ -444,6 +445,8 @@ describe('trespass', function (): void {
 
     unit(Workers, player, to.x(), to.y());
     expect(can(warrior, to, Move)).to.equal(false);
+    // Nor its guns, which have no attack.
+    expect(can(unit(Catapult, player, 6, 8), to, Move)).to.equal(false);
 
     addCity(enemy, 13, 15, 1, true);
 
