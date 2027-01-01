@@ -7,15 +7,20 @@ import Turn from '@civ-clone/core-turn-based-game/Turn';
  *  fight. An order to a person waits for their turn to be answered.
  */
 export declare class ToldToLeave extends RelationRecord {
-    private _holder;
-    private _isOrder;
-    private _trespasser;
-    constructor(holder: Player, trespasser: Player, isOrder: boolean, ...args: (RuleRegistry | Turn)[]);
-    holder(): Player;
-    /** Whether it's an order they have yet to answer. */
-    isOrder(): boolean;
-    setOrder(isOrder: boolean): void;
-    trespasser(): Player;
-    value(): number;
+  private _holder;
+  private _isOrder;
+  private _trespasser;
+  constructor(
+    holder: Player,
+    trespasser: Player,
+    isOrder: boolean,
+    ...args: (RuleRegistry | Turn)[]
+  );
+  holder(): Player;
+  /** Whether it's an order they have yet to answer. */
+  isOrder(): boolean;
+  setOrder(isOrder: boolean): void;
+  trespasser(): Player;
+  value(): number;
 }
 export default ToldToLeave;

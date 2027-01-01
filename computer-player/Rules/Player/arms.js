@@ -3,6 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = exports.FIGHTING_SHIP = exports.TURNS_ON_AN_AIRCRAFT = exports.TURNS_ON_A_GUN = exports.MOST_BOMBERS = exports.CITIES_A_FIGHTER = exports.CITIES_A_BOMBER = exports.FIGHTER_NEED = exports.BOMBER_NEED = exports.GUN_NEED = void 0;
 // What a computer player at war builds beyond those who attack and defend: guns to hold the cities near the enemy's,
 //  bombers and fighters. How many, and how much they're wanted, is ours. What each is for is the original's (`jobs`).
+const ArmySize_1 = require("@civ-clone/base-leader-personality/Rules/Player/ArmySize");
+const combine_1 = require("@civ-clone/base-leader-personality/lib/combine");
 const UnitsWanted_1 = require("@civ-clone/base-strategy-ai/Rules/UnitsWanted");
 const front_1 = require("../../lib/front");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
@@ -86,7 +88,9 @@ const getRules = (game) => [
                 unit: best[0].unit,
                 need,
                 have: countOf(player, job, game),
-                wanted: wanted(player, theirs, game),
+                // More for a leader who keeps a large army, and fewer for one who keeps a small one.
+                wanted: Math.round(wanted(player, theirs, game) *
+                    (0, combine_1.product)(game.rules, ArmySize_1.default, player, null)),
             };
     }))),
     // The shared computer players build and sail whatever is for war at sea by its role.

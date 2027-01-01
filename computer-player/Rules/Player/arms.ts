@@ -1,5 +1,7 @@
 // What a computer player at war builds beyond those who attack and defend: guns to hold the cities near the enemy's,
 //  bombers and fighters. How many, and how much they're wanted, is ours. What each is for is the original's (`jobs`).
+import ArmySize from '@civ-clone/base-leader-personality/Rules/Player/ArmySize';
+import { product } from '@civ-clone/base-leader-personality/lib/combine';
 import UnitsWanted, {
   UnitOffer,
   UnitWanted,
@@ -138,7 +140,11 @@ export const getRules = (game: Game): (UnitsWanted | UnitRoles)[] => [
                   unit: best[0].unit,
                   need,
                   have: countOf(player, job, game),
-                  wanted: wanted(player, theirs, game),
+                  // More for a leader who keeps a large army, and fewer for one who keeps a small one.
+                  wanted: Math.round(
+                    wanted(player, theirs, game) *
+                      product(game.rules, ArmySize, player, null)
+                  ),
                 };
           }
         )

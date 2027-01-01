@@ -13,11 +13,11 @@ export declare const isGun: (unit: Unit) => boolean;
  *  them along to take a city.
  */
 export declare class Guns extends Strategy {
-    private _game;
-    constructor(game: Game);
-    handles(action: PlayerAction): boolean;
-    attempt(action: PlayerAction): boolean;
-    /** The cities `gun` would be of more use in than where it is, the best first. */
-    private postsFor;
+  private _game;
+  constructor(game: Game);
+  handles(action: PlayerAction): boolean;
+  attempt(action: PlayerAction): boolean;
+  /** The cities `gun` would be of more use in than where it is, the best first. */
+  private postsFor;
 }
 export default Guns;

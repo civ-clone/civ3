@@ -18,4 +18,14 @@ export { SetiProgram } from '@civ-clone/base-wonder-setiprogram/SetiProgram';
 export { ShakespearesTheatre } from '@civ-clone/base-wonder-shakespearestheatre/ShakespearesTheatre';
 export { SunTzusWarAcademy } from '@civ-clone/base-wonder-suntzuswaracademy/SunTzusWarAcademy';
 export { UnitedNations } from '@civ-clone/base-wonder-unitednations/UnitedNations';
-export { Internet, KnightsTemplar, Longevity, MausoleumOfMausollos, SistineChapel, StatueOfZeus, TempleOfArtemis, TheoryOfEvolution, UniversalSuffrage, } from './NewWonders';
+export {
+  Internet,
+  KnightsTemplar,
+  Longevity,
+  MausoleumOfMausollos,
+  SistineChapel,
+  StatueOfZeus,
+  TempleOfArtemis,
+  TheoryOfEvolution,
+  UniversalSuffrage,
+} from './NewWonders';

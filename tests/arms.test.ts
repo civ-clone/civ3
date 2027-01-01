@@ -10,6 +10,8 @@ import {
   Warrior,
 } from '../unit/Units';
 import { ActiveUnit } from '@civ-clone/library-unit/PlayerActions';
+import ArmySize from '@civ-clone/base-leader-personality/Rules/Player/ArmySize';
+import Effect from '@civ-clone/core-rule/Effect';
 import BasePathFinder from '@civ-clone/simple-world-path/BasePathFinder';
 import Guns from '../computer-player/Strategies/Guns';
 import { NavalSuperiorityRole } from '@civ-clone/base-unit-role/Roles';
@@ -86,6 +88,16 @@ describe('what computer players at war build and do with it', function (): void 
 
     (build as any).building = () => ({ item: () => Cannon });
     expect(wanted(5, Cannon)).to.eql([['Cannon', 1, 4]]);
+  });
+
+  it('should be more of them for a leader who keeps a large army', async (): Promise<void> => {
+    const { game, wanted } = await atWar();
+
+    game.rules.register(new ArmySize(new Effect((): number => 1.5)));
+    expect(wanted(5, Cannon, Bomber)).to.eql([
+      ['Cannon', 0, 6],
+      ['Bomber', 0, 2],
+    ]);
   });
 
   it('should be none of them at peace', async (): Promise<void> => {

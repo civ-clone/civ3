@@ -10,5 +10,8 @@ export declare const ELITE = 3;
 export declare const rankHitPoints: number[];
 /** How often a win raises each rank to the next, before anything changes it: an elite is as high as they go. */
 export declare const promotionChances: number[];
-export declare const rankOf: (unit: Unit, { unitImprovements }: Pick<Game, "unitImprovements">) => Rank;
+export declare const rankOf: (
+  unit: Unit,
+  { unitImprovements }: Pick<Game, 'unitImprovements'>
+) => Rank;
 export default rankOf;

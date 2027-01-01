@@ -6,7 +6,21 @@ export declare const FOR_UNITS = 0.2;
 /** How many times that it goes to while it has a war on. */
 export declare const AT_WAR = 2;
 /** How much more `player`'s units cost than it can well afford, in gold a turn: nothing or less where it could keep more. */
-export declare const overBudget: (player: Player, game: Pick<Game, "cities" | "cityGrowth" | "clients" | "difficulty" | "extension" | "interactions" | "playerGovernments" | "players" | "units">) => number;
+export declare const overBudget: (
+  player: Player,
+  game: Pick<
+    Game,
+    | 'cities'
+    | 'cityGrowth'
+    | 'clients'
+    | 'difficulty'
+    | 'extension'
+    | 'interactions'
+    | 'playerGovernments'
+    | 'players'
+    | 'units'
+  >
+) => number;
 /** Whether `UnitType` is made to fight, on land. */
 export declare const isFighterType: (UnitType: unknown) => boolean;
 /**

@@ -1,4 +1,7 @@
-import { Condition, Requirement } from '@civ-clone/core-requirement/Requirement';
+import {
+  Condition,
+  Requirement,
+} from '@civ-clone/core-requirement/Requirement';
 /** The advance a city's player needs before it can build each unit: one rule each. */
 export declare const requiresAdvance: Requirement[];
 /** The resources a city must be joined to, all of them, before it can build each unit: one rule each. */

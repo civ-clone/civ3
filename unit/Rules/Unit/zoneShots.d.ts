@@ -4,9 +4,18 @@ import Moved from '@civ-clone/core-unit/Rules/Moved';
 import Unit from '@civ-clone/core-unit/Unit';
 /** How often each unit, and each city's guns, have fired on somebody passing this turn. */
 export declare const zoneShots: {
-    add: (unit: Unit | City, game: import("../../lib/battles").BattlesGame) => void;
-    forget: (unit: Unit | City, { strategyNotes }: import("../../lib/battles").BattlesGame) => void;
-    of: (unit: Unit | City, game: import("../../lib/battles").BattlesGame) => number;
+  add: (
+    unit: Unit | City,
+    game: import('../../lib/battles').BattlesGame
+  ) => void;
+  forget: (
+    unit: Unit | City,
+    { strategyNotes }: import('../../lib/battles').BattlesGame
+  ) => void;
+  of: (
+    unit: Unit | City,
+    game: import('../../lib/battles').BattlesGame
+  ) => number;
 };
 /**
  * A unit with a zone of control, or in a Fortress, fires on an enemy that goes from one tile next to it to another: once

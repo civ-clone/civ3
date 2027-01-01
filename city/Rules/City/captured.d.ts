@@ -9,5 +9,15 @@ import City from '@civ-clone/core-city/City';
 import Player from '@civ-clone/core-player/Player';
 import { PlayerWorldRegistry } from '@civ-clone/core-player-world/PlayerWorldRegistry';
 import { WorkedTileRegistry } from '@civ-clone/core-city/WorkedTileRegistry';
-export declare const getRules: (cityGrowthRegistry?: CityGrowthRegistry, cityBuildRegistry?: CityBuildRegistry, engine?: Engine, playerWorldRegistry?: PlayerWorldRegistry, workedTileRegistry?: WorkedTileRegistry, specialistRegistry?: SpecialistRegistry, availableSpecialistRegistry?: AvailableSpecialistRegistry, clientRegistry?: ClientRegistry, outlasts?: (city: City, captor: Player) => boolean) => Captured[];
+export declare const getRules: (
+  cityGrowthRegistry?: CityGrowthRegistry,
+  cityBuildRegistry?: CityBuildRegistry,
+  engine?: Engine,
+  playerWorldRegistry?: PlayerWorldRegistry,
+  workedTileRegistry?: WorkedTileRegistry,
+  specialistRegistry?: SpecialistRegistry,
+  availableSpecialistRegistry?: AvailableSpecialistRegistry,
+  clientRegistry?: ClientRegistry,
+  outlasts?: (city: City, captor: Player) => boolean
+) => Captured[];
 export default getRules;

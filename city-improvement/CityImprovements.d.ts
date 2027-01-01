@@ -27,4 +27,9 @@ export { SolarPlant } from '@civ-clone/base-city-improvement-solarplant/SolarPla
 export { StockExchange } from '@civ-clone/base-city-improvement-stockexchange/StockExchange';
 export { Temple } from '@civ-clone/base-city-improvement-temple/Temple';
 export { University } from '@civ-clone/base-city-improvement-university/University';
-export { CivilDefence, CoalPlant, CommercialDock, Hospital, } from './NewCityImprovements';
+export {
+  CivilDefence,
+  CoalPlant,
+  CommercialDock,
+  Hospital,
+} from './NewCityImprovements';

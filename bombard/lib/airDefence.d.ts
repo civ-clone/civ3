@@ -8,13 +8,27 @@ export declare const FLAK_UNITS = 4;
 export declare const FOUND: number, STEALTH_FOUND: number;
 /** The fighters that have met an aircraft this turn, which each does once. */
 export declare const interceptions: {
-    add: (unit: Unit | import("@civ-clone/core-city/City").City, game: import("../../unit/lib/battles").BattlesGame) => void;
-    forget: (unit: Unit | import("@civ-clone/core-city/City").City, { strategyNotes }: import("../../unit/lib/battles").BattlesGame) => void;
-    of: (unit: Unit | import("@civ-clone/core-city/City").City, game: import("../../unit/lib/battles").BattlesGame) => number;
+  add: (
+    unit: Unit | import('@civ-clone/core-city/City').City,
+    game: import('../../unit/lib/battles').BattlesGame
+  ) => void;
+  forget: (
+    unit: Unit | import('@civ-clone/core-city/City').City,
+    { strategyNotes }: import('../../unit/lib/battles').BattlesGame
+  ) => void;
+  of: (
+    unit: Unit | import('@civ-clone/core-city/City').City,
+    game: import('../../unit/lib/battles').BattlesGame
+  ) => number;
 };
 /**
  * Meets `aircraft` on its way to bomb `tile`: with the fighters near enough on air superiority, then the guns and the
  *  missiles there. Returns whether it gets to drop anything, which one that had to fight for its life doesn't.
  */
-export declare const getsThrough: (aircraft: Unit, tile: Tile, action: Action, game: Game) => boolean;
+export declare const getsThrough: (
+  aircraft: Unit,
+  tile: Tile,
+  action: Action,
+  game: Game
+) => boolean;
 export default getsThrough;

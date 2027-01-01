@@ -5,5 +5,7 @@ import Moved from '@civ-clone/core-unit/Rules/Moved';
  *  of somebody who lets it through. On nobody's land it is whoever's colony or structure is there, or else whose
  *  units are there already.
  */
-export declare const getRules: (game: Pick<Game, "extension" | "tileImprovements" | "units">) => Moved[];
+export declare const getRules: (
+  game: Pick<Game, 'extension' | 'tileImprovements' | 'units'>
+) => Moved[];
 export default getRules;

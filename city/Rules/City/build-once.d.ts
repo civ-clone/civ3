@@ -1,5 +1,6 @@
 import BuildOnce from '@civ-clone/core-city-build/Rules/BuildOnce';
-export declare const IMPROVEMENTS_GO_IN_ONCE = "civ3-city:city/build-once/improvements";
+export declare const IMPROVEMENTS_GO_IN_ONCE =
+  'civ3-city:city/build-once/improvements';
 /**
  * A city has one of each improvement, and a Wonder is one too, so each goes in its build line once: it can't be
  *  queued while it is being built or already queued. Civ1 has no queue, so this follows
