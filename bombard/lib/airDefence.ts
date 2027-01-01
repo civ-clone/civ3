@@ -5,7 +5,7 @@ import Patrolling from '../Patrolling';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { activeBuildings } from '../../city-improvement/lib/buildings';
-import { counted } from '../../unit/lib/battles';
+import { countedEachTurn } from '@civ-clone/base-unit-orders/countedEachTurn';
 import fight from '../../unit/lib/rounds';
 import { hitChance } from './targets';
 import isEnemy from './enemies';
@@ -20,7 +20,7 @@ export const FOUND = 1 / 2,
   STEALTH_FOUND = 1 / 20;
 
 /** The fighters that have met an aircraft this turn, which each does once. */
-export const interceptions = counted('interceptions');
+export const interceptions = countedEachTurn('civ3-unit:interceptions');
 
 const isStealthy = (unit: Unit): boolean =>
   unitEntry(unit)?.abilities?.includes('stealthAttack') ?? false;

@@ -2,12 +2,12 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.freeShot = exports.freeShots = void 0;
 const targets_1 = require("./targets");
-const battles_1 = require("../../unit/lib/battles");
+const countedEachTurn_1 = require("@civ-clone/base-unit-orders/countedEachTurn");
 const aircraft_1 = require("./aircraft");
 const sleepAboard_1 = require("@civ-clone/base-unit-orders/sleepAboard");
 const unitTable_1 = require("../../unit/unitTable");
 /** How often each unit has fired in defence of its tile this turn. */
-exports.freeShots = (0, battles_1.counted)('free-shots');
+exports.freeShots = (0, countedEachTurn_1.countedEachTurn)('civ3-unit:free-shots');
 /**
  * Before a battle, one of those with guns on `defender`'s tile, besides it, fires on `attacker`: once a turn each, and
  *  never at the last hit point. Returns how many hit points it takes.

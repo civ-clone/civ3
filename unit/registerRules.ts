@@ -50,7 +50,7 @@ import unitYield from './Rules/Unit/yield';
 import upgrade from './Rules/Unit/upgrade';
 import { registerUpgradedEmit } from '@civ-clone/base-unit-upgrade/lib/upgradedRules';
 import unsupported from './Rules/Unit/unsupported';
-import knowWork from './lib/ownWork';
+import { knowWork } from '@civ-clone/base-unit-orders/ownWork';
 import { unitTable } from './unitTable';
 import validateMove from './Rules/Unit/validateMove';
 import { Game, defaultGame } from '@civ-clone/core-game';

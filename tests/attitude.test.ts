@@ -16,6 +16,7 @@ import Negotiation from '@civ-clone/core-diplomacy/Negotiation';
 import Player from '@civ-clone/core-player/Player';
 import Resolved from '@civ-clone/core-diplomacy/Rules/Proposal/Resolved';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
+import Unit from '@civ-clone/core-unit/Unit';
 import { Warrior } from '../unit/Units';
 import Accept from '@civ-clone/core-diplomacy/Proposal/Accept';
 import AttitudeEntry from '../diplomacy/Records/AttitudeEntry';
@@ -159,7 +160,8 @@ describe('attitude', function (): void {
       game.rules.process(
         Defeated,
         new Warrior(null, foe, at(3, 3), game.rules),
-        new Warrior(null, friend, at(4, 3), game.rules)
+        new Warrior(null, friend, at(4, 3), game.rules),
+        undefined as any
       );
     });
 
@@ -313,8 +315,12 @@ describe('attitude', function (): void {
       [sailor, settled, hidden] = [addPlayer(), addPlayer(), addPlayer()],
       met = (other: Player): boolean =>
         haveMet(dependenciesOf(game), player, other),
-      ship = (of: Player, x: number, y: number, Type = Frigate): Frigate =>
-        new Type(null, of, at(x, y), game.rules, game.transports);
+      ship = (
+        of: Player,
+        x: number,
+        y: number,
+        Type: typeof Frigate | typeof Privateer = Frigate
+      ): Unit => new Type(null, of, at(x, y), game.rules, game.transports);
 
     ship(player, 15, 7);
     ship(hidden, 15, 6, Privateer);

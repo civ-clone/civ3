@@ -297,7 +297,9 @@ describe('wars between computer players', function (): void {
         game.rules
           .process(
             TermAvailable,
-            new AllianceAgainstTerm(player, friend, enemy)
+            new AllianceAgainstTerm(player, friend, enemy),
+            undefined as any,
+            undefined as any
           )
           .every((answer: unknown) => answer === true);
 

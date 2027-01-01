@@ -3,20 +3,7 @@ import { Game } from '@civ-clone/core-game';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 /** How many units each Helicopter has flown out this turn. */
-export declare const lifts: {
-  add: (
-    unit: Unit | City,
-    game: import('../../unit/lib/battles').BattlesGame
-  ) => void;
-  forget: (
-    unit: Unit | City,
-    { strategyNotes }: import('../../unit/lib/battles').BattlesGame
-  ) => void;
-  of: (
-    unit: Unit | City,
-    game: import('../../unit/lib/battles').BattlesGame
-  ) => number;
-};
+export declare const lifts: import('@civ-clone/base-unit-orders/countedEachTurn').CountedEachTurn;
 /** Whether `city` can send a unit by air, or be sent one. */
 export declare const hasAirport: (city: City, game: Game) => boolean;
 /** How far, in tiles, `unit` itself drops: 0 for one that isn't a paratrooper. */

@@ -56,7 +56,7 @@ describe('computer players’ old units', function (): void {
         aboard = new Settlers(null, player, at(5, 5), game.rules);
 
       addCity(player, 2, 2);
-      aboard.setBusy(new Stowed(game.rules));
+      aboard.setBusy(new Stowed());
       turns(STRANDED_FOR);
       expect(stuck.destroyed()).to.equal(false);
       moving.setTile(at(9, 5));
@@ -182,10 +182,10 @@ describe('computer players’ old units', function (): void {
         wants: (item: unknown = Barracks): number =>
           game.rules
             .get(BuildPriority)
-            .filter((rule) => rule.id().includes('barracks-to-rearm'))
+            .filter((rule) => rule.id()?.includes('barracks-to-rearm'))
             .filter((rule) =>
               rule.validate(
-                game.cityBuilds.getByCity(city),
+                game.cityBuilds.getByCity(city)!,
                 item as any,
                 city.yields()
               )
@@ -193,11 +193,11 @@ describe('computer players’ old units', function (): void {
             .reduce(
               (total, rule) =>
                 total +
-                rule.process(
-                  game.cityBuilds.getByCity(city),
+                (rule.process(
+                  game.cityBuilds.getByCity(city)!,
                   item as any,
                   city.yields()
-                ),
+                ) as number),
               0
             ),
       };

@@ -260,7 +260,8 @@ describe('a mutual protection pact', function (): void {
     game.rules.process(
       Detonated,
       new Nuclear(null, player, away, game.rules),
-      away
+      away,
+      undefined as any
     );
     expect(fights(setting, friend, player)).to.equal(false);
 
@@ -268,7 +269,8 @@ describe('a mutual protection pact', function (): void {
     game.rules.process(
       Detonated,
       new Nuclear(null, player, home, game.rules),
-      home
+      home,
+      undefined as any
     );
     expect(fights(setting, friend, player)).to.equal(true);
   });
@@ -435,7 +437,8 @@ describe('a mutual protection pact', function (): void {
     game.rules.process(
       Detonated,
       new Nuclear(null, player, ours, game.rules),
-      ours
+      ours,
+      undefined as any
     );
     [enemy, friend].forEach((one) =>
       expect(fights(setting, one, player)).to.equal(true)
@@ -540,7 +543,7 @@ describe('a mutual protection pact', function (): void {
       Bombarded,
       new Artillery(null, player, beside, game.rules),
       home,
-      []
+      [] as any
     );
     expect(fights(setting, friend, player)).to.equal(false);
   });

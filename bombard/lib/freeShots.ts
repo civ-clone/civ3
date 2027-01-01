@@ -1,13 +1,13 @@
 import { hitChance, defenceAgainst } from './targets';
 import { Game } from '@civ-clone/core-game';
 import Unit from '@civ-clone/core-unit/Unit';
-import { counted } from '../../unit/lib/battles';
+import { countedEachTurn } from '@civ-clone/base-unit-orders/countedEachTurn';
 import { isAircraft } from './aircraft';
 import { isLandUnitAtSea } from '@civ-clone/base-unit-orders/sleepAboard';
 import { unitEntry } from '../../unit/unitTable';
 
 /** How often each unit has fired in defence of its tile this turn. */
-export const freeShots = counted('free-shots');
+export const freeShots = countedEachTurn('civ3-unit:free-shots');
 
 /**
  * Before a battle, one of those with guns on `defender`'s tile, besides it, fires on `attacker`: once a turn each, and

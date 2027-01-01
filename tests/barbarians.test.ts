@@ -124,7 +124,7 @@ describe('barbarians where no unit may be', function (): void {
       around = village.getNeighbours();
 
     wonders.push(...around.slice(0, around.length - VILLAGE_BARBARIANS));
-    game.rules.process(Barbarians, new GoodyHut(village));
+    game.rules.process(Barbarians, new GoodyHut(village), undefined as any);
 
     expect(barbarians().length).to.equal(VILLAGE_BARBARIANS);
     expect(barbarians().some((tile) => wonders.includes(tile))).to.equal(false);
