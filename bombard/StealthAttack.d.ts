@@ -7,6 +7,7 @@ export declare class StealthAttack extends Attack {
   static readonly transient: string[];
   private _game;
   constructor(from: Tile, to: Tile, unit: Unit, game: Game);
+  forUnit(unit: Unit): StealthAttack;
   targets(): Unit[];
   /** `choice` is the name of the type of unit to attack. */
   perform(choice?: unknown): void;

@@ -9,6 +9,9 @@ class StealthAttack extends Actions_1.Attack {
         super(from, to, unit, game.rules, game.units, game.rng);
         this._game = game;
     }
+    forUnit(unit) {
+        return new StealthAttack(this.from(), this.to(), unit, this._game);
+    }
     targets() {
         return (0, stealth_1.stealthTargets)(this.unit(), this.to(), this._game);
     }

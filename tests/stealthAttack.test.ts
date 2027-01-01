@@ -16,6 +16,8 @@ import StealthAttack from '../bombard/StealthAttack';
 import StealthBombard from '../bombard/StealthBombard';
 import Unit from '@civ-clone/core-unit/Unit';
 import { expect } from 'chai';
+import { stealthTargets } from '../bombard/lib/stealth';
+import { targetsOn } from '../bombard/lib/targets';
 import { setUp } from './lib/game';
 
 describe('stealth attacks', function (): void {
@@ -125,5 +127,42 @@ describe('stealth attacks', function (): void {
     expect([guard, weakest].map((unit) => unit.damage())).to.eql([0, 0]);
     expect(at(9, 5)).to.equal(guard.tile());
     expect(order(stealth, 9, 5, StealthBombard)).to.equal(undefined);
+  });
+
+  it('should not pick out those aboard a ship, nor count them', async (): Promise<void> => {
+    const { at, player, enemy, game, put, order } = await world(),
+      submarine = put(Submarine, player, 16, 5),
+      transport = put(Transport, enemy, 17, 5) as any,
+      soldier = put(Paratrooper, enemy, 17, 5);
+
+    transport.stow(soldier, at(17, 5));
+    expect(order(submarine, 17, 5, StealthAttack)).to.equal(undefined);
+
+    put(Battleship, enemy, 17, 5);
+    expect(
+      names(stealthTargets(put(StealthBomber, player, 14, 5), at(17, 5), game))
+    ).to.eql(['Battleship', 'Transport']);
+    transport.setDamage(1);
+    expect(
+      targetsOn(put(Bomber, player, 14, 5), at(17, 5), game)
+        .flat()
+        .some((target) => target.kind === 'unit' && target.unit === soldier)
+    ).to.equal(false);
+  });
+
+  it('should attack nobody if the one picked has gone', async (): Promise<void> => {
+    const { player, enemy, put, order, roll } = await world(),
+      submarine = put(Submarine, player, 16, 5),
+      [battleship, transport] = [Battleship, Transport].map((Type) =>
+        put(Type, enemy, 17, 5)
+      ),
+      moves = submarine.moves().value(),
+      attack = order(submarine, 17, 5, StealthAttack);
+
+    roll(0);
+    transport.destroy(null);
+    attack.perform('Transport');
+    expect(battleship.destroyed()).to.equal(false);
+    expect(submarine.moves().value()).to.equal(moves);
   });
 });

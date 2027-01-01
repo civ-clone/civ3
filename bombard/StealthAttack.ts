@@ -15,6 +15,10 @@ export class StealthAttack extends Attack {
     this._game = game;
   }
 
+  forUnit(unit: Unit): StealthAttack {
+    return new StealthAttack(this.from(), this.to(), unit, this._game);
+  }
+
   targets(): Unit[] {
     return stealthTargets(this.unit(), this.to(), this._game);
   }

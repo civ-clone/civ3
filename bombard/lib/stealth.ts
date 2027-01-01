@@ -68,21 +68,22 @@ export const stealthTargets = (unit: Unit, tile: Tile, game: Game): Unit[] => {
     return [];
   }
 
-  const seen = game.units
-    .getByTile(tile)
-    .filter(
-      (other) =>
-        !other.destroyed() &&
-        isEnemy(unit.player(), other.player(), game) &&
-        isSeenBy(other, unit.player(), game.rules)
-    );
+  const inCity = game.cities.getByTile(tile) !== null;
+
+  const seen = game.units.getByTile(tile).filter(
+    (other) =>
+      !other.destroyed() &&
+      isEnemy(unit.player(), other.player(), game) &&
+      // Those aboard a ship at sea go down with it, and aren't there to be picked.
+      (inCity || !game.transports.hasUnit(other)) &&
+      isSeenBy(other, unit.player(), game.rules)
+  );
 
   if (seen.length < 2) {
     return [];
   }
 
-  const inCity = game.cities.getByTile(tile) !== null,
-    standing = (target: Unit): number =>
+  const standing = (target: Unit): number =>
       defenceAgainst(unit, target, game) * target.hitPoints()[0],
     weakest = new Map<Function, Unit>();
 
@@ -100,10 +101,11 @@ export const stealthTargets = (unit: Unit, tile: Tile, game: Game): Unit[] => {
   return [...weakest.values()];
 };
 
-/** The one of `targets` whose type is called `name`, or the first for anything else. */
+/** The one of `targets` whose type is called `name`, or the first if nobody is named. None if they have gone. */
 export const pickTarget = (targets: Unit[], name?: unknown): Unit | null =>
-  targets.find((target) => typeNameOf(target.sourceClass()) === name) ??
-  targets[0] ??
+  (name === undefined
+    ? targets[0]
+    : targets.find((target) => typeNameOf(target.sourceClass()) === name)) ??
   null;
 
 /** Whom an attack under way was aimed at, by who makes it. */
@@ -111,15 +113,17 @@ const aims = new WeakMap<Unit, Unit>();
 
 export const aimOf = (unit: Unit): Unit | null => aims.get(unit) ?? null;
 
-/** Does `attack` with `unit`'s aim on `target`. */
+/** Does `attack` with `unit`'s aim on `target`, or nothing without one. */
 export const aiming = (
   unit: Unit,
   target: Unit | null,
   attack: () => void
 ): void => {
-  if (target !== null) {
-    aims.set(unit, target);
+  if (target === null) {
+    return;
   }
+
+  aims.set(unit, target);
 
   try {
     attack();

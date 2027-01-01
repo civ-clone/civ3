@@ -86,9 +86,11 @@ exports.buildingsAndPeople = buildingsAndPeople;
  */
 const targetsOn = (unit, tile, game) => {
     var _a;
-    const { cities, tileImprovements, units } = game, city = cities.getByTile(tile), hurt = units
+    const { cities, tileImprovements, transports, units } = game, city = cities.getByTile(tile), hurt = units
         .getByTile(tile)
         .filter((other) => (0, enemies_1.default)(unit.player(), other.player(), game) &&
+        // Those aboard a ship at sea are hit with it, not by themselves.
+        (city !== null || !transports.hasUnit(other)) &&
         (0, exports.canHurt)(unit, other, city !== null) &&
         (0, seen_1.isSeenBy)(other, unit.player(), game.rules))
         .map((other) => ({

@@ -9,6 +9,9 @@ class StealthBombard extends Bombard_1.default {
         super(from, to, unit, game.rules);
         this._game = game;
     }
+    forUnit(unit) {
+        return new StealthBombard(this.from(), this.to(), unit, this._game);
+    }
     targets() {
         return (0, stealth_1.stealthTargets)(this.unit(), this.to(), this._game);
     }

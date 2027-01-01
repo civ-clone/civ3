@@ -10,13 +10,13 @@ export declare const stealthTargets: (
   tile: Tile,
   game: Game
 ) => Unit[];
-/** The one of `targets` whose type is called `name`, or the first for anything else. */
+/** The one of `targets` whose type is called `name`, or the first if nobody is named. None if they have gone. */
 export declare const pickTarget: (
   targets: Unit[],
   name?: unknown
 ) => Unit | null;
 export declare const aimOf: (unit: Unit) => Unit | null;
-/** Does `attack` with `unit`'s aim on `target`. */
+/** Does `attack` with `unit`'s aim on `target`, or nothing without one. */
 export declare const aiming: (
   unit: Unit,
   target: Unit | null,

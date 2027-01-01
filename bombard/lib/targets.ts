@@ -129,13 +129,15 @@ export const buildingsAndPeople = (
  *  nothing its player sees: not a submarine they haven't found.
  */
 export const targetsOn = (unit: Unit, tile: Tile, game: Game): Target[][] => {
-  const { cities, tileImprovements, units } = game,
+  const { cities, tileImprovements, transports, units } = game,
     city = cities.getByTile(tile),
     hurt = units
       .getByTile(tile)
       .filter(
         (other) =>
           isEnemy(unit.player(), other.player(), game) &&
+          // Those aboard a ship at sea are hit with it, not by themselves.
+          (city !== null || !transports.hasUnit(other)) &&
           canHurt(unit, other, city !== null) &&
           isSeenBy(other, unit.player(), game.rules)
       )

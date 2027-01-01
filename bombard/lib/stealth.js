@@ -44,15 +44,16 @@ const stealthTargets = (unit, tile, game) => {
     if (!((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.abilities) === null || _b === void 0 ? void 0 : _b.includes('stealthAttack'))) {
         return [];
     }
-    const seen = game.units
-        .getByTile(tile)
-        .filter((other) => !other.destroyed() &&
+    const inCity = game.cities.getByTile(tile) !== null;
+    const seen = game.units.getByTile(tile).filter((other) => !other.destroyed() &&
         (0, enemies_1.default)(unit.player(), other.player(), game) &&
+        // Those aboard a ship at sea go down with it, and aren't there to be picked.
+        (inCity || !game.transports.hasUnit(other)) &&
         (0, seen_1.isSeenBy)(other, unit.player(), game.rules));
     if (seen.length < 2) {
         return [];
     }
-    const inCity = game.cities.getByTile(tile) !== null, standing = (target) => (0, targets_1.defenceAgainst)(unit, target, game) * target.hitPoints()[0], weakest = new Map();
+    const standing = (target) => (0, targets_1.defenceAgainst)(unit, target, game) * target.hitPoints()[0], weakest = new Map();
     seen
         .filter((other) => mayPick(unit, other, inCity))
         .forEach((other) => {
@@ -64,21 +65,24 @@ const stealthTargets = (unit, tile, game) => {
     return [...weakest.values()];
 };
 exports.stealthTargets = stealthTargets;
-/** The one of `targets` whose type is called `name`, or the first for anything else. */
+/** The one of `targets` whose type is called `name`, or the first if nobody is named. None if they have gone. */
 const pickTarget = (targets, name) => {
-    var _a, _b;
-    return (_b = (_a = targets.find((target) => (0, DataObject_1.typeNameOf)(target.sourceClass()) === name)) !== null && _a !== void 0 ? _a : targets[0]) !== null && _b !== void 0 ? _b : null;
+    var _a;
+    return (_a = (name === undefined
+        ? targets[0]
+        : targets.find((target) => (0, DataObject_1.typeNameOf)(target.sourceClass()) === name))) !== null && _a !== void 0 ? _a : null;
 };
 exports.pickTarget = pickTarget;
 /** Whom an attack under way was aimed at, by who makes it. */
 const aims = new WeakMap();
 const aimOf = (unit) => { var _a; return (_a = aims.get(unit)) !== null && _a !== void 0 ? _a : null; };
 exports.aimOf = aimOf;
-/** Does `attack` with `unit`'s aim on `target`. */
+/** Does `attack` with `unit`'s aim on `target`, or nothing without one. */
 const aiming = (unit, target, attack) => {
-    if (target !== null) {
-        aims.set(unit, target);
+    if (target === null) {
+        return;
     }
+    aims.set(unit, target);
     try {
         attack();
     }

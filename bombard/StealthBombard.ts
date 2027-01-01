@@ -15,6 +15,10 @@ export class StealthBombard extends Bombard {
     this._game = game;
   }
 
+  forUnit(unit: Unit): StealthBombard {
+    return new StealthBombard(this.from(), this.to(), unit, this._game);
+  }
+
   targets(): Unit[] {
     return stealthTargets(this.unit(), this.to(), this._game);
   }
