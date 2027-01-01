@@ -75,10 +75,7 @@ const captureAll = (by, tile, game) => {
             return;
         }
         const from = unit.player(), haul = (_a = hauls.get(from)) !== null && _a !== void 0 ? _a : { from, captured: [], destroyed: [] }, name = unit.sourceClass().name, taken = take(unit, by, game);
-        haul.captured.push(...taken.map((each) => each.sourceClass().name));
-        if (taken.length === 0) {
-            haul.destroyed.push(name);
-        }
+        (taken.length > 0 ? haul.captured : haul.destroyed).push(name);
         hauls.set(from, haul);
     });
     hauls.forEach((haul) => {

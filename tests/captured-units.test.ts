@@ -97,7 +97,7 @@ describe('capturing units', function (): void {
     expect(heard.length).to.equal(1);
     expect(heard[0][0] === enemy).to.equal(true);
     expect(heard[0].slice(1)).to.eql([
-      ['Workers', 'Scout', 'Workers', 'Workers'],
+      ['Workers', 'Scout', 'Settlers'],
       ['Catapult', 'MilitaryLeader'],
     ]);
   });
@@ -257,7 +257,7 @@ describe('capturing units', function (): void {
     declareWar(dependenciesOf(game), player, third);
     [Settlers, Workers, Scout].forEach((Type) => place(Type, third, away));
     order(soldier, 'Attack', away);
-    expect(heard[0][1]).to.eql(['Workers', 'Scout', 'Workers', 'Workers']);
+    expect(heard[0][1]).to.eql(['Workers', 'Scout', 'Settlers']);
     expect(on(away).length).to.equal(5);
     expect(
       game.units.getByPlayer(player).filter((unit) => unit.destroyed()).length
