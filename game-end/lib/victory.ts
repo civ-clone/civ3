@@ -211,13 +211,15 @@ export const standingOn = (turn: number, game: VictoryGame): Player[] => {
   return host === undefined ? [] : candidates(host, game);
 };
 
-/** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */
-export const elected = (turn: number, game: VictoryGame): Player | null => {
+/** Every vote cast on a turn the United Nations vote, `null` for one for nobody: none at all, when they don't. */
+export const votesOn = (turn: number, game: VictoryGame): (Player | null)[] => {
   const standing = standingOn(turn, game);
 
   return standing.length === 0
-    ? null
-    : electedBy(
-        contenders(game).map((voter) => voteOf(voter, standing, game, turn))
-      );
+    ? []
+    : contenders(game).map((voter) => voteOf(voter, standing, game, turn));
 };
+
+/** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */
+export const elected = (turn: number, game: VictoryGame): Player | null =>
+  electedBy(votesOn(turn, game));

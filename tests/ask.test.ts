@@ -2,12 +2,15 @@ import { CeremonialBurial, Philosophy } from '../science/Advances';
 import Advance from '@civ-clone/core-science/Advance';
 import ChoiceMeta from '@civ-clone/core-client/ChoiceMeta';
 import Client from '@civ-clone/core-client/Client';
+import End from '@civ-clone/core-turn-based-game/Rules/End';
 import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import BuildingComplete from '@civ-clone/core-city-build/Rules/BulidingComplete';
 import { TheoryOfEvolution, UnitedNations } from '../wonder/Wonders';
+import { cultureStores } from '@civ-clone/base-yield-culture/CultureStore';
 import {
+  CITY_CULTURE,
   TURNS_AFTER_DECLINING,
   TURNS_BETWEEN_ELECTIONS,
   elected,
@@ -268,6 +271,40 @@ describe('what a person is asked', function (): void {
         .entries()
         .map((vote) => vote.voter())
     ).to.deep.equal([other]);
+
+    // That it came to nothing is told, with who stood and every vote: one each for those who stand, and one more.
+    const told: any[][] = [];
+
+    game.engine.on('united-nations:inconclusive', (...args: any[]): void => {
+      told.push(args);
+    });
+    game.rules.process(End, game.turn);
+    expect(told).to.have.length(1);
+    expect(told[0][0]).to.have.members([host, enemy]);
+    expect(
+      [host, enemy, null].map(
+        (player) => told[0][1].filter((vote: any) => vote === player).length
+      )
+    ).to.deep.equal([2, 1, 1]);
+
+    // No election, no word.
+    game.turn.set(TURNS_BETWEEN_ELECTIONS * 2 + 3);
+    game.rules.process(End, game.turn);
+    expect(told).to.have.length(1);
+
+    // Nor is it where somebody wins that turn, by another ending here: a city has the culture for it.
+    game.turn.set(TURNS_BETWEEN_ELECTIONS * 2 + 2);
+    game.extension(cultureStores).forCity(city).add(CITY_CULTURE);
+    game.rules.process(End, game.turn);
+    expect(game.gameResult.get()).to.not.equal(null);
+    expect(told).to.have.length(1);
+
+    // Whoever plays on is asked nothing of votes, which could elect nobody.
+    const before = asked.length;
+
+    game.rules.process(TurnStart, player);
+    await settle();
+    expect(asked).to.have.length(before);
   });
 
   it('should be whether to hold an election, where they founded the United Nations', async (): Promise<void> => {

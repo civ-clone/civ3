@@ -66,6 +66,11 @@ export declare const unitedNationsIn: ({
 }: Pick<Game, 'wonders'>) => Wonder | null;
 /** Who stands for election on `turn`: nobody, when none was called for then or the United Nations are lost. */
 export declare const standingOn: (turn: number, game: VictoryGame) => Player[];
+/** Every vote cast on a turn the United Nations vote, `null` for one for nobody: none at all, when they don't. */
+export declare const votesOn: (
+  turn: number,
+  game: VictoryGame
+) => (Player | null)[];
 /** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */
 export declare const elected: (
   turn: number,

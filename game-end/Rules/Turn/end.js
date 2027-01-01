@@ -31,6 +31,14 @@ const getRules = (game) => {
         wonBy('diplomacy', (turn) => (0, victory_1.elected)(turn.value(), game)),
         // The final year has come, and the highest score wins.
         new End_1.default('civ3-game-end:turn/end/date', new Criterion_1.default((turn) => (0, year_1.yearReached)(game.year, turn.value(), scoring_1.END_YEAR)), new Effect_1.default((turn) => { var _a; return end('date', (_a = (0, rank_1.rankings)((0, victory_1.contenders)(game), game.rules)[0]) !== null && _a !== void 0 ? _a : null, turn); })),
+        // The United Nations voted, and nobody won by that or anything else: whoever stood or voted hears it came to nothing.
+        //  Last, and asked as it applies, as every criterion is asked before any of the endings above is.
+        new End_1.default('civ3-game-end:turn/end/inconclusive-vote', new Effect_1.default((turn) => {
+            const votes = (0, victory_1.votesOn)(turn.value(), game);
+            if (votes.length > 0 && game.gameResult.get() === null) {
+                game.engine.emit('united-nations:inconclusive', (0, victory_1.standingOn)(turn.value(), game), votes);
+            }
+        })),
     ];
 };
 exports.getRules = getRules;

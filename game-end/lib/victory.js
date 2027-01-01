@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.elected = exports.standingOn = exports.unitedNationsIn = exports.electedBy = exports.voteOf = exports.candidates = exports.winsByCulture = exports.dominates = exports.sharesOf = exports.contenders = exports.TURNS_AFTER_DECLINING = exports.TURNS_BETWEEN_ELECTIONS = exports.STANDS_WITH = exports.CITY_CULTURE = exports.DOMINATION = void 0;
+exports.elected = exports.votesOn = exports.standingOn = exports.unitedNationsIn = exports.electedBy = exports.voteOf = exports.candidates = exports.winsByCulture = exports.dominates = exports.sharesOf = exports.contenders = exports.TURNS_AFTER_DECLINING = exports.TURNS_BETWEEN_ELECTIONS = exports.STANDS_WITH = exports.CITY_CULTURE = exports.DOMINATION = void 0;
 const standing_1 = require("../../diplomacy/lib/standing");
 const isHuman_1 = require("../../difficulty/isHuman");
 const attitude_1 = require("../../diplomacy/lib/attitude");
@@ -138,12 +138,15 @@ const standingOn = (turn, game) => {
     return host === undefined ? [] : (0, exports.candidates)(host, game);
 };
 exports.standingOn = standingOn;
-/** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */
-const elected = (turn, game) => {
+/** Every vote cast on a turn the United Nations vote, `null` for one for nobody: none at all, when they don't. */
+const votesOn = (turn, game) => {
     const standing = (0, exports.standingOn)(turn, game);
     return standing.length === 0
-        ? null
-        : (0, exports.electedBy)((0, exports.contenders)(game).map((voter) => (0, exports.voteOf)(voter, standing, game, turn)));
+        ? []
+        : (0, exports.contenders)(game).map((voter) => (0, exports.voteOf)(voter, standing, game, turn));
 };
+exports.votesOn = votesOn;
+/** Who the United Nations elect, on a turn they vote: `null` when nobody is, or there's no vote. */
+const elected = (turn, game) => (0, exports.electedBy)((0, exports.votesOn)(turn, game));
 exports.elected = elected;
 //# sourceMappingURL=victory.js.map

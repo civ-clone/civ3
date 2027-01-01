@@ -1,4 +1,13 @@
-import { ForbiddenPalace } from '../wonder/SmallWonders';
+import { Condition } from '@civ-clone/core-requirement/Requirement';
+import {
+  ForbiddenPalace,
+  HeroicEpic,
+  MilitaryAcademy,
+  Pentagon,
+  SecretPoliceHq,
+  WallStreet,
+} from '../wonder/SmallWonders';
+import { describedRequirements } from '../wonder/Requirements';
 import ProcessYield from '@civ-clone/core-city/Rules/ProcessYield';
 import { Production } from '../city/Yields';
 import { expect } from 'chai';
@@ -13,6 +22,27 @@ const sixMore = ({ addCity }: Setting, player: Player, y: number): void =>
 
 describe('small Wonders', function (): void {
   this.timeout(20000);
+
+  it('should each say what they need that is no building of their own city', (): void => {
+    const needs = (subject: unknown): string[] =>
+      describedRequirements
+        .filter((entry) => entry.subject === subject)
+        .flatMap(({ targets }) =>
+          targets.map((target) =>
+            target instanceof Condition ? target.id : target.name
+          )
+        );
+
+    expect(needs(Pentagon)).to.eql(['civ3-wonder:armies-3']);
+    expect(needs(HeroicEpic)).to.eql(['civ3-wonder:victorious-army']);
+    expect(needs(MilitaryAcademy)).to.eql(['civ3-wonder:victorious-army']);
+    expect(needs(ForbiddenPalace)).to.eql(['civ3-wonder:many-cities']);
+    expect(needs(SecretPoliceHq)).to.eql([
+      'Communism',
+      'civ3-wonder:many-cities',
+    ]);
+    expect(needs(WallStreet)).to.eql(['StockExchange']);
+  });
 
   it('should be one to a civilization, however many of its cities were building one', async (): Promise<void> => {
     const setting = await setUp(),

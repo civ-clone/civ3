@@ -3,6 +3,8 @@ import {
   contenders,
   dominates,
   elected,
+  standingOn,
+  votesOn,
   winsByCulture,
 } from '../../lib/victory';
 import { conqueror, isConquest } from '@civ-clone/base-game-end/lib/conquest';
@@ -19,7 +21,7 @@ import { yearReached } from '@civ-clone/base-game-end/lib/year';
 
 /** The endings looked for once every player has moved. The first to apply ends the game, and none applies after it. */
 export const getRules = (
-  game: Pick<Game, 'gameResult' | 'rules' | 'year'> & VictoryGame
+  game: Pick<Game, 'engine' | 'gameResult' | 'rules' | 'year'> & VictoryGame
 ): End[] => {
   const end = (reason: string, winner: Player | null, turn: Turn): void => {
       endGame(reason, winner, game.gameResult, game.rules, turn);
@@ -70,6 +72,23 @@ export const getRules = (
       new Effect((turn: Turn): void =>
         end('date', rankings(contenders(game), game.rules)[0] ?? null, turn)
       )
+    ),
+
+    // The United Nations voted, and nobody won by that or anything else: whoever stood or voted hears it came to nothing.
+    //  Last, and asked as it applies, as every criterion is asked before any of the endings above is.
+    new End(
+      'civ3-game-end:turn/end/inconclusive-vote',
+      new Effect((turn: Turn): void => {
+        const votes = votesOn(turn.value(), game);
+
+        if (votes.length > 0 && game.gameResult.get() === null) {
+          game.engine.emit(
+            'united-nations:inconclusive',
+            standingOn(turn.value(), game),
+            votes
+          );
+        }
+      })
     ),
   ];
 };

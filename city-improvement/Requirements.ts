@@ -13,6 +13,14 @@ export const sites = {
   water: new Condition('civ3-city-improvement:waterside-city'),
 };
 
+/** What a small Wonder needs of its player, which `wonder/Rules/City/build` decides. */
+export const holdings = {
+  manyCities: new Condition('civ3-wonder:many-cities'),
+  victoriousArmy: new Condition('civ3-wonder:victorious-army'),
+  armies: (count: number): Condition =>
+    new Condition(`civ3-wonder:armies-${count}`),
+};
+
 /**
  * What the buildings in `table` need of the city that builds them, as the entries their build rules are made from
  *  (`city/lib/deriveBuildRules`): an advance, buildings, and resources.
@@ -61,42 +69,64 @@ export const describedRequirementsOf = (
   table: BuildingEntry[],
   area: string
 ): Requirement[] =>
-  table.flatMap(({ building, site, needs = [], obsoleteWith }) => [
-    ...(site === undefined
-      ? []
-      : [
-          new Requirement({
-            id: `${area}:city/build/site/${building.name}`,
-            subject: building,
-            relation: 'requires',
-            targets: [sites[site]],
-            range: 'city',
-          }),
-        ]),
-    ...needs
-      .filter(([, count]) => count > 1)
-      .map(
-        ([Needed]) =>
-          new Requirement({
-            id: `${area}:city/build/several/${building.name}`,
-            subject: building,
-            relation: 'requires',
-            targets: [Needed],
-            range: 'player',
-          })
-      ),
-    ...(obsoleteWith === undefined
-      ? []
-      : [
-          new Requirement({
-            id: `${area}:obsolete/${building.name}`,
-            subject: building,
-            relation: 'obsoletedBy',
-            targets: [obsoleteWith],
-            range: 'player',
-          }),
-        ]),
-  ]);
+  table.flatMap(
+    ({
+      armiesNeeded,
+      building,
+      government,
+      needs = [],
+      needsManyCities,
+      needsVictoriousArmy,
+      obsoleteWith,
+      site,
+    }) => {
+      const described = (
+        rule: string,
+        target: Target | undefined,
+        range: Requirement['range'],
+        relation: Requirement['relation'] = 'requires'
+      ): Requirement[] =>
+        target === undefined
+          ? []
+          : [
+              new Requirement({
+                id: `${area}:${rule}/${building.name}`,
+                subject: building,
+                relation,
+                targets: [target],
+                range,
+              }),
+            ];
+
+      return [
+        ...described('city/build/site', site && sites[site], 'city'),
+        ...described('city/build/government', government, 'player'),
+        ...needs
+          .filter(([, count]) => count > 1)
+          .flatMap(([Needed]) =>
+            described('city/build/several', Needed, 'player')
+          ),
+        ...described(
+          'city/build/armies',
+          armiesNeeded === undefined
+            ? undefined
+            : holdings.armies(armiesNeeded),
+          'player'
+        ),
+        ...described(
+          'city/build/many-cities',
+          needsManyCities ? holdings.manyCities : undefined,
+          'player'
+        ),
+        ...described(
+          'city/build/victorious-army',
+          needsVictoriousArmy ? holdings.victoriousArmy : undefined,
+          'player'
+        ),
+        ...described('obsolete', obsoleteWith, 'player', 'obsoletedBy'),
+      ];
+    }
+  );
 
 export const buildRequirements = requirementsOf(
   buildingTable,
