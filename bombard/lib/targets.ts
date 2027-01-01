@@ -42,7 +42,7 @@ export const isLethal = (by: Unit, target: Unit): boolean =>
   ) ?? false;
 
 /** Whether a shot from `by` can hurt `target`, which one with a hit point left is spared from most. */
-const canHurt = (by: Unit, target: Unit, inCity: boolean): boolean => {
+export const canHurt = (by: Unit, target: Unit, inCity: boolean): boolean => {
   if (target.destroyed() || (target instanceof Air && !isLethal(by, target))) {
     return false;
   }

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.bombardTargets = exports.inRange = exports.targetsOn = exports.buildingsAndPeople = exports.defenceAgainst = exports.isLethal = exports.hitChance = exports.IMPROVEMENT = exports.BUILDING = exports.CITIZEN = void 0;
+exports.bombardTargets = exports.inRange = exports.targetsOn = exports.buildingsAndPeople = exports.defenceAgainst = exports.canHurt = exports.isLethal = exports.hitChance = exports.IMPROVEMENT = exports.BUILDING = exports.CITIZEN = void 0;
 const Types_1 = require("../../unit/Types");
 const aircraft_1 = require("./aircraft");
 const Palace_1 = require("@civ-clone/base-city-improvement-palace/Palace");
@@ -42,6 +42,7 @@ const canHurt = (by, target, inCity) => {
     }
     return target.hitPoints()[0] > 1 || (0, exports.isLethal)(by, target);
 };
+exports.canHurt = canHurt;
 /**
  * What `target` stands up to `by`'s shots with: its defence with all that helps it, but that a city's own works against
  *  bombardment count for a number of their own rather than for the percentage they add to a battle.
@@ -88,7 +89,7 @@ const targetsOn = (unit, tile, game) => {
     const { cities, tileImprovements, units } = game, city = cities.getByTile(tile), hurt = units
         .getByTile(tile)
         .filter((other) => (0, enemies_1.default)(unit.player(), other.player(), game) &&
-        canHurt(unit, other, city !== null) &&
+        (0, exports.canHurt)(unit, other, city !== null) &&
         (0, seen_1.isSeenBy)(other, unit.player(), game.rules))
         .map((other) => ({
         kind: 'unit',

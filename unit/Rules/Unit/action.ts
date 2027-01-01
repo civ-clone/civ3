@@ -94,6 +94,8 @@ import { Peace } from '@civ-clone/library-diplomacy/Declarations';
 import { standsBeside } from '../../../structures/lib/structures';
 import mayBePillaged from '@civ-clone/base-unit-action-pillage/lib/mayBePillaged';
 import Terrain from '@civ-clone/core-terrain/Terrain';
+import StealthAttack from '../../../bombard/StealthAttack';
+import { stealthTargets } from '../../../bombard/lib/stealth';
 import Tile from '@civ-clone/core-world/Tile';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -613,6 +615,25 @@ export const getRules = (game: Game): (Action | BuildOnCitySquare)[] => {
         ],
         effect: (unit: Unit, to: Tile, from: Tile = unit.tile()): UnitAction =>
           new Attack(from, to, unit, ruleRegistry, unitRegistry, game.rng),
+      },
+
+      {
+        name: 'stealth-attack',
+        criteria: [
+          ...attackCriteria,
+          canAttackFromHere,
+          new Criterion(
+            (unit: Unit, to: Tile, from: Tile = unit.tile()): boolean =>
+              attacksUnnoticed(unit, to, game) ||
+              allPeaceExpired.validate(unit, to, from)
+          ),
+          new Criterion(
+            (unit: Unit, to: Tile): boolean =>
+              stealthTargets(unit, to, game).length > 0
+          ),
+        ],
+        effect: (unit: Unit, to: Tile, from: Tile = unit.tile()): UnitAction =>
+          new StealthAttack(from, to, unit, game),
       },
 
       {

@@ -6,6 +6,7 @@ const UnitImprovements_1 = require("../../unit/UnitImprovements");
 const Pillaged_1 = require("@civ-clone/core-tile-improvement/Rules/Pillaged");
 const targets_1 = require("./targets");
 const craters_1 = require("./craters");
+const stealth_1 = require("./stealth");
 const PrecisionStrike_1 = require("../PrecisionStrike");
 const precision_1 = require("./precision");
 const unitTable_1 = require("../../unit/unitTable");
@@ -44,7 +45,23 @@ const hit = (unit, target, action, game) => {
 };
 /** Fires each of `unit`'s shots at `tile`, and returns what was hit. */
 const strike = (unit, tile, action, game) => {
-    const { strength, rate } = (0, unitTable_1.unitEntry)(unit).bombard, struck = [], aim = action instanceof PrecisionStrike_1.default ? precision_1.precisionTargetsOn : targets_1.targetsOn, pick = (from) => from[Math.floor(game.rng() * from.length)];
+    const { strength, rate } = (0, unitTable_1.unitEntry)(unit).bombard, struck = [], picked = (0, stealth_1.aimOf)(unit), 
+    // One picked out of a stack takes every shot for as long as it stands.
+    aim = picked !== null
+        ? () => picked.destroyed()
+            ? []
+            : [
+                [
+                    {
+                        kind: 'unit',
+                        unit: picked,
+                        defence: (0, targets_1.defenceAgainst)(unit, picked, game),
+                    },
+                ],
+            ]
+        : action instanceof PrecisionStrike_1.default
+            ? precision_1.precisionTargetsOn
+            : targets_1.targetsOn, pick = (from) => from[Math.floor(game.rng() * from.length)];
     for (let shot = 0; shot < rate; shot++) {
         const kinds = aim(unit, tile, game);
         if (kinds.length === 0) {

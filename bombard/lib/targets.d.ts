@@ -34,6 +34,12 @@ export type Target =
 export declare const hitChance: (strength: number, defence: number) => number;
 /** Whether `by` can take the last hit point of `target`. */
 export declare const isLethal: (by: Unit, target: Unit) => boolean;
+/** Whether a shot from `by` can hurt `target`, which one with a hit point left is spared from most. */
+export declare const canHurt: (
+  by: Unit,
+  target: Unit,
+  inCity: boolean
+) => boolean;
 /**
  * What `target` stands up to `by`'s shots with: its defence with all that helps it, but that a city's own works against
  *  bombardment count for a number of their own rather than for the percentage they add to a battle.
