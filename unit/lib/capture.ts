@@ -9,7 +9,10 @@ import Unit from '@civ-clone/core-unit/Unit';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { unitEntry } from '../unitTable';
 
-/** What was captured on a tile from one player, and what was destroyed as it was no use: the names of their kinds. */
+/**
+ * What was captured on a tile from one player, and what was destroyed as it was no use: the names of their kinds as they
+ *  were lost, so one Settlers, though two Workers come of it.
+ */
 export interface Haul {
   from: Player;
   captured: string[];
@@ -118,11 +121,7 @@ export const captureAll = (by: Unit, tile: Tile, game: CaptureGame): void => {
         name = unit.sourceClass().name,
         taken = take(unit, by, game);
 
-      haul.captured.push(...taken.map((each) => each.sourceClass().name));
-
-      if (taken.length === 0) {
-        haul.destroyed.push(name);
-      }
+      (taken.length > 0 ? haul.captured : haul.destroyed).push(name);
 
       hauls.set(from, haul);
     }

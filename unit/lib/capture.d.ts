@@ -2,7 +2,10 @@ import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
-/** What was captured on a tile from one player, and what was destroyed as it was no use: the names of their kinds. */
+/**
+ * What was captured on a tile from one player, and what was destroyed as it was no use: the names of their kinds as they
+ *  were lost, so one Settlers, though two Workers come of it.
+ */
 export interface Haul {
   from: Player;
   captured: string[];
