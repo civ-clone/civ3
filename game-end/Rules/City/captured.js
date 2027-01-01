@@ -7,21 +7,21 @@ const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Lost_1 = require("@civ-clone/core-city/Rules/Lost");
 const Low_1 = require("@civ-clone/core-rule/Priorities/Low");
 const CityImprovements_1 = require("@civ-clone/library-city/CityImprovements");
-const hasPalace = (city, game) => game.cityImprovements
-    .getByCity(city)
-    .some((improvement) => improvement instanceof CityImprovements_1.Palace);
-/** Has `loser` rule from the largest city they have left, if `city` was their capital. */
+const flips_1 = require("../../../culture/lib/flips");
+const newCapital_1 = require("../../../city-improvement/lib/newCapital");
+/** Has `loser` rule from another city (`newCapital`), if `city` was their capital. */
 const moveCapital = (city, loser, game) => {
-    const left = game.cities
-        .getByPlayer(loser)
-        .filter((other) => other !== city && !other.destroyed());
-    if (left.length === 0 || left.some((other) => hasPalace(other, game))) {
+    if ((0, flips_1.capitalOf)(loser, game) !== null) {
         return;
     }
-    const size = (other) => game.cityGrowth.getByCity(other).size();
-    new CityImprovements_1.Palace(left.reduce((largest, other) => size(other) > size(largest) ? other : largest), game.rules);
+    const capital = (0, newCapital_1.newCapital)(loser, game, city);
+    if (capital === null) {
+        return;
+    }
+    new CityImprovements_1.Palace(capital, game.rules);
+    game.engine.emit('palace:moved', loser, capital, city);
 };
-/** A civilization that loses its capital rules from its largest city left, where a Palace stands at once. */
+/** A civilization that loses its capital rules from another, where a Palace stands at once, for nothing. */
 const getRules = (game) => [
     new Captured_1.default('civ3-game-end:city/captured/new-capital', 
     // Once the captured city has lost its own.

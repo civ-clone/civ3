@@ -7,38 +7,32 @@ import Lost from '@civ-clone/core-city/Rules/Lost';
 import Low from '@civ-clone/core-rule/Priorities/Low';
 import { Palace } from '@civ-clone/library-city/CityImprovements';
 import Player from '@civ-clone/core-player/Player';
+import { capitalOf } from '../../../culture/lib/flips';
+import {
+  NewCapitalGame,
+  newCapital,
+} from '../../../city-improvement/lib/newCapital';
 
-export type CapitalGame = Pick<
-  Game,
-  'cities' | 'cityGrowth' | 'cityImprovements' | 'rules'
->;
+export type CapitalGame = NewCapitalGame &
+  Pick<Game, 'cityImprovements' | 'engine' | 'rules'>;
 
-const hasPalace = (city: City, game: CapitalGame): boolean =>
-  game.cityImprovements
-    .getByCity(city)
-    .some((improvement) => improvement instanceof Palace);
-
-/** Has `loser` rule from the largest city they have left, if `city` was their capital. */
+/** Has `loser` rule from another city (`newCapital`), if `city` was their capital. */
 const moveCapital = (city: City, loser: Player, game: CapitalGame): void => {
-  const left = game.cities
-    .getByPlayer(loser)
-    .filter((other) => other !== city && !other.destroyed());
-
-  if (left.length === 0 || left.some((other) => hasPalace(other, game))) {
+  if (capitalOf(loser, game) !== null) {
     return;
   }
 
-  const size = (other: City): number => game.cityGrowth.getByCity(other).size();
+  const capital = newCapital(loser, game, city);
 
-  new Palace(
-    left.reduce((largest, other) =>
-      size(other) > size(largest) ? other : largest
-    ),
-    game.rules
-  );
+  if (capital === null) {
+    return;
+  }
+
+  new Palace(capital, game.rules);
+  game.engine.emit('palace:moved', loser, capital, city);
 };
 
-/** A civilization that loses its capital rules from its largest city left, where a Palace stands at once. */
+/** A civilization that loses its capital rules from another, where a Palace stands at once, for nothing. */
 export const getRules = (game: CapitalGame): (Captured | Lost)[] => [
   new Captured(
     'civ3-game-end:city/captured/new-capital',
