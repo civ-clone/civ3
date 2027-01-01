@@ -10,10 +10,10 @@ const hasCivilizationTrait_1 = require("../../../civilization/lib/hasCivilizatio
 const unitTable_1 = require("../../unitTable");
 /** How likely a ship is to sink where it isn't safe, each turn it ends there, and one of a Seafaring civilization's. */
 exports.SINKS = 1 / 2, exports.SEAFARING_SINKS = 1 / 4;
-/** Whether `unit` could sink where it is: the sea is safe for all the ships of a civilization that has `safeAtSea`. */
-const mightSink = (unit, safeAtSea) => {
+/** Whether `unit` could sink on `tile`, where it is unless another is given: the sea is safe for all the ships of a civilization that has `safeAtSea`. */
+const mightSink = (unit, safeAtSea, tile = unit.tile()) => {
     var _a, _b;
-    const terrain = unit.tile().terrain(), abilities = (_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.abilities) !== null && _b !== void 0 ? _b : [];
+    const terrain = tile.terrain(), abilities = (_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.abilities) !== null && _b !== void 0 ? _b : [];
     return ((terrain instanceof Terrains_1.Sea &&
         !safeAtSea &&
         abilities.includes('sinksInSea')) ||

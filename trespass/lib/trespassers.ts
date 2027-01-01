@@ -1,7 +1,9 @@
 import { Land, Naval } from '../../unit/Types';
 import { atWar, haveMet } from '../../diplomacy/lib/standing';
+import { ArmyUnit } from '../../unit/Units';
 import Dependencies from '../../diplomacy/lib/Dependencies';
 import { Game } from '@civ-clone/core-game';
+import { ITransport } from '@civ-clone/core-unit-transport/Transport';
 import { IBuildable } from '@civ-clone/core-city-build/Buildable';
 import Player from '@civ-clone/core-player/Player';
 import ToldToLeave from '../Records/ToldToLeave';
@@ -78,11 +80,13 @@ export const trespassersOn = (
   game: TrespassGame
 ): Unit[] => trespassersByHolder(player, game).get(holder) ?? [];
 
-/** Whether any of `units` could fight. Who only works, settles or explores is asked to go, and never ordered. */
-export const anyArmed = (units: Unit[]): boolean =>
-  units.some((unit) =>
-    isFightingUnit(unit.sourceClass() as unknown as IBuildable)
-  );
+/** Whether `unit`, or anybody it carries, could fight: an army by who is in it. */
+export const isArmed = (unit: Unit, game: Pick<Game, 'transports'>): boolean =>
+  isFightingUnit(unit.sourceClass() as unknown as IBuildable) ||
+  (unit instanceof ArmyUnit && unit.attack().value() > 0) ||
+  game.transports
+    .getByTransport(unit as unknown as ITransport)
+    .some((manifest) => isArmed(manifest.unit(), game));
 
 export const toldToLeave = (
   holder: Player,

@@ -25,8 +25,11 @@ export declare const trespassersOn: (
   player: Player,
   game: TrespassGame
 ) => Unit[];
-/** Whether any of `units` could fight. Who only works, settles or explores is asked to go, and never ordered. */
-export declare const anyArmed: (units: Unit[]) => boolean;
+/** Whether `unit`, or anybody it carries, could fight: an army by who is in it. */
+export declare const isArmed: (
+  unit: Unit,
+  game: Pick<Game, 'transports'>
+) => boolean;
 export declare const toldToLeave: (
   holder: Player,
   player: Player,

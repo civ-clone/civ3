@@ -8,6 +8,7 @@ import { Game } from '@civ-clone/core-game';
 import { ITransport } from '@civ-clone/core-unit-transport/Transport';
 import LostAtSea from '@civ-clone/core-unit-transport/Rules/LostAtSea';
 import Player from '@civ-clone/core-player/Player';
+import Tile from '@civ-clone/core-world/Tile';
 import TurnEnd from '@civ-clone/core-player/Rules/TurnEnd';
 import Unit from '@civ-clone/core-unit/Unit';
 import hasCivilizationTrait from '../../../civilization/lib/hasCivilizationTrait';
@@ -17,9 +18,13 @@ import { unitEntry } from '../../unitTable';
 export const SINKS = 1 / 2,
   SEAFARING_SINKS = 1 / 4;
 
-/** Whether `unit` could sink where it is: the sea is safe for all the ships of a civilization that has `safeAtSea`. */
-export const mightSink = (unit: Unit, safeAtSea: boolean): boolean => {
-  const terrain = unit.tile().terrain(),
+/** Whether `unit` could sink on `tile`, where it is unless another is given: the sea is safe for all the ships of a civilization that has `safeAtSea`. */
+export const mightSink = (
+  unit: Unit,
+  safeAtSea: boolean,
+  tile: Tile = unit.tile()
+): boolean => {
+  const terrain = tile.terrain(),
     abilities = unitEntry(unit)?.abilities ?? [];
 
   return (

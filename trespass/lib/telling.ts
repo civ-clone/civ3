@@ -1,6 +1,6 @@
 import {
   TrespassGame,
-  anyArmed,
+  isArmed,
   toldToLeave,
   trespassersOn,
 } from './trespassers';
@@ -12,7 +12,7 @@ import { declareWar } from '../../diplomacy/lib/declareWar';
 import { dependenciesOf } from '../../diplomacy/registerRules';
 import isHuman from '../../difficulty/isHuman';
 import { remember } from '../../diplomacy/lib/attitude';
-import { withdraw } from './withdraw';
+import { WithdrawGame, wayOut, withdraw } from './withdraw';
 import wouldGoToWar from '../../diplomacy/lib/wouldGoToWar';
 
 declare global {
@@ -29,12 +29,12 @@ const ASKED = 1,
 
 /**
  * What `holder` can tell `player` whose units are on its land: to please go, and from the next turn on, if they are still
- *  there and could fight, to leave or go to war. `null` if it can say nothing.
+ *  there and could fight, to leave or go to war, unless there is nowhere for them to go. `null` if it can say nothing.
  */
 export const canTell = (
   holder: Player,
   player: Player,
-  game: TrespassGame & Pick<Game, 'turn'>
+  game: TrespassGame & WithdrawGame & Pick<Game, 'turn'>
 ): 'ask' | 'order' | null => {
   const units = trespassersOn(holder, player, game);
 
@@ -48,7 +48,9 @@ export const canTell = (
     return 'ask';
   }
 
-  return !told.isOrder() && told.when() < game.turn.value() && anyArmed(units)
+  return !told.isOrder() &&
+    told.when() < game.turn.value() &&
+    units.some((unit) => isArmed(unit, game) && wayOut(unit, game) !== null)
     ? 'order'
     : null;
 };
@@ -74,8 +76,12 @@ export const answerOrder = async (
   game: Game
 ): Promise<void> => {
   const dependencies = dependenciesOf(game),
+    told = toldToLeave(holder, player, game),
+    // This order, and not one given since.
     stands = (): boolean =>
-      toldToLeave(holder, player, game)?.isOrder() === true &&
+      told !== null &&
+      told.isOrder() &&
+      toldToLeave(holder, player, game) === told &&
       trespassersOn(holder, player, game).length > 0;
 
   if (!stands()) {

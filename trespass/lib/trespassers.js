@@ -1,8 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.toldToLeave = exports.anyArmed = exports.trespassersOn = exports.trespassersByHolder = exports.needsLeave = void 0;
+exports.toldToLeave = exports.isArmed = exports.trespassersOn = exports.trespassersByHolder = exports.needsLeave = void 0;
 const Types_1 = require("../../unit/Types");
 const standing_1 = require("../../diplomacy/lib/standing");
+const Units_1 = require("../../unit/Units");
 const ToldToLeave_1 = require("../Records/ToldToLeave");
 const nationality_1 = require("../../unit/lib/nationality");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
@@ -50,9 +51,13 @@ const trespassersByHolder = (player, game) => {
 exports.trespassersByHolder = trespassersByHolder;
 const trespassersOn = (holder, player, game) => { var _a; return (_a = (0, exports.trespassersByHolder)(player, game).get(holder)) !== null && _a !== void 0 ? _a : []; };
 exports.trespassersOn = trespassersOn;
-/** Whether any of `units` could fight. Who only works, settles or explores is asked to go, and never ordered. */
-const anyArmed = (units) => units.some((unit) => (0, military_1.isFightingUnit)(unit.sourceClass()));
-exports.anyArmed = anyArmed;
+/** Whether `unit`, or anybody it carries, could fight: an army by who is in it. */
+const isArmed = (unit, game) => (0, military_1.isFightingUnit)(unit.sourceClass()) ||
+    (unit instanceof Units_1.ArmyUnit && unit.attack().value() > 0) ||
+    game.transports
+        .getByTransport(unit)
+        .some((manifest) => (0, exports.isArmed)(manifest.unit(), game));
+exports.isArmed = isArmed;
 const toldToLeave = (holder, player, { interactions }) => {
     var _a;
     return (_a = interactions

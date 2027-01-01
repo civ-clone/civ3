@@ -14,7 +14,7 @@ const wouldGoToWar_1 = require("../../diplomacy/lib/wouldGoToWar");
 const ASKED = 1, ORDERED = 4;
 /**
  * What `holder` can tell `player` whose units are on its land: to please go, and from the next turn on, if they are still
- *  there and could fight, to leave or go to war. `null` if it can say nothing.
+ *  there and could fight, to leave or go to war, unless there is nowhere for them to go. `null` if it can say nothing.
  */
 const canTell = (holder, player, game) => {
     const units = (0, trespassers_1.trespassersOn)(holder, player, game);
@@ -25,7 +25,9 @@ const canTell = (holder, player, game) => {
     if (told === null) {
         return 'ask';
     }
-    return !told.isOrder() && told.when() < game.turn.value() && (0, trespassers_1.anyArmed)(units)
+    return !told.isOrder() &&
+        told.when() < game.turn.value() &&
+        units.some((unit) => (0, trespassers_1.isArmed)(unit, game) && (0, withdraw_1.wayOut)(unit, game) !== null)
         ? 'order'
         : null;
 };
@@ -42,11 +44,12 @@ const leave = (player, holder, game) => {
 };
 /** What `player` does about an order of `holder`'s: a person is asked, and a computer player leaves unless it would fight. */
 const answerOrder = async (player, holder, game) => {
-    const dependencies = (0, registerRules_1.dependenciesOf)(game), stands = () => {
-        var _a;
-        return ((_a = (0, trespassers_1.toldToLeave)(holder, player, game)) === null || _a === void 0 ? void 0 : _a.isOrder()) === true &&
-            (0, trespassers_1.trespassersOn)(holder, player, game).length > 0;
-    };
+    const dependencies = (0, registerRules_1.dependenciesOf)(game), told = (0, trespassers_1.toldToLeave)(holder, player, game), 
+    // This order, and not one given since.
+    stands = () => told !== null &&
+        told.isOrder() &&
+        (0, trespassers_1.toldToLeave)(holder, player, game) === told &&
+        (0, trespassers_1.trespassersOn)(holder, player, game).length > 0;
     if (!stands()) {
         return;
     }

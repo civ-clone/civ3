@@ -1,16 +1,25 @@
+import BarbarianCamp from '../../barbarians/BarbarianCamp';
 import City from '@civ-clone/core-city/City';
 import { Game } from '@civ-clone/core-game';
+import { Fortified } from '../../unit/UnitImprovements';
 import { Land } from '../../unit/Types';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import Withdrawal from '../Withdrawal';
 import { canEnter } from '@civ-clone/core-unit/Rules/CanEnter';
 import { civ1Distance } from '../../world/lib/civ1Distance';
+import { mightSink } from '../../unit/Rules/Player/turnEnd';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 
 export type WithdrawGame = Pick<
   Game,
-  'cities' | 'landMasses' | 'rules' | 'units'
+  | 'cities'
+  | 'goodyHuts'
+  | 'landMasses'
+  | 'rules'
+  | 'tileImprovements'
+  | 'unitImprovements'
+  | 'units'
 >;
 
 /** How far off the land somebody may be put: any farther and they are sent home. */
@@ -28,14 +37,40 @@ const mayStand = (unit: Unit, tile: Tile, game: WithdrawGame): boolean => {
     game.units
       .getByTile(tile)
       .every((other) => other.player() === unit.player()) &&
+    // Nobody is sent where they'd drown, whatever their civilization knows of the sea.
+    !mightSink(unit, false, tile) &&
+    // Nor to open a village or scatter a camp.
+    game.goodyHuts.getByTile(tile) === null &&
+    !game.tileImprovements
+      .getByTile(tile)
+      .some((improvement) => improvement instanceof BarbarianCamp) &&
     canEnter(unit, tile, unit.tile(), game.rules)
   );
+};
+
+/** The waters a ship on `from` can sail to without going far, through cities too. */
+const watersFrom = (from: Tile, game: WithdrawGame): Set<Tile> => {
+  const found = new Set<Tile>([from]);
+
+  for (const tile of found) {
+    tile
+      .getNeighbours()
+      .filter(
+        (next) =>
+          civ1Distance(from, next) <= FARTHEST &&
+          (next.isWater() || game.cities.getByTile(next) !== null)
+      )
+      .forEach((next) => found.add(next));
+  }
+
+  return found;
 };
 
 /** The nearest tile that is nobody's or its own for `unit`, by land on the same land, or else its nearest city. */
 export const wayOut = (unit: Unit, game: WithdrawGame): Tile | null => {
   const from = unit.tile(),
     land = game.landMasses.getByTile(from),
+    waters = unit instanceof Land ? null : watersFrom(from, game),
     nearest = <T>(items: T[], tileOf: (item: T) => Tile): T | null =>
       items.reduce<[T | null, number]>(
         ([best, least], item) => {
@@ -54,8 +89,9 @@ export const wayOut = (unit: Unit, game: WithdrawGame): Tile | null => {
         .filter(
           (tile) =>
             civ1Distance(from, tile) === radius &&
-            (!(unit instanceof Land) ||
-              game.landMasses.getByTile(tile) === land) &&
+            (waters === null
+              ? game.landMasses.getByTile(tile) === land
+              : waters.has(tile)) &&
             mayStand(unit, tile, game)
         ),
       (tile) => tile
@@ -88,6 +124,11 @@ export const withdraw = (units: Unit[], game: WithdrawGame): Unit[] =>
       return false;
     }
 
+    // Not dug in where it is going.
+    game.unitImprovements
+      .getByUnit(unit)
+      .filter((improvement) => improvement instanceof Fortified)
+      .forEach((improvement) => game.unitImprovements.unregister(improvement));
     unit.action(new Withdrawal(unit.tile(), to, unit, game.rules));
 
     return true;

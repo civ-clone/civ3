@@ -29,7 +29,7 @@ const remembered = {
     'fought-our-enemy': { fades: 1, least: -13 },
     gifts: { fades: 1, least: -10 },
     'agent-caught': { fades: 1 },
-    'told-to-leave': { fades: 1 },
+    'told-to-leave': { fades: 1, most: 5 },
 };
 /** What each thing that runs between the two counts for, each for once however many of it there are. */
 const ALLIANCE = -2, EMBARGO = -1, EMBARGOED = 10, MUTUAL_PROTECTION = -10, RESOURCE = -5, RIGHT_OF_PASSAGE = -5, TRADE = -1;
@@ -53,14 +53,14 @@ const entriesOf = (game, holder, toward) => game.interactions
     .filter((interaction) => interaction instanceof AttitudeEntry_1.default && interaction.holder() === holder);
 /** `holder` will remember that `toward` did something, for `value`. Barbarians neither remember nor are remembered. */
 const remember = (game, holder, toward, cause, value) => {
-    var _a, _b, _c;
+    var _a, _b, _c, _d, _e;
     if (value === 0 ||
         holder === toward ||
         (0, isBarbarian_1.default)(holder) ||
         (0, isBarbarian_1.default)(toward)) {
         return;
     }
-    const entry = entriesOf(game, holder, toward).find((entry) => entry.cause() === cause), total = Math.max(((_a = entry === null || entry === void 0 ? void 0 : entry.value()) !== null && _a !== void 0 ? _a : 0) + value, (_c = (_b = remembered[cause]) === null || _b === void 0 ? void 0 : _b.least) !== null && _c !== void 0 ? _c : -Infinity);
+    const entry = entriesOf(game, holder, toward).find((entry) => entry.cause() === cause), total = Math.min((_b = (_a = remembered[cause]) === null || _a === void 0 ? void 0 : _a.most) !== null && _b !== void 0 ? _b : Infinity, Math.max(((_c = entry === null || entry === void 0 ? void 0 : entry.value()) !== null && _c !== void 0 ? _c : 0) + value, (_e = (_d = remembered[cause]) === null || _d === void 0 ? void 0 : _d.least) !== null && _e !== void 0 ? _e : -Infinity));
     if (entry) {
         entry.setValue(total);
         return;

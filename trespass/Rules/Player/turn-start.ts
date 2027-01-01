@@ -36,13 +36,18 @@ export const getRules = (game: Game): TurnStart[] => {
     new TurnStart(
       'civ3-trespass:player/turn-start/answer-orders',
       new Low(),
-      new Effect((player: Player): void =>
-        told(player)
+      // One at a time: a person is asked about each.
+      new Effect((player: Player): void => {
+        void told(player)
           .filter(
             (record) => record.trespasser() === player && record.isOrder()
           )
-          .forEach((record) => void answerOrder(player, record.holder(), game))
-      )
+          .reduce(
+            (before, record) =>
+              before.then(() => answerOrder(player, record.holder(), game)),
+            Promise.resolve()
+          );
+      })
     ),
     new TurnStart(
       'civ3-trespass:player/turn-start/tell-to-leave',

@@ -1,4 +1,11 @@
-import { Galley, Settlers, Warrior, Workers } from '../unit/Units';
+import {
+  ArmyUnit,
+  Galley,
+  Settlers,
+  Transport,
+  Warrior,
+  Workers,
+} from '../unit/Units';
 import declareWar, { makePeace } from '../diplomacy/lib/declareWar';
 import AIClient from '@civ-clone/core-ai-client/AIClient';
 import Agreement from '@civ-clone/core-agreement/Agreement';
@@ -12,6 +19,12 @@ import Tile from '@civ-clone/core-world/Tile';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
 import { Move } from '../unit/Actions';
+import { Fortified } from '../unit/UnitImprovements';
+import { Sea } from '../world/Terrains';
+import { ArmyMembers, armyMembers } from '../unit/ArmyMembers';
+import { mightSink } from '../unit/Rules/Player/turnEnd';
+import { unitEntry } from '../unit/unitTable';
+import { wayOut, withdraw } from '../trespass/lib/withdraw';
 import { agreements } from '@civ-clone/core-agreement/Agreement';
 import { atWar } from '../diplomacy/lib/standing';
 import { attitudeReasons } from '../diplomacy/lib/attitude';
@@ -268,7 +281,7 @@ describe('trespass', function (): void {
     const held = [at(14, 4), at(14, 5), at(14, 6)].find(
         (tile) => holderOf(tile) === player
       )!,
-      galley = unit(Galley, enemy, held.x(), held.y()) as any,
+      galley = unit(Transport, enemy, held.x(), held.y()) as any,
       settlers = unit(Settlers, enemy, held.x(), held.y());
 
     galley.stow(settlers, held);
@@ -282,5 +295,101 @@ describe('trespass', function (): void {
     expect(galley.tile().isWater()).to.equal(true);
     expect(holderOf(galley.tile())).to.equal(null);
     expect(settlers.tile()).to.equal(galley.tile());
+  });
+
+  const canOrder = async (
+    make: (setting: any, put: (Type: any) => Unit) => void
+  ): Promise<unknown> => {
+    const setting = await start(),
+      { enemy, game, player, unit } = setting;
+
+    make(setting, (Type) => unit(Type, enemy, 2, 3));
+    tellToLeave(player, enemy, game);
+    game.turn.increment();
+
+    return canTell(player, enemy, game);
+  };
+
+  it('should order off an army by who is in it, and a ship by who is aboard', async (): Promise<void> => {
+    expect(await canOrder((_, put) => put(Workers))).to.equal(null);
+    expect(await canOrder((_, put) => put(ArmyUnit))).to.equal(null);
+    expect(
+      await canOrder(({ game }, put) => {
+        const members = new ArmyMembers(put(ArmyUnit));
+
+        members.add({ entry: unitEntry(Warrior)!, rank: 0 as any });
+        game.extension(armyMembers).register(members);
+      })
+    ).to.equal('order');
+
+    const ship =
+      (Aboard: any) =>
+      ({ addCity, at, enemy, player, unit }: any): void => {
+        addCity(player, 13, 5, 1, true);
+
+        const made = unit(Transport, enemy, 14, 5);
+
+        expect(holderOf(at(14, 5))).to.equal(player);
+        made.stow(unit(Aboard, enemy, 14, 5), at(14, 5));
+      };
+
+    expect(await canOrder(ship(Settlers))).to.equal(null);
+    expect(await canOrder(ship(Warrior))).to.equal('order');
+  });
+
+  it('should put nobody where they would sink, or cannot sail to', async (): Promise<void> => {
+    const { addCity, at, enemy, game, player, unit } = await start();
+
+    addCity(player, 13, 5, 1, true);
+
+    const galley = unit(Galley, enemy, 14, 5),
+      out = (): Tile | null => wayOut(galley, game);
+
+    const first = out();
+
+    expect(first === null || !mightSink(galley, false, first)).to.equal(true);
+
+    // All that is free is deep.
+    for (let y = 0; y < 20; y++) {
+      for (let x = 14; x < 20; x++) {
+        if (holderOf(at(x, y)) === null) {
+          at(x, y).setTerrain(new Sea(game.rules));
+        }
+      }
+    }
+
+    expect(out() === null).to.equal(true);
+
+    const port = addCity(enemy, 13, 15, 1, true);
+
+    expect(out() === port.tile()).to.equal(true);
+  });
+
+  it('should leave nobody dug in where they go, and hold it against them only so far', async (): Promise<void> => {
+    const { enemy, game, player, unit } = await start(),
+      warrior = unit(Warrior, enemy, 2, 3),
+      blame = (): number | undefined =>
+        attitudeReasons(game, enemy, player).find(
+          ({ cause }) => cause === 'told-to-leave'
+        )?.value;
+
+    game.unitImprovements.register(new Fortified(warrior, game.rules));
+    withdraw([warrior], game);
+    expect(holderOf(warrior.tile())).to.equal(null);
+    expect(
+      game.unitImprovements
+        .getByUnit(warrior)
+        .some((improvement) => improvement instanceof Fortified)
+    ).to.equal(false);
+
+    for (let times = 0; times < 5; times++) {
+      warrior.setTile(unit(Workers, player, 2, 3).tile());
+      tellToLeave(player, enemy, game);
+      game.turn.increment();
+      tellToLeave(player, enemy, game);
+      game.interactions.unregister(toldToLeave(player, enemy, game)!);
+    }
+
+    expect(blame()).to.equal(5);
   });
 });
