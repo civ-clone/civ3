@@ -128,6 +128,7 @@ export const terrainConversionDescription = ([
       type: 'converts_to',
       subject: TerrainType,
       terrain: ActionType.result,
+      by: 'clearing',
     }))
   );
 

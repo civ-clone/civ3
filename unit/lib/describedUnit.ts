@@ -1,5 +1,5 @@
 import { EffectDescription } from '@civ-clone/core-rule/Description';
-import { Helicopter } from '../Units';
+import { CruiseMissile, Helicopter } from '../Units';
 import { Air, Land } from '../Types';
 import { UnitAbility, UnitEntry } from '../unitTable';
 
@@ -38,7 +38,7 @@ export const describedUnit = (entry: UnitEntry): EffectDescription[] => {
           ]),
       ...(airDefence === undefined
         ? []
-        : [{ type: 'shoots_aircraft', value: airDefence }]),
+        : [{ type: 'shoots_aircraft', value: airDefence / 10 }]),
       ...(operationalRange === undefined
         ? []
         : [
@@ -61,6 +61,7 @@ export const describedUnit = (entry: UnitEntry): EffectDescription[] => {
               ? { type: 'nuclear_strike', value: nuclearRange }
               : { type: 'nuclear_strike', reach: 'world' },
           ]),
+      ...(unit === CruiseMissile ? [{ type: 'used_up' }] : []),
       ...(extraHitPoints === undefined
         ? []
         : [{ type: 'extra_hit_points', value: extraHitPoints }]),

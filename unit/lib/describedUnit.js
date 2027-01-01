@@ -24,7 +24,7 @@ const describedUnit = (entry) => {
                 ]),
         ...(airDefence === undefined
             ? []
-            : [{ type: 'shoots_aircraft', value: airDefence }]),
+            : [{ type: 'shoots_aircraft', value: airDefence / 10 }]),
         ...(operationalRange === undefined
             ? []
             : [
@@ -46,6 +46,7 @@ const describedUnit = (entry) => {
                     ? { type: 'nuclear_strike', value: nuclearRange }
                     : { type: 'nuclear_strike', reach: 'world' },
             ]),
+        ...(unit === Units_1.CruiseMissile ? [{ type: 'used_up' }] : []),
         ...(extraHitPoints === undefined
             ? []
             : [{ type: 'extra_hit_points', value: extraHitPoints }]),

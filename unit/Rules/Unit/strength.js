@@ -130,11 +130,14 @@ const getRules = (game) => [
         subject: TileImprovements_1.Fortress,
         value: 1 + exports.FORTRESS / 100,
         unit: Types_1.Land,
+        // Beside being fortified, rather than in place of it.
+        beside: 'fortified',
     }, {
         type: 'square_defence_multiplier',
         subject: TileImprovements_1.Barricade,
         value: 1 + exports.BARRICADE / 100,
         unit: Types_1.Land,
+        beside: 'fortified',
     }, ...exports.terrainDefence.map(([subject, value]) => ({
         type: 'defence_bonus',
         subject,

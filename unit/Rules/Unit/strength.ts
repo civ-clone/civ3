@@ -211,12 +211,15 @@ export const getRules = (game: StrengthGame): Strength[] => [
         subject: Fortress,
         value: 1 + FORTRESS / 100,
         unit: Land,
+        // Beside being fortified, rather than in place of it.
+        beside: 'fortified',
       },
       {
         type: 'square_defence_multiplier',
         subject: Barricade,
         value: 1 + BARRICADE / 100,
         unit: Land,
+        beside: 'fortified',
       },
       ...terrainDefence.map(([subject, value]) => ({
         type: 'defence_bonus',
