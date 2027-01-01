@@ -7,15 +7,5 @@ import Lost from '@civ-clone/core-city/Rules/Lost';
 import Resolved from '@civ-clone/core-diplomacy/Rules/Proposal/Resolved';
 import Taken from '../../unit/Rules/Unit/Taken';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
-export declare const getRules: (
-  game: AttitudeGame & Pick<Game, 'units'>
-) => (
-  | AgreementEnded
-  | Defeated
-  | Expired
-  | Lost
-  | Resolved
-  | Taken
-  | TurnStart
-)[];
+export declare const getRules: (game: AttitudeGame & Pick<Game, "units">) => (AgreementEnded | Defeated | Expired | Lost | Resolved | Taken | TurnStart)[];
 export default getRules;

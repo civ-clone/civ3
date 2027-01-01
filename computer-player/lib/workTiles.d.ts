@@ -10,18 +10,5 @@ export declare const SHIELD = 2;
  *  Entertainer to calm it has to be fed; and beyond that where they make the most shields and trade.
  *  Placed for food first, as a person's are to begin with, they'd never make the shields for one.
  */
-export declare const workTiles: (
-  city: City,
-  game: Pick<
-    Game,
-    | 'cityGrowth'
-    | 'cityImprovements'
-    | 'playerResearch'
-    | 'landMasses'
-    | 'playerWorlds'
-    | 'rules'
-    | 'terrainFeatures'
-    | 'workedTiles'
-  >
-) => void;
+export declare const workTiles: (city: City, game: Pick<Game, "cityGrowth" | "cityImprovements" | "playerResearch" | "landMasses" | "playerWorlds" | "rules" | "terrainFeatures" | "workedTiles">) => void;
 export default workTiles;

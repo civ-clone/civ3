@@ -7,7 +7,5 @@ import { Unopposed } from '@civ-clone/base-unit-action-attack/Attack';
  * Whoever attacks units that can't defend themselves walks in among them and has them: Workers and guns that its player
  *  can use, and Settlers as Workers. They stay what they were, so they work half as fast and cost nothing to keep.
  */
-export declare const getRules: (
-  game: Game
-) => (Captured | Destroyed | Moved | Unopposed)[];
+export declare const getRules: (game: Game) => (Captured | Destroyed | Moved | Unopposed)[];
 export default getRules;

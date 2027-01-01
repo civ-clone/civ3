@@ -15,16 +15,16 @@ export declare const DIPS_INTO = 0.5;
  *  decide isn't known.
  */
 export declare class Agents extends Strategy {
-  private _game;
-  constructor(game: Game);
-  handles(action: PlayerAction): boolean;
-  attempt(action: PlayerAction): boolean;
-  private rivals;
-  /** The cheapest embassy there is to open. */
-  private embassy;
-  /** The first thing there is to do, of what is worth most, against whoever it likes least. */
-  private mission;
-  private isBuildingWonder;
-  private price;
+    private _game;
+    constructor(game: Game);
+    handles(action: PlayerAction): boolean;
+    attempt(action: PlayerAction): boolean;
+    private rivals;
+    /** The cheapest embassy there is to open. */
+    private embassy;
+    /** The first thing there is to do, of what is worth most, against whoever it likes least. */
+    private mission;
+    private isBuildingWonder;
+    private price;
 }
 export default Agents;

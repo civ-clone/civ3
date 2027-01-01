@@ -1,4 +1,5 @@
 import Bombardment from '../../Strategies/Bombardment';
+import Guns from '../../Strategies/Guns';
 import Leaders from '../../Strategies/Leaders';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
@@ -16,6 +17,15 @@ export const getRules = (): PriorityRule[] => [
         strategy instanceof Bombardment || strategy instanceof Leaders
     ),
     new Effect((): Priority => new Priority(1000))
+  ),
+  // Once it has nobody to fire on, and still before the rest.
+  new PriorityRule(
+    'civ3-computer-player:strategy/priority/guns',
+    new Criterion(
+      (action: PlayerAction, strategy: Strategy): boolean =>
+        strategy instanceof Guns
+    ),
+    new Effect((): Priority => new Priority(1001))
   ),
 ];
 

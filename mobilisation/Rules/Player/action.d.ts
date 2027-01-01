@@ -1,6 +1,4 @@
 import Action from '@civ-clone/core-player/Rules/Action';
 import { Game } from '@civ-clone/core-game';
-export declare const getRules: (
-  game: Pick<Game, 'extension' | 'playerResearch'>
-) => Action[];
+export declare const getRules: (game: Pick<Game, "extension" | "playerResearch">) => Action[];
 export default getRules;

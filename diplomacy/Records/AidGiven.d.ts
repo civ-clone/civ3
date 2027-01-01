@@ -7,16 +7,11 @@ import Turn from '@civ-clone/core-turn-based-game/Turn';
  *  for `helper` to do so first is to go back on their pact (`lib/protection`).
  */
 export declare class AidGiven extends RelationRecord {
-  private _against;
-  constructor(
-    helper: Player,
-    helped: Player,
-    against: Player,
-    ...args: (RuleRegistry | Turn)[]
-  );
-  against(): Player;
-  helped(): Player;
-  helper(): Player;
-  value(): number;
+    private _against;
+    constructor(helper: Player, helped: Player, against: Player, ...args: (RuleRegistry | Turn)[]);
+    against(): Player;
+    helped(): Player;
+    helper(): Player;
+    value(): number;
 }
 export default AidGiven;

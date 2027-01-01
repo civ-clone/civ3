@@ -6,8 +6,5 @@ import YieldModifier from '@civ-clone/core-city/Rules/YieldModifier';
  *  any of them, after corruption and waste. What each building is told to add is the total so far, rounded down, less
  *  what those before it added, so three halves of 1 come to 1 rather than nothing.
  */
-export declare const getRules: (
-  table: BuildingEntry[],
-  game: Pick<Game, 'cityImprovements' | 'landMasses' | 'playerResearch'>
-) => YieldModifier[];
+export declare const getRules: (table: BuildingEntry[], game: Pick<Game, "cityImprovements" | "landMasses" | "playerResearch">) => YieldModifier[];
 export default getRules;

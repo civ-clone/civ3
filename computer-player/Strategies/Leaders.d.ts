@@ -6,18 +6,18 @@ import Strategy from '@civ-clone/core-strategy/Strategy';
  *  fills it with the best it has near, and only then lets it go to war; and puts a scientific one to work at once.
  */
 export declare class Leaders extends Strategy {
-  private _game;
-  constructor(game: Game);
-  handles(action: PlayerAction): boolean;
-  attempt(action: PlayerAction): boolean;
-  private lead;
-  private goToCity;
-  /** Whether `army` is in a city with room left in it. */
-  private isWaiting;
-  /** The armies near `unit` that wait for more, the one with the most in it first. */
-  private waiting;
-  private enlist;
-  /** Whether nobody but armies and `unit` would be left to hold the city it is in. */
-  private isLastInCity;
+    private _game;
+    constructor(game: Game);
+    handles(action: PlayerAction): boolean;
+    attempt(action: PlayerAction): boolean;
+    private lead;
+    private goToCity;
+    /** Whether `army` is in a city with room left in it. */
+    private isWaiting;
+    /** The armies near `unit` that wait for more, the one with the most in it first. */
+    private waiting;
+    private enlist;
+    /** Whether nobody but armies and `unit` would be left to hold the city it is in. */
+    private isLastInCity;
 }
 export default Leaders;

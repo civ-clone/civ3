@@ -8,8 +8,5 @@ export declare const touristGold: (age: number) => number;
  * An old Wonder brings its city gold, more as it ages. Only those its owner built there count, as with the culture they
  *  make: a city that changes hands starts afresh.
  */
-export declare const getRules: (
-  table: BuildingEntry[],
-  game: Pick<Game, 'cityImprovements' | 'extension' | 'year'>
-) => CityYield[];
+export declare const getRules: (table: BuildingEntry[], game: Pick<Game, "cityImprovements" | "extension" | "year">) => CityYield[];
 export default getRules;

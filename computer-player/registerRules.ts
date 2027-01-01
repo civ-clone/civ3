@@ -9,7 +9,9 @@ import ColonyGuards from './Strategies/ColonyGuards';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import Errands from './lib/Errands';
+import Guns from './Strategies/Guns';
 import Leaders from './Strategies/Leaders';
+import arms from './Rules/Player/arms';
 import bombardment from './Rules/Player/bombardment';
 import budget from './Rules/Player/budget';
 import emergency from './Rules/Player/emergency';
@@ -71,6 +73,7 @@ export const register = (game: Game): void => {
       new Effect(() => new Normal())
     ),
     ...playerSettling(game),
+    ...arms(game),
     ...bombardment(),
     ...budget(game),
     ...emergency(game),
@@ -85,6 +88,7 @@ export const register = (game: Game): void => {
     new Bombardment(game),
     new Colonists(game),
     new ColonyGuards(game),
+    new Guns(game),
     new Leaders(game),
     new NuclearWeapons(game),
     new RadarTowers(game),

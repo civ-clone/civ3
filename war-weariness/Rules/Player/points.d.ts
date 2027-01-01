@@ -7,15 +7,5 @@ import Pillaged from '@civ-clone/core-tile-improvement/Rules/Pillaged';
 import Struck from '../../../bombard/Rules/Struck';
 import Taken from '../../../unit/Rules/Unit/Taken';
 /** What happens in a war, counted. Only a person's people grow weary of one, and never of the barbarians. */
-export declare const getRules: (
-  game: Game
-) => (
-  | Captured
-  | DeclaredWar
-  | Defeated
-  | Pillaged
-  | PlayerDefeated
-  | Struck
-  | Taken
-)[];
+export declare const getRules: (game: Game) => (Captured | DeclaredWar | Defeated | Pillaged | PlayerDefeated | Struck | Taken)[];
 export default getRules;

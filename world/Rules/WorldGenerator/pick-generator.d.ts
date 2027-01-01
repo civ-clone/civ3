@@ -1,7 +1,4 @@
 import { GeneratorRegistry } from '@civ-clone/core-world-generator/GeneratorRegistry';
 import PickGenerator from '@civ-clone/core-world-generator/Rules/PickGenerator';
-export declare const getRules: (
-  generatorRegistry?: GeneratorRegistry,
-  randomNumberGenerator?: () => number
-) => PickGenerator[];
+export declare const getRules: (generatorRegistry?: GeneratorRegistry, randomNumberGenerator?: () => number) => PickGenerator[];
 export default getRules;
