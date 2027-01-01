@@ -1,4 +1,6 @@
 import { EffectDescription } from '@civ-clone/core-rule/Description';
+import { Helicopter } from '../Units';
+import { Land } from '../Types';
 import { UnitAbility, UnitEntry } from '../unitTable';
 
 /** Said by the rule that has them fire on whoever passes (`Rules/Unit/zoneShots`), and not by the unit. */
@@ -38,10 +40,26 @@ export const describedUnit = (entry: UnitEntry): EffectDescription[] => {
         : [{ type: 'shoots_aircraft', value: airDefence }]),
       ...(operationalRange === undefined
         ? []
-        : [{ type: 'flies_missions', value: operationalRange }]),
+        : [
+            {
+              // Paratroopers' is how far they drop, and a Helicopter's how far it takes somebody.
+              type:
+                unit.prototype instanceof Land
+                  ? 'drops'
+                  : unit === Helicopter
+                  ? 'lifts'
+                  : 'flies_missions',
+              value: operationalRange,
+            },
+          ]),
       ...(nuclearRange === undefined
         ? []
-        : [{ type: 'detonates', value: nuclearRange }]),
+        : [
+            // No number for one that reaches the whole world: a page can't be sent an infinite one.
+            Number.isFinite(nuclearRange)
+              ? { type: 'nuclear_strike', value: nuclearRange }
+              : { type: 'nuclear_strike', reach: 'world' },
+          ]),
       ...(extraHitPoints === undefined
         ? []
         : [{ type: 'extra_hit_points', value: extraHitPoints }]),

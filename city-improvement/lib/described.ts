@@ -37,7 +37,7 @@ export const describedBuilding = (entry: BuildingEntry): EffectDescription[] =>
       value: entry.growthStore! / 100,
     }),
     ...when(entry.growsPast, { type: 'size_limit', value: entry.growsPast }),
-    ...when(entry.growsByTwo, { type: 'grows_by_two', scope: 'player' }),
+    ...when(entry.growsByTwo, { type: 'grows_by_two' }),
     ...when(entry.lessCorruption, { type: 'less_corruption' }),
     ...when(entry.resistsPropaganda, { type: 'resists_propaganda' }),
     ...when(entry.warWearinessPercent, {
@@ -53,17 +53,17 @@ export const describedBuilding = (entry: BuildingEntry): EffectDescription[] =>
     ...when(entry.bombardDefence, {
       type: 'bombard_defence',
       value: entry.bombardDefence,
-      against: 'land',
+      by: 'land',
     }),
     ...when(entry.navalDefence, {
       type: 'bombard_defence',
       value: entry.navalDefence,
-      against: 'sea',
+      by: 'sea',
     }),
     ...when(entry.airDefence, {
       type: 'bombard_defence',
       value: entry.airDefence,
-      against: 'air',
+      by: 'air',
     }),
     ...when(entry.grants, {
       type: 'acts_as',
