@@ -7,9 +7,13 @@ import { Feudalism } from '../science/Advances';
 import {
   Archer,
   ArmyUnit,
+  Bomber,
+  Cannon,
+  Dromon,
   Pikeman,
   Spearman,
   Swordman,
+  Transport,
   Workers,
 } from '../unit/Units';
 import { unitGold, unitUpkeep } from '../treasury/lib/unitUpkeep';
@@ -140,6 +144,31 @@ describe('what a computer player’s units may cost it', function (): void {
       unit.setBusy(new Stowed())
     );
     expect(spare()).eql([]);
+  });
+
+  it('lets ships, guns and aircraft go at peace, but no ship with anybody aboard', async (): Promise<void> => {
+    const { add, all, enemy, game, player, spare } = await start(3);
+
+    add(Cannon, 1);
+    add(Bomber, 1);
+    add(Dromon, 1);
+    add(Transport, 1);
+
+    // A Transport isn't for war.
+    expect(spare()).to.have.members([
+      'Spearman',
+      'Spearman',
+      'Spearman',
+      'Cannon',
+      'Bomber',
+      'Dromon',
+    ]);
+
+    Object.assign(all(Dromon)[0], { hasCargo: () => true });
+    expect(spare()).to.not.include('Dromon');
+
+    declareWar(dependenciesOf(game), player, enemy);
+    expect(spare()).to.not.include('Bomber');
   });
 
   it('lets nobody go from a city that resists', async (): Promise<void> => {

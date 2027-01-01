@@ -1,9 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.spareUnits = exports.isFighterType = exports.overBudget = exports.AT_WAR = exports.FOR_UNITS = void 0;
+exports.spareUnits = exports.isForWar = exports.isFighterType = exports.overBudget = exports.AT_WAR = exports.FOR_UNITS = void 0;
 const garrison_1 = require("./garrison");
 const unitUpkeep_1 = require("../../treasury/lib/unitUpkeep");
 const Units_1 = require("../../unit/Units");
+const Transport_1 = require("@civ-clone/core-unit-transport/Transport");
 const Types_1 = require("../../unit/Types");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
 const enemies_1 = require("../../bombard/lib/enemies");
@@ -36,8 +37,15 @@ const isFighterType = (UnitType) => {
         entry.attack + entry.defence > 0);
 };
 exports.isFighterType = isFighterType;
+/** Whether `UnitType` is made to fight or fire, by land, sea or air, and not only to carry others. */
+const isForWar = (UnitType) => {
+    var _a, _b, _c;
+    return (0, exports.isFighterType)(UnitType) ||
+        ((_c = (_b = (_a = (0, unitTable_1.unitEntry)(UnitType)) === null || _a === void 0 ? void 0 : _a.jobs) === null || _b === void 0 ? void 0 : _b.some((job) => ['airSuperiority', 'artillery', 'bombing', 'warship'].includes(job))) !== null && _c !== void 0 ? _c : false);
+};
+exports.isForWar = isForWar;
 /**
- * The units in `player`'s cities it could do without, none of them aboard a ship, those there's better than first and then the cheapest: no city is left
+ * The units in `player`'s cities it could do without, none of them aboard a ship or a ship with anybody aboard, those there's better than first and then the cheapest: no city is left
  *  short of guards, and while there's a war on whoever attacks better than they defend stays.
  */
 const spareUnits = (player, game) => {
@@ -53,7 +61,8 @@ const spareUnits = (player, game) => {
             !(0, garrison_1.isAboard)(unit) &&
             !(unit instanceof Units_1.ArmyUnit) &&
             !((_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.neverBuilt) &&
-            (0, exports.isFighterType)(unit.sourceClass()) &&
+            (0, exports.isForWar)(unit.sourceClass()) &&
+            !((0, Transport_1.isTransport)(unit) && unit.hasCargo()) &&
             ((0, garrison_1.isGuard)(unit) || !warring) &&
             (0, garrison_1.canLeave)(unit, city, game);
     }))
