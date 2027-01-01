@@ -291,4 +291,29 @@ describe('razing a city', function (): void {
     expect(person.asked).to.eql([]);
     expect(canRaze(other, game)).to.equal(false);
   });
+
+  it('should not cost who takes a tiny capital their own ship', async (): Promise<void> => {
+    const { addCity, enemy, game, player } = await start(),
+      tiny = addCity(enemy, 5, 5),
+      [ours, theirs] = [player, enemy].map((owner) => {
+        const ship = new Spaceship(
+          owner,
+          new OnePartLayout() as any,
+          game.rules
+        );
+
+        ship.activeParts = () => [{}] as any;
+        game.spaceships.register(ship);
+
+        return ship;
+      });
+
+    new Palace(tiny, game.rules);
+    tiny.capture(player);
+    expect(tiny.destroyed()).to.equal(true);
+    expect([ours, theirs].map((ship) => ship.successful())).to.eql([
+      null,
+      false,
+    ]);
+  });
 });

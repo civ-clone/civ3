@@ -54,8 +54,7 @@ export const getRules = (
         .getByTile(city.tile())
         .filter((unit: Unit): boolean => !isA(unit, Land))
         // Not a defender whose defeat destroyed the city: the attacker's win destroyed it first (`unit`'s High
-        //  `unit/defeated/emit-and-destroy`), and, like those that went with the city already, as it supported them, or
-        //  with its player, it is no longer on the square.
+        //  `unit/defeated/emit-and-destroy`), and, like those that went with the city's player, it is no longer on the square.
         .forEach((unit: Unit): void => {
           if (unit.destroyed()) {
             return;

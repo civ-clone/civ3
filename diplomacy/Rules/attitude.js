@@ -90,7 +90,10 @@ const getRules = (game) => {
         }))),
         new Lost_1.default('civ3-diplomacy:city/lost/razed', new Criterion_1.default((city, player, by, cause, destroyed) => destroyed && by !== null && by !== player), new Effect_1.default((city, player, by) => razed(player, by))),
         // One its captor held first, if only until they had been asked.
-        new Lost_1.default('civ3-diplomacy:city/lost/razed-after', new Criterion_1.default((city, player, by, cause) => by === null && cause instanceof Razed_1.default), new Effect_1.default((city, player, by, cause) => razed(cause.loser(), cause.by()))),
+        new Lost_1.default('civ3-diplomacy:city/lost/razed-after', new Criterion_1.default((city, player, by, cause) => by === null &&
+            cause instanceof Razed_1.default &&
+            // Nobody is left to mind, where it was their last.
+            game.players.includes(cause.loser())), new Effect_1.default((city, player, by, cause) => razed(cause.loser(), cause.by()))),
         new Defeated_1.default('civ3-diplomacy:unit/defeated/fought-our-enemy', beatenOpenly, beaten),
         new Taken_1.default('civ3-diplomacy:unit/taken/fought-our-enemy', beatenOpenly, beaten),
         new Resolved_1.default('civ3-diplomacy:proposal/resolved/tribute-remembered', new Criterion_1.default((resolution, proposal) => proposal instanceof DemandTribute_1.default &&

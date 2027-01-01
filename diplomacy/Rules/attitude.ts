@@ -234,7 +234,11 @@ export const getRules = (
           player: Player,
           by: Player | null,
           cause: unknown
-        ): boolean => by === null && cause instanceof Razed
+        ): boolean =>
+          by === null &&
+          cause instanceof Razed &&
+          // Nobody is left to mind, where it was their last.
+          game.players.includes(cause.loser())
       ),
       new Effect(
         (city: City, player: Player, by: Player | null, cause: unknown): void =>
