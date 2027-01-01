@@ -1,22 +1,55 @@
-import {
-  GeneratorRegistry,
-  instance as generatorRegistryInstance,
-} from '@civ-clone/core-world-generator/GeneratorRegistry';
+import RandomWorldGenerator, {
+  settingsOf,
+} from '@civ-clone/base-random-world/RandomWorldGenerator';
+import WorldChoices, {
+  WorldChoice,
+} from '@civ-clone/core-world-generator/Rules/WorldChoices';
 import Effect from '@civ-clone/core-rule/Effect';
+import { Game } from '@civ-clone/core-game';
 import PickGenerator from '@civ-clone/core-world-generator/Rules/PickGenerator';
-import pickGenerator from '@civ-clone/base-world-start/lib/pickGenerator';
-import { instance as rngInstance } from '@civ-clone/core-random';
+import randomWorld from '../../RandomWorld';
+import { worldChoices } from '@civ-clone/base-random-world/worldChoices';
 
-export const getRules: (
-  generatorRegistry?: GeneratorRegistry,
-  randomNumberGenerator?: () => number
-) => PickGenerator[] = (
-  generatorRegistry: GeneratorRegistry = generatorRegistryInstance,
-  randomNumberGenerator: () => number = rngInstance
-): PickGenerator[] => [
-  new PickGenerator(
-    new Effect(() => pickGenerator(generatorRegistry, randomNumberGenerator))
-  ),
-];
+/**
+ * The game's random world, whatever generators are registered, and what a new game may choose about it: how much land and how it
+ *  lies, climate, temperature and age. Any not chosen is rolled for.
+ */
+export const getRules = ({
+  engine,
+  rng,
+  rules,
+}: Pick<Game, 'engine' | 'rng' | 'rules'>): (
+  | PickGenerator
+  | WorldChoices
+)[] => {
+  // `startWorld` makes the generator from its class, a size and options of its own, so this one brings the game's.
+  class GameRandomWorldGenerator extends RandomWorldGenerator {
+    constructor(
+      height: number,
+      width: number,
+      options: { [key: string]: any } = {}
+    ) {
+      super(
+        height,
+        width,
+        { ...settingsOf(engine), ...options },
+        randomWorld,
+        rules,
+        rng
+      );
+    }
+  }
+
+  return [
+    new PickGenerator(
+      'civ3-world:world-generator/pick-generator',
+      new Effect(() => GameRandomWorldGenerator)
+    ),
+    new WorldChoices(
+      'civ3-world:world-generator/world-choices',
+      new Effect((): WorldChoice[] => worldChoices())
+    ),
+  ];
+};
 
 export default getRules;
