@@ -29,6 +29,7 @@ const remembered = {
     'fought-our-enemy': { fades: 1, least: -13 },
     gifts: { fades: 1, least: -10 },
     'agent-caught': { fades: 1 },
+    'told-to-leave': { fades: 1 },
 };
 /** What each thing that runs between the two counts for, each for once however many of it there are. */
 const ALLIANCE = -2, EMBARGO = -1, EMBARGOED = 10, MUTUAL_PROTECTION = -10, RESOURCE = -5, RIGHT_OF_PASSAGE = -5, TRADE = -1;

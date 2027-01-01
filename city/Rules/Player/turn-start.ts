@@ -7,6 +7,10 @@ import {
   instance as cityRegistryInstance,
 } from '@civ-clone/core-city/CityRegistry';
 import {
+  InteractionRegistry,
+  instance as interactionRegistryInstance,
+} from '@civ-clone/core-diplomacy/InteractionRegistry';
+import {
   RuleRegistry,
   instance as ruleRegistryInstance,
 } from '@civ-clone/core-rule/RuleRegistry';
@@ -20,6 +24,7 @@ import {
 } from '@civ-clone/core-city/WorkedTileRegistry';
 import City from '@civ-clone/core-city/City';
 import Effect from '@civ-clone/core-rule/Effect';
+import { isInTheWay } from '../../lib/inTheWay';
 import Player from '@civ-clone/core-player/Player';
 import Priority from '@civ-clone/core-rule/Priority';
 import TileReassigned from '@civ-clone/core-city/Rules/TileReassigned';
@@ -27,7 +32,6 @@ import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
 import WorkedTile from '@civ-clone/core-city/WorkedTile';
 import { autoBuildAtTurnStart } from '@civ-clone/base-city-auto-build/lib/autoBuildRules';
-import { isSeenBy } from '@civ-clone/base-unit-seen/lib/seen';
 import { autoBuildable } from '../../lib/autoBuild';
 
 export const getRules = (
@@ -35,7 +39,8 @@ export const getRules = (
   unitRegistry: UnitRegistry = unitRegistryInstance,
   workedTileRegistry: WorkedTileRegistry = workedTileRegistryInstance,
   ruleRegistry: RuleRegistry = ruleRegistryInstance,
-  cityBuildRegistry: CityBuildRegistry = cityBuildRegistryInstance
+  cityBuildRegistry: CityBuildRegistry = cityBuildRegistryInstance,
+  interactionRegistry: InteractionRegistry = interactionRegistryInstance
 ): TurnStart[] => [
   new TurnStart(
     'civ3-city:player/turn-start/release-occupied-worked-tiles',
@@ -48,12 +53,12 @@ export const getRules = (
           .filter(
             (workedTile: WorkedTile): boolean =>
               workedTile.tile() !== city.tile() &&
-              unitRegistry.getByTile(workedTile.tile()).some(
-                (unit: Unit): boolean =>
-                  unit.player() !== player &&
-                  // One found since is in the way from now on.
-                  isSeenBy(unit, player, ruleRegistry)
-              )
+              unitRegistry
+                .getByTile(workedTile.tile())
+                .some((unit: Unit): boolean =>
+                  // One found since, or whose player has gone to war, is in the way from now on.
+                  isInTheWay(unit, player, interactionRegistry, ruleRegistry)
+                )
           )
           .forEach((workedTile: WorkedTile): void => {
             workedTileRegistry.unregister(workedTile);

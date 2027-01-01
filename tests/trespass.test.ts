@@ -1,0 +1,277 @@
+import { Galley, Settlers, Warrior, Workers } from '../unit/Units';
+import declareWar, { makePeace } from '../diplomacy/lib/declareWar';
+import AIClient from '@civ-clone/core-ai-client/AIClient';
+import Agreement from '@civ-clone/core-agreement/Agreement';
+import Client from '@civ-clone/core-client/Client';
+import CanBeWorked from '@civ-clone/core-city/Rules/CanBeWorked';
+import Player from '@civ-clone/core-player/Player';
+import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
+import { SneakMove } from '../unit/Actions';
+import { TellToLeave } from '../trespass/PlayerActions';
+import Tile from '@civ-clone/core-world/Tile';
+import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
+import Unit from '@civ-clone/core-unit/Unit';
+import { Move } from '../unit/Actions';
+import { agreements } from '@civ-clone/core-agreement/Agreement';
+import { atWar } from '../diplomacy/lib/standing';
+import { attitudeReasons } from '../diplomacy/lib/attitude';
+import { canTell, tellToLeave } from '../trespass/lib/telling';
+import { dependenciesOf } from '../diplomacy/registerRules';
+import { expect } from 'chai';
+import { holderOf } from '@civ-clone/core-territory/TileOwner';
+import { setUp } from './lib/game';
+import { toldToLeave } from '../trespass/lib/trespassers';
+
+/** A person, who says `answer` to whatever they are asked. */
+class Person extends Client {
+  asked: string[] = [];
+  answer: unknown = false;
+
+  chooseFromList = async (meta: any): Promise<any> => {
+    this.asked.push(meta.key());
+
+    return this.answer;
+  };
+}
+
+describe('trespass', function (): void {
+  this.timeout(20000);
+
+  const start = async () => {
+    const setting = await setUp(),
+      { addCity, at, enemy, game, player } = setting,
+      dependencies = dependenciesOf(game),
+      told: [Player, Player, boolean][] = [],
+      left: Unit[] = [];
+
+    addCity(player, 2, 2, 1, true);
+    addCity(enemy, 8, 8, 1, true);
+    makePeace(dependencies, player, enemy);
+    game.engine.on(
+      'player:told-to-leave',
+      (who: Player, by: Player, isOrder: boolean) =>
+        told.push([who, by, isOrder])
+    );
+    game.engine.on(
+      'units:withdrawn',
+      (who: Player, from: Player, units: Unit[]) => left.push(...units)
+    );
+
+    return {
+      ...setting,
+      dependencies,
+      told,
+      left,
+      person: (who: Player): Person => {
+        const client = new Person(who);
+
+        game.clients
+          .getBy('player', who)
+          .forEach((client) => game.clients.unregister(client));
+        game.clients.register(client);
+
+        return client;
+      },
+      unit: (Type: any, who: Player, x: number, y: number): Unit => {
+        const made = new Type(null, who, at(x, y), game.rules, game.transports);
+
+        if (!game.units.includes(made)) {
+          game.units.register(made);
+        }
+
+        return made;
+      },
+      turnOf: async (who: Player): Promise<void> => {
+        game.rules.process(TurnStart, who);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      },
+    };
+  };
+
+  it('should let anybody over a border without breaking the peace', async (): Promise<void> => {
+    const { at, dependencies, enemy, player, unit } = await start(),
+      warrior = unit(Warrior, player, 6, 8),
+      to = [at(7, 7), at(7, 8), at(7, 9)].find(
+        (tile) => holderOf(tile) === enemy
+      )!;
+
+    expect(holderOf(at(6, 8))).to.equal(null);
+
+    const actions = warrior.actions(to);
+
+    expect(actions.some((action) => action instanceof Move)).to.equal(true);
+    expect(actions.some((action) => action instanceof SneakMove)).to.equal(
+      false
+    );
+    warrior.action(actions.find((action) => action instanceof Move)!);
+    expect(warrior.tile()).to.equal(to);
+    expect(atWar(dependencies, player, enemy)).to.equal(false);
+  });
+
+  it('should only stop a tile being worked at war', async (): Promise<void> => {
+    const { at, dependencies, enemy, game, player, unit } = await start(),
+      [city] = game.cities.getByPlayer(enemy),
+      works = (tile: Tile): boolean =>
+        game.rules.process(CanBeWorked, tile, city).every((may) => may),
+      free = city
+        .tiles()
+        .entries()
+        .find(
+          (tile) => works(tile) && game.units.getByTile(tile).length === 0
+        )!;
+
+    unit(Warrior, player, free.x(), free.y());
+    expect(works(free)).to.equal(true);
+    declareWar(dependencies, player, enemy);
+    expect(works(free)).to.equal(false);
+  });
+
+  it('should ask first, and order the next turn, if they could fight', async (): Promise<void> => {
+    const { enemy, game, person, player, told, unit } = await start(),
+      offered = (): boolean =>
+        player
+          .actions()
+          .some(
+            (action) =>
+              action instanceof TellToLeave && action.value() === enemy
+          );
+
+    person(player);
+    expect(offered()).to.equal(false);
+    expect(tellToLeave(player, enemy, game)).to.equal(false);
+
+    const workers = unit(Workers, enemy, 2, 3);
+
+    expect(holderOf(workers.tile())).to.equal(player);
+    expect(offered()).to.equal(true);
+    expect(tellToLeave(player, enemy, game)).to.equal(true);
+    expect(offered()).to.equal(false);
+
+    game.turn.increment();
+    // Workers are never ordered.
+    expect(canTell(player, enemy, game)).to.equal(null);
+
+    const warrior = unit(Warrior, enemy, 3, 2);
+
+    expect(canTell(player, enemy, game)).to.equal('order');
+    expect(
+      attitudeReasons(game, enemy, player).find(
+        ({ cause }) => cause === 'told-to-leave'
+      )?.value
+    ).to.equal(1);
+    game.clients.register(new (class extends AIClient {})(enemy));
+    tellToLeave(player, enemy, game);
+    await Promise.resolve();
+    expect(told.map(([, , isOrder]) => isOrder)).to.eql([false, true]);
+    // It's no stronger than we are, so it goes, and its Workers too.
+    expect(holderOf(warrior.tile())).not.to.equal(player);
+    expect(holderOf(workers.tile())).not.to.equal(player);
+    expect(toldToLeave(player, enemy, game)).to.equal(null);
+    expect(
+      attitudeReasons(game, enemy, player).find(
+        ({ cause }) => cause === 'told-to-leave'
+      )?.value
+    ).to.equal(5);
+  });
+
+  const ordered = async (answer: unknown) => {
+    const setting = await start(),
+      { enemy, game, person, player, turnOf, unit } = setting,
+      client = person(player),
+      warrior = unit(Warrior, player, 8, 9);
+
+    client.answer = answer;
+    game.clients.register(new (class extends AIClient {})(enemy));
+    await turnOf(enemy);
+    expect(setting.told).to.eql([[player, enemy, false]]);
+    await turnOf(player);
+    expect(client.asked).to.eql([]);
+
+    game.turn.increment();
+    await turnOf(enemy);
+    expect(setting.told[1]).to.eql([player, enemy, true]);
+    expect(client.asked).to.eql([]);
+    await turnOf(player);
+    expect(client.asked).to.eql(['trespass.leave-or-fight']);
+
+    return { ...setting, warrior };
+  };
+
+  it('should put a person who leaves off the land, nearby', async (): Promise<void> => {
+    const { at, dependencies, enemy, left, player, warrior } = await ordered(
+      null
+    );
+
+    expect(left).to.eql([warrior]);
+    expect(holderOf(warrior.tile())).to.equal(null);
+    expect(warrior.tile().isLand()).to.equal(true);
+    expect(warrior.tile().distanceFrom(at(8, 9))).to.be.lessThan(4);
+    expect(warrior.moves().value()).to.equal(0);
+    expect(atWar(dependencies, player, enemy)).to.equal(false);
+  });
+
+  it('should be war if they would sooner fight', async (): Promise<void> => {
+    const { at, dependencies, enemy, left, player, warrior } = await ordered(
+      true
+    );
+
+    expect(left).to.eql([]);
+    expect(warrior.tile()).to.equal(at(8, 9));
+    expect(atWar(dependencies, player, enemy)).to.equal(true);
+  });
+
+  it('should have nothing to say of those let through, at war, or gone', async (): Promise<void> => {
+    const { at, dependencies, enemy, game, player, turnOf, unit } =
+        await start(),
+      warrior = unit(Warrior, enemy, 2, 3);
+
+    expect(canTell(player, enemy, game)).to.equal('ask');
+    tellToLeave(player, enemy, game);
+    warrior.setTile(at(11, 11));
+    await turnOf(player);
+    expect(toldToLeave(player, enemy, game)).to.equal(null);
+
+    warrior.setTile(at(2, 3));
+    expect(canTell(player, enemy, game)).to.equal('ask');
+
+    const agreement = new Agreement(
+      player,
+      enemy,
+      [new RightOfPassageTerm(player, enemy)],
+      20,
+      1
+    );
+
+    game.extension(agreements).register(agreement);
+    expect(canTell(player, enemy, game)).to.equal(null);
+    game.extension(agreements).unregister(agreement);
+    expect(canTell(player, enemy, game)).to.equal('ask');
+
+    declareWar(dependencies, player, enemy);
+    expect(canTell(player, enemy, game)).to.equal(null);
+  });
+
+  it('should put a ship to sea with all aboard', async (): Promise<void> => {
+    const { addCity, at, enemy, game, left, player, unit } = await start();
+
+    addCity(player, 13, 5, 1, true);
+
+    const held = [at(14, 4), at(14, 5), at(14, 6)].find(
+        (tile) => holderOf(tile) === player
+      )!,
+      galley = unit(Galley, enemy, held.x(), held.y()) as any,
+      settlers = unit(Settlers, enemy, held.x(), held.y());
+
+    galley.stow(settlers, held);
+    tellToLeave(player, enemy, game);
+    game.turn.increment();
+    unit(Warrior, enemy, 2, 3);
+    game.clients.register(new (class extends AIClient {})(enemy));
+    tellToLeave(player, enemy, game);
+    await Promise.resolve();
+    expect(left).to.include(galley).and.not.to.include(settlers);
+    expect(galley.tile().isWater()).to.equal(true);
+    expect(holderOf(galley.tile())).to.equal(null);
+    expect(settlers.tile()).to.equal(galley.tile());
+  });
+});

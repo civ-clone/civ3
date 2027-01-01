@@ -1,5 +1,6 @@
 import { CityBuildRegistry } from '@civ-clone/core-city-build/CityBuildRegistry';
 import { CityRegistry } from '@civ-clone/core-city/CityRegistry';
+import { InteractionRegistry } from '@civ-clone/core-diplomacy/InteractionRegistry';
 import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 import { WorkedTileRegistry } from '@civ-clone/core-city/WorkedTileRegistry';
@@ -9,6 +10,7 @@ export declare const getRules: (
   unitRegistry?: UnitRegistry,
   workedTileRegistry?: WorkedTileRegistry,
   ruleRegistry?: RuleRegistry,
-  cityBuildRegistry?: CityBuildRegistry
+  cityBuildRegistry?: CityBuildRegistry,
+  interactionRegistry?: InteractionRegistry
 ) => TurnStart[];
 export default getRules;

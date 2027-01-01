@@ -70,6 +70,7 @@ const remembered: Record<string, Remembered> = {
   'fought-our-enemy': { fades: 1, least: -13 },
   gifts: { fades: 1, least: -10 },
   'agent-caught': { fades: 1 },
+  'told-to-leave': { fades: 1 },
 };
 
 /** What each thing that runs between the two counts for, each for once however many of it there are. */

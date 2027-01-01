@@ -32,6 +32,7 @@ require("./spaceship");
 require("./structures");
 require("./trade-rate");
 require("./treasury");
+require("./trespass");
 require("./unit");
 require("./war-weariness");
 require("./wonder");

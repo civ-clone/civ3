@@ -1,0 +1,99 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.tellToLeave = exports.answerOrder = exports.canTell = void 0;
+const trespassers_1 = require("./trespassers");
+const ChoiceMeta_1 = require("@civ-clone/core-client/ChoiceMeta");
+const ToldToLeave_1 = require("../Records/ToldToLeave");
+const declareWar_1 = require("../../diplomacy/lib/declareWar");
+const registerRules_1 = require("../../diplomacy/registerRules");
+const isHuman_1 = require("../../difficulty/isHuman");
+const attitude_1 = require("../../diplomacy/lib/attitude");
+const withdraw_1 = require("./withdraw");
+const wouldGoToWar_1 = require("../../diplomacy/lib/wouldGoToWar");
+/** How much worse whoever is told thinks of whoever tells them, which passes. */
+const ASKED = 1, ORDERED = 4;
+/**
+ * What `holder` can tell `player` whose units are on its land: to please go, and from the next turn on, if they are still
+ *  there and could fight, to leave or go to war. `null` if it can say nothing.
+ */
+const canTell = (holder, player, game) => {
+    const units = (0, trespassers_1.trespassersOn)(holder, player, game);
+    if (units.length === 0) {
+        return null;
+    }
+    const told = (0, trespassers_1.toldToLeave)(holder, player, game);
+    if (told === null) {
+        return 'ask';
+    }
+    return !told.isOrder() && told.when() < game.turn.value() && (0, trespassers_1.anyArmed)(units)
+        ? 'order'
+        : null;
+};
+exports.canTell = canTell;
+/** Every unit of `player`'s goes from `holder`'s land, and what they were told is done with. */
+const leave = (player, holder, game) => {
+    const gone = (0, withdraw_1.withdraw)((0, trespassers_1.trespassersOn)(holder, player, game), game), told = (0, trespassers_1.toldToLeave)(holder, player, game);
+    if (told !== null) {
+        game.interactions.unregister(told);
+    }
+    if (gone.length > 0) {
+        game.engine.emit('units:withdrawn', player, holder, gone);
+    }
+};
+/** What `player` does about an order of `holder`'s: a person is asked, and a computer player leaves unless it would fight. */
+const answerOrder = async (player, holder, game) => {
+    const dependencies = (0, registerRules_1.dependenciesOf)(game), stands = () => {
+        var _a;
+        return ((_a = (0, trespassers_1.toldToLeave)(holder, player, game)) === null || _a === void 0 ? void 0 : _a.isOrder()) === true &&
+            (0, trespassers_1.trespassersOn)(holder, player, game).length > 0;
+    };
+    if (!stands()) {
+        return;
+    }
+    if (!(0, isHuman_1.default)(player, game.clients)) {
+        if ((0, wouldGoToWar_1.default)(dependencies, player, holder)) {
+            (0, declareWar_1.declareWar)(dependencies, player, holder);
+        }
+        else {
+            leave(player, holder, game);
+        }
+        return;
+    }
+    const [client] = game.clients.getBy('player', player), fights = await client.chooseFromList(new ChoiceMeta_1.default([false, true], 'trespass.leave-or-fight', { player: holder }));
+    // They may have gone, or be at war, before they answered.
+    if (!stands()) {
+        return;
+    }
+    if (fights === true) {
+        (0, declareWar_1.declareWar)(dependencies, player, holder);
+    }
+    else {
+        leave(player, holder, game);
+    }
+};
+exports.answerOrder = answerOrder;
+/**
+ * `holder` tells `player` to get off its land, as far as it has come to (`canTell`). A computer player answers an order at
+ *  once, and a person as their turn starts. Whether anything was said.
+ */
+const tellToLeave = (holder, player, game) => {
+    const saying = (0, exports.canTell)(holder, player, game);
+    if (saying === null) {
+        return false;
+    }
+    const isOrder = saying === 'order', told = (0, trespassers_1.toldToLeave)(holder, player, game);
+    if (told === null) {
+        game.interactions.register(new ToldToLeave_1.default(holder, player, isOrder, game.rules, game.turn));
+    }
+    else {
+        told.setOrder(isOrder);
+    }
+    (0, attitude_1.remember)(game, player, holder, 'told-to-leave', isOrder ? ORDERED : ASKED);
+    game.engine.emit('player:told-to-leave', player, holder, isOrder, (0, trespassers_1.trespassersOn)(holder, player, game));
+    if (isOrder && !(0, isHuman_1.default)(player, game.clients)) {
+        void (0, exports.answerOrder)(player, holder, game);
+    }
+    return true;
+};
+exports.tellToLeave = tellToLeave;
+//# sourceMappingURL=telling.js.map
