@@ -285,7 +285,7 @@
     "@civ-clone/base-unit-horseman": "^0.1.0",
     "@civ-clone/base-unit-ironclad": "^0.1.1",
     "@civ-clone/base-unit-knight": "^0.1.0",
-    "@civ-clone/base-unit-lifecycle": "^0.1.10",
+    "@civ-clone/base-unit-lifecycle": "^0.1.11",
     "@civ-clone/base-unit-marine": "^0.1.1",
     "@civ-clone/base-unit-mechanizedinfantry": "^0.1.0",
     "@civ-clone/base-unit-missilecruiser": "^0.1.1",
@@ -295,6 +295,7 @@
     "@civ-clone/base-unit-pikeman": "^0.1.1",
     "@civ-clone/base-unit-rifleman": "^0.1.0",
     "@civ-clone/base-unit-role": "^0.1.1",
+    "@civ-clone/base-unit-orders": "^0.1.0",
     "@civ-clone/base-unit-seen": "^0.1.1",
     "@civ-clone/base-unit-settlers": "^0.1.0",
     "@civ-clone/base-unit-spearman": "^0.1.0",
@@ -401,7 +402,7 @@
     "@civ-clone/library-diplomacy": "^0.1.11",
     "@civ-clone/library-government": "^0.1.2",
     "@civ-clone/library-science": "^0.1.1",
-    "@civ-clone/library-unit": "^0.1.18",
+    "@civ-clone/library-unit": "^0.1.19",
     "@civ-clone/library-world": "^0.1.0"
   },
   "scripts": {

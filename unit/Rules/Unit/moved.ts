@@ -1,275 +1,61 @@
-import AttackEndsTurn from '@civ-clone/base-unit-trait-attack-ends-turn/AttackEndsTurn';
-import CoastBound from '@civ-clone/base-unit-trait-coast-bound/CoastBound';
-import Player from '@civ-clone/core-player/Player';
 import {
-  CityRegistry,
-  instance as cityRegistryInstance,
-} from '@civ-clone/core-city/CityRegistry';
-import { Attack, Disembark, Move, SneakAttack } from '../../Actions';
+  Attack,
+  Disembark,
+  Move,
+  SneakAttack,
+} from '@civ-clone/library-unit/Actions';
 import {
-  Engine,
-  instance as engineInstance,
-} from '@civ-clone/core-engine/Engine';
-import {
-  InteractionRegistry,
-  instance as interactionRegistryInstance,
-} from '@civ-clone/core-diplomacy/InteractionRegistry';
-import {
-  RuleRegistry,
-  instance as ruleRegistryInstance,
-} from '@civ-clone/core-rule/RuleRegistry';
-import {
-  TransportRegistry,
-  instance as transportRegistryInstance,
-} from '@civ-clone/core-unit-transport/TransportRegistry';
-import {
-  Turn,
-  instance as turnInstance,
-} from '@civ-clone/core-turn-based-game/Turn';
-import {
-  UnitRegistry,
-  instance as unitRegistryInstance,
-} from '@civ-clone/core-unit/UnitRegistry';
-import Action from '@civ-clone/core-unit/Action';
-import Criterion from '@civ-clone/core-rule/Criterion';
-import Effect from '@civ-clone/core-rule/Effect';
-import High from '@civ-clone/core-rule/Priorities/High';
-import { ITransport } from '@civ-clone/core-unit-transport/Transport';
-import LostAtSea from '@civ-clone/core-unit-transport/Rules/LostAtSea';
+  isLandUnitAtSea,
+  restow,
+} from '@civ-clone/base-unit-orders/sleepAboard';
+import { Game } from '@civ-clone/core-game';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
-import Sleeping from '@civ-clone/base-unit-action-sleep/Rules/Sleeping';
-import Tile from '@civ-clone/core-world/Tile';
-import { Air, Land, NavalTransport } from '../../Types';
-import { isA } from '@civ-clone/core-unit/traits';
 import Stowed from '@civ-clone/base-unit-action-embark/Busy/Stowed';
-import { isLandUnitAtSea, restow } from '../../lib/sleepAboard';
-import breakPeace, { hasEnemy } from '../../lib/breakPeace';
 import Unit from '@civ-clone/core-unit/Unit';
-import { instance as rngInstance } from '@civ-clone/core-random';
-import stepOf from '@civ-clone/base-unit-action-rules/lib/stepOf';
+import breakPeace from '../../lib/breakPeace';
+import movedRules from '@civ-clone/base-unit-lifecycle/lib/movedRules';
 
+/** What follows from a move, as in any of the games (`base-unit-lifecycle`). A ship is lost at sea as its turn ends. */
 export const getRules = (
-  transportRegistry: TransportRegistry = transportRegistryInstance,
-  ruleRegistry: RuleRegistry = ruleRegistryInstance,
-  randomNumberGenerator: () => number = rngInstance,
-  engine: Engine = engineInstance,
-  cityRegistry: CityRegistry = cityRegistryInstance,
-  // No longer used: aircraft fuel is checked at the end of the turn (`Rules/Player/turnEnd`). Kept so the positional
-  // arguments after it still line up for existing callers.
-  turn: Turn = turnInstance,
-  interactionRegistry: InteractionRegistry = interactionRegistryInstance,
-  unitRegistry: UnitRegistry = unitRegistryInstance
-): Moved[] => {
-  // Stows each of `units` aboard `transport`, as `Embark` and `LandAircraft` do, until it is full.
-  const collect = (transport: NavalTransport, units: Unit[]): void =>
-      units.forEach((unit: Unit): void => {
-        if (!transport.hasCapacity() || !transport.canStow(unit)) {
-          return;
+  game: Pick<
+    Game,
+    | 'cities'
+    | 'engine'
+    | 'interactions'
+    | 'rng'
+    | 'rules'
+    | 'transports'
+    | 'units'
+  >
+): Moved[] =>
+  movedRules(
+    'civ3-unit',
+    {
+      cityRegistry: game.cities,
+      engine: game.engine,
+      interactionRegistry: game.interactions,
+      randomNumberGenerator: game.rng,
+      ruleRegistry: game.rules,
+      transportRegistry: game.transports,
+      unitRegistry: game.units,
+    },
+    {
+      Move,
+      Disembark,
+      attacks: [Attack, SneakAttack],
+      breakPeace: (unit, action): void =>
+        breakPeace(unit, action, game.interactions, game.rules),
+      // One woken aboard sleeps again as the ship sails on, so it isn't asked for orders until it's picked out again.
+      carried: (cargo: Unit): void => {
+        if (
+          isLandUnitAtSea(cargo) &&
+          game.transports.hasUnit(cargo) &&
+          !(cargo.busy() instanceof Stowed)
+        ) {
+          restow(cargo);
         }
-
-        transport.stow(unit, unit.tile());
-
-        unit.setBusy(new Stowed());
-      }),
-    // The transport's own units on the tile it has just moved onto, that aren't already aboard something.
-    unitsToCollect = (transport: Unit, tile: Tile = transport.tile()): Unit[] =>
-      unitRegistry
-        .getByTile(tile)
-        .filter(
-          (unit: Unit): boolean =>
-            unit !== transport &&
-            unit.player() === transport.player() &&
-            !transportRegistry.hasUnit(unit)
-        ),
-    // A transport's own move that took it onto a new tile (not one it was carried along on, and not an attack).
-    transportMoved = [
-      new Criterion((unit: Unit): boolean => unit instanceof NavalTransport),
-      new Criterion(
-        (unit: Unit, action: Action): boolean => stepOf(action) instanceof Move
-      ),
-      new Criterion(
-        (unit: Unit, action: Action): boolean => action.to() === unit.tile()
-      ),
-    ],
-    isOwnCity = (unit: Unit): boolean =>
-      cityRegistry.getByTile(unit.tile())?.player() === unit.player();
-
-  return [
-    new Moved(
-      'civ3-unit:unit/moved/emit',
-      new Effect((unit: Unit, action: Action): void => {
-        engine.emit('unit:moved', unit, action);
-      })
-    ),
-    new Moved(
-      'civ3-unit:unit/moved/apply-visibility',
-      new Effect((unit: Unit): void => unit.applyVisibility())
-    ),
-    new Moved(
-      'civ3-unit:unit/moved/end-moves-when-exhausted',
-      new Criterion((unit: Unit): boolean => unit.moves().value() < 0.3),
-      new Effect((unit: Unit): void => {
-        unit.moves().set(0);
-        unit.setActive(false);
-      })
-    ),
-    new Moved(
-      // A transport leaving one of its player's cities takes only the units sentried aboard (`Stowed`, or `Sleeping`
-      // as `moved/collect-sleeping` reads it), and the units sleeping in the city that it has room for, as in Civ1:
-      // the rest have orders of their own there, or none yet, and stay behind. At sea, all of its cargo goes with it. So does an aircraft aboard a
-      // Carrier, awake or not: one aboard has no orders but to take off, which leaves it (`moved/take-off`).
-      'civ3-unit:unit/moved/move-cargo',
-      new Criterion((unit: Unit): boolean => unit instanceof NavalTransport),
-      new Criterion(
-        (unit: Unit, action: Action): boolean => stepOf(action) instanceof Move
-      ),
-      new Effect((unit: Unit, action: Action): void => {
-        const transport = unit as NavalTransport,
-          leftPort =
-            cityRegistry.getByTile(action.from())?.player() === unit.player();
-
-        // Leaving port, the cargo given other orders there, or none yet, goes ashore first, so it doesn't take the room
-        //  of the units sleeping there. Then the transport takes on those it can carry, as in Civ1, so one put to sleep
-        //  after the transport came in (or was built there) sails too: `collect-sleeping`
-        //  only picks up those there when it arrives.
-        if (leftPort) {
-          transport
-            .cargo()
-            .filter(
-              (cargo: Unit): boolean =>
-                !(cargo instanceof Air) &&
-                !(cargo.busy() instanceof Stowed) &&
-                !(cargo.busy() instanceof Sleeping)
-            )
-            .forEach((cargo: Unit): void => {
-              transport.unload(cargo);
-            });
-
-          collect(
-            transport,
-            unitsToCollect(transport, action.from()).filter(
-              (tileUnit: Unit): boolean => tileUnit.busy() instanceof Sleeping
-            )
-          );
-        }
-
-        transport.cargo().forEach((cargo: Unit): void => {
-          cargo.action(stepOf(action).forUnit(cargo));
-
-          if (
-            isLandUnitAtSea(cargo) &&
-            transportRegistry.hasUnit(cargo) &&
-            !(cargo.busy() instanceof Stowed)
-          ) {
-            restow(cargo);
-          }
-        });
-      })
-    ),
-    // These two come after `move-cargo`, so a unit collected here isn't also sent along the move just made.
-    new Moved(
-      // A Carrier that moves onto its player's aircraft picks them up. Aircraft in a city have landed, so they're only
-      // collected there if they are sleeping (`moved/collect-sleeping`).
-      'civ3-unit:unit/moved/collect-aircraft',
-      ...transportMoved,
-      new Criterion((unit: Unit): boolean => !isOwnCity(unit)),
-      new Effect((unit: Unit): void =>
-        collect(
-          unit as NavalTransport,
-          unitsToCollect(unit).filter(
-            (tileUnit: Unit): boolean => tileUnit instanceof Air
-          )
-        )
-      )
-    ),
-    new Moved(
-      // A transport that moves into one of its player's cities picks up the units sleeping there, as in Civ1.
-      'civ3-unit:unit/moved/collect-sleeping',
-      ...transportMoved,
-      new Criterion((unit: Unit): boolean => isOwnCity(unit)),
-      new Effect((unit: Unit): void =>
-        collect(
-          unit as NavalTransport,
-          unitsToCollect(unit).filter(
-            (tileUnit: Unit): boolean => tileUnit.busy() instanceof Sleeping
-          )
-        )
-      )
-    ),
-    new Moved(
-      'civ3-unit:unit/moved/disembark',
-      new Criterion(
-        (unit: Unit, action: Action): boolean =>
-          stepOf(action) instanceof Disembark
-      ),
-      new Effect((unit: Unit): void => {
-        const manifest = transportRegistry.getByUnit(unit);
-
-        manifest.transport().unload(unit);
-
-        transportRegistry.unregister(manifest);
-
-        // Woken, as a unit that leaves a transport with a plain `Move` is (`moved/take-off`): asleep ashore, nothing
-        //  would ever wake it.
-        if (unit.busy() instanceof Stowed) {
-          unit.setBusy();
-        }
-      })
-    ),
-    new Moved(
-      // A unit can leave its transport with a plain `Move`, keeping its moves (`Disembark` would end its turn): an
-      // aircraft taking off from a Carrier, or a unit walking off a ship in a city. Once it has left the transport's tile
-      // it is no longer aboard. A Move that takes it along with the transport (`moved/move-cargo`) leaves it on the
-      // transport's tile, so doesn't unload it.
-      'civ3-unit:unit/moved/take-off',
-      new Criterion(
-        (unit: Unit, action: Action): boolean => stepOf(action) instanceof Move
-      ),
-      // A `Disembark` is a `Move` too, and `moved/disembark` unloads it. Every rule's criteria are checked before any
-      // effect runs, so without this the unit would still look aboard here.
-      new Criterion(
-        (unit: Unit, action: Action): boolean =>
-          !(stepOf(action) instanceof Disembark)
-      ),
-      new Criterion((unit: Unit): boolean => transportRegistry.hasUnit(unit)),
-      new Criterion(
-        (unit: Unit): boolean =>
-          transportRegistry.getByUnit(unit).transport().tile() !== unit.tile()
-      ),
-      new Effect((unit: Unit): void => {
-        transportRegistry.getByUnit(unit).transport().unload(unit);
-
-        if (unit.busy() instanceof Stowed) {
-          unit.setBusy();
-        }
-      })
-    ),
-
-    new Moved(
-      // A unit that `AttackEndsTurn` (a `Bomber`, which drops its whole payload in one attack) can't attack again until
-      //  next turn.
-      'civ3-unit:unit/moved/bomber/end-turn-after-attack',
-      new High(),
-      new Criterion((unit: Unit): boolean => unit.hasTrait(AttackEndsTurn)),
-      new Criterion(
-        (unit: Unit, action: Action): boolean =>
-          action instanceof Attack || action instanceof SneakAttack
-      ),
-      new Effect((unit: Unit): void => {
-        unit.moves().set(0);
-        unit.setActive(false);
-      })
-    ),
-
-    new Moved(
-      'civ3-unit:unit/moved/break-peace-treaty',
-      // Any action with an enemy: a sneak attack or capture, or a Diplomat stealing or inciting at peace.
-      new Criterion((unit: Unit, action: Action) => hasEnemy(action)),
-      new Effect((unit: Unit, action: Action) =>
-        breakPeace(unit, action, interactionRegistry, ruleRegistry)
-      )
-    ),
-  ];
-};
+      },
+    }
+  );
 
 export default getRules;

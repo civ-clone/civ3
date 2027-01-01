@@ -21,7 +21,7 @@ const Reconnaissance_1 = require("../../Reconnaissance");
 const Rebase_1 = require("../../Rebase");
 const StealthBombard_1 = require("../../StealthBombard");
 const stealth_1 = require("../../lib/stealth");
-const sleepAboard_1 = require("../../../unit/lib/sleepAboard");
+const sleepAboard_1 = require("@civ-clone/base-unit-orders/sleepAboard");
 const attacks_1 = require("../../../unit/Rules/Unit/attacks");
 const unitTable_1 = require("../../../unit/unitTable");
 const getRules = (game) => {

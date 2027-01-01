@@ -12,7 +12,7 @@ import { activeBuildings } from '../../../city-improvement/lib/buildings';
 import { counted } from '../../lib/battles';
 import { defenceBonuses } from './strength';
 import isEnemy from '../../../bombard/lib/enemies';
-import { isLandUnitAtSea } from '../../lib/sleepAboard';
+import { isLandUnitAtSea } from '@civ-clone/base-unit-orders/sleepAboard';
 import { isSeenBy } from '@civ-clone/base-unit-seen/lib/seen';
 import { roundChance } from '../../lib/rounds';
 import hasAbility from '../../lib/abilities';

@@ -4,7 +4,7 @@ exports.freeShot = exports.freeShots = void 0;
 const targets_1 = require("./targets");
 const battles_1 = require("../../unit/lib/battles");
 const aircraft_1 = require("./aircraft");
-const sleepAboard_1 = require("../../unit/lib/sleepAboard");
+const sleepAboard_1 = require("@civ-clone/base-unit-orders/sleepAboard");
 const unitTable_1 = require("../../unit/unitTable");
 /** How often each unit has fired in defence of its tile this turn. */
 exports.freeShots = (0, battles_1.counted)('free-shots');

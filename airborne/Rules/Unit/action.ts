@@ -11,7 +11,7 @@ import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import airliftCriteria from '@civ-clone/base-unit-action-airlift/lib/criteria';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
-import { isLandUnitAtSea } from '../../../unit/lib/sleepAboard';
+import { isLandUnitAtSea } from '@civ-clone/base-unit-orders/sleepAboard';
 import { canEnterCriterion } from '@civ-clone/core-unit/Rules/CanEnter';
 import isEnemy from '../../../bombard/lib/enemies';
 import paradropCriteria from '@civ-clone/base-unit-action-paradrop/lib/criteria';

@@ -113,16 +113,7 @@ export const register = (game: Game): void => {
     ),
     ...halted(game.engine),
     ...lostAtSea(game.engine, game.unitLosses, game.transports),
-    ...moved(
-      game.transports,
-      game.rules,
-      game.rng,
-      game.engine,
-      game.cities,
-      game.turn,
-      game.interactions,
-      game.units
-    ),
+    ...moved(game),
     ...movementCost(game),
     ...sharedWork(game),
     ...playerAction(game.units),
