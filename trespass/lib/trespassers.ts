@@ -3,6 +3,7 @@ import { atWar, haveMet } from '../../diplomacy/lib/standing';
 import { ArmyUnit } from '../../unit/Units';
 import Dependencies from '../../diplomacy/lib/Dependencies';
 import { Game } from '@civ-clone/core-game';
+import { SightGame, canSee } from '../../bombard/lib/sight';
 import { ITransport } from '@civ-clone/core-unit-transport/Transport';
 import { IBuildable } from '@civ-clone/core-city-build/Buildable';
 import Player from '@civ-clone/core-player/Player';
@@ -79,6 +80,16 @@ export const trespassersOn = (
   player: Player,
   game: TrespassGame
 ): Unit[] => trespassersByHolder(player, game).get(holder) ?? [];
+
+/** Those of them `holder` has in sight, which are all it can know of. */
+export const trespassersSeen = (
+  holder: Player,
+  player: Player,
+  game: TrespassGame & SightGame
+): Unit[] =>
+  trespassersOn(holder, player, game).filter((unit) =>
+    canSee(holder, unit.tile(), game)
+  );
 
 /** Whether `unit`, or anybody it carries, could fight: an army by who is in it. */
 export const isArmed = (unit: Unit, game: Pick<Game, 'transports'>): boolean =>

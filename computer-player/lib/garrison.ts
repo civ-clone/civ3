@@ -10,6 +10,7 @@ import governmentOf from '../../government/lib/governmentOf';
 import isEnemy from '../../bombard/lib/enemies';
 import resisting from '../../culture/lib/resisting';
 import { unitEntry } from '../../unit/unitTable';
+import { isSeenBy } from '@civ-clone/base-unit-seen/lib/seen';
 
 /** How many guards a city always keeps, however small. */
 const FEWEST_GUARDS = 2;
@@ -51,7 +52,7 @@ export const isGuarded = (
 export const isAboard = (unit: Unit): boolean => unit.busy() instanceof Stowed;
 
 /**
- * Whether `unit` can leave `city`: nobody near is about to attack it, nobody in it resists, and enough guards stay. They are as many as the shared
+ * Whether `unit` can leave `city`: nobody its player knows of near is about to attack it, nobody in it resists, and enough guards stay. They are as many as the shared
  *  computer player keeps, one and another for each four citizens, and all that martial law has a use for, or it would only
  *  send for them to come back.
  */
@@ -60,7 +61,12 @@ export const canLeave = (
   city: City,
   game: Pick<
     Game,
-    'cityGrowth' | 'extension' | 'interactions' | 'playerGovernments' | 'units'
+    | 'cityGrowth'
+    | 'extension'
+    | 'interactions'
+    | 'playerGovernments'
+    | 'rules'
+    | 'units'
   >
 ): boolean =>
   resisting(city, game) === 0 &&
@@ -89,6 +95,7 @@ export const canLeave = (
           (other) =>
             !other.destroyed() &&
             other.attack().value() > 0 &&
-            isEnemy(unit.player(), other.player(), game)
+            isEnemy(unit.player(), other.player(), game) &&
+            isSeenBy(other, unit.player(), game.rules)
         )
     );

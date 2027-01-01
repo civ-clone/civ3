@@ -1,9 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.toldToLeave = exports.isArmed = exports.trespassersOn = exports.trespassersByHolder = exports.needsLeave = void 0;
+exports.toldToLeave = exports.isArmed = exports.trespassersSeen = exports.trespassersOn = exports.trespassersByHolder = exports.needsLeave = void 0;
 const Types_1 = require("../../unit/Types");
 const standing_1 = require("../../diplomacy/lib/standing");
 const Units_1 = require("../../unit/Units");
+const sight_1 = require("../../bombard/lib/sight");
 const ToldToLeave_1 = require("../Records/ToldToLeave");
 const nationality_1 = require("../../unit/lib/nationality");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
@@ -51,6 +52,9 @@ const trespassersByHolder = (player, game) => {
 exports.trespassersByHolder = trespassersByHolder;
 const trespassersOn = (holder, player, game) => { var _a; return (_a = (0, exports.trespassersByHolder)(player, game).get(holder)) !== null && _a !== void 0 ? _a : []; };
 exports.trespassersOn = trespassersOn;
+/** Those of them `holder` has in sight, which are all it can know of. */
+const trespassersSeen = (holder, player, game) => (0, exports.trespassersOn)(holder, player, game).filter((unit) => (0, sight_1.canSee)(holder, unit.tile(), game));
+exports.trespassersSeen = trespassersSeen;
 /** Whether `unit`, or anybody it carries, could fight: an army by who is in it. */
 const isArmed = (unit, game) => (0, military_1.isFightingUnit)(unit.sourceClass()) ||
     (unit instanceof Units_1.ArmyUnit && unit.attack().value() > 0) ||

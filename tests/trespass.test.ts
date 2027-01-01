@@ -16,7 +16,6 @@ import Player from '@civ-clone/core-player/Player';
 import RightOfPassageTerm from '@civ-clone/base-deal-term-right-of-passage/RightOfPassageTerm';
 import { SneakMove } from '../unit/Actions';
 import { TellToLeave } from '../trespass/PlayerActions';
-import Tile from '@civ-clone/core-world/Tile';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Unit from '@civ-clone/core-unit/Unit';
 import { Embark, Move } from '../unit/Actions';
@@ -29,7 +28,11 @@ import { wayOut, withdraw } from '../trespass/lib/withdraw';
 import { agreements } from '@civ-clone/core-agreement/Agreement';
 import { atWar } from '../diplomacy/lib/standing';
 import { attitudeReasons } from '../diplomacy/lib/attitude';
-import { canTell, tellToLeave } from '../trespass/lib/telling';
+import { cultureStores } from '@civ-clone/base-yield-culture/CultureStore';
+import { drawBorders } from '../culture/lib/borders';
+import { canSee } from '../bombard/lib/sight';
+import Tile from '@civ-clone/core-world/Tile';
+import { answerOrders, canTell, tellToLeave } from '../trespass/lib/telling';
 import { dependenciesOf } from '../diplomacy/registerRules';
 import { expect } from 'chai';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
@@ -469,5 +472,79 @@ describe('trespass', function (): void {
     const { enemy, game, player } = await ordered(true);
 
     expect(toldToLeave(enemy, player, game)).to.equal(null);
+  });
+
+  it('should have nothing to say of those it does not see', async (): Promise<void> => {
+    const { at, enemy, game, player, told, turnOf, unit } = await start(),
+      [home] = game.cities.getByPlayer(player);
+
+    // Borders past what the city sees.
+    game.extension(cultureStores).forCity(home).add(100);
+    drawBorders(game);
+
+    const far = at(0, 0)
+      .map()
+      .entries()
+      .find(
+        (tile: Tile) =>
+          holderOf(tile) === player &&
+          tile.isLand() &&
+          !canSee(player, tile, game)
+      )!;
+
+    expect(far).to.not.equal(undefined);
+
+    const warrior = unit(Warrior, enemy, far.x(), far.y());
+
+    expect(canTell(player, enemy, game)).to.equal(null);
+    expect(tellToLeave(player, enemy, game)).to.equal(false);
+
+    const watcher = unit(Warrior, player, far.x(), far.y());
+
+    expect(canTell(player, enemy, game)).to.equal('ask');
+    tellToLeave(player, enemy, game);
+    watcher.destroy();
+
+    // Out of sight isn't gone: what was asked still stands.
+    await turnOf(player);
+    expect(toldToLeave(player, enemy, game)).to.not.equal(null);
+    expect(canTell(player, enemy, game)).to.equal(null);
+    expect(told.length).to.equal(1);
+    expect(at(far.x(), far.y())).to.equal(warrior.tile());
+  });
+
+  it('should ask a person once about each order, and again after a load', async (): Promise<void> => {
+    const { enemy, game, person, player, turnOf, unit } = await start(),
+      answers: ((fights: unknown) => void)[] = [],
+      client = person(player);
+
+    client.chooseFromList = (meta: any): Promise<any> => {
+      client.asked.push(meta.key());
+
+      return new Promise((resolve) => answers.push(resolve));
+    };
+    game.clients.register(new (class extends AIClient {})(enemy));
+    unit(Warrior, player, 8, 9);
+    await turnOf(enemy);
+    game.turn.increment();
+    await turnOf(enemy);
+    await turnOf(player);
+    expect(client.asked.length).to.equal(1);
+
+    // The turn starts again, and whoever holds its end waits.
+    await turnOf(player);
+
+    let settled = false;
+
+    const waiting = answerOrders(player, game).then(() => (settled = true));
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect([client.asked.length, settled]).to.eql([1, false]);
+
+    answers[0](false);
+    await waiting;
+    expect(toldToLeave(enemy, player, game)).to.equal(null);
+    await answerOrders(player, game);
+    expect(client.asked.length).to.equal(1);
   });
 });

@@ -16,6 +16,7 @@ import {
 } from '../../bombard/lib/nuclear';
 import isEnemy from '../../bombard/lib/enemies';
 import stepsBetween from '../../unit/lib/steps';
+import { isSeenBy } from '@civ-clone/base-unit-seen/lib/seen';
 
 /** The least people a city must have to be worth one. */
 export const WORTH_A_MISSILE = 5;
@@ -47,7 +48,9 @@ export class NuclearWeapons extends Strategy {
           (item: City | Unit) =>
             item !== unit &&
             !item.destroyed() &&
-            !isEnemy(player, item.player(), game)
+            !isEnemy(player, item.player(), game) &&
+            // Not for a submarine nobody has found.
+            (!(item instanceof Unit) || isSeenBy(item, player, game.rules))
         )
         .map((item: City | Unit): Tile => item.tile()),
       worth = (tile: Tile): number => {

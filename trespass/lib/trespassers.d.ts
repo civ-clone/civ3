@@ -1,4 +1,5 @@
 import { Game } from '@civ-clone/core-game';
+import { SightGame } from '../../bombard/lib/sight';
 import Player from '@civ-clone/core-player/Player';
 import ToldToLeave from '../Records/ToldToLeave';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -24,6 +25,12 @@ export declare const trespassersOn: (
   holder: Player,
   player: Player,
   game: TrespassGame
+) => Unit[];
+/** Those of them `holder` has in sight, which are all it can know of. */
+export declare const trespassersSeen: (
+  holder: Player,
+  player: Player,
+  game: TrespassGame & SightGame
 ) => Unit[];
 /** Whether `unit`, or anybody it carries, could fight: an army by who is in it. */
 export declare const isArmed: (

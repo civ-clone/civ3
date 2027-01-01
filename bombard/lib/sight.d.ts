@@ -1,7 +1,7 @@
 import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
-type SightGame = Pick<
+export type SightGame = Pick<
   Game,
   'cities' | 'strategyNotes' | 'tileImprovements' | 'turn' | 'units'
 >;

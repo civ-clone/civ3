@@ -41,6 +41,7 @@ import barricades from './Rules/Unit/barricades';
 import zoneShots from './Rules/Unit/zoneShots';
 import healing from './Rules/Unit/healing';
 import strength from './Rules/Unit/strength';
+import { hasFound } from './lib/unseen';
 import { submergedRules } from '@civ-clone/base-unit-seen/lib/submerged';
 import traits from './Rules/Unit/traits';
 import transferred from './Rules/Unit/transferred';
@@ -131,8 +132,10 @@ export const register = (game: Game): void => {
       pillageOrder
     ),
     ...stowed(game.rules, game.turn, game.units),
-    // Submarines, and the missiles they carry.
-    ...submergedRules('civ3-unit', game),
+    // Submarines, and the missiles they carry: found by what detects them, or by running into one.
+    ...submergedRules('civ3-unit', game, undefined, (vessel, player, tile) =>
+      hasFound(vessel, player, tile, game)
+    ),
     ...transferred(game.unitImprovements, game.engine, game.rules),
     ...turnEnd(game),
     ...attacks(game),

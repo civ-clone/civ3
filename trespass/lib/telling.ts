@@ -3,6 +3,7 @@ import {
   isArmed,
   toldToLeave,
   trespassersOn,
+  trespassersSeen,
 } from './trespassers';
 import ChoiceMeta from '@civ-clone/core-client/ChoiceMeta';
 import { Game } from '@civ-clone/core-game';
@@ -11,6 +12,7 @@ import ToldToLeave from '../Records/ToldToLeave';
 import { declareWar } from '../../diplomacy/lib/declareWar';
 import { dependenciesOf } from '../../diplomacy/registerRules';
 import isHuman from '../../difficulty/isHuman';
+import { SightGame } from '../../bombard/lib/sight';
 import { remember } from '../../diplomacy/lib/attitude';
 import { WithdrawGame, wayOut, withdraw } from './withdraw';
 import wouldGoToWar from '../../diplomacy/lib/wouldGoToWar';
@@ -28,15 +30,15 @@ const ASKED = 1,
   ORDERED = 4;
 
 /**
- * What `holder` can tell `player` whose units are on its land: to please go, and from the next turn on, if they are still
+ * What `holder` can tell `player` whose units it sees on its land: to please go, and from the next turn on, if they are still
  *  there and could fight, to leave or go to war, unless there is nowhere for them to go. `null` if it can say nothing.
  */
 export const canTell = (
   holder: Player,
   player: Player,
-  game: TrespassGame & WithdrawGame & Pick<Game, 'turn'>
+  game: TrespassGame & WithdrawGame & SightGame
 ): 'ask' | 'order' | null => {
-  const units = trespassersOn(holder, player, game);
+  const units = trespassersSeen(holder, player, game);
 
   if (units.length === 0) {
     return null;
@@ -76,8 +78,7 @@ const leave = (player: Player, holder: Player, game: Game): void => {
   }
 };
 
-/** What `player` does about an order of `holder`'s: a person is asked, and a computer player leaves unless it would fight. */
-export const answerOrder = async (
+const answer = async (
   player: Player,
   holder: Player,
   game: Game
@@ -129,6 +130,53 @@ export const answerOrder = async (
   }
 };
 
+/** The orders being answered, and when each has been. */
+const answering = new WeakMap<ToldToLeave, Promise<void>>();
+
+/**
+ * What `player` does about an order of `holder`'s: a person is asked, once however often this is called before they answer,
+ *  and a computer player leaves unless it would fight.
+ */
+export const answerOrder = (
+  player: Player,
+  holder: Player,
+  game: Game
+): Promise<void> => {
+  const told = toldToLeave(holder, player, game),
+    already = told === null ? undefined : answering.get(told);
+
+  if (told === null || already !== undefined) {
+    return already ?? Promise.resolve();
+  }
+
+  const answered = answer(player, holder, game).finally(() =>
+    answering.delete(told)
+  );
+
+  answering.set(told, answered);
+
+  return answered;
+};
+
+/**
+ * `player` answers every order to leave there is, one at a time, as a person is asked about each. Settles once they all are,
+ *  those already being asked about too, so it can be called again to wait for them, or to ask after a load.
+ */
+export const answerOrders = (player: Player, game: Game): Promise<void> =>
+  game.interactions
+    .getByPlayer(player)
+    .filter(
+      (interaction): interaction is ToldToLeave =>
+        interaction instanceof ToldToLeave &&
+        interaction.trespasser() === player &&
+        interaction.isOrder()
+    )
+    .reduce(
+      (before, told) =>
+        before.then(() => answerOrder(player, told.holder(), game)),
+      Promise.resolve()
+    );
+
 /**
  * `holder` tells `player` to get off its land, as far as it has come to (`canTell`). A computer player answers an order at
  *  once, and a person as their turn starts. Whether anything was said.
@@ -162,7 +210,7 @@ export const tellToLeave = (
     player,
     holder,
     isOrder,
-    trespassersOn(holder, player, game)
+    trespassersSeen(holder, player, game)
   );
 
   if (isOrder && !isHuman(player, game.clients)) {

@@ -50,6 +50,8 @@ const Colony_1 = require("../../../colonies/Colony");
 const Structures_1 = require("../../../structures/Structures");
 const nationality_1 = require("../../lib/nationality");
 const Units_1 = require("../../Units");
+const unseen_1 = require("../../lib/unseen");
+const ordersView_1 = require("../../lib/ordersView");
 const enemies_1 = require("../../../bombard/lib/enemies");
 const capture_1 = require("../../lib/capture");
 const mayPillage_1 = require("../../lib/mayPillage");
@@ -92,7 +94,9 @@ exports.pillageOrder = [
 const pillageable = (improvement) => exports.pillageOrder.some((Improvement) => improvement instanceof Improvement);
 exports.pillageable = pillageable;
 const getRules = (game) => {
-    const { cityGrowth: cityGrowthRegistry, cityNames: cityNameRegistry, cities: cityRegistry, engine, interactions: interactionRegistry, pathFinders: pathFinderRegistry, playerResearch: playerResearchRegistry, rules: ruleRegistry, strategies: strategyRegistry, strategyNotes: strategyNoteRegistry, terrainFeatures: terrainFeatureRegistry, tileImprovements: tileImprovementRegistry, transports: transportRegistry, turn, unitImprovements: unitImprovementRegistry, units: unitRegistry, workedTiles: workedTileRegistry, } = game;
+    const { cityGrowth: cityGrowthRegistry, cityNames: cityNameRegistry, cities: cityRegistry, engine, interactions: interactionRegistry, pathFinders: pathFinderRegistry, playerResearch: playerResearchRegistry, rules: ruleRegistry, strategies: strategyRegistry, strategyNotes: strategyNoteRegistry, terrainFeatures: terrainFeatureRegistry, tileImprovements: tileImprovementRegistry, transports: transportRegistry, turn, unitImprovements: unitImprovementRegistry, workedTiles: workedTileRegistry, } = game;
+    // The units as whoever is given the orders knows them.
+    const { units: unitRegistry, asking, knownTo } = (0, ordersView_1.default)(game);
     // Where an aircraft moving onto `to` would land, for `land-aircraft`.
     const { landsInCity, landingTransport, canLandAircraft } = (0, landing_1.default)({
         cityRegistry,
@@ -296,13 +300,13 @@ const getRules = (game) => {
         {
             name: 'move',
             criteria: [...moveCriteria, offPartnersLand],
-            effect: (unit, to, from = unit.tile()) => new Actions_1.Move(from, to, unit, ruleRegistry),
+            effect: (unit, to, from = unit.tile()) => (0, unseen_1.feelingItsWay)(new Actions_1.Move(from, to, unit, ruleRegistry), game),
         },
         // Onto a treaty partner's land: break the treaty or turn back, which spends the move's cost.
         {
             name: 'sneak-move',
             criteria: [onPartnersLand, ...moveCriteria],
-            effect: (unit, to, from = unit.tile()) => new Actions_1.SneakMove(from, to, unit, movePartner(unit, to, from), ruleRegistry),
+            effect: (unit, to, from = unit.tile()) => (0, unseen_1.feelingItsWay)(new Actions_1.SneakMove(from, to, unit, movePartner(unit, to, from), ruleRegistry), game),
         },
         {
             name: 'abort-move',
@@ -317,7 +321,7 @@ const getRules = (game) => {
                 new Criterion_1.default((unit, to, from = unit.tile()) => (0, nationality_1.attacksUnnoticed)(unit, to, game) ||
                     allPeaceExpired.validate(unit, to, from)),
             ],
-            effect: (unit, to, from = unit.tile()) => new Actions_1.Attack(from, to, unit, ruleRegistry, unitRegistry, game.rng),
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Attack(from, to, unit, ruleRegistry, knownTo(unit), game.rng),
         },
         {
             name: 'stealth-attack',
@@ -350,7 +354,7 @@ const getRules = (game) => {
                     console.warn(enemies);
                     console.warn('core-unit/Rules/Unit/action.ts');
                 }
-                return new Actions_1.SneakAttack(from, to, unit, enemies[0], ruleRegistry, unitRegistry);
+                return new Actions_1.SneakAttack(from, to, unit, enemies[0], ruleRegistry, knownTo(unit));
             },
         },
         {
@@ -596,15 +600,15 @@ const getRules = (game) => {
             name: 'explore',
             // Land units that fight, and ships, but no land unit aboard one.
             criteria: [...exploreCriteria, notAtSea],
-            effect: (unit, to, from = unit.tile()) => new Actions_1.Explore(from, to, unit, ruleRegistry, strategyRegistry, strategyNoteRegistry, { pathFinderRegistry, unitRegistry }),
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Explore(from, to, unit, ruleRegistry, strategyRegistry, strategyNoteRegistry, { pathFinderRegistry, unitRegistry: knownTo(unit) }),
         },
         {
             name: 'automate',
             // Nor at sea, aboard a transport, as `explore`: it has no work to do from there.
             criteria: [...automateCriteria, notAtSea],
-            effect: (unit, to, from = unit.tile()) => new Actions_1.Automate(from, to, unit, ruleRegistry, strategyRegistry, strategyNoteRegistry, { pathFinderRegistry, unitRegistry }),
+            effect: (unit, to, from = unit.tile()) => new Actions_1.Automate(from, to, unit, ruleRegistry, strategyRegistry, strategyNoteRegistry, { pathFinderRegistry, unitRegistry: knownTo(unit) }),
         },
-    ], {
+    ].map(asking), {
         ruleRegistry,
         cityRegistry,
         unitRegistry,
