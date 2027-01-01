@@ -5,6 +5,7 @@ const Types_1 = require("../../unit/Types");
 const Advances_1 = require("../../science/Advances");
 const Yields_1 = require("../../city/Yields");
 const CityImprovements_1 = require("../CityImprovements");
+const smallWonderTable_1 = require("../../wonder/smallWonderTable");
 /** The units each kind of building trains, and mends. */
 exports.trained = { land: Types_1.Land, sea: Types_1.Naval, air: Types_1.Air };
 const when = (applies, ...fields) => applies ? fields : [];
@@ -13,8 +14,9 @@ const when = (applies, ...fields) => applies ? fields : [];
  *  culture, its content citizens and the like come to is said by the rules that add them.
  */
 const describedBuilding = (entry) => [
-    // One of each, in all a civilization: the Palace moves to the city that builds another.
-    ...when(entry.building === CityImprovements_1.Palace, { type: 'one_each' }, { type: 'relocates' }),
+    ...when(entry.building === CityImprovements_1.Palace, { type: 'relocates' }),
+    // A Great Wonder is the world's only one, and a small one its player's.
+    ...when(smallWonderTable_1.smallWonderTable.includes(entry), { type: 'one_each' }),
     ...when(entry.centre && entry.building !== CityImprovements_1.Palace, {
         type: 'second_centre',
     }),

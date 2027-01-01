@@ -4,6 +4,7 @@ import { Gold, Production } from '../../city/Yields';
 import BuildingEntry from '../BuildingEntry';
 import { EffectDescription } from '@civ-clone/core-rule/Description';
 import { Airport, Palace } from '../CityImprovements';
+import { smallWonderTable } from '../../wonder/smallWonderTable';
 
 /** The units each kind of building trains, and mends. */
 export const trained = { land: Land, sea: Naval, air: Air };
@@ -19,12 +20,9 @@ const when = (applies: unknown, ...fields: Fields[]): Fields[] =>
  */
 export const describedBuilding = (entry: BuildingEntry): EffectDescription[] =>
   [
-    // One of each, in all a civilization: the Palace moves to the city that builds another.
-    ...when(
-      entry.building === Palace,
-      { type: 'one_each' },
-      { type: 'relocates' }
-    ),
+    ...when(entry.building === Palace, { type: 'relocates' }),
+    // A Great Wonder is the world's only one, and a small one its player's.
+    ...when(smallWonderTable.includes(entry), { type: 'one_each' }),
     ...when(entry.centre && entry.building !== Palace, {
       type: 'second_centre',
     }),

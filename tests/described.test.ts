@@ -16,6 +16,7 @@ import {
 } from '../unit/Units';
 import { LeonardosWorkshop, Longevity, Pyramids } from '../wonder/Wonders';
 import { EffectDescription } from '@civ-clone/core-rule/Description';
+import { HeroicEpic } from '../wonder/SmallWonders';
 import { Naval } from '../unit/Types';
 import { allBuildings } from '../city-improvement/lib/buildings';
 import { expect } from 'chai';
@@ -71,7 +72,8 @@ describe('What the rules say they do', function (): void {
     expect(
       saidOf(Aqueduct).find(({ type }) => type === 'size_limit')
     ).to.include({ value: 6 });
-    expect(typesOf(Palace)).to.include.members(['one_each', 'relocates']);
+    expect(typesOf(Palace)).to.include('relocates');
+    expect(typesOf(HeroicEpic)).to.include('one_each');
     expect(saidOf(Capitalization).map(({ value }) => value)).to.eql([4, 2]);
     expect(
       saidOf(Harbour).find(({ type }) => type === 'veteran_units')
