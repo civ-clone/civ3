@@ -8,6 +8,7 @@ const Description_1 = require("@civ-clone/core-rule/Description");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const buildings_1 = require("../../../city-improvement/lib/buildings");
 const Foreigners_1 = require("../../Foreigners");
+const mobilise_1 = require("../../../mobilisation/lib/mobilise");
 const governmentOf_1 = require("../../../government/lib/governmentOf");
 const CityHeritage_1 = require("../../CityHeritage");
 /** How many years old a building is when it makes twice the culture. */
@@ -39,8 +40,12 @@ const getRules = (game) => {
             .reduce((total, entry) => total + entry.citizens(), 0) *
             2 <=
             game.cityGrowth.getByCity(city).size();
+    // A civilization that has turned to making war has half the time for it.
+    const culture = (city) => (0, mobilise_1.isMobilised)(city.player(), game)
+        ? Math.floor(madeIn(city) / 2)
+        : madeIn(city);
     return [
-        new Yield_1.default('civ3-culture:city/yield/culture', new Criterion_1.default((city) => madeIn(city) > 0), new Criterion_1.default(isWelcome), new Effect_1.default((city) => new Culture_1.default(madeIn(city))), new Description_1.default(...makers.map(({ building, culture }) => ({
+        new Yield_1.default('civ3-culture:city/yield/culture', new Criterion_1.default((city) => culture(city) > 0), new Criterion_1.default(isWelcome), new Effect_1.default((city) => new Culture_1.default(culture(city))), new Description_1.default(...makers.map(({ building, culture }) => ({
             type: 'city_yield',
             subject: building,
             yield: Culture_1.default,

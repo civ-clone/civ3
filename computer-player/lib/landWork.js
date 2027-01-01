@@ -15,6 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.LandWork = exports.worth = exports.weightsOf = exports.wouldMake = exports.worksOn = exports.UNWORKED = exports.RESOURCE_ROAD = void 0;
 const TileImprovements_1 = require("../../world/TileImprovements");
 const Yields_1 = require("../../world/Yields");
+const Actions_1 = require("../../unit/Actions");
 const movementCost_1 = require("../../unit/Rules/Unit/movementCost");
 const Yields_2 = require("@civ-clone/library-city/Yields");
 const Yields_3 = require("@civ-clone/library-city/Yields");
@@ -147,6 +148,17 @@ class LandWork {
         return ((commerce - without) * (found[1] ? 1 : exports.UNWORKED) +
             (this.isDeposit(tile) ? exports.RESOURCE_ROAD : 0));
     }
+    /** What clearing pollution or a crater gives `tile` back: one of each thing it would make any of. */
+    cleaningGain(tile, player) {
+        const found = this.cityFor(tile, player);
+        if (found === null ||
+            !__classPrivateFieldGet(this, _LandWork_game, "f").tileImprovements
+                .getByTile(tile)
+                .some((improvement) => improvement instanceof TileImprovements_1.Pollution)) {
+            return 0;
+        }
+        return ((0, exports.worth)((0, exports.wouldMake)(tile, player, (0, exports.worksOn)(tile, __classPrivateFieldGet(this, _LandWork_game, "f")), __classPrivateFieldGet(this, _LandWork_game, "f")).map((amount) => Math.min(amount, 1)), this.weights(found[0])) * (found[1] ? 1 : exports.UNWORKED));
+    }
     isDeposit(tile) {
         return __classPrivateFieldGet(this, _LandWork_game, "f").terrainFeatures
             .getByTerrain(tile.terrain())
@@ -174,6 +186,12 @@ class LandWork {
                 improvement: 'road',
                 value: this.roadGain(tile, player),
                 turns: turnsFor(TileImprovements_1.Road, tile),
+            },
+            {
+                improvement: 'cleanPollution',
+                action: 'cleanPollution',
+                value: this.cleaningGain(tile, player),
+                turns: (0, movementCost_1.jobWork)(movementCost_1.workerJobs.find(([Job]) => Job === Actions_1.CleanPollution)[1], tile.terrain()),
             },
         ];
         return jobs.filter(({ value }) => value > 0);

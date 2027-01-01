@@ -1,5 +1,6 @@
 import {
   Barricade,
+  Crater,
   Fortress,
   Irrigation,
   Mine,
@@ -11,6 +12,7 @@ import { instance as availableTileImprovementRegistryInstance } from '@civ-clone
 
 availableTileImprovementRegistryInstance.register(
   Barricade,
+  Crater,
   Fortress,
   Irrigation,
   Mine,

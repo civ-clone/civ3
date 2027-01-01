@@ -1,8 +1,4 @@
 import {
-  DESPOTISM_PENALTY,
-  despotismPenalty,
-} from '../../../world/lib/governmentTileYield';
-import {
   GOLDEN_AGE,
   goldenAgeApplies,
 } from '@civ-clone/base-golden-age/goldenAge';
@@ -16,6 +12,7 @@ import Production from '@civ-clone/base-terrain-yield-production/Production';
 import Tile from '@civ-clone/core-world/Tile';
 import Trade from '@civ-clone/base-terrain-yield-trade/Trade';
 import Yield from '@civ-clone/core-yield/Yield';
+import { makesOneMore } from '../../../world/lib/makesOneMore';
 
 /**
  * In a golden age, each tile that makes a shield makes one more, and each that makes commerce the same. What the
@@ -31,33 +28,14 @@ export const getRules = (
       goldenAgeApplies(city.player(), game)
     ),
     new Effect((city: City, tile: Tile, yields: Yield[]): void =>
-      [Production, Trade].forEach((YieldType) => {
-        const ofType = yields.filter(
-            (tileYield) => tileYield instanceof YieldType
-          ),
-          made = ofType
-            .flatMap((tileYield) => tileYield.values())
-            .filter(([, provider]) => provider !== DESPOTISM_PENALTY)
-            .reduce((total, [value]) => total + value, 0),
-          now = ofType.reduce(
-            (total, tileYield) => total + tileYield.value(),
-            0
-          );
-
-        if (made < 1) {
-          return;
-        }
-
-        const added =
-          despotismPenalty(
-            made + 1,
-            game.playerGovernments.getByPlayer(city.player())
-          ) - now;
-
-        if (added > 0) {
-          yields.push(new YieldType(added, GOLDEN_AGE));
-        }
-      })
+      [Production, Trade].forEach((YieldType) =>
+        makesOneMore(
+          YieldType,
+          GOLDEN_AGE,
+          yields,
+          game.playerGovernments.getByPlayer(city.player())
+        )
+      )
     )
   ),
 ];

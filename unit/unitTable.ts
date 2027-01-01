@@ -196,7 +196,13 @@ export type UnitAbility =
   | 'detectsInvisible';
 
 /** How a unit bombards: `rate` shots, each at `strength`, at up to `range` tiles, and 0 only in defence of its own tile. */
-export type Bombard = { strength: number; range: number; rate: number };
+export type Bombard = {
+  strength: number;
+  range: number;
+  rate: number;
+  /** Whether it may leave a crater. */
+  craters?: boolean;
+};
 
 /** A unit as the rules list it. */
 export interface UnitEntry {
@@ -472,7 +478,7 @@ export const unitTable: UnitEntry[] = [
     advance: Metallurgy,
     resources: [Iron, Saltpeter],
     upgradesTo: Artillery,
-    bombard: { strength: 8, range: 1, rate: 1 },
+    bombard: { strength: 8, range: 1, rate: 1, craters: true },
     abilities: ['wheeled'],
   },
   {
@@ -483,7 +489,7 @@ export const unitTable: UnitEntry[] = [
     movement: 1,
     advance: ReplaceableParts,
     upgradesTo: RadarArtillery,
-    bombard: { strength: 12, range: 2, rate: 2 },
+    bombard: { strength: 12, range: 2, rate: 2, craters: true },
   },
   {
     unit: RadarArtillery,
@@ -493,7 +499,7 @@ export const unitTable: UnitEntry[] = [
     movement: 2,
     advance: Robotics,
     resources: [Aluminium],
-    bombard: { strength: 16, range: 2, rate: 3 },
+    bombard: { strength: 16, range: 2, rate: 3, craters: true },
     abilities: ['controlsZone', 'radar'],
   },
   {
@@ -504,7 +510,7 @@ export const unitTable: UnitEntry[] = [
     movement: 1,
     advance: Rocketry,
     resources: [Aluminium],
-    bombard: { strength: 16, range: 4, rate: 3 },
+    bombard: { strength: 16, range: 4, rate: 3, craters: true },
     abilities: ['lethalToLand', 'lethalToSea'],
   },
   {
@@ -557,7 +563,7 @@ export const unitTable: UnitEntry[] = [
     movement: 5,
     advance: Magnetism,
     resources: [Iron, Saltpeter],
-    bombard: { strength: 3, range: 1, rate: 2 },
+    bombard: { strength: 3, range: 1, rate: 2, craters: true },
   },
   {
     unit: Galleon,
@@ -578,7 +584,7 @@ export const unitTable: UnitEntry[] = [
     advance: Ironclads,
     resources: [Iron, Coal],
     upgradesTo: Destroyer,
-    bombard: { strength: 6, range: 1, rate: 2 },
+    bombard: { strength: 6, range: 1, rate: 2, craters: true },
   },
   {
     unit: Transport,
@@ -620,7 +626,7 @@ export const unitTable: UnitEntry[] = [
     movement: 8,
     advance: Combustion,
     resources: [Oil],
-    bombard: { strength: 6, range: 1, rate: 2 },
+    bombard: { strength: 6, range: 1, rate: 2, craters: true },
     airDefence: 1,
     abilities: ['detectsInvisible'],
   },
@@ -632,7 +638,7 @@ export const unitTable: UnitEntry[] = [
     movement: 5,
     advance: MassProduction,
     resources: [Oil],
-    bombard: { strength: 8, range: 2, rate: 2 },
+    bombard: { strength: 8, range: 2, rate: 2, craters: true },
     airDefence: 2,
   },
   {
@@ -643,7 +649,7 @@ export const unitTable: UnitEntry[] = [
     movement: 7,
     advance: Robotics,
     resources: [Aluminium, Uranium],
-    bombard: { strength: 6, range: 2, rate: 2 },
+    bombard: { strength: 6, range: 2, rate: 2, craters: true },
     airDefence: 3,
     abilities: ['controlsZone', 'radar', 'detectsInvisible'],
   },
@@ -667,7 +673,7 @@ export const unitTable: UnitEntry[] = [
     advance: Flight,
     resources: [Oil],
     upgradesTo: JetFighter,
-    bombard: { strength: 3, range: 0, rate: 1 },
+    bombard: { strength: 3, range: 0, rate: 1, craters: true },
     operationalRange: 6,
     abilities: ['lethalToSea'],
   },
@@ -679,7 +685,7 @@ export const unitTable: UnitEntry[] = [
     movement: 1,
     advance: Flight,
     resources: [Oil],
-    bombard: { strength: 12, range: 0, rate: 3 },
+    bombard: { strength: 12, range: 0, rate: 3, craters: true },
     operationalRange: 10,
     abilities: ['lethalToLand', 'lethalToSea'],
   },
@@ -702,7 +708,7 @@ export const unitTable: UnitEntry[] = [
     movement: 1,
     advance: Rocketry,
     resources: [Oil, Aluminium],
-    bombard: { strength: 3, range: 0, rate: 1 },
+    bombard: { strength: 3, range: 0, rate: 1, craters: true },
     operationalRange: 9,
     abilities: ['lethalToSea'],
   },
@@ -714,7 +720,7 @@ export const unitTable: UnitEntry[] = [
     movement: 1,
     advance: Stealth,
     resources: [Oil, Aluminium],
-    bombard: { strength: 6, range: 0, rate: 2 },
+    bombard: { strength: 6, range: 0, rate: 2, craters: true },
     operationalRange: 12,
     abilities: ['stealthAttack', 'lethalToLand', 'lethalToSea'],
   },
@@ -726,7 +732,7 @@ export const unitTable: UnitEntry[] = [
     movement: 1,
     advance: Stealth,
     resources: [Oil, Aluminium],
-    bombard: { strength: 18, range: 0, rate: 3 },
+    bombard: { strength: 18, range: 0, rate: 3, craters: true },
     operationalRange: 16,
     abilities: ['stealthAttack', 'lethalToLand', 'lethalToSea'],
   },
@@ -791,7 +797,7 @@ export const unitTable: UnitEntry[] = [
     advance: Combustion,
     resources: [Oil],
     upgradesTo: MissileCruiser,
-    bombard: { strength: 7, range: 1, rate: 2 },
+    bombard: { strength: 7, range: 1, rate: 2, craters: true },
     airDefence: 1,
     abilities: ['radar'],
   },
@@ -1024,7 +1030,7 @@ export const unitTable: UnitEntry[] = [
     resources: [Iron, Saltpeter],
     civilization: English,
     replaces: [Frigate],
-    bombard: { strength: 4, range: 1, rate: 2 },
+    bombard: { strength: 4, range: 1, rate: 2, craters: true },
     abilities: ['enslaves'],
   },
   {
@@ -1037,7 +1043,7 @@ export const unitTable: UnitEntry[] = [
     resources: [Oil, Aluminium],
     civilization: American,
     replaces: [JetFighter],
-    bombard: { strength: 6, range: 0, rate: 2 },
+    bombard: { strength: 6, range: 0, rate: 2, craters: true },
     operationalRange: 9,
     abilities: ['stealthAttack', 'lethalToLand', 'lethalToSea'],
   },
@@ -1139,7 +1145,7 @@ export const unitTable: UnitEntry[] = [
     upgradesTo: Artillery,
     civilization: Korean,
     replaces: [Cannon],
-    bombard: { strength: 8, range: 1, rate: 1 },
+    bombard: { strength: 8, range: 1, rate: 1, craters: true },
     abilities: ['wheeled', 'lethalToLand', 'lethalToSea'],
   },
   {

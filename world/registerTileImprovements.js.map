@@ -1,1 +1,1 @@
-{"version":3,"file":"registerTileImprovements.js","sourceRoot":"","sources":["registerTileImprovements.ts"],"names":[],"mappings":";;AAAA,yDAQ4B;AAC5B,wHAAyI;AAEzI,2CAAwC,CAAC,QAAQ,CAC/C,4BAAS,EACT,2BAAQ,EACR,6BAAU,EACV,uBAAI,EACJ,4BAAS,EACT,2BAAQ,EACR,uBAAI,CACL,CAAC"}
+{"version":3,"file":"registerTileImprovements.js","sourceRoot":"","sources":["registerTileImprovements.ts"],"names":[],"mappings":";;AAAA,yDAS4B;AAC5B,wHAAyI;AAEzI,2CAAwC,CAAC,QAAQ,CAC/C,4BAAS,EACT,yBAAM,EACN,2BAAQ,EACR,6BAAU,EACV,uBAAI,EACJ,4BAAS,EACT,2BAAQ,EACR,uBAAI,CACL,CAAC"}

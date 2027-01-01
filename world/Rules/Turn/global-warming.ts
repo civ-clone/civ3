@@ -4,7 +4,8 @@ import { End } from '@civ-clone/core-turn-based-game/Rules/End';
 import Engine from '@civ-clone/core-engine/Engine';
 import Low from '@civ-clone/core-rule/Priorities/Low';
 import PendingEffectRegistry from '@civ-clone/core-pending-effect/PendingEffectRegistry';
-import { Pollution } from '../../TileImprovements';
+import WarmingPollution from '@civ-clone/base-global-warming/Rules/WarmingPollution';
+import { Crater, Pollution } from '../../TileImprovements';
 import Rule from '@civ-clone/core-rule/Rule';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import Terrain from '@civ-clone/core-terrain/Terrain';
@@ -56,6 +57,23 @@ export const getRules = (
           world,
         });
       })
+    ),
+
+    // What guns did to the land doesn't warm the world.
+    new WarmingPollution(
+      'civ3-world:global-warming/pollution',
+      new Effect(
+        (spoilt: Tile[]): number =>
+          spoilt.filter((tile) =>
+            tileImprovementRegistry
+              .getByTile(tile)
+              .some(
+                (improvement) =>
+                  improvement instanceof Pollution &&
+                  !(improvement instanceof Crater)
+              )
+          ).length
+      )
     ),
 
     new WarmingTarget(

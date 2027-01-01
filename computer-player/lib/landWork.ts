@@ -1,5 +1,12 @@
-import { Irrigation, Mine, Railroad, Road } from '../../world/TileImprovements';
+import {
+  Irrigation,
+  Mine,
+  Pollution,
+  Railroad,
+  Road,
+} from '../../world/TileImprovements';
 import { Food, Production, Trade } from '../../world/Yields';
+import { CleanPollution } from '../../unit/Actions';
 import { jobWork, workerJobs } from '../../unit/Rules/Unit/movementCost';
 import City from '@civ-clone/core-city/City';
 import { Food as CityFood } from '@civ-clone/library-city/Yields';
@@ -242,6 +249,29 @@ export class LandWork {
     );
   }
 
+  /** What clearing pollution or a crater gives `tile` back: one of each thing it would make any of. */
+  private cleaningGain(tile: Tile, player: Player): number {
+    const found = this.cityFor(tile, player);
+
+    if (
+      found === null ||
+      !this.#game.tileImprovements
+        .getByTile(tile)
+        .some((improvement) => improvement instanceof Pollution)
+    ) {
+      return 0;
+    }
+
+    return (
+      worth(
+        wouldMake(tile, player, worksOn(tile, this.#game), this.#game).map(
+          (amount) => Math.min(amount, 1)
+        ) as Amounts,
+        this.weights(found[0])
+      ) * (found[1] ? 1 : UNWORKED)
+    );
+  }
+
   private isDeposit(tile: Tile): boolean {
     return this.#game.terrainFeatures
       .getByTerrain(tile.terrain())
@@ -277,6 +307,15 @@ export class LandWork {
           improvement: 'road',
           value: this.roadGain(tile, player),
           turns: turnsFor(Road, tile),
+        },
+        {
+          improvement: 'cleanPollution',
+          action: 'cleanPollution',
+          value: this.cleaningGain(tile, player),
+          turns: jobWork(
+            workerJobs.find(([Job]) => Job === CleanPollution)![1],
+            tile.terrain()
+          ),
         },
       ];
 

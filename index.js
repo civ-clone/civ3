@@ -21,6 +21,7 @@ require("./golden-age");
 require("./goody-hut");
 require("./government");
 require("./leaders");
+require("./mobilisation");
 require("./nature");
 require("./player");
 require("./power");

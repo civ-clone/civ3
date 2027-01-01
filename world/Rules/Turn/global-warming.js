@@ -5,6 +5,7 @@ const globalWarming_1 = require("../../lib/globalWarming");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const End_1 = require("@civ-clone/core-turn-based-game/Rules/End");
 const Low_1 = require("@civ-clone/core-rule/Priorities/Low");
+const WarmingPollution_1 = require("@civ-clone/base-global-warming/Rules/WarmingPollution");
 const TileImprovements_1 = require("../../TileImprovements");
 const WarmedTerrain_1 = require("@civ-clone/base-global-warming/Rules/WarmedTerrain");
 const WarmingLevel_1 = require("@civ-clone/base-global-warming/Rules/WarmingLevel");
@@ -35,6 +36,11 @@ const getRules = (engine, pendingEffectRegistry, ruleRegistry, tileImprovementRe
                 world,
             });
         })),
+        // What guns did to the land doesn't warm the world.
+        new WarmingPollution_1.default('civ3-world:global-warming/pollution', new Effect_1.default((spoilt) => spoilt.filter((tile) => tileImprovementRegistry
+            .getByTile(tile)
+            .some((improvement) => improvement instanceof TileImprovements_1.Pollution &&
+            !(improvement instanceof TileImprovements_1.Crater))).length)),
         new WarmingTarget_1.default(exports.WARMING_TARGET_RULE, new Effect_1.default((polluted) => polluted)),
         new WarmingLevel_1.default(exports.WARMING_LEVEL_RULE, new Effect_1.default((level, target) => target)),
         new WarmingStrike_1.default(exports.WARMING_STRIKE_RULE, new Effect_1.default((level, polluted) => {
