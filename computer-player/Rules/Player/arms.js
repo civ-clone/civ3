@@ -7,6 +7,7 @@ const ArmySize_1 = require("@civ-clone/base-leader-personality/Rules/Player/Army
 const combine_1 = require("@civ-clone/base-leader-personality/lib/combine");
 const UnitsWanted_1 = require("@civ-clone/base-strategy-ai/Rules/UnitsWanted");
 const front_1 = require("../../lib/front");
+const budget_1 = require("../../lib/budget");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Guns_1 = require("../../Strategies/Guns");
 const Roles_1 = require("@civ-clone/base-unit-role/Roles");
@@ -32,14 +33,26 @@ const firepower = ({ bombard }) => bombard === undefined
     return typeof Type === 'function' &&
         ((_c = (_b = (_a = (0, unitTable_1.unitEntry)(Type)) === null || _a === void 0 ? void 0 : _a.jobs) === null || _b === void 0 ? void 0 : _b.includes(job)) !== null && _c !== void 0 ? _c : false);
 };
-/** How many of `player`'s units are for `job`, with those their cities are building. */
-const countOf = (player, job, game) => game.units
-    .getByPlayer(player)
-    .filter((unit) => !unit.destroyed() && isFor(unit.constructor, job))
-    .length +
-    game.cities
+/**
+ * How many of its player's units `city` counts for `job`, with those other cities are building: it may be choosing again
+ *  what it builds itself. Guns are only of use where they can get to by land.
+ */
+const countOf = (city, job, game) => {
+    const player = city.player(), land = job === 'artillery' ? game.landMasses.getByTile(city.tile()) : null, counts = (tile) => land === null || land.hasTile(tile);
+    return (game.units
         .getByPlayer(player)
-        .filter((city) => { var _a; return isFor((_a = game.cityBuilds.getByCity(city).building()) === null || _a === void 0 ? void 0 : _a.item(), job); }).length;
+        .filter((unit) => !unit.destroyed() &&
+        isFor(unit.constructor, job) &&
+        counts(unit.tile())).length +
+        game.cities
+            .getByPlayer(player)
+            .filter((other) => {
+            var _a;
+            return other !== city &&
+                isFor((_a = game.cityBuilds.getByCity(other).building()) === null || _a === void 0 ? void 0 : _a.item(), job) &&
+                counts(other.tile());
+        }).length);
+};
 const arms = [
     {
         id: 'guns',
@@ -47,10 +60,8 @@ const arms = [
         need: exports.GUN_NEED,
         turns: exports.TURNS_ON_A_GUN,
         rate: firepower,
-        wanted: (player, theirs, game) => Guns_1.GUNS_A_CITY *
-            game.cities
-                .getByPlayer(player)
-                .filter((city) => !city.destroyed() && (0, front_1.nearest)(city.tile(), theirs) <= Guns_1.NEAR_THE_FRONT).length,
+        wanted: (city, theirs, game) => Guns_1.GUNS_A_CITY *
+            (0, front_1.citiesByLand)(city.player(), city.tile(), game).filter((near) => (0, front_1.nearest)(near.tile(), theirs) <= Guns_1.NEAR_THE_FRONT).length,
     },
     {
         id: 'bombers',
@@ -58,7 +69,7 @@ const arms = [
         need: exports.BOMBER_NEED,
         turns: exports.TURNS_ON_AN_AIRCRAFT,
         rate: firepower,
-        wanted: (player, theirs, game) => Math.min(exports.MOST_BOMBERS, Math.ceil(game.cities.getByPlayer(player).length / exports.CITIES_A_BOMBER)),
+        wanted: (city, theirs, game) => Math.min(exports.MOST_BOMBERS, Math.ceil(game.cities.getByPlayer(city.player()).length / exports.CITIES_A_BOMBER)),
     },
     {
         id: 'fighters',
@@ -66,7 +77,7 @@ const arms = [
         need: exports.FIGHTER_NEED,
         turns: exports.TURNS_ON_AN_AIRCRAFT,
         rate: ({ attack, defence }) => attack + defence,
-        wanted: (player, theirs, game) => Math.ceil(game.cities.getByPlayer(player).length / exports.CITIES_A_FIGHTER),
+        wanted: (city, theirs, game) => Math.ceil(game.cities.getByPlayer(city.player()).length / exports.CITIES_A_FIGHTER),
     },
 ];
 const getRules = (game) => [
@@ -82,20 +93,24 @@ const getRules = (game) => [
             return null;
         }
         const player = city.player(), theirs = (0, front_1.enemyCities)(player, game);
-        return theirs.length === 0
+        // Nor while it has more units than it can pay for.
+        return theirs.length === 0 || (0, budget_1.overBudget)(player, game) > 0
             ? null
             : {
                 unit: best[0].unit,
                 need,
-                have: countOf(player, job, game),
+                have: countOf(city, job, game),
                 // More for a leader who keeps a large army, and fewer for one who keeps a small one.
-                wanted: Math.round(wanted(player, theirs, game) *
+                wanted: Math.round(wanted(city, theirs, game) *
                     (0, combine_1.product)(game.rules, ArmySize_1.default, player, null)),
             };
     }))),
-    // The shared computer players build and sail whatever is for war at sea by its role.
+    // The shared computer players build and sail whatever is for war at sea by its role. A Privateer isn't: it's cheap for
+    //  what it attacks with, and would be all they built, but it can't shell a port and hardly guards a transport.
     ...unitTable_1.unitTable
-        .filter(({ attack, jobs }) => (jobs === null || jobs === void 0 ? void 0 : jobs.includes('warship')) && attack >= exports.FIGHTING_SHIP)
+        .filter(({ abilities, attack, jobs }) => (jobs === null || jobs === void 0 ? void 0 : jobs.includes('warship')) &&
+        attack >= exports.FIGHTING_SHIP &&
+        !(abilities === null || abilities === void 0 ? void 0 : abilities.includes('hiddenNationality')))
         .map(({ unit }) => (0, UnitRoles_1.unitRole)('civ3-computer-player:unit/role', unit, Roles_1.NavalSuperiorityRole)),
 ];
 exports.getRules = getRules;

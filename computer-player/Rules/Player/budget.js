@@ -17,7 +17,7 @@ const orders_1 = require("../../lib/orders");
 exports.LET_GO = 2;
 const getRules = (game) => [
     // A city that lacks a defender still makes one: that is asked before what the leader favours is.
-    new BuildWeight_1.default('civ3-computer-player:player/build-weight/within-budget', new Criterion_1.default((player, item) => (0, budget_1.isFighterType)(item)), new Criterion_1.default((player) => (0, budget_1.overBudget)(player, game) > 0), new Effect_1.default(() => 0)),
+    new BuildWeight_1.default('civ3-computer-player:player/build-weight/within-budget', new Criterion_1.default((player, item) => (0, budget_1.isForWar)(item)), new Criterion_1.default((player) => (0, budget_1.overBudget)(player, game) > 0), new Effect_1.default(() => 0)),
     // Each goes towards what the city it's in is making.
     new TurnStart_1.default('civ3-computer-player:player/turn-start/let-units-go', new Priorities_1.Low(), new Criterion_1.default((player) => !(0, isBarbarian_1.default)(player) && !(0, isHuman_1.default)(player, game.clients)), new Effect_1.default((player) => {
         for (let gone = 0; gone < exports.LET_GO; gone++) {

@@ -8,6 +8,7 @@ import Player from '@civ-clone/core-player/Player';
 import Unit from '@civ-clone/core-unit/Unit';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isEnemy from '../../bombard/lib/enemies';
+import { isGun } from './guns';
 import isOutOfDate from './outOfDate';
 import { unitEntry } from '../../unit/unitTable';
 
@@ -65,6 +66,14 @@ export const isFighterType = (UnitType: unknown): boolean => {
   );
 };
 
+/** Whether `UnitType` is made to fight or fire, by land, sea or air: not one that carries others, whatever it can do. */
+export const isForWar = (UnitType: unknown): boolean =>
+  isFighterType(UnitType) ||
+  (unitEntry(UnitType as typeof Unit)?.jobs?.some((job) =>
+    ['airSuperiority', 'artillery', 'bombing', 'warship'].includes(job)
+  ) ??
+    false);
+
 /**
  * The units in `player`'s cities it could do without, none of them aboard a ship, those there's better than first and then the cheapest: no city is left
  *  short of guards, and while there's a war on whoever attacks better than they defend stays.
@@ -85,7 +94,7 @@ export const spareUnits = (player: Player, game: Game): Unit[] => {
             !isAboard(unit) &&
             !(unit instanceof ArmyUnit) &&
             !unitEntry(unit)?.neverBuilt &&
-            isFighterType(unit.sourceClass()) &&
+            (isFighterType(unit.sourceClass()) || isGun(unit)) &&
             (isGuard(unit) || !warring) &&
             canLeave(unit, city, game)
         )

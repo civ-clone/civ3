@@ -1,6 +1,6 @@
 // How a computer player lives within its means. The shared computer players count what a unit costs its city in shields,
 //  which is nothing here, so to them units are free. Ours, as how the original's decide isn't known.
-import { isFighterType, overBudget, spareUnits } from '../../lib/budget';
+import { isForWar, overBudget, spareUnits } from '../../lib/budget';
 import BuildWeight from '@civ-clone/base-leader-personality/Rules/Player/BuildWeight';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import { Disband } from '../../../unit/Actions';
@@ -20,9 +20,7 @@ export const getRules = (game: Game): (BuildWeight | TurnStart)[] => [
   // A city that lacks a defender still makes one: that is asked before what the leader favours is.
   new BuildWeight(
     'civ3-computer-player:player/build-weight/within-budget',
-    new Criterion((player: Player, item: object): boolean =>
-      isFighterType(item)
-    ),
+    new Criterion((player: Player, item: object): boolean => isForWar(item)),
     new Criterion((player: Player): boolean => overBudget(player, game) > 0),
     new Effect((): number => 0)
   ),

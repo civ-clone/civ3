@@ -6,6 +6,7 @@ import {
   Curragh,
   Fighter,
   Galleon,
+  Privateer,
   Spearman,
   Warrior,
 } from '../unit/Units';
@@ -111,10 +112,10 @@ describe('what computer players at war build and do with it', function (): void 
     const { game } = await setUp();
 
     expect(
-      [Battleship, Curragh, Galleon, Warrior, Bomber].map(
+      [Battleship, Curragh, Galleon, Privateer, Warrior, Bomber].map(
         (Type) => roleOf(Type, game.rules) === NavalSuperiorityRole
       )
-    ).to.eql([true, false, false, false, false]);
+    ).to.eql([true, false, false, false, false, false]);
     // No two rules give a unit different roles.
     unitTable.forEach(({ unit }) => roleOf(unit, game.rules));
   });
@@ -147,6 +148,59 @@ describe('what computer players at war build and do with it', function (): void 
     expect(first.tile() === front.tile()).to.equal(true);
     expect(act(another)).to.equal(true);
     expect(another.tile() === front.tile()).to.equal(true);
+  });
+
+  it('should have a gun stand ready each turn, not dig in for good', async (): Promise<void> => {
+    const { act, front, unitIn } = await atWar();
+
+    unitIn(Spearman, front);
+
+    const gun = unitIn(Cannon, front);
+
+    expect(act(gun)).to.equal(true);
+    expect(gun.busy() === null).to.equal(true);
+  });
+
+  it('should keep a gun in while an enemy that attacks is about', async (): Promise<void> => {
+    const { act, at, enemy, front, game, rear, unitIn } = await atWar();
+
+    unitIn(Spearman, front);
+
+    const gun = unitIn(Cannon, rear),
+      raider = new Warrior(null, enemy, at(4, 10), game.rules);
+
+    expect(act(gun)).to.equal(true);
+    expect(gun.tile() === rear.tile()).to.equal(true);
+    raider.destroy();
+
+    const other = unitIn(Cannon, rear);
+
+    expect(act(other)).to.equal(true);
+    expect(other.tile() === rear.tile()).to.equal(false);
+  });
+
+  it('should count guns only where they can get to', async (): Promise<void> => {
+    const { game, player, addCity, at, wanted } = await atWar();
+
+    // Everything but the far south is one land, and that another.
+    const land = (tile: any): number => (tile.y() >= 16 ? 1 : 0);
+
+    (game.landMasses as any).getByTile = (tile: any) => ({
+      hasTile: (other: any) => land(other) === land(tile),
+    });
+    addCity(player, 2, 17, 3);
+    new Cannon(null, player, at(2, 17), game.rules);
+    expect(wanted(5, Cannon)).to.eql([['Cannon', 0, 4]]);
+  });
+
+  it('should be none of them while there are more units than can be paid for', async (): Promise<void> => {
+    const { rear, unitIn, wanted } = await atWar();
+
+    for (let made = 0; made < 60; made++) {
+      unitIn(Warrior, rear);
+    }
+
+    expect(wanted(5, Cannon, Bomber, Fighter)).to.eql([]);
   });
 
   it('should leave everybody else to do what they do', async (): Promise<void> => {

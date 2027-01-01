@@ -1,7 +1,6 @@
-import { enemyCities, nearest } from '../lib/front';
+import { citiesByLand, enemyCities, nearest } from '../lib/front';
 import { goTo, order } from '../lib/orders';
-import { Fortify, NoOrders } from '../../unit/Actions';
-import City from '@civ-clone/core-city/City';
+import { NoOrders } from '../../unit/Actions';
 import { Game } from '@civ-clone/core-game';
 import { Land } from '../../unit/Types';
 import PlayerAction from '@civ-clone/core-player/PlayerAction';
@@ -9,21 +8,21 @@ import Strategy from '@civ-clone/core-strategy/Strategy';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { isGuarded } from '../lib/garrison';
+import { isGun } from '../lib/guns';
+import isEnemy from '../../bombard/lib/enemies';
 import isHuman from '../../difficulty/isHuman';
 import isUnitAction from '@civ-clone/base-strategy-ai/Strategies/lib/isUnitAction';
-import { unitEntry } from '../../unit/unitTable';
 
 /** How near an enemy's city one of ours is, in tiles, to keep guns in, and how many. */
 export const NEAR_THE_FRONT = 10;
 export const GUNS_A_CITY = 2;
 
+/** The furthest, in tiles, a gun goes by itself, and how far out of its way an enemy is that could still take it. */
+const FURTHEST = 20;
+const OUT_OF_THE_WAY = 4;
+
 /** How many cities a gun tries to get to before it stays where it is: looking for a way is slow. */
 const TRIES = 3;
-
-/** Whether `unit` is a gun, which can't fight for itself. */
-export const isGun = (unit: Unit): boolean =>
-  unit instanceof Land &&
-  (unitEntry(unit)?.jobs?.includes('artillery') ?? false);
 
 /**
  * Where a computer player keeps its guns: with somebody to guard them, in the cities nearest the enemy's, from where they fire
@@ -53,7 +52,7 @@ export class Guns extends Strategy {
 
     return (
       this.postsFor(gun).some((tile) => goTo(gun, tile)) ||
-      order(gun, here, Fortify) ||
+      // Never dug in, which is for good: it's asked again next turn, and digging in adds nothing to a defence of none.
       order(gun, here, NoOrders)
     );
   }
@@ -82,13 +81,39 @@ export class Guns extends Strategy {
       return [];
     }
 
-    return game.cities
-      .getByPlayer(player)
-      .filter((city: City): boolean => !city.destroyed())
-      .map((city: City): Tile => city.tile())
+    const posts = citiesByLand(player, here, game)
+      .map((city) => city.tile())
       .filter(
-        (tile) => tile !== here && isPost(tile) && (needs(tile) || !atHome)
-      )
+        (tile) =>
+          tile !== here &&
+          (needs(tile) || !atHome) &&
+          tile.distanceFrom(here) <= FURTHEST &&
+          isPost(tile)
+      );
+
+    if (posts.length === 0) {
+      return [];
+    }
+
+    // It goes by itself, and whoever meets it on the way has it.
+    const raiders = game.units
+        .filter(
+          (other) =>
+            other instanceof Land &&
+            !other.destroyed() &&
+            other.attack().value() > 0 &&
+            isEnemy(player, other.player(), game)
+        )
+        .map((other) => other.tile()),
+      isSafe = (tile: Tile): boolean =>
+        !raiders.some(
+          (raider) =>
+            raider.distanceFrom(here) + raider.distanceFrom(tile) <=
+            here.distanceFrom(tile) + OUT_OF_THE_WAY
+        );
+
+    return posts
+      .filter((tile) => !atHome || isSafe(tile))
       .sort(
         (a, b) =>
           Number(needs(b)) - Number(needs(a)) ||
