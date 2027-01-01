@@ -9,17 +9,13 @@ const build_1 = require("@civ-clone/base-city-improvement-rules/lib/build");
 const citiesNeeded = (world) => Math.floor((0, worldSize_1.default)(world).optimalCities / 2);
 exports.citiesNeeded = citiesNeeded;
 /**
- * What a small Wonder needs that no requirement says: that its player has none already, the cities some want, and the
- *  armies, as many as the entry says or one that has won a battle.
+ * What a small Wonder needs that no requirement says: the cities some want, and the armies, as many as the entry says or one that has won a battle.
  */
 const getRules = (table, game) => {
     const armies = (city) => game.units
         .getByPlayer(city.player())
         .filter((unit) => unit instanceof Units_1.ArmyUnit);
     return table.flatMap(({ building, armiesNeeded, needsManyCities, needsVictoriousArmy }) => [
-        (0, build_1.siteRule)(`civ3-wonder:city/build/once-each/${building.name}`, building, (city) => !game.cityImprovements
-            .getByType(building)
-            .some((built) => built.city().player() === city.player())),
         ...(armiesNeeded === undefined
             ? []
             : [

@@ -9,12 +9,14 @@ const Types_1 = require("../unit/Types");
 const Yields_1 = require("../city/Yields");
 const buildRules_1 = require("@civ-clone/base-wonder/lib/buildRules");
 const build_1 = require("./Rules/City/build");
+const SmallWonders_1 = require("./SmallWonders");
 const building_complete_1 = require("./Rules/City/building-complete");
 const build_cost_1 = require("../city-improvement/Rules/City/build-cost");
 const deriveBuildRules_1 = require("../city/lib/deriveBuildRules");
 const traits_1 = require("@civ-clone/core-unit/traits");
 const research_complete_1 = require("./Rules/Player/research-complete");
 const turn_start_1 = require("./Rules/Player/turn-start");
+const oneEach_1 = require("@civ-clone/base-wonder/lib/oneEach");
 const build_2 = require("../city-improvement/Rules/City/build");
 const smallWonderTable_1 = require("./smallWonderTable");
 const tourists_1 = require("./Rules/City/tourists");
@@ -34,7 +36,7 @@ const register = (game) => {
             .filter(({ shipMoves }) => shipMoves !== undefined)
             .map(({ building }) => building),
         neverWanted: [Wonders_1.ManhattanProject],
-    }, game.cities, game.cityBuilds, game.playerResearch, game.units, game.requirements), ...(0, lifecycleRules_1.wonderBuiltRules)(game.cityBuilds, game.wonders, game.engine), ...(0, building_complete_1.default)(wonderTable_1.wonderTable, game), ...(0, building_complete_1.oneEachRules)(game), ...(0, building_complete_1.dropRepeatRules)(game), ...(0, lifecycleRules_1.wonderDestroyedRules)(game.wonders), ...(0, lifecycleRules_1.dropBuiltWonderRules)(AREA, Yields_1.Production, game.cityBuilds, game.wonders, game.cityImprovements), ...(0, research_complete_1.default)(wonderTable_1.wonderTable, game), ...(0, research_complete_1.sharedAtTurnStart)(wonderTable_1.wonderTable, game), ...(0, tourists_1.default)(wonderTable_1.wonderTable, game), ...(0, turn_start_1.default)(wonders, game), ...(0, yield_1.default)(wonderTable_1.wonderTable, game), ...(0, lifecycleRules_1.wonderObsoleteRules)(game.engine));
+    }, game.cities, game.cityBuilds, game.playerResearch, game.units, game.requirements), ...(0, lifecycleRules_1.wonderBuiltRules)(game.cityBuilds, game.wonders, game.engine), ...(0, building_complete_1.default)(wonderTable_1.wonderTable, game), ...(0, oneEach_1.oneEachRules)(AREA, SmallWonders_1.SmallWonder, Yields_1.Production, game), ...(0, lifecycleRules_1.wonderDestroyedRules)(game.wonders), ...(0, lifecycleRules_1.dropBuiltWonderRules)(AREA, Yields_1.Production, game.cityBuilds, game.wonders, game.cityImprovements), ...(0, research_complete_1.default)(wonderTable_1.wonderTable, game), ...(0, research_complete_1.sharedAtTurnStart)(wonderTable_1.wonderTable, game), ...(0, tourists_1.default)(wonderTable_1.wonderTable, game), ...(0, turn_start_1.default)(wonders, game), ...(0, yield_1.default)(wonderTable_1.wonderTable, game), ...(0, lifecycleRules_1.wonderObsoleteRules)(game.engine));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect.

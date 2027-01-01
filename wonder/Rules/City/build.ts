@@ -14,8 +14,7 @@ export const citiesNeeded = (world: World | null): number =>
   Math.floor(worldSizeOf(world).optimalCities / 2);
 
 /**
- * What a small Wonder needs that no requirement says: that its player has none already, the cities some want, and the
- *  armies, as many as the entry says or one that has won a battle.
+ * What a small Wonder needs that no requirement says: the cities some want, and the armies, as many as the entry says or one that has won a battle.
  */
 export const getRules = (table: BuildingEntry[], game: Game): Build[] => {
   const armies = (city: City): Unit[] =>
@@ -25,14 +24,6 @@ export const getRules = (table: BuildingEntry[], game: Game): Build[] => {
 
   return table.flatMap(
     ({ building, armiesNeeded, needsManyCities, needsVictoriousArmy }) => [
-      siteRule(
-        `civ3-wonder:city/build/once-each/${building.name}`,
-        building,
-        (city) =>
-          !game.cityImprovements
-            .getByType(building)
-            .some((built) => built.city().player() === city.player())
-      ),
       ...(armiesNeeded === undefined
         ? []
         : [
