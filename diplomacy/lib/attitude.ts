@@ -63,6 +63,8 @@ interface Remembered {
   fades?: number;
   /** The least it comes to, however often it happens. */
   least?: number;
+  /** The most it comes to. */
+  most?: number;
 }
 
 /** What is remembered of what somebody did, by cause. Anything unlisted here just adds up. */
@@ -70,6 +72,7 @@ const remembered: Record<string, Remembered> = {
   'fought-our-enemy': { fades: 1, least: -13 },
   gifts: { fades: 1, least: -10 },
   'agent-caught': { fades: 1 },
+  'told-to-leave': { fades: 1, most: 5 },
 };
 
 /** What each thing that runs between the two counts for, each for once however many of it there are. */
@@ -133,9 +136,12 @@ export const remember = (
   const entry = entriesOf(game, holder, toward).find(
       (entry) => entry.cause() === cause
     ),
-    total = Math.max(
-      (entry?.value() ?? 0) + value,
-      remembered[cause]?.least ?? -Infinity
+    total = Math.min(
+      remembered[cause]?.most ?? Infinity,
+      Math.max(
+        (entry?.value() ?? 0) + value,
+        remembered[cause]?.least ?? -Infinity
+      )
     );
 
   if (entry) {

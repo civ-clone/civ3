@@ -30,6 +30,7 @@ import './spaceship';
 import './structures';
 import './trade-rate';
 import './treasury';
+import './trespass';
 import './unit';
 import './war-weariness';
 import './wonder';

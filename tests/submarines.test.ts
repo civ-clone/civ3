@@ -135,7 +135,10 @@ describe('submarines', function (): void {
     sail(battleship, 15, 6);
     expect(met()).to.equal(0);
     sail(destroyer, 15, 6);
-    expect([met(), worked()]).to.deep.equal([1, false]);
+    // Found, and in nobody's way until there is a war.
+    expect([met(), worked()]).to.deep.equal([1, true]);
+    declareWar(dependenciesOf(game), player, stranger);
+    expect(worked()).to.equal(false);
   });
 
   it('should slip past those it meets, and onto a tile a city works, until it is found', async (): Promise<void> => {
@@ -185,6 +188,11 @@ describe('submarines', function (): void {
     sail(14);
     expect([met(), works()]).to.deep.equal([0, true]);
 
+    turns();
+    expect(works()).to.equal(true);
+
+    game.interactions.register(new Contact(player, stranger, game.rules));
+    declareWar(dependenciesOf(game), player, stranger);
     turns();
     expect(works()).to.equal(true);
 
