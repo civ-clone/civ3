@@ -543,7 +543,7 @@ describe('a mutual protection pact', function (): void {
       Bombarded,
       new Artillery(null, player, beside, game.rules),
       home,
-      [] as any
+      undefined as any
     );
     expect(fights(setting, friend, player)).to.equal(false);
   });

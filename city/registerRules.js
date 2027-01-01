@@ -2,40 +2,78 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.register = void 0;
 const build_once_1 = require("./Rules/City/build-once");
-const building_cancelled_1 = require("./Rules/City/building-cancelled");
-const building_complete_1 = require("./Rules/City/building-complete");
-const building_held_1 = require("./Rules/City/building-held");
-const can_be_worked_1 = require("./Rules/City/can-be-worked");
 const borders_1 = require("../culture/lib/borders");
-const captured_1 = require("./Rules/City/captured");
 const cost_1 = require("./Rules/City/cost");
-const created_1 = require("./Rules/City/created");
-const destroyed_1 = require("./Rules/City/destroyed");
-const lost_1 = require("./Rules/City/lost");
-const food_exhausted_1 = require("./Rules/City/food-exhausted");
-const food_storage_1 = require("./Rules/City/food-storage");
-const grow_1 = require("./Rules/City/grow");
 const growth_cost_1 = require("./Rules/City/growth-cost");
 const plunder_1 = require("./Rules/City/plunder");
-const process_yield_1 = require("./Rules/City/process-yield");
-const renamed_1 = require("./Rules/City/renamed");
-const shrink_1 = require("./Rules/City/shrink");
 const specialist_available_1 = require("./Rules/City/specialist-available");
-const tile_reassigned_1 = require("./Rules/City/tile-reassigned");
-const tile_released_1 = require("./Rules/City/tile-released");
-const tile_worked_1 = require("./Rules/City/tile-worked");
-const tiles_1 = require("./Rules/City/tiles");
 const yield_1 = require("./Rules/City/yield");
 const centre_1 = require("./Rules/Tile/centre");
-const action_1 = require("./Rules/Player/action");
-const turn_start_1 = require("./Rules/Player/turn-start");
-const moved_1 = require("./Rules/Unit/moved");
-const unsupported_1 = require("./Rules/Unit/unsupported");
 const built_1 = require("./Rules/TileImprovement/built");
 const core_game_1 = require("@civ-clone/core-game");
 const Specialists_1 = require("./Specialists");
 const registerAvailableSpecialists_1 = require("./registerAvailableSpecialists");
+const Available_1 = require("@civ-clone/core-tile-improvement/Rules/Available");
+const Destroyed_1 = require("@civ-clone/core-city/Rules/Destroyed");
+const Effect_1 = require("@civ-clone/core-rule/Effect");
+const Structure_1 = require("../structures/Structure");
+const isHuman_1 = require("../difficulty/isHuman");
+const removeTradeRoutes_1 = require("@civ-clone/base-city-trade-route/lib/removeTradeRoutes");
+const cityRules_1 = require("@civ-clone/base-city-lifecycle/lib/cityRules");
+const TileImprovements_1 = require("../world/TileImprovements");
+const TileImprovements_2 = require("../world/TileImprovements");
+const TileImprovements_3 = require("../world/TileImprovements");
+const TileImprovements_4 = require("../world/TileImprovements");
+const TileImprovements_5 = require("../world/TileImprovements");
+const Yields_1 = require("./Yields");
+const Yields_2 = require("./Yields");
+const buildings_1 = require("../city-improvement/lib/buildings");
+const growthLimit_1 = require("../city-improvement/lib/growthLimit");
+const autoBuild_1 = require("@civ-clone/base-city-auto-build/lib/autoBuild");
+const inTheWay_1 = require("./lib/inTheWay");
+const revolt_1 = require("../unit/lib/revolt");
 const register = (game) => {
+    const shared = (0, cityRules_1.cityRules)('civ3-city', game, {
+        // Improvements and Wonders (which are improvements too), never units or anything else a city can build, such as
+        //  spaceship parts.
+        autoBuildable: autoBuild_1.improvementsOnly,
+        isHuman: (player) => (0, isHuman_1.default)(player, game.clients),
+        clearedByCity: (improvement) => improvement instanceof TileImprovements_1.Barricade ||
+            improvement instanceof Structure_1.default ||
+            improvement instanceof TileImprovements_2.Fortress ||
+            improvement instanceof TileImprovements_4.Mine,
+        clearedWithCity: (improvement) => improvement instanceof TileImprovements_3.Irrigation,
+        givenToTile: [
+            [
+                TileImprovements_3.Irrigation,
+                (city) => game.rules
+                    .get(Available_1.default)
+                    .some((rule) => rule.validate(city.tile(), TileImprovements_3.Irrigation, city.player())),
+            ],
+            // ...and it has a Road whatever its terrain.
+            [TileImprovements_5.Road],
+        ],
+        inTheWay: (unit, player) => (0, inTheWay_1.isInTheWay)(unit, player, game.interactions, game.rules),
+        // A captured city loses a citizen, unless it went over of its own accord. One with a single citizen keeps them if it
+        //  has any culture, or is its captor's own again, and is destroyed if not.
+        shrinksWhenCaptured: (city, captor, cause) => !(0, revolt_1.isRevolt)(cause),
+        outlastsCapture: (city, captor) => city.originalPlayer() === captor || (0, borders_1.hasCulture)(city, game),
+        // A Granary keeps half of what the city had to store.
+        keptOnGrowth: (cityGrowth) => {
+            const granary = (0, buildings_1.activeBuildings)(cityGrowth.city(), game).find(({ entry }) => entry.growthStore !== undefined);
+            return granary === undefined
+                ? null
+                : [
+                    Math.floor((cityGrowth.cost().value() * granary.entry.growthStore) / 100),
+                    granary.source.constructor.name,
+                ];
+        },
+        cannotGrow: (cityGrowth) => (0, growthLimit_1.growthLimit)(cityGrowth, game) !== null,
+        // Longevity's second citizen, if there's room for one.
+        growsAgain: (cityGrowth) => (0, buildings_1.activeBuildings)(cityGrowth.city(), game).some(({ entry }) => entry.growsByTwo),
+        UnitSupportFood: Yields_1.UnitSupportFood,
+        produce: (0, cityRules_1.produceWithSupport)(Yields_2.UnitSupportProduction, game),
+    });
     (0, registerAvailableSpecialists_1.default)(game.availableSpecialists);
     game.classes.register(Specialists_1.CivilEngineer, Specialists_1.Policeman);
     game.rules.register(...(0, build_once_1.default)(), ...(0, plunder_1.default)({
@@ -43,7 +81,7 @@ const register = (game) => {
         cityRegistry: game.cities,
         engine: game.engine,
         playerTreasuryRegistry: game.playerTreasuries,
-    }), ...(0, building_cancelled_1.default)(game.rules, game.engine), ...(0, building_complete_1.default)(game.engine, game.rules), ...(0, building_held_1.default)(game.engine), ...(0, can_be_worked_1.default)(game.cities, game.units, game.workedTiles, game.rules, game.interactions), ...(0, captured_1.default)(game.cityGrowth, game.cityBuilds, game.engine, game.playerWorlds, game.workedTiles, game.specialists, game.availableSpecialists, game.clients, (city, captor) => city.originalPlayer() === captor || (0, borders_1.hasCulture)(city, game)), ...(0, cost_1.default)(game), ...(0, created_1.default)(game.tileImprovements, game.cityBuilds, game.cityGrowth, game.cities, game.playerWorlds, game.rules, game.availableCityBuildItems, game.engine, game.workedTiles, game.specialists, game.availableSpecialists), ...(0, lost_1.default)(game.engine, game.units), ...(0, destroyed_1.default)(game.tileImprovements, game.cities, game.engine, game.units, game.workedTiles, game.specialists, game.tradeRoutes, game.rules), ...(0, food_exhausted_1.default)(game.engine), ...(0, food_storage_1.default)(game), ...(0, grow_1.default)(game.cityGrowth, game.playerWorlds, game.workedTiles, game.specialists, game.availableSpecialists, game.engine, game), ...(0, growth_cost_1.default)(game.difficulty, game.clients), ...(0, renamed_1.default)(game.cityNames), ...(0, process_yield_1.default)(game.cityBuilds, game.cityGrowth, game.units, game.rules), ...(0, shrink_1.default)(game.cityGrowth, game.playerWorlds, game.workedTiles, game.specialists, game.engine), ...(0, specialist_available_1.default)(game), ...(0, tiles_1.default)(), ...(0, tile_reassigned_1.default)(game.playerWorlds, game.cityGrowth, game.workedTiles, game.specialists, game.availableSpecialists), ...(0, tile_released_1.default)(game.engine), ...(0, tile_worked_1.default)(game.engine), ...(0, yield_1.default)(game), ...(0, centre_1.default)(game), ...(0, action_1.default)(game.cityBuilds, game.cities, game.specialists), ...(0, turn_start_1.default)(game.cities, game.units, game.workedTiles, game.rules, game.cityBuilds, game.interactions), ...(0, moved_1.default)(game.rules, game.workedTiles, game.interactions), ...(0, unsupported_1.default)(), ...(0, built_1.default)(game.cities, game.rules, game.tileImprovements));
+    }), ...shared.buildingCancelled, ...shared.buildingComplete, ...shared.buildingHeld, ...shared.canBeWorked, ...shared.captured, ...(0, cost_1.default)(game), ...shared.created, ...shared.lost, ...shared.destroyed, new Destroyed_1.default('civ3-city:city/destroyed/remove-trade-routes', new Effect_1.default((city) => (0, removeTradeRoutes_1.default)(city, game.tradeRoutes))), ...shared.foodExhausted, ...shared.foodStorage, ...shared.grow, ...(0, growth_cost_1.default)(game.difficulty, game.clients), ...shared.renamed, ...shared.processYield, ...shared.shrink, ...(0, specialist_available_1.default)(game), ...shared.tiles, ...shared.tileReassigned, ...shared.tileReleased, ...shared.tileWorked, ...(0, yield_1.default)(game), ...(0, centre_1.default)(game), ...shared.playerAction, ...shared.turnStart, ...shared.unitMoved, ...shared.unitUnsupported, ...(0, built_1.default)(game.cities, game.rules, game.tileImprovements));
 };
 exports.register = register;
 (0, exports.register)(core_game_1.defaultGame);
