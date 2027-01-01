@@ -6,7 +6,6 @@ const Terrains_1 = require("../../world/Terrains");
 const civ1Distance_1 = require("../../world/lib/civ1Distance");
 const territory_1 = require("@civ-clone/base-territory/territory");
 const CultureStore_1 = require("@civ-clone/base-yield-culture/CultureStore");
-const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 /** What a city's borders first grow at, and how many times more each time after. */
 exports.FIRST_EXPANSION = 10;
 exports.BORDER_FACTOR = 10;
@@ -120,22 +119,7 @@ const claims = (game, founded) => {
 };
 exports.claims = claims;
 /** Works out every border again, and has what changed take effect. */
-const drawBorders = (game, founded) => {
-    const owners = game.extension(TileOwner_1.tileOwners), wanted = (0, exports.claims)(game, founded), gained = new Map();
-    owners
-        .filter((holding) => wanted.get(holding.tile()) !== holding.city())
-        .forEach((holding) => owners.unregister(holding));
-    wanted.forEach((city, tile) => {
-        var _a;
-        if (owners.cityOf(tile) !== null) {
-            return;
-        }
-        owners.claim(tile, city);
-        gained.set(city.player(), [...((_a = gained.get(city.player())) !== null && _a !== void 0 ? _a : []), tile]);
-    });
-    gained.forEach((tiles, player) => (0, territory_1.reveal)(game, player, tiles));
-    (0, territory_1.releaseLostTiles)(game);
-};
+const drawBorders = (game, founded) => (0, territory_1.holdTiles)(game, (0, exports.claims)(game, founded));
 exports.drawBorders = drawBorders;
 exports.default = exports.drawBorders;
 //# sourceMappingURL=borders.js.map
