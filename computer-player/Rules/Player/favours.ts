@@ -16,7 +16,7 @@ export const getRules = (): BuildWeight[] => [
     'civ3-computer-player:player/build-weight/civilization',
     new Criterion((player: Player, item: object): boolean => {
       const builds = civilizationEntry(
-        player.civilization()?.constructor as typeof Civilization
+        player.civilization().constructor as typeof Civilization
       )?.builds;
 
       return (

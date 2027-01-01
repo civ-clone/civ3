@@ -12,8 +12,8 @@ const favours_1 = require("../../lib/favours");
 exports.FAVOURED = 1.25;
 const getRules = () => [
     new BuildWeight_1.default('civ3-computer-player:player/build-weight/civilization', new Criterion_1.default((player, item) => {
-        var _a, _b;
-        const builds = (_b = (0, civilizationTable_1.civilizationEntry)((_a = player.civilization()) === null || _a === void 0 ? void 0 : _a.constructor)) === null || _b === void 0 ? void 0 : _b.builds;
+        var _a;
+        const builds = (_a = (0, civilizationTable_1.civilizationEntry)(player.civilization().constructor)) === null || _a === void 0 ? void 0 : _a.builds;
         return (builds !== undefined &&
             (0, favours_1.favouredBy)(item).some((sort) => builds.includes(sort)));
     }), new Effect_1.default(() => exports.FAVOURED)),
