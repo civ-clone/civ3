@@ -15,14 +15,17 @@ const getRules = (game) => [
             .getNeighbours()
             .filter((tile) => tile.isLand() &&
             game.cities.getByTile(tile) === null &&
-            game.units.getByTile(tile).length === 0)
-            .slice(0, villageTable_1.VILLAGE_BARBARIANS);
+            game.units.getByTile(tile).length === 0);
         if (tiles.length === 0) {
             return;
         }
         const player = (0, barbarianPlayer_1.default)(game, goodyHut.tile().map());
+        let left = villageTable_1.VILLAGE_BARBARIANS;
+        // One that can't be on its tile leaves its place to another.
         tiles.forEach((tile) => {
-            (0, spawnUnits_1.default)(player, tile, [Units_1.Warrior], game.rules);
+            if (left > 0) {
+                left -= (0, spawnUnits_1.default)(player, tile, [Units_1.Warrior], game.rules).length;
+            }
         });
     })),
 ];

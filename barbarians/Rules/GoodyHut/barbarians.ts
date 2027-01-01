@@ -25,8 +25,7 @@ export const getRules = (game: HordeGame): Barbarians[] => [
             tile.isLand() &&
             game.cities.getByTile(tile) === null &&
             game.units.getByTile(tile).length === 0
-        )
-        .slice(0, VILLAGE_BARBARIANS);
+        );
 
       if (tiles.length === 0) {
         return;
@@ -34,8 +33,13 @@ export const getRules = (game: HordeGame): Barbarians[] => [
 
       const player = barbarianPlayer(game, goodyHut.tile().map());
 
+      let left = VILLAGE_BARBARIANS;
+
+      // One that can't be on its tile leaves its place to another.
       tiles.forEach((tile: Tile): void => {
-        spawnUnits(player, tile, [Warrior], game.rules);
+        if (left > 0) {
+          left -= spawnUnits(player, tile, [Warrior], game.rules).length;
+        }
       });
     })
   ),

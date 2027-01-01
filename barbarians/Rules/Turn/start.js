@@ -60,12 +60,14 @@ const send = (camp, count, world, game) => {
         (0, spawnUnits_1.default)(player, tile, new Array(count).fill(Raider), game.rules);
         return;
     }
-    const water = tile
+    for (const water of tile
         .getNeighbours()
-        .find((neighbour) => game.units.getByTile(neighbour).length === 0);
-    if (water !== undefined) {
+        .filter((neighbour) => game.units.getByTile(neighbour).length === 0)) {
         const [ship] = (0, spawnUnits_1.default)(player, water, [Units_1.Galley], game.rules);
-        (0, spawnUnits_1.default)(player, water, [Raider], game.rules, ship);
+        if (ship !== undefined) {
+            (0, spawnUnits_1.default)(player, water, [Raider], game.rules, ship);
+            return;
+        }
     }
 };
 /** Whether two civilizations have reached an era that only one, or none, had before `turn`. */
@@ -112,8 +114,11 @@ const getRules = (game) => {
                 return;
             }
             const site = sites[Math.floor(game.rng() * sites.length)];
-            new BarbarianCamp_1.BarbarianCamp(site, game.rules);
-            (0, spawnUnits_1.default)((0, barbarianPlayer_1.default)(game, world), site, [Units_1.Warrior], game.rules);
+            // Nobody camps where nobody may stand.
+            if ((0, spawnUnits_1.default)((0, barbarianPlayer_1.default)(game, world), site, [Units_1.Warrior], game.rules)
+                .length > 0) {
+                new BarbarianCamp_1.BarbarianCamp(site, game.rules);
+            }
         })),
     ];
 };

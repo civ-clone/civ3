@@ -104,14 +104,16 @@ const send = (
     return;
   }
 
-  const water = tile
+  for (const water of tile
     .getNeighbours()
-    .find((neighbour) => game.units.getByTile(neighbour).length === 0);
-
-  if (water !== undefined) {
+    .filter((neighbour) => game.units.getByTile(neighbour).length === 0)) {
     const [ship] = spawnUnits(player, water, [Galley], game.rules);
 
-    spawnUnits(player, water, [Raider], game.rules, ship as any);
+    if (ship !== undefined) {
+      spawnUnits(player, water, [Raider], game.rules, ship as any);
+
+      return;
+    }
   }
 };
 
@@ -182,9 +184,13 @@ export const getRules = (game: CampsGame): Start[] => {
 
         const site = sites[Math.floor(game.rng() * sites.length)];
 
-        new BarbarianCamp(site, game.rules);
-
-        spawnUnits(barbarianPlayer(game, world), site, [Warrior], game.rules);
+        // Nobody camps where nobody may stand.
+        if (
+          spawnUnits(barbarianPlayer(game, world), site, [Warrior], game.rules)
+            .length > 0
+        ) {
+          new BarbarianCamp(site, game.rules);
+        }
       })
     ),
   ];
