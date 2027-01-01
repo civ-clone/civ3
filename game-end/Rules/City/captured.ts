@@ -16,7 +16,7 @@ import {
 export type CapitalGame = NewCapitalGame &
   Pick<Game, 'cityImprovements' | 'engine' | 'rules'>;
 
-/** Has `loser` rule from another city (`newCapital`), if `city` was their capital. */
+/** Has `loser` rule from another city (`newCapital`), if losing `city` leaves them with no capital. */
 const moveCapital = (city: City, loser: Player, game: CapitalGame): void => {
   if (capitalOf(loser, game) !== null) {
     return;

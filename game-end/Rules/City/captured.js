@@ -9,7 +9,7 @@ const Low_1 = require("@civ-clone/core-rule/Priorities/Low");
 const CityImprovements_1 = require("@civ-clone/library-city/CityImprovements");
 const flips_1 = require("../../../culture/lib/flips");
 const newCapital_1 = require("../../../city-improvement/lib/newCapital");
-/** Has `loser` rule from another city (`newCapital`), if `city` was their capital. */
+/** Has `loser` rule from another city (`newCapital`), if losing `city` leaves them with no capital. */
 const moveCapital = (city, loser, game) => {
     if ((0, flips_1.capitalOf)(loser, game) !== null) {
         return;
