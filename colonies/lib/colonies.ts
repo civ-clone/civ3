@@ -4,6 +4,7 @@ import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import { builderOn } from '../../structures/lib/structures';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
+import knowsOf from '../../resources/lib/knowsOf';
 import { ResourceEntry, resourceEntry } from '../../resources/resourceTable';
 
 /** The colony on `tile`, whoever has it. */
@@ -41,10 +42,8 @@ export const knownResources = (
   tile: Tile,
   game: Pick<Game, 'playerResearch' | 'terrainFeatures'>
 ): ResourceEntry[] =>
-  colonyResources(tile, game).filter(
-    ({ revealedBy }) =>
-      revealedBy === undefined ||
-      game.playerResearch.getByPlayer(player).completed(revealedBy)
+  colonyResources(tile, game).filter(({ resource }) =>
+    knowsOf(player, resource, game)
   );
 
 /** Whether `player` could have a colony on `tile`: a luxury or a strategic resource they know of, in nobody's land. */

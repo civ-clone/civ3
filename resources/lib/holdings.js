@@ -6,13 +6,16 @@ const ranOut_1 = require("./ranOut");
 const resourceTable_1 = require("../resourceTable");
 const currentWorld_1 = require("../../world/lib/currentWorld");
 const colonies_1 = require("../../colonies/lib/colonies");
-const ranOut_2 = require("./ranOut");
+const knowsOf_1 = require("./knowsOf");
 const network_1 = require("./network");
-/** What `player` has of each luxury and strategic resource they know of, in the order the game lists them. */
+/**
+ * What `player` has of each luxury and strategic resource they know of, in the order the game lists them. Land that changes
+ *  hands while a turn goes on may not count either way until the trade network is next worked out (`networkOf`).
+ */
 const holdingsOf = (player, game) => {
     var _a;
     const network = (0, network_1.default)(game), capital = network.capitalOf(player), gone = (0, ranOut_1.ranOutOf)(player, game), unjoined = new Map();
-    (_a = (0, currentWorld_1.default)(game.landMasses)) === null || _a === void 0 ? void 0 : _a.entries().filter((tile) => (0, ranOut_2.keeperOf)(tile, game) === player).forEach((tile) => {
+    (_a = (0, currentWorld_1.default)(game.landMasses)) === null || _a === void 0 ? void 0 : _a.entries().filter((tile) => (0, ranOut_1.keeperOf)(tile, game) === player).forEach((tile) => {
         const here = (0, colonies_1.knownResources)(player, tile, game);
         if (here.length === 0 || network.reaches(player, tile)) {
             return;
@@ -26,7 +29,7 @@ const holdingsOf = (player, game) => {
         });
     });
     return resourceTable_1.resourceTable
-        .filter(({ kind, resource }) => kind !== 'bonus' && (0, ranOut_1.knowsOf)(player, resource, game))
+        .filter(({ kind, resource }) => kind !== 'bonus' && (0, knowsOf_1.default)(player, resource, game))
         .map(({ kind, resource }) => {
         var _a;
         return ({

@@ -18,6 +18,9 @@ export type Holding = {
   /** The turns on which a deposit of theirs ran out. */
   ranOut: number[];
 };
-/** What `player` has of each luxury and strategic resource they know of, in the order the game lists them. */
+/**
+ * What `player` has of each luxury and strategic resource they know of, in the order the game lists them. Land that changes
+ *  hands while a turn goes on may not count either way until the trade network is next worked out (`networkOf`).
+ */
 export declare const holdingsOf: (player: Player, game: Game) => Holding[];
 export default holdingsOf;

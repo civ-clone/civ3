@@ -1,11 +1,11 @@
 import { borrowedBy, lentBy } from '@civ-clone/base-deal-term-resource/lending';
-import { knowsOf, RanOut, ranOutOf } from './ranOut';
+import { RanOut, keeperOf, ranOutOf } from './ranOut';
 import { ResourceKind, resourceTable } from '../resourceTable';
 import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import currentWorld from '../../world/lib/currentWorld';
 import { knownResources } from '../../colonies/lib/colonies';
-import { keeperOf } from './ranOut';
+import knowsOf from './knowsOf';
 import networkOf from './network';
 
 /** What a player has of a luxury or a strategic resource. */
@@ -23,7 +23,10 @@ export type Holding = {
   ranOut: number[];
 };
 
-/** What `player` has of each luxury and strategic resource they know of, in the order the game lists them. */
+/**
+ * What `player` has of each luxury and strategic resource they know of, in the order the game lists them. Land that changes
+ *  hands while a turn goes on may not count either way until the trade network is next worked out (`networkOf`).
+ */
 export const holdingsOf = (player: Player, game: Game): Holding[] => {
   const network = networkOf(game),
     capital = network.capitalOf(player),

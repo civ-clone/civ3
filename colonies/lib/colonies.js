@@ -4,6 +4,7 @@ exports.maySettle = exports.knownResources = exports.worthAColony = exports.colo
 const Colony_1 = require("../Colony");
 const structures_1 = require("../../structures/lib/structures");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
+const knowsOf_1 = require("../../resources/lib/knowsOf");
 const resourceTable_1 = require("../../resources/resourceTable");
 /** The colony on `tile`, whoever has it. */
 const colonyOn = (tile, { tileImprovements }) => {
@@ -21,8 +22,7 @@ const colonyResources = (tile, { terrainFeatures }) => terrainFeatures
 const worthAColony = (tile, game) => colonyResources(tile, game).length > 0;
 exports.worthAColony = worthAColony;
 /** Those of them `player` knows of. */
-const knownResources = (player, tile, game) => colonyResources(tile, game).filter(({ revealedBy }) => revealedBy === undefined ||
-    game.playerResearch.getByPlayer(player).completed(revealedBy));
+const knownResources = (player, tile, game) => colonyResources(tile, game).filter(({ resource }) => (0, knowsOf_1.default)(player, resource, game));
 exports.knownResources = knownResources;
 /** Whether `player` could have a colony on `tile`: a luxury or a strategic resource they know of, in nobody's land. */
 const maySettle = (player, tile, game) => tile.isLand() &&

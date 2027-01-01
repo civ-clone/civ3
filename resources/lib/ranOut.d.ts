@@ -12,12 +12,6 @@ export declare const keeperOf: (
   tile: Tile,
   game: Pick<Game, 'tileImprovements'>
 ) => Player | null;
-/** Whether `player` can make out `resource`. */
-export declare const knowsOf: (
-  player: Player,
-  resource: Resource,
-  { playerResearch }: Pick<Game, 'playerResearch'>
-) => boolean;
 /** Every deposit of `player`'s that has run out while they knew of it, the earliest first. */
 export declare const ranOutOf: (
   player: Player,

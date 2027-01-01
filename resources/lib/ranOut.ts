@@ -7,7 +7,7 @@ import Tile from '@civ-clone/core-world/Tile';
 import { colonyOn } from '../../colonies/lib/colonies';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
 import { Resource } from '@civ-clone/base-trade-network/TradeRoutes';
-import { resourceTable } from '../resourceTable';
+import knowsOf from './knowsOf';
 
 /** A deposit that ran out: of what, by its class's name, and on which turn. */
 export type RanOut = { resource: string; turn: number };
@@ -20,22 +20,6 @@ export const keeperOf = (
   tile: Tile,
   game: Pick<Game, 'tileImprovements'>
 ): Player | null => holderOf(tile) ?? colonyOn(tile, game)?.player() ?? null;
-
-/** Whether `player` can make out `resource`. */
-export const knowsOf = (
-  player: Player,
-  resource: Resource,
-  { playerResearch }: Pick<Game, 'playerResearch'>
-): boolean => {
-  const revealedBy = resourceTable.find(
-    (entry) => entry.resource === resource
-  )?.revealedBy;
-
-  return (
-    revealedBy === undefined ||
-    playerResearch.getByPlayer(player).completed(revealedBy)
-  );
-};
 
 /** Every deposit of `player`'s that has run out while they knew of it, the earliest first. */
 export const ranOutOf = (
