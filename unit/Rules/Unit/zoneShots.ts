@@ -3,12 +3,16 @@ import { Move, SneakMove } from '../../Actions';
 import Action from '@civ-clone/core-unit/Action';
 import City from '@civ-clone/core-city/City';
 import Criterion from '@civ-clone/core-rule/Criterion';
+import Description from '@civ-clone/core-rule/Description';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Fortress } from '../../../world/TileImprovements';
 import { Game } from '@civ-clone/core-game';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
 import Unit from '@civ-clone/core-unit/Unit';
-import { activeBuildings } from '../../../city-improvement/lib/buildings';
+import {
+  activeBuildings,
+  allBuildings,
+} from '../../../city-improvement/lib/buildings';
 import { countedEachTurn } from '@civ-clone/base-unit-orders/countedEachTurn';
 import { defenceBonuses } from './strength';
 import isEnemy from '../../../bombard/lib/enemies';
@@ -16,7 +20,7 @@ import { isLandUnitAtSea } from '@civ-clone/base-unit-orders/sleepAboard';
 import { isSeenBy } from '@civ-clone/base-unit-seen/lib/seen';
 import { roundChance } from '../../lib/rounds';
 import hasAbility from '../../lib/abilities';
-import { unitEntry } from '../../unitTable';
+import { unitEntry, unitTable } from '../../unitTable';
 
 /** How often each unit, and each city's guns, have fired on somebody passing this turn. */
 export const zoneShots = countedEachTurn('civ3-unit:zone-shots');
@@ -132,7 +136,24 @@ export const getRules = (game: Game): Moved[] => {
               game.engine.emit('city:zone-shot', city, unit)
             )
           );
-      })
+      }),
+      new Description(
+        ...unitTable
+          .filter(({ abilities }) => abilities?.includes('controlsZone'))
+          .map(({ unit }) => ({
+            type: 'zone_shot',
+            subject: unit,
+            by: 'unit',
+          })),
+        { type: 'zone_shot', subject: Fortress, by: 'fortress' },
+        ...allBuildings
+          .filter(({ navalDefence }) => navalDefence !== undefined)
+          .map(({ building }) => ({
+            type: 'zone_shot',
+            subject: building,
+            by: 'guns',
+          }))
+      )
     ),
   ];
 };

@@ -119,10 +119,12 @@ const getRules = (game) => [
         (0, exports.defenceBonuses)(defender, attacker, game).forEach(([name, percent]) => defence.add((own * percent) / 100, name));
     }), new Description_1.default(...buildings_1.allBuildings
         .filter(({ defencePercent }) => defencePercent !== undefined)
-        .map(({ building, defencePercent }) => ({
+        .map(({ building, defencePercent, townOnly, againstShips }) => ({
         type: 'defence_multiplier',
         subject: building,
         value: 1 + defencePercent / 100,
+        ...(townOnly ? { where: 'town' } : {}),
+        ...(againstShips ? { against: [Types_1.Naval] } : {}),
     })), {
         type: 'square_defence_multiplier',
         subject: TileImprovements_1.Fortress,

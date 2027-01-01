@@ -9,6 +9,9 @@ const Priorities_1 = require("@civ-clone/core-rule/Priorities");
 const CityImprovements_1 = require("../../CityImprovements");
 const Wonder_1 = require("@civ-clone/core-wonder/Wonder");
 const buildings_1 = require("../../lib/buildings");
+const described_1 = require("../../lib/described");
+const describedRule_1 = require("../../../unit/lib/describedRule");
+const Description_1 = require("@civ-clone/core-rule/Description");
 const hasCivilizationTrait_1 = require("../../../civilization/lib/hasCivilizationTrait");
 const worldSize_1 = require("../../../world/lib/worldSize");
 /** The most a Palace costs. */
@@ -19,13 +22,18 @@ exports.DEAREST_PALACE = 1000;
  */
 const palaceCost = (cities, optimal, least) => Math.min(exports.DEAREST_PALACE, Math.max(least, Math.floor((cities * 6) / optimal) * 100));
 exports.palaceCost = palaceCost;
-const costRules = (table, area) => (0, BuildCost_1.buildCosts)(table
+/** What each in `table` costs, with what it does that no other rule says (`describedBuilding`). */
+const costRules = (table, area) => table
     // Wealth, which has none, has a rule of its own.
     .filter(({ cost }) => cost > 0)
-    .map(({ building, cost }) => [
-    building,
-    cost,
-]), `${area}:city/build-cost`);
+    .flatMap((entry) => {
+    const effects = (0, described_1.default)(entry), rules = (0, BuildCost_1.buildCosts)([[entry.building, entry.cost]], `${area}:city/build-cost`);
+    return effects.length === 0
+        ? rules
+        : rules.map((rule, index) => index === 0
+            ? (0, describedRule_1.default)(rule, new Description_1.default(...effects))
+            : rule);
+});
 exports.costRules = costRules;
 const entryOf = (buildItem) => (0, buildings_1.buildingEntry)(buildItem.item());
 const isWonder = ({ building }) => Object.prototype.isPrototypeOf.call(Wonder_1.default, building);
