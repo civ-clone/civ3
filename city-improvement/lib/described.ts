@@ -1,6 +1,6 @@
 import { Air, Land, Naval } from '../../unit/Types';
 import { Economics } from '../../science/Advances';
-import { Gold, Production } from '../../city/Yields';
+import { Gold } from '../../city/Yields';
 import BuildingEntry from '../BuildingEntry';
 import { EffectDescription } from '@civ-clone/core-rule/Description';
 import { Airport, Aqueduct, Palace } from '../CityImprovements';
@@ -123,7 +123,6 @@ export const describedWealth = (
   ].map((rate) => ({
     type: 'wealth',
     subject: Wealth,
-    yield: Production,
     into: Gold,
     ...rate,
   }));

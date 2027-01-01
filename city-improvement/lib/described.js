@@ -108,7 +108,6 @@ const describedWealth = (Wealth, before, after) => [
 ].map((rate) => ({
     type: 'wealth',
     subject: Wealth,
-    yield: Yields_1.Production,
     into: Yields_1.Gold,
     ...rate,
 }));
