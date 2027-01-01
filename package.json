@@ -126,6 +126,7 @@
     "@civ-clone/base-player-action-end-turn": "^0.1.0",
     "@civ-clone/base-player-action-launch-spaceship": "^0.1.0",
     "@civ-clone/base-power": "^0.1.0",
+    "@civ-clone/base-random-world": "^0.1.0",
     "@civ-clone/base-science-advance-advancedflight": "^0.1.0",
     "@civ-clone/base-science-advance-alphabet": "^0.1.0",
     "@civ-clone/base-science-advance-amphibiouswarfare": "^0.1.1",

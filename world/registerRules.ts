@@ -5,8 +5,6 @@ import PlantedForest from './PlantedForest';
 import beneathForest from './Rules/Tile/beneath-forest';
 import built from './Rules/TileImprovement/built';
 import created from './Rules/Terrain/created';
-import distribution from './Rules/Terrain/distribution';
-import distributionGroups from './Rules/Terrain/distribution-groups';
 import pillaged from './Rules/TileImprovement/pillaged';
 import removed from './Rules/TileImprovement/removed';
 import playerPickStartTile from './Rules/Player/pick-start-tile';
@@ -33,8 +31,6 @@ export const register = (game: Game): void => {
     ...beneathForest(game),
     ...built(game.tileImprovements, game.engine),
     ...created(game.rules, game.availableTerrainFeatures),
-    ...distribution(),
-    ...distributionGroups(),
     ...pillaged(game.tileImprovements, game.engine),
     ...removed(game.tileImprovements, game.engine),
     ...playerPickStartTile(
@@ -64,7 +60,7 @@ export const register = (game: Game): void => {
       (tile) => game.units.getByTile(tile).length > 0
     ),
     ...tileYieldModifier(game.tileImprovements, game.playerGovernments),
-    ...worldGeneratorPickGenerator(game.generators, game.rng),
+    ...worldGeneratorPickGenerator(game),
     ...worldBuilt(game.terrainFeatures, game.rng)
   );
 };
