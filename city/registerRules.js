@@ -26,7 +26,7 @@ const buildings_1 = require("../city-improvement/lib/buildings");
 const growthLimit_1 = require("../city-improvement/lib/growthLimit");
 const autoBuild_1 = require("./lib/autoBuild");
 const inTheWay_1 = require("./lib/inTheWay");
-const revolt_1 = require("../unit/lib/revolt");
+const Revolt_1 = require("@civ-clone/base-territory/Revolt");
 const register = (game) => {
     const shared = (0, cityRules_1.cityRules)('civ3-city', game, {
         autoBuildable: autoBuild_1.autoBuildable,
@@ -49,7 +49,7 @@ const register = (game) => {
         inTheWay: (unit, player) => (0, inTheWay_1.isInTheWay)(unit, player, game.interactions, game.rules),
         // A captured city loses a citizen, unless it went over of its own accord. One with a single citizen keeps them if it
         //  has any culture, or is its captor's own again, and is destroyed if not.
-        shrinksWhenCaptured: (city, captor, cause) => !(0, revolt_1.isRevolt)(cause),
+        shrinksWhenCaptured: (city, captor, cause) => !(0, Revolt_1.isRevolt)(cause),
         outlastsCapture: (city, captor) => city.originalPlayer() === captor || (0, borders_1.hasCulture)(city, game),
         // A Granary keeps half of what the city had to store.
         keptOnGrowth: (cityGrowth) => {

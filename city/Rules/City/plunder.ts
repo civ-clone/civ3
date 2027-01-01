@@ -1,5 +1,5 @@
 import Criterion from '@civ-clone/core-rule/Criterion';
-import { isRevolt } from '../../../unit/lib/revolt';
+import { isRevolt } from '@civ-clone/base-territory/Revolt';
 import {
   CityGrowthRegistry,
   instance as cityGrowthRegistryInstance,

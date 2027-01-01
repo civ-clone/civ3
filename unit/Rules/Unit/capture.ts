@@ -16,7 +16,7 @@ import Unit from '@civ-clone/core-unit/Unit';
 import { Unopposed } from '@civ-clone/base-unit-action-attack/Attack';
 import { canEnterCriterion } from '@civ-clone/core-unit/Rules/CanEnter';
 import { foreigners } from '../../../culture/Foreigners';
-import { isRevolt } from '../../lib/revolt';
+import { isRevolt } from '@civ-clone/base-territory/Revolt';
 
 /**
  * Whoever attacks units that can't defend themselves walks in among them and has them: Workers and guns that its player

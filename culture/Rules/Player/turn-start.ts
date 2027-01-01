@@ -6,7 +6,7 @@ import Foreigners, { foreigners } from '../../Foreigners';
 import { Game } from '@civ-clone/core-game';
 import { Low } from '@civ-clone/core-rule/Priorities';
 import Player from '@civ-clone/core-player/Player';
-import { Revolt } from '../../../unit/lib/revolt';
+import { Revolt } from '@civ-clone/base-territory/Revolt';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import { resistanceTo } from '../../../government/lib/relations';
 import governmentOf from '../../../government/lib/governmentOf';

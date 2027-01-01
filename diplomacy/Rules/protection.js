@@ -18,7 +18,7 @@ const Retreated_1 = require("@civ-clone/base-unit-action-attack/Rules/Retreated"
 const Taken_1 = require("../../unit/Rules/Unit/Taken");
 const nationality_1 = require("../../unit/lib/nationality");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
-const revolt_1 = require("../../unit/lib/revolt");
+const Revolt_1 = require("@civ-clone/base-territory/Revolt");
 /** What brings in whoever has a mutual protection pact with somebody: any attack on them at home (`lib/protection`). */
 const getRules = (game) => {
     const attacked = (attacker, victim, tile) => {
@@ -57,7 +57,7 @@ const getRules = (game) => {
             }
         })),
         // One with nobody in it falls, or is destroyed, without a battle.
-        new Lost_1.default('civ3-diplomacy:city/lost/protection', new Criterion_1.default((city, loser, by, cause) => by !== null && !(0, revolt_1.default)(cause)), new Effect_1.default((city, loser, by) => (0, protection_1.comeToAid)(game, by, loser))),
+        new Lost_1.default('civ3-diplomacy:city/lost/protection', new Criterion_1.default((city, loser, by, cause) => by !== null && !(0, Revolt_1.isRevolt)(cause)), new Effect_1.default((city, loser, by) => (0, protection_1.comeToAid)(game, by, loser))),
         new Created_1.default('civ3-diplomacy:interaction/created/leaves-war', new Criterion_1.default((interaction) => interaction instanceof Peace_1.default), new Effect_1.default((interaction) => {
             const [player, other] = interaction.players();
             (0, protection_1.leaveWar)(game, player, other);

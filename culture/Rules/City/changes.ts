@@ -24,7 +24,7 @@ import { cultureStores } from '@civ-clone/base-yield-culture/CultureStore';
 import { empireCulture, standingOf } from '../../lib/standing';
 import { foreigners } from '../../Foreigners';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
-import { isRevolt } from '../../../unit/lib/revolt';
+import { isRevolt } from '@civ-clone/base-territory/Revolt';
 import { tileOwners } from '@civ-clone/core-territory/TileOwner';
 
 export type ChangesGame = BordersGame &

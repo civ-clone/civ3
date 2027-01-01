@@ -5,7 +5,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import High from '@civ-clone/core-rule/Priorities/High';
 import Player from '@civ-clone/core-player/Player';
-import { isRevolt } from '../../lib/revolt';
+import { isRevolt } from '@civ-clone/base-territory/Revolt';
 
 /** A city that goes over to another civilization takes its garrison with it, and is known to its new owner. */
 export const getRules = ({

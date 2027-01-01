@@ -30,7 +30,7 @@ import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { hidesNationality } from '../../unit/lib/nationality';
 import { holderOf } from '@civ-clone/core-territory/TileOwner';
-import isRevolt from '../../unit/lib/revolt';
+import { isRevolt } from '@civ-clone/base-territory/Revolt';
 
 /** What brings in whoever has a mutual protection pact with somebody: any attack on them at home (`lib/protection`). */
 export const getRules = (

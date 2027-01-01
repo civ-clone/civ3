@@ -8,7 +8,7 @@ import Player from '@civ-clone/core-player/Player';
 import Priority from '@civ-clone/core-rule/Priority';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isHuman from '../../../difficulty/isHuman';
-import { isRevolt } from '../../../unit/lib/revolt';
+import { isRevolt } from '@civ-clone/base-territory/Revolt';
 
 /** After all else a capture does. */
 const LAST = 4000;

@@ -4,7 +4,7 @@ import ChoiceMeta from '@civ-clone/core-client/ChoiceMeta';
 import City from '@civ-clone/core-city/City';
 import Client from '@civ-clone/core-client/Client';
 import { GreatLibrary } from '../wonder/Wonders';
-import { Revolt } from '../unit/lib/revolt';
+import { Revolt } from '@civ-clone/base-territory/Revolt';
 import { attitudeReasons } from '../diplomacy/lib/attitude';
 import { cultureStores } from '@civ-clone/base-yield-culture/CultureStore';
 import OnePartLayout from '../spaceship/OnePartLayout';

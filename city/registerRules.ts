@@ -33,7 +33,7 @@ import { activeBuildings } from '../city-improvement/lib/buildings';
 import { growthLimit } from '../city-improvement/lib/growthLimit';
 import { autoBuildable } from './lib/autoBuild';
 import { isInTheWay } from './lib/inTheWay';
-import { isRevolt } from '../unit/lib/revolt';
+import { isRevolt } from '@civ-clone/base-territory/Revolt';
 
 export const register = (game: Game): void => {
   const shared = cityRules('civ3-city', game, {
