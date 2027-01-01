@@ -13,7 +13,7 @@ import {
 import { RandomWorld } from '@civ-clone/base-random-world/RandomWorldGenerator';
 
 /**
- * What a random world is made of: Tundra at the poles too, as this game has no Glacier. Its rivers are laid once it's there
+ * What a random world is made of: Tundra for the original's Glacier, as this game has none. Its rivers are laid once it's there
  *  (`lib/placeRivers`), as many as it has land for, whatever its size. The water is told apart then too, and some of the
  *  land changed (`lib/shapeWorld`).
  */
@@ -22,6 +22,8 @@ export const randomWorld: RandomWorld = {
   evenly: true,
   // The manual's 80, 70 and 60% ocean.
   land: [0.2, 0.3, 0.4],
+  // All of it would be land that can be walked and settled, from one continent to the next.
+  poles: false,
   rivers: false,
   youngIsRough: true,
   terrainTypes: [

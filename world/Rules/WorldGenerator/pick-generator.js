@@ -8,7 +8,8 @@ const PickGenerator_1 = require("@civ-clone/core-world-generator/Rules/PickGener
 const RandomWorld_1 = require("../../RandomWorld");
 const worldChoices_1 = require("@civ-clone/base-random-world/worldChoices");
 /**
- * The game's random world, whatever generators are registered, and what a new game may choose about it: how much land and how it
+ * The game's random world, whatever generators are registered (an add-on or a scenario with one of its own has a `High` rule,
+ *  and a `WorldChoices` one with it), and what a new game may choose about it: how much land and how it
  *  lies, climate, temperature and age. Any not chosen is rolled for.
  */
 const getRules = ({ engine, rng, rules, }) => {

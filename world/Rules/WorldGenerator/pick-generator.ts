@@ -11,7 +11,8 @@ import randomWorld from '../../RandomWorld';
 import { worldChoices } from '@civ-clone/base-random-world/worldChoices';
 
 /**
- * The game's random world, whatever generators are registered, and what a new game may choose about it: how much land and how it
+ * The game's random world, whatever generators are registered (an add-on or a scenario with one of its own has a `High` rule,
+ *  and a `WorldChoices` one with it), and what a new game may choose about it: how much land and how it
  *  lies, climate, temperature and age. Any not chosen is rolled for.
  */
 export const getRules = ({

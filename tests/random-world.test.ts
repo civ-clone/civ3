@@ -14,6 +14,9 @@ import PickGenerator from '@civ-clone/core-world-generator/Rules/PickGenerator';
 import { River } from '../world/TerrainFeatures';
 import World from '@civ-clone/core-world/World';
 import { expect } from 'chai';
+import placeResources from '../world/lib/placeResources';
+import { resourceTable } from '../resources/resourceTable';
+import { setUp } from './lib/game';
 import { newGameSizes } from '../world/WorldSizes';
 import { register } from '../world/registerRules';
 import { worldChoices } from '@civ-clone/core-world-generator/Rules/WorldChoices';
@@ -122,6 +125,26 @@ describe('random worlds', function (): void {
       expect(rivers, size).to.be.greaterThan(0.04);
       expect(mountains, size).to.be.lessThan(0.2);
     }
+  });
+
+  it('should have every strategic resource, even where none of the land it lies on is left', async (): Promise<void> => {
+    const { game, at } = await setUp(),
+      world = at(0, 0).map() as World;
+
+    placeResources(world, game.terrainFeatures, game.rng);
+
+    const laid = world
+      .entries()
+      .flatMap((tile) => game.terrainFeatures.getByTerrain(tile.terrain()));
+
+    expect(
+      resourceTable
+        .filter(({ kind }) => kind === 'strategic')
+        .filter(
+          ({ resource }) => !laid.some((feature) => feature instanceof resource)
+        )
+        .map(({ resource }) => resource.name)
+    ).to.eql([]);
   });
 
   it('should have more land where more is asked for', async (): Promise<void> => {

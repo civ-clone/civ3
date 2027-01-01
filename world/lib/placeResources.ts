@@ -76,6 +76,21 @@ export const placeResources = (
             : Math.round(sites.length / TILES_PER_BONUS);
       let left = count;
 
+      // Every world has each strategic resource, even one with no room left where it lies: nobody could build what
+      //  needs it. Ours.
+      if (
+        kind === 'strategic' &&
+        !sites.some((tile) => isClear(tile, taken, false))
+      ) {
+        const land = tiles.filter(
+          (tile) => tile.isLand() && isClear(tile, taken, false)
+        );
+
+        if (land.length > 0) {
+          place(resource, random(land));
+        }
+      }
+
       // Twice over, as a crowded map may have no tile away from every other resource.
       [true, false].forEach((withNeighbours): void => {
         let open = sites.filter((tile) => isClear(tile, taken, withNeighbours));
