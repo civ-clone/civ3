@@ -30,6 +30,8 @@ const joinableCity_1 = require("@civ-clone/base-unit-action-join-city/joinableCi
 const Declarations_1 = require("@civ-clone/library-diplomacy/Declarations");
 const structures_1 = require("../../../structures/lib/structures");
 const mayBePillaged_1 = require("@civ-clone/base-unit-action-pillage/lib/mayBePillaged");
+const StealthAttack_1 = require("../../../bombard/StealthAttack");
+const stealth_1 = require("../../../bombard/lib/stealth");
 const IgnoresZoneOfControl_1 = require("@civ-clone/base-unit-trait-ignores-zone-of-control/IgnoresZoneOfControl");
 const traits_1 = require("@civ-clone/core-unit/traits");
 const zoneOfControl_1 = require("@civ-clone/base-zone-of-control/lib/zoneOfControl");
@@ -313,6 +315,17 @@ const getRules = (game) => {
                     allPeaceExpired.validate(unit, to, from)),
             ],
             effect: (unit, to, from = unit.tile()) => new Actions_1.Attack(from, to, unit, ruleRegistry, unitRegistry, game.rng),
+        },
+        {
+            name: 'stealth-attack',
+            criteria: [
+                ...attackCriteria,
+                canAttackFromHere,
+                new Criterion_1.default((unit, to, from = unit.tile()) => (0, nationality_1.attacksUnnoticed)(unit, to, game) ||
+                    allPeaceExpired.validate(unit, to, from)),
+                new Criterion_1.default((unit, to) => (0, stealth_1.stealthTargets)(unit, to, game).length > 0),
+            ],
+            effect: (unit, to, from = unit.tile()) => new StealthAttack_1.default(from, to, unit, game),
         },
         {
             name: 'sneak-attack',

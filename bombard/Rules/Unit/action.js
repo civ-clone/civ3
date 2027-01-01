@@ -19,6 +19,8 @@ const precision_1 = require("../../lib/precision");
 const reconnaissance_1 = require("../../lib/reconnaissance");
 const Reconnaissance_1 = require("../../Reconnaissance");
 const Rebase_1 = require("../../Rebase");
+const StealthBombard_1 = require("../../StealthBombard");
+const stealth_1 = require("../../lib/stealth");
 const sleepAboard_1 = require("../../../unit/lib/sleepAboard");
 const attacks_1 = require("../../../unit/Rules/Unit/attacks");
 const unitTable_1 = require("../../../unit/unitTable");
@@ -31,6 +33,7 @@ const getRules = (game) => {
         // Nobody fires at what they can't see, or learns by asking that it is there.
         new Criterion_1.default((unit, to) => (0, sight_1.canSee)(unit.player(), to, game)), new Effect_1.default((unit, to, from = unit.tile()) => new Bombard_1.default(from, to, unit, game.rules))),
         new Action_1.Action('civ3-bombard:unit/action/precision-strike', Action_1.hasMovesLeft, new Criterion_1.default((unit) => (0, precision_1.isPrecise)(unit, game)), new Criterion_1.default((unit, to) => (0, targets_1.inRange)(unit, to)), new Criterion_1.default((unit) => (0, attacks_1.mayAttackAgain)(unit, game)), new Criterion_1.default((unit, to) => (0, precision_1.precisionTargetsOn)(unit, to, game).length > 0), new Criterion_1.default((unit, to) => (0, sight_1.canSee)(unit.player(), to, game)), new Effect_1.default((unit, to, from = unit.tile()) => new PrecisionStrike_1.default(from, to, unit, game.rules))),
+        new Action_1.Action('civ3-bombard:unit/action/stealth-bombard', new Criterion_1.default((unit) => (0, aircraft_1.bombardRange)(unit) > 0), Action_1.hasMovesLeft, new Criterion_1.default((unit, to) => (0, targets_1.inRange)(unit, to)), new Criterion_1.default((unit) => (0, attacks_1.mayAttackAgain)(unit, game)), new Criterion_1.default((unit, to) => (0, stealth_1.stealthTargets)(unit, to, game).length > 0), new Criterion_1.default((unit, to) => (0, sight_1.canSee)(unit.player(), to, game)), new Effect_1.default((unit, to, from = unit.tile()) => new StealthBombard_1.default(from, to, unit, game))),
         new Action_1.Action('civ3-bombard:unit/action/reconnaissance', Action_1.hasMovesLeft, new Criterion_1.default((unit, to) => (0, reconnaissance_1.canReconnoitre)(unit, to)), new Effect_1.default((unit, to, from = unit.tile()) => new Reconnaissance_1.default(from, to, unit, game.rules))),
         new Action_1.Action('civ3-bombard:unit/action/nuclear-attack', Action_1.hasMovesLeft, new Criterion_1.default((unit, to) => (0, nuclear_1.isNuclearTarget)(unit, to, game)), new Effect_1.default((unit, to, from = unit.tile()) => new NuclearAttack_1.default(from, to, unit, game.rules))),
         new Action_1.Action('civ3-bombard:unit/action/rebase', new Criterion_1.default((unit, to) => (0, bases_1.canRebase)(unit, to, game)), new Effect_1.default((unit, to, from = unit.tile()) => new Rebase_1.default(from, to, unit, game.rules, ownCity(unit, to) ? null : (0, carrier_1.default)(unit, to, game), game.transports))),

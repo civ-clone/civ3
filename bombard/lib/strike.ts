@@ -6,8 +6,9 @@ import Pillaged from '@civ-clone/core-tile-improvement/Rules/Pillaged';
 import Tile from '@civ-clone/core-world/Tile';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import Unit from '@civ-clone/core-unit/Unit';
-import { Target, hitChance, targetsOn } from './targets';
+import { Target, defenceAgainst, hitChance, targetsOn } from './targets';
 import { leaveCrater } from './craters';
+import { aimOf } from './stealth';
 import PrecisionStrike from '../PrecisionStrike';
 import { precisionTargetsOn } from './precision';
 import { unitEntry } from '../../unit/unitTable';
@@ -69,7 +70,25 @@ export const strike = (
 ): Target[] => {
   const { strength, rate } = unitEntry(unit)!.bombard!,
     struck: Target[] = [],
-    aim = action instanceof PrecisionStrike ? precisionTargetsOn : targetsOn,
+    picked = aimOf(unit),
+    // One picked out of a stack takes every shot for as long as it stands.
+    aim =
+      picked !== null
+        ? (): Target[][] =>
+            picked.destroyed()
+              ? []
+              : [
+                  [
+                    {
+                      kind: 'unit',
+                      unit: picked,
+                      defence: defenceAgainst(unit, picked, game),
+                    },
+                  ],
+                ]
+        : action instanceof PrecisionStrike
+        ? precisionTargetsOn
+        : targetsOn,
     pick = <T>(from: T[]): T => from[Math.floor(game.rng() * from.length)];
 
   for (let shot = 0; shot < rate; shot++) {

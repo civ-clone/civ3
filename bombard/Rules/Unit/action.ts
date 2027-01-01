@@ -17,6 +17,8 @@ import { isPrecise, precisionTargetsOn } from '../../lib/precision';
 import { canReconnoitre } from '../../lib/reconnaissance';
 import Reconnaissance from '../../Reconnaissance';
 import Rebase from '../../Rebase';
+import StealthBombard from '../../StealthBombard';
+import { stealthTargets } from '../../lib/stealth';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { isLandUnitAtSea } from '../../../unit/lib/sleepAboard';
@@ -67,6 +69,24 @@ export const getRules = (game: Game): Action[] => {
       new Effect(
         (unit: Unit, to: Tile, from: Tile = unit.tile()) =>
           new PrecisionStrike(from, to, unit, game.rules)
+      )
+    ),
+    new Action(
+      'civ3-bombard:unit/action/stealth-bombard',
+      new Criterion((unit: Unit): boolean => bombardRange(unit) > 0),
+      hasMovesLeft,
+      new Criterion((unit: Unit, to: Tile): boolean => inRange(unit, to)),
+      new Criterion((unit: Unit): boolean => mayAttackAgain(unit, game)),
+      new Criterion(
+        (unit: Unit, to: Tile): boolean =>
+          stealthTargets(unit, to, game).length > 0
+      ),
+      new Criterion((unit: Unit, to: Tile): boolean =>
+        canSee(unit.player(), to, game)
+      ),
+      new Effect(
+        (unit: Unit, to: Tile, from: Tile = unit.tile()) =>
+          new StealthBombard(from, to, unit, game)
       )
     ),
     new Action(
