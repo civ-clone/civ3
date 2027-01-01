@@ -2,7 +2,7 @@ import {
   VictoryGame,
   contenders,
   dominates,
-  electedBy,
+  elected,
   standingOn,
   votesOn,
   winsByCulture,
@@ -61,21 +61,7 @@ export const getRules = (
     wonBy('culture', () =>
       contenders(game).find((player) => winsByCulture(player, game))
     ),
-    wonBy('diplomacy', (turn) => {
-      const votes = votesOn(turn.value(), game),
-        winner = electedBy(votes);
-
-      // Whoever stood or voted hears that it came to nothing: a winner is the end of the game.
-      if (votes.length > 0 && winner === null) {
-        game.engine.emit(
-          'united-nations:inconclusive',
-          standingOn(turn.value(), game),
-          votes
-        );
-      }
-
-      return winner;
-    }),
+    wonBy('diplomacy', (turn) => elected(turn.value(), game)),
 
     // The final year has come, and the highest score wins.
     new End(
@@ -86,6 +72,23 @@ export const getRules = (
       new Effect((turn: Turn): void =>
         end('date', rankings(contenders(game), game.rules)[0] ?? null, turn)
       )
+    ),
+
+    // The United Nations voted, and nobody won by that or anything else: whoever stood or voted hears it came to nothing.
+    //  Last, and asked as it applies, as every criterion is asked before any of the endings above is.
+    new End(
+      'civ3-game-end:turn/end/inconclusive-vote',
+      new Effect((turn: Turn): void => {
+        const votes = votesOn(turn.value(), game);
+
+        if (votes.length > 0 && game.gameResult.get() === null) {
+          game.engine.emit(
+            'united-nations:inconclusive',
+            standingOn(turn.value(), game),
+            votes
+          );
+        }
+      })
     ),
   ];
 };
