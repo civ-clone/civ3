@@ -19,7 +19,9 @@ import {
 import Elections, { elections } from '../game-end/Elections';
 import { expect } from 'chai';
 import learnFree from '../science/lib/freeAdvance';
-import OwedAdvance, { owedAdvances } from '../science/OwedAdvance';
+import OwedAdvance, {
+  owedAdvances,
+} from '@civ-clone/base-science-free-advance/OwedAdvance';
 import { setUp } from './lib/game';
 import Vote, { votes } from '../game-end/Vote';
 
