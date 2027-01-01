@@ -295,6 +295,7 @@
     "@civ-clone/base-unit-pikeman": "^0.1.1",
     "@civ-clone/base-unit-rifleman": "^0.1.0",
     "@civ-clone/base-unit-role": "^0.1.1",
+    "@civ-clone/base-unit-orders": "^0.1.0",
     "@civ-clone/base-unit-seen": "^0.1.1",
     "@civ-clone/base-unit-settlers": "^0.1.0",
     "@civ-clone/base-unit-spearman": "^0.1.0",

@@ -3,7 +3,7 @@ import { Game } from '@civ-clone/core-game';
 import Unit from '@civ-clone/core-unit/Unit';
 import { counted } from '../../unit/lib/battles';
 import { isAircraft } from './aircraft';
-import { isLandUnitAtSea } from '../../unit/lib/sleepAboard';
+import { isLandUnitAtSea } from '@civ-clone/base-unit-orders/sleepAboard';
 import { unitEntry } from '../../unit/unitTable';
 
 /** How often each unit has fired in defence of its tile this turn. */

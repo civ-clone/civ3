@@ -21,7 +21,7 @@ import StealthBombard from '../../StealthBombard';
 import { stealthTargets } from '../../lib/stealth';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
-import { isLandUnitAtSea } from '../../../unit/lib/sleepAboard';
+import { isLandUnitAtSea } from '@civ-clone/base-unit-orders/sleepAboard';
 import { mayAttackAgain } from '../../../unit/Rules/Unit/attacks';
 import { unitEntry } from '../../../unit/unitTable';
 

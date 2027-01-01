@@ -42,7 +42,10 @@ import Tile from '@civ-clone/core-world/Tile';
 import { Air, Land, NavalTransport } from '../../Types';
 import { isA } from '@civ-clone/core-unit/traits';
 import Stowed from '@civ-clone/base-unit-action-embark/Busy/Stowed';
-import { isLandUnitAtSea, restow } from '../../lib/sleepAboard';
+import {
+  isLandUnitAtSea,
+  restow,
+} from '@civ-clone/base-unit-orders/sleepAboard';
 import breakPeace, { hasEnemy } from '../../lib/breakPeace';
 import Unit from '@civ-clone/core-unit/Unit';
 import { instance as rngInstance } from '@civ-clone/core-random';
