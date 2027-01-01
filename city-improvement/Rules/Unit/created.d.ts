@@ -1,14 +1,7 @@
-import { Air, Land, Naval } from '../../../unit/Types';
 import BuildingEntry from '../../BuildingEntry';
 import Created from '@civ-clone/core-unit/Rules/Created';
 import { Game } from '@civ-clone/core-game';
 import Unit from '@civ-clone/core-unit/Unit';
-/** The units each kind of building trains. */
-export declare const trained: {
-  land: typeof Land;
-  sea: typeof Naval;
-  air: typeof Air;
-};
 /** Whether `entry` trains, and mends, units like `unit`. */
 export declare const trains: (entry: BuildingEntry, unit: Unit) => boolean;
 /**

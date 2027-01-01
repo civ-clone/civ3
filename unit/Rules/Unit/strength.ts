@@ -199,22 +199,27 @@ export const getRules = (game: StrengthGame): Strength[] => [
     new Description(
       ...allBuildings
         .filter(({ defencePercent }) => defencePercent !== undefined)
-        .map(({ building, defencePercent }) => ({
+        .map(({ building, defencePercent, townOnly, againstShips }) => ({
           type: 'defence_multiplier',
           subject: building,
           value: 1 + defencePercent! / 100,
+          ...(townOnly ? { where: 'town' } : {}),
+          ...(againstShips ? { against: [Naval] } : {}),
         })),
       {
         type: 'square_defence_multiplier',
         subject: Fortress,
         value: 1 + FORTRESS / 100,
         unit: Land,
+        // Beside being fortified, rather than in place of it.
+        beside: 'fortified',
       },
       {
         type: 'square_defence_multiplier',
         subject: Barricade,
         value: 1 + BARRICADE / 100,
         unit: Land,
+        beside: 'fortified',
       },
       ...terrainDefence.map(([subject, value]) => ({
         type: 'defence_bonus',

@@ -8,12 +8,15 @@ import BuildCost from '@civ-clone/core-city-build/Rules/BuildCost';
 import { IBuildable as Buildable } from '@civ-clone/core-city-build/Buildable';
 import BuildingHeld from '@civ-clone/core-city-build/Rules/BuildingHeld';
 import CityBuild from '@civ-clone/core-city-build/CityBuild';
+import { Capitalization } from '../../CityImprovements';
 import Criterion from '@civ-clone/core-rule/Criterion';
+import Description from '@civ-clone/core-rule/Description';
 import { Economics } from '../../../science/Advances';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import { Gold } from '../../Yields';
 import Hold from '@civ-clone/core-city-build/Rules/Hold';
+import { describedWealth } from '../../lib/described';
 
 const options = { idPrefix: 'civ3-city-improvement' };
 
@@ -46,7 +49,14 @@ export const getRules = (
 
       cityBuild.progress().set(shields - gold * rate, 'wealth');
       game.playerTreasuries.getByPlayerAndType(player, Gold).add(gold);
-    })
+    }),
+    new Description(
+      ...describedWealth(
+        Capitalization,
+        WEALTH_SHIELDS,
+        WEALTH_SHIELDS_WITH_ECONOMICS
+      )
+    )
   ),
   ...capitalizationQueue(options),
 ];

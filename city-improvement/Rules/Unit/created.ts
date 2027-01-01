@@ -1,4 +1,3 @@
-import { Air, Land, Naval } from '../../../unit/Types';
 import BuildingEntry from '../../BuildingEntry';
 import Created from '@civ-clone/core-unit/Rules/Created';
 import Criterion from '@civ-clone/core-rule/Criterion';
@@ -10,9 +9,7 @@ import { Veteran } from '../../../unit/UnitImprovements';
 import { activeBuildings } from '../../lib/buildings';
 import { grantPromotion } from '@civ-clone/core-unit-promotion/promotions';
 import { isA } from '@civ-clone/core-unit/traits';
-
-/** The units each kind of building trains. */
-export const trained = { land: Land, sea: Naval, air: Air };
+import { trained } from '../../lib/described';
 
 /** Whether `entry` trains, and mends, units like `unit`. */
 export const trains = (entry: BuildingEntry, unit: Unit): boolean =>
@@ -61,10 +58,10 @@ export const getRules = (
     new Description(
       ...table
         .filter(({ veterans }) => veterans !== undefined)
-        .map(({ building }) => ({
-          type: 'unit_improvement',
+        .map(({ building, veterans }) => ({
+          type: 'veteran_units',
           subject: building,
-          improvement: Veteran,
+          unit: trained[veterans!],
         }))
     )
   ),

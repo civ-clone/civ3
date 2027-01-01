@@ -24,7 +24,11 @@ export const getRules = ({
           new Effect((city: City): boolean =>
             playerResearch.getByPlayer(city.player()).completed(advance!)
           ),
-          new Description({ type: 'requires', subject: advance! })
+          new Description({
+            type: 'allows_specialist',
+            subject: advance!,
+            specialist,
+          })
         )
     );
 

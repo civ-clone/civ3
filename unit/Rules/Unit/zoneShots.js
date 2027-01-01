@@ -4,6 +4,7 @@ exports.getRules = exports.zoneShots = void 0;
 const Types_1 = require("../../Types");
 const Actions_1 = require("../../Actions");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
+const Description_1 = require("@civ-clone/core-rule/Description");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const TileImprovements_1 = require("../../../world/TileImprovements");
 const Moved_1 = require("@civ-clone/core-unit/Rules/Moved");
@@ -83,7 +84,19 @@ const getRules = (game) => {
                 .map((tile) => game.cities.getByTile(tile))
                 .filter((city) => city !== null && mayFire(city) && cityShot(city) > 0)
                 .forEach((city) => fire(city, unit, cityShot(city), () => game.engine.emit('city:zone-shot', city, unit)));
-        })),
+        }), new Description_1.default(...unitTable_1.unitTable
+            .filter(({ abilities }) => abilities === null || abilities === void 0 ? void 0 : abilities.includes('controlsZone'))
+            .map(({ unit }) => ({
+            type: 'zone_shot',
+            subject: unit,
+            by: 'unit',
+        })), { type: 'zone_shot', subject: TileImprovements_1.Fortress, by: 'fortress' }, ...buildings_1.allBuildings
+            .filter(({ navalDefence }) => navalDefence !== undefined)
+            .map(({ building }) => ({
+            type: 'zone_shot',
+            subject: building,
+            by: 'guns',
+        })))),
     ];
 };
 exports.getRules = getRules;

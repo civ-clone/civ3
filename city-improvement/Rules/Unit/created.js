@@ -1,7 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.trains = exports.trained = void 0;
-const Types_1 = require("../../../unit/Types");
+exports.getRules = exports.trains = void 0;
 const Created_1 = require("@civ-clone/core-unit/Rules/Created");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Description_1 = require("@civ-clone/core-rule/Description");
@@ -10,10 +9,9 @@ const UnitImprovements_1 = require("../../../unit/UnitImprovements");
 const buildings_1 = require("../../lib/buildings");
 const promotions_1 = require("@civ-clone/core-unit-promotion/promotions");
 const traits_1 = require("@civ-clone/core-unit/traits");
-/** The units each kind of building trains. */
-exports.trained = { land: Types_1.Land, sea: Types_1.Naval, air: Types_1.Air };
+const described_1 = require("../../lib/described");
 /** Whether `entry` trains, and mends, units like `unit`. */
-const trains = (entry, unit) => entry.veterans !== undefined && (0, traits_1.isA)(unit, exports.trained[entry.veterans]);
+const trains = (entry, unit) => entry.veterans !== undefined && (0, traits_1.isA)(unit, described_1.trained[entry.veterans]);
 exports.trains = trains;
 /**
  * A unit that can fight is a veteran from a city with Barracks (or a Harbour or an Airport, for ships and aircraft), its
@@ -30,10 +28,10 @@ const getRules = (table, game) => [
         }
     }), new Description_1.default(...table
         .filter(({ veterans }) => veterans !== undefined)
-        .map(({ building }) => ({
-        type: 'unit_improvement',
+        .map(({ building, veterans }) => ({
+        type: 'veteran_units',
         subject: building,
-        improvement: UnitImprovements_1.Veteran,
+        unit: described_1.trained[veterans],
     })))),
 ];
 exports.getRules = getRules;

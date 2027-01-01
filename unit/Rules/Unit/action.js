@@ -61,6 +61,7 @@ const terrainConversionDescription = ([ActionType, ...terrains]) => new Descript
     type: 'converts_to',
     subject: TerrainType,
     terrain: ActionType.result,
+    by: 'clearing',
 })));
 exports.terrainConversionDescription = terrainConversionDescription;
 /** What a pillage takes, and in what order: nothing else on a tile, such as pollution, is pillaged. */

@@ -15,6 +15,9 @@ import { High } from '@civ-clone/core-rule/Priorities';
 import { Palace } from '../../CityImprovements';
 import Wonder from '@civ-clone/core-wonder/Wonder';
 import { buildingEntry } from '../../lib/buildings';
+import describedBuilding from '../../lib/described';
+import describedRule from '../../../unit/lib/describedRule';
+import Description from '@civ-clone/core-rule/Description';
 import { hasCivilizationTrait } from '../../../civilization/lib/hasCivilizationTrait';
 import { worldSizeOf } from '../../../world/lib/worldSize';
 
@@ -35,17 +38,26 @@ export const palaceCost = (
     Math.max(least, Math.floor((cities * 6) / optimal) * 100)
   );
 
+/** What each in `table` costs, with what it does that no other rule says (`describedBuilding`). */
 export const costRules = (table: BuildingEntry[], area: string): BuildCost[] =>
-  buildCosts(
-    table
-      // Wealth, which has none, has a rule of its own.
-      .filter(({ cost }) => cost > 0)
-      .map(({ building, cost }): [typeof Buildable, number] => [
-        building as unknown as typeof Buildable,
-        cost,
-      ]),
-    `${area}:city/build-cost`
-  );
+  table
+    // Wealth, which has none, has a rule of its own.
+    .filter(({ cost }) => cost > 0)
+    .flatMap((entry): BuildCost[] => {
+      const effects = describedBuilding(entry),
+        rules = buildCosts(
+          [[entry.building as unknown as typeof Buildable, entry.cost]],
+          `${area}:city/build-cost`
+        );
+
+      return effects.length === 0
+        ? rules
+        : rules.map((rule, index) =>
+            index === 0
+              ? describedRule(rule, new Description(...effects))
+              : rule
+          );
+    });
 
 const entryOf = (buildItem: BuildItem): BuildingEntry | null =>
   buildingEntry(buildItem.item() as unknown as typeof CityImprovement);

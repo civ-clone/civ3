@@ -13,6 +13,7 @@ export declare const palaceCost: (
   optimal: number,
   least: number
 ) => number;
+/** What each in `table` costs, with what it does that no other rule says (`describedBuilding`). */
 export declare const costRules: (
   table: BuildingEntry[],
   area: string
