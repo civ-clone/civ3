@@ -93,7 +93,8 @@ export class CityStrain extends DataObject {
   sway(citizens: number): void {
     if (citizens > 0) {
       this._swayed = Math.max(this.swayed(), citizens);
-      this._swayedTurns = TURNS_SWAYED;
+      // It happens in the rival's turn, and the owner's next takes one off before anybody is asked how they feel.
+      this._swayedTurns = TURNS_SWAYED + 1;
     }
   }
 

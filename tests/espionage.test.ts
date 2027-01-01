@@ -459,14 +459,18 @@ describe('espionage', function (): void {
     expect(unhappy()).to.equal(2);
     rollEach(1, 1, 1, 1);
     expect(send('propaganda', town)!.succeeded).to.equal(false);
-    expect([strain.swayed(), strain.swayedTurns()]).to.deep.equal([2, 5]);
+    expect([strain.swayed(), strain.swayedTurns()]).to.deep.equal([2, 6]);
 
-    for (let turn = 0; turn < 5; turn++) {
-      expect(strain.isOver()).to.equal(false);
-      strain.pass();
-    }
+    // For five of their own turns, as each is counted once it has started, and then there is nothing left to save.
+    const felt = Array.from({ length: 6 }, (): number => {
+      game.rules.process(TurnStart, enemy);
 
-    expect([unhappy(), strain.isOver()]).to.deep.equal([0, true]);
+      // Not how many are unhappy, as the city goes hungry meanwhile.
+      return strain.swayed();
+    });
+
+    expect(felt).to.deep.equal([2, 2, 2, 2, 2, 0]);
+    expect(game.extension(cityStrains).getByCity(town)).to.equal(null);
 
     // A Courthouse, or a unit there, and nobody listens.
     game.cityImprovements.register(new Courthouse(town, game.rules));
