@@ -1,4 +1,8 @@
-import { DraftUnhappiness, HurryUnhappiness } from '../../Yields';
+import {
+  DraftUnhappiness,
+  HurryUnhappiness,
+  PropagandaUnhappiness,
+} from '../../Yields';
 import { TURNS_A_CITIZEN, cityStrains } from '../../CityStrain';
 import City from '@civ-clone/core-city/City';
 import CityYield from '@civ-clone/core-city/Rules/Yield';
@@ -7,7 +11,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import Yield from '@civ-clone/core-yield/Yield';
 
-/** One citizen is unhappy for every citizen spent or drafted that is still remembered. */
+/** One citizen is unhappy for every citizen spent or drafted that is still remembered, and every one won over by propaganda. */
 export const getRules = (game: Game): CityYield[] => [
   new CityYield(
     'civ3-city-orders:city/yield/strain',
@@ -24,6 +28,7 @@ export const getRules = (game: Game): CityYield[] => [
       return [
         new HurryUnhappiness(unhappy(strain.hurried())),
         new DraftUnhappiness(unhappy(strain.drafted())),
+        new PropagandaUnhappiness(Math.min(size, strain.swayed())),
       ].filter((face) => face.value() > 0);
     })
   ),

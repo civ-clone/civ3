@@ -5,3 +5,6 @@ export class HurryUnhappiness extends Unhappiness {}
 
 /** Citizens unhappy that others were drafted. */
 export class DraftUnhappiness extends Unhappiness {}
+
+/** Citizens unhappy that they aren't the people of a rival whose propaganda they listened to. */
+export class PropagandaUnhappiness extends Unhappiness {}

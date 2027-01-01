@@ -7,7 +7,7 @@ import { forgetHanded } from '../../lib/handed';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import { cityStrains } from '../../CityStrain';
 
-/** Each turn, those spent and drafted are a turn nearer to being forgotten. */
+/** Each turn, those spent, drafted and won over are a turn nearer to being forgotten. */
 export const getRules = (game: Game): TurnStart[] => [
   new TurnStart(
     'civ3-city-orders:player/turn-start/strain',
@@ -19,7 +19,7 @@ export const getRules = (game: Game): TurnStart[] => [
         .forEach((strain) => {
           strain.pass();
 
-          if (strain.hurried() + strain.drafted() === 0) {
+          if (strain.isOver()) {
             strains.unregister(strain);
           }
         });

@@ -24,11 +24,13 @@ import { attitudeReasons } from '../diplomacy/lib/attitude';
 import { canSee } from '../bombard/lib/sight';
 import { declareWar, makePeace } from '../diplomacy/lib/declareWar';
 import { dependenciesOf } from '../diplomacy/registerRules';
+import { PropagandaUnhappiness } from '../city-orders/Yields';
+import { cityStrains } from '../city-orders/CityStrain';
 import { expect } from 'chai';
 import { hasOwnEmbassy } from '@civ-clone/base-diplomacy/lib/embassy';
 import { foreigners } from '../culture/Foreigners';
 import { missionPrice } from '../espionage/lib/price';
-import { isWonOver, persuasion } from '../espionage/lib/propaganda';
+import { isEnough, persuasion, wonOver } from '../espionage/lib/propaganda';
 import { spyOf, watchFor } from '../espionage/lib/agents';
 
 type Spying = Setting & {
@@ -280,9 +282,9 @@ describe('espionage', function (): void {
     // One of its four is one of the player's own, and is 20 likelier to listen.
     game.extension(foreigners).forPlayer(town, player).setCitizens(1);
     rollEach(0.229, 0.029, 0.029, 0.031);
-    expect(isWonOver(town, player, game)).to.equal(true);
+    expect(isEnough(wonOver(town, player, game), town, game)).to.equal(true);
     rollEach(0.231, 0.029, 0.029, 0.031);
-    expect(isWonOver(town, player, game)).to.equal(false);
+    expect(isEnough(wonOver(town, player, game), town, game)).to.equal(false);
   });
 
   it('should steal an advance that could be learnt next, or be caught at it', async (): Promise<void> => {
@@ -445,6 +447,26 @@ describe('espionage', function (): void {
     rollEach(0.029, 0.029, 0.031, 0.031);
     expect(send('propaganda', town)!.succeeded).to.equal(false);
     expect(town.player()).to.equal(enemy);
+
+    // The two who listened are unhappy for a few turns, and another try that wins over nobody changes nothing.
+    const strain = game.extension(cityStrains).getByCity(town)!,
+      unhappy = (): number =>
+        town
+          .yields()
+          .filter((face: any) => face instanceof PropagandaUnhappiness)
+          .reduce((total: number, face: any) => total + face.value(), 0);
+
+    expect(unhappy()).to.equal(2);
+    rollEach(1, 1, 1, 1);
+    expect(send('propaganda', town)!.succeeded).to.equal(false);
+    expect([strain.swayed(), strain.swayedTurns()]).to.deep.equal([2, 5]);
+
+    for (let turn = 0; turn < 5; turn++) {
+      expect(strain.isOver()).to.equal(false);
+      strain.pass();
+    }
+
+    expect([unhappy(), strain.isOver()]).to.deep.equal([0, true]);
 
     // A Courthouse, or a unit there, and nobody listens.
     game.cityImprovements.register(new Courthouse(town, game.rules));
