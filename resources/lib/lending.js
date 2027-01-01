@@ -4,6 +4,7 @@ exports.lending = void 0;
 const embargoes_1 = require("@civ-clone/base-deal-term-embargo/embargoes");
 const lending_1 = require("@civ-clone/base-deal-term-resource/lending");
 const standing_1 = require("../../diplomacy/lib/standing");
+const knowsOf_1 = require("./knowsOf");
 const network_1 = require("./network");
 const resourceTable_1 = require("../resourceTable");
 /**
@@ -12,15 +13,10 @@ const resourceTable_1 = require("../resourceTable");
  *  lent on, and nobody is lent what they couldn't make out.
  */
 const lending = (game) => {
-    const tradable = resourceTable_1.resourceTable.filter(({ kind }) => kind !== 'bonus'), canMakeOut = (player, resource) => {
-        var _a;
-        const revealedBy = (_a = tradable.find((entry) => entry.resource === resource)) === null || _a === void 0 ? void 0 : _a.revealedBy;
-        return (revealedBy === undefined ||
-            game.playerResearch.getByPlayer(player).completed(revealedBy));
-    };
+    const tradable = resourceTable_1.resourceTable.filter(({ kind }) => kind !== 'bonus');
     return {
         resources: tradable.map(({ resource }) => resource),
-        spare: (from, to, resource) => canMakeOut(to, resource) &&
+        spare: (from, to, resource) => (0, knowsOf_1.default)(to, resource, game) &&
             !(0, embargoes_1.isEmbargoed)(game, from, to) &&
             !(0, standing_1.atWar)({ interactionRegistry: game.interactions }, from, to) &&
             (0, network_1.default)(game).areJoined(from, to)

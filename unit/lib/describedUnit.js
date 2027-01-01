@@ -3,6 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.describedUnit = void 0;
 const Units_1 = require("../Units");
 const Types_1 = require("../Types");
+const Submerged_1 = require("@civ-clone/base-unit-trait-submerged/Submerged");
+const traits_1 = require("../Rules/Unit/traits");
 /** Said by the rule that has them fire on whoever passes (`Rules/Unit/zoneShots`), and not by the unit. */
 const saidElsewhere = ['controlsZone'];
 /** What `entry`'s unit can do beyond its numbers, and what it can't, as its rules describe it for the Civilopedia. */
@@ -47,6 +49,7 @@ const describedUnit = (entry) => {
                     : { type: 'nuclear_strike', reach: 'world' },
             ]),
         ...(unit === Units_1.CruiseMissile ? [{ type: 'used_up' }] : []),
+        ...((0, traits_1.traitsOf)(entry).includes(Submerged_1.default) ? [{ type: 'submerged' }] : []),
         ...(extraHitPoints === undefined
             ? []
             : [{ type: 'extra_hit_points', value: extraHitPoints }]),

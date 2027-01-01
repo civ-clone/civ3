@@ -10,6 +10,7 @@ import { Game } from '@civ-clone/core-game';
 import currentWorld from '../../../world/lib/currentWorld';
 import depleteDeposits from '../../lib/deposits';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
+import { noteRanOut } from '../../../resources/lib/ranOut';
 import { stirVolcanoes } from '../../lib/eruption';
 
 /** What the world does of itself, once everybody has moved. */
@@ -20,9 +21,10 @@ export const getRules = (game: Game): End[] => [
       const world = currentWorld(game.landMasses);
 
       if (world !== null) {
-        depleteDeposits(world, game).forEach(([{ resource }, from, to]) =>
-          game.engine.emit('resource:ran-out', resource, from, to)
-        );
+        depleteDeposits(world, game).forEach(([{ resource }, from, to]) => {
+          noteRanOut(resource, from, game);
+          game.engine.emit('resource:ran-out', resource, from, to);
+        });
       }
     })
   ),

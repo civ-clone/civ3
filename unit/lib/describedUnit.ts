@@ -2,6 +2,8 @@ import { EffectDescription } from '@civ-clone/core-rule/Description';
 import { CruiseMissile, Helicopter } from '../Units';
 import { Air, Land } from '../Types';
 import { UnitAbility, UnitEntry } from '../unitTable';
+import Submerged from '@civ-clone/base-unit-trait-submerged/Submerged';
+import { traitsOf } from '../Rules/Unit/traits';
 
 /** Said by the rule that has them fire on whoever passes (`Rules/Unit/zoneShots`), and not by the unit. */
 const saidElsewhere: UnitAbility[] = ['controlsZone'];
@@ -62,6 +64,7 @@ export const describedUnit = (entry: UnitEntry): EffectDescription[] => {
               : { type: 'nuclear_strike', reach: 'world' },
           ]),
       ...(unit === CruiseMissile ? [{ type: 'used_up' }] : []),
+      ...(traitsOf(entry).includes(Submerged) ? [{ type: 'submerged' }] : []),
       ...(extraHitPoints === undefined
         ? []
         : [{ type: 'extra_hit_points', value: extraHitPoints }]),

@@ -7,13 +7,17 @@ const End_1 = require("@civ-clone/core-turn-based-game/Rules/End");
 const currentWorld_1 = require("../../../world/lib/currentWorld");
 const deposits_1 = require("../../lib/deposits");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
+const ranOut_1 = require("../../../resources/lib/ranOut");
 const eruption_1 = require("../../lib/eruption");
 /** What the world does of itself, once everybody has moved. */
 const getRules = (game) => [
     new End_1.End('civ3-nature:turn/end/deposits', new Effect_1.default(() => {
         const world = (0, currentWorld_1.default)(game.landMasses);
         if (world !== null) {
-            (0, deposits_1.default)(world, game).forEach(([{ resource }, from, to]) => game.engine.emit('resource:ran-out', resource, from, to));
+            (0, deposits_1.default)(world, game).forEach(([{ resource }, from, to]) => {
+                (0, ranOut_1.noteRanOut)(resource, from, game);
+                game.engine.emit('resource:ran-out', resource, from, to);
+            });
         }
     })),
     new End_1.End('civ3-nature:turn/end/disease', new Effect_1.default(() => game.cities
