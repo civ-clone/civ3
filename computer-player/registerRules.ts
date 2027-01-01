@@ -13,6 +13,7 @@ import Leaders from './Strategies/Leaders';
 import bombardment from './Rules/Player/bombardment';
 import budget from './Rules/Player/budget';
 import emergency from './Rules/Player/emergency';
+import favours from './Rules/Player/favours';
 import growth from './Rules/Player/growth';
 import patrols from './Rules/Player/patrols';
 import rearm from './Rules/Player/rearm';
@@ -73,6 +74,7 @@ export const register = (game: Game): void => {
     ...bombardment(),
     ...budget(game),
     ...emergency(game),
+    ...favours(),
     ...growth(game),
     ...patrols(game),
     ...rearm(game),

@@ -18,6 +18,23 @@ export type CultureGroup =
   | 'european'
   | 'mediterranean'
   | 'middle-eastern';
+/** A sort of thing a computer player's cities can favour building. */
+export type BuildPreference =
+  | 'offence'
+  | 'defence'
+  | 'artillery'
+  | 'settlers'
+  | 'workers'
+  | 'naval'
+  | 'air'
+  | 'growth'
+  | 'production'
+  | 'happiness'
+  | 'science'
+  | 'wealth'
+  | 'trade'
+  | 'exploration'
+  | 'culture';
 /** What the rules need to know of a civilization. */
 export interface CivilizationProfile {
   civilization: typeof Civilization;
@@ -29,6 +46,8 @@ export interface CivilizationProfile {
   shuns: typeof Government;
   /** How ready its computer player is to fight, from -2 to 2: as its leader is, where this doesn't say. */
   aggression?: number;
+  /** What its computer player's cities build sooner than others would: nothing, where this doesn't say. */
+  builds?: BuildPreference[];
   /** Those of its own culture group think a little better of it. */
   cultureGroup: CultureGroup;
 }

@@ -15,6 +15,7 @@ exports.civilizationTable = [
         favours: Governments_1.Republic,
         shuns: Governments_1.Communism,
         aggression: 1,
+        builds: ['offence', 'defence', 'growth', 'production'],
         cultureGroup: 'mediterranean',
     },
     {
@@ -25,6 +26,7 @@ exports.civilizationTable = [
         favours: Governments_1.Despotism,
         shuns: Governments_1.Republic,
         aggression: 0,
+        builds: ['growth', 'production', 'culture'],
         cultureGroup: 'mediterranean',
     },
     {
@@ -35,6 +37,7 @@ exports.civilizationTable = [
         favours: Governments_1.Democracy,
         shuns: Governments_1.Despotism,
         aggression: 0,
+        builds: ['naval', 'science', 'trade', 'culture'],
         cultureGroup: 'mediterranean',
     },
     {
@@ -45,6 +48,7 @@ exports.civilizationTable = [
         favours: Governments_1.Monarchy,
         shuns: Governments_1.Despotism,
         aggression: 0,
+        builds: ['defence', 'growth', 'science'],
         cultureGroup: 'middle-eastern',
     },
     {
@@ -55,6 +59,7 @@ exports.civilizationTable = [
         favours: Governments_1.Republic,
         shuns: Governments_1.Communism,
         aggression: 2,
+        builds: ['offence', 'science', 'culture'],
         cultureGroup: 'european',
     },
     {
@@ -65,6 +70,7 @@ exports.civilizationTable = [
         favours: Governments_1.Communism,
         shuns: Governments_1.Democracy,
         aggression: 1,
+        builds: ['air', 'growth', 'science'],
         cultureGroup: 'european',
     },
     {
@@ -75,6 +81,7 @@ exports.civilizationTable = [
         favours: Governments_1.Communism,
         shuns: Governments_1.Feudalism,
         aggression: -1,
+        builds: ['growth', 'production', 'science'],
         cultureGroup: 'asian',
     },
     {
@@ -85,6 +92,7 @@ exports.civilizationTable = [
         favours: Governments_1.Democracy,
         shuns: Governments_1.Communism,
         aggression: 0,
+        builds: ['air', 'growth', 'production', 'culture'],
         cultureGroup: 'american',
     },
     {
@@ -95,6 +103,7 @@ exports.civilizationTable = [
         favours: Governments_1.Feudalism,
         shuns: Governments_1.Republic,
         aggression: 1,
+        builds: ['offence', 'naval', 'happiness'],
         cultureGroup: 'asian',
     },
     {
@@ -105,6 +114,7 @@ exports.civilizationTable = [
         favours: Governments_1.Republic,
         shuns: Governments_1.Fascism,
         aggression: -2,
+        builds: ['happiness', 'trade', 'culture'],
         cultureGroup: 'european',
     },
     {
@@ -115,6 +125,7 @@ exports.civilizationTable = [
         favours: Governments_1.Democracy,
         shuns: Governments_1.Despotism,
         aggression: -2,
+        builds: ['growth', 'wealth', 'trade', 'culture'],
         cultureGroup: 'asian',
     },
     {
@@ -125,6 +136,7 @@ exports.civilizationTable = [
         favours: Governments_1.Monarchy,
         shuns: Governments_1.Republic,
         aggression: 1,
+        builds: ['offence', 'wealth', 'trade'],
         cultureGroup: 'middle-eastern',
     },
     {
@@ -135,6 +147,7 @@ exports.civilizationTable = [
         favours: Governments_1.Despotism,
         shuns: Governments_1.Monarchy,
         aggression: 1,
+        builds: ['offence', 'growth', 'exploration'],
         cultureGroup: 'american',
     },
     {
@@ -145,6 +158,7 @@ exports.civilizationTable = [
         favours: Governments_1.Despotism,
         shuns: Governments_1.Republic,
         aggression: 2,
+        builds: ['offence'],
         cultureGroup: 'middle-eastern',
     },
     {
@@ -155,6 +169,7 @@ exports.civilizationTable = [
         favours: Governments_1.Communism,
         shuns: Governments_1.Monarchy,
         aggression: -1,
+        builds: ['growth', 'production', 'trade'],
         cultureGroup: 'american',
     },
     {
@@ -165,6 +180,7 @@ exports.civilizationTable = [
         favours: Governments_1.Democracy,
         shuns: Governments_1.Fascism,
         aggression: 0,
+        builds: ['naval', 'wealth', 'trade', 'culture'],
         cultureGroup: 'european',
     },
     {
@@ -175,6 +191,7 @@ exports.civilizationTable = [
         favours: Governments_1.Despotism,
         shuns: Governments_1.Democracy,
         aggression: 2,
+        builds: ['offence', 'production'],
         cultureGroup: 'asian',
     },
     {
@@ -185,6 +202,7 @@ exports.civilizationTable = [
         favours: Governments_1.Monarchy,
         shuns: Governments_1.Despotism,
         aggression: 0,
+        builds: ['naval', 'trade', 'exploration', 'culture'],
         cultureGroup: 'european',
     },
     {
@@ -195,6 +213,7 @@ exports.civilizationTable = [
         favours: Governments_1.Monarchy,
         shuns: Governments_1.Republic,
         aggression: 1,
+        builds: ['offence', 'naval'],
         cultureGroup: 'european',
     },
     {
@@ -205,6 +224,7 @@ exports.civilizationTable = [
         favours: Governments_1.Republic,
         shuns: Governments_1.Despotism,
         aggression: 0,
+        builds: ['artillery', 'happiness'],
         cultureGroup: 'middle-eastern',
     },
     {
@@ -215,6 +235,7 @@ exports.civilizationTable = [
         favours: Governments_1.Despotism,
         shuns: Governments_1.Feudalism,
         aggression: 1,
+        builds: ['offence', 'production', 'culture'],
         cultureGroup: 'european',
     },
     {
@@ -225,6 +246,7 @@ exports.civilizationTable = [
         favours: Governments_1.Republic,
         shuns: Governments_1.Despotism,
         aggression: 1,
+        builds: ['growth', 'culture'],
         cultureGroup: 'middle-eastern',
     },
     {
@@ -235,6 +257,7 @@ exports.civilizationTable = [
         favours: Governments_1.Republic,
         shuns: Governments_1.Communism,
         aggression: -1,
+        builds: ['naval', 'growth'],
         cultureGroup: 'mediterranean',
     },
     {
@@ -245,6 +268,7 @@ exports.civilizationTable = [
         favours: Governments_1.Monarchy,
         shuns: Governments_1.Republic,
         aggression: -1,
+        builds: ['artillery', 'wealth', 'trade'],
         cultureGroup: 'asian',
     },
     {
@@ -255,6 +279,7 @@ exports.civilizationTable = [
         favours: Governments_1.Monarchy,
         shuns: Governments_1.Republic,
         aggression: -1,
+        builds: ['science', 'culture'],
         cultureGroup: 'middle-eastern',
     },
     {
@@ -265,6 +290,7 @@ exports.civilizationTable = [
         favours: Governments_1.Fascism,
         shuns: Governments_1.Republic,
         aggression: 1,
+        builds: ['offence', 'trade'],
         cultureGroup: 'middle-eastern',
     },
     {
@@ -275,6 +301,7 @@ exports.civilizationTable = [
         favours: Governments_1.Monarchy,
         shuns: Governments_1.Despotism,
         aggression: 0,
+        builds: ['defence', 'naval', 'production'],
         cultureGroup: 'european',
     },
     {
@@ -285,6 +312,7 @@ exports.civilizationTable = [
         favours: Governments_1.Democracy,
         shuns: Governments_1.Fascism,
         aggression: 0,
+        builds: ['naval', 'wealth', 'trade', 'exploration'],
         cultureGroup: 'european',
     },
     {
@@ -295,6 +323,7 @@ exports.civilizationTable = [
         favours: Governments_1.Republic,
         shuns: Governments_1.Feudalism,
         aggression: 0,
+        builds: ['defence', 'naval', 'happiness', 'trade', 'culture'],
         cultureGroup: 'mediterranean',
     },
     {
@@ -305,6 +334,7 @@ exports.civilizationTable = [
         favours: Governments_1.Communism,
         shuns: Governments_1.Republic,
         aggression: 0,
+        builds: ['offence', 'workers', 'wealth', 'culture'],
         cultureGroup: 'american',
     },
     {
@@ -315,6 +345,7 @@ exports.civilizationTable = [
         favours: Governments_1.Feudalism,
         shuns: Governments_1.Democracy,
         aggression: 0,
+        builds: ['defence', 'workers', 'production', 'culture'],
         cultureGroup: 'american',
     },
 ];
