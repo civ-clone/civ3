@@ -5,7 +5,9 @@ import { diseaseChance, infect } from '../nature/lib/disease';
 import { eruptionChance, stirVolcanoes } from '../nature/lib/eruption';
 import End from '@civ-clone/core-turn-based-game/Rules/End';
 import { Iron } from '../world/TerrainFeatures';
-import { Sanitation } from '../science/Advances';
+import { IronWorking, Sanitation } from '../science/Advances';
+import { drawBorders } from '../culture/lib/borders';
+import { ranOutOf } from '../resources/lib/ranOut';
 import SmokingVolcano, { smokingVolcanoes } from '../nature/SmokingVolcano';
 import currentWorld from '../world/lib/currentWorld';
 import depleteDeposits from '../nature/lib/deposits';
@@ -137,5 +139,24 @@ describe('what the world does of itself', function (): void {
     game.rules.process(End, game.turn);
 
     expect(told).to.include.members(['city:disease', 'volcano:smoking']);
+  });
+
+  it('should keep in mind, as a turn ends, whose deposit ran out', async (): Promise<void> => {
+    const { game, player, at, addCity, roll } = await setUp((x, y) =>
+      x >= 14 ? Sea : x === 5 && y === 5 ? Hills : Grassland
+    );
+
+    game.terrainFeatures.unregister(...game.terrainFeatures.entries());
+    game.terrainFeatures.register(new Iron(at(5, 5).terrain()));
+    addCity(player, 5, 5);
+    drawBorders(game);
+    game.playerResearch.getByPlayer(player).addAdvance(IronWorking);
+    roll(0);
+    game.turn.increment();
+    game.rules.process(End, game.turn);
+
+    expect(ranOutOf(player, game)).to.deep.equal([
+      { resource: 'Iron', turn: game.turn.value() },
+    ]);
   });
 });

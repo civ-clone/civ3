@@ -29,6 +29,8 @@ import { drawBorders } from '../culture/lib/borders';
 import { expect } from 'chai';
 import { luxuriesOf } from '../city-happiness/lib/luxuries';
 import { cityHas } from '../city/lib/deriveBuildRules';
+import { holdingsOf } from '../resources/lib/holdings';
+import { noteRanOut, ranOutOf } from '../resources/lib/ranOut';
 import { networkOf } from '../resources/lib/network';
 import { register as registerAgreements } from '@civ-clone/core-agreement/registerRules';
 import { valueTo, worthOf } from '../resources/lib/worth';
@@ -440,5 +442,55 @@ describe('resources lent between civilizations', function (): void {
     lend(Iron);
     expect(feelings(enemy, player)).to.eql([['resource', -5]]);
     expect(feelings(player, enemy)).to.eql([['resource', -5]]);
+  });
+
+  it('should say what a player has of each resource they know of', async (): Promise<void> => {
+    const { at, game, lend, player, enemy } = await start(),
+      of = (name: string, one: Player = player) =>
+        holdingsOf(one, game).find(({ resource }) => resource === name);
+
+    expect(of('Wine')).to.deep.equal({
+      resource: 'Wine',
+      kind: 'luxury',
+      held: 2,
+      lent: 0,
+      borrowed: 0,
+      unjoined: [],
+      ranOut: [],
+    });
+    // Nobody knows of Oil yet, and a bonus isn't counted.
+    expect([of('Oil'), of('Wheat')]).to.deep.equal([undefined, undefined]);
+
+    lend(Wine);
+    expect([of('Wine')!.held, of('Wine')!.lent]).to.deep.equal([1, 1]);
+    expect([
+      of('Wine', enemy)!.held,
+      of('Wine', enemy)!.borrowed,
+    ]).to.deep.equal([1, 1]);
+
+    // In their land, with no road to it.
+    game.terrainFeatures.register(new Dyes(at(2, 4).terrain()));
+    expect([of('Dyes')!.held, of('Dyes')!.unjoined]).to.deep.equal([
+      0,
+      [{ x: 2, y: 4 }],
+    ]);
+  });
+
+  it('should keep in mind what ran out, for whoever had it and knew of it', async (): Promise<void> => {
+    const { at, game, player, enemy } = await start();
+
+    noteRanOut(Iron, at(3, 5), game);
+    // They can't make Oil out, and nobody has the land there.
+    noteRanOut(Oil, at(3, 5), game);
+    noteRanOut(Iron, at(6, 15), game);
+
+    const turn = game.turn.value();
+
+    expect(ranOutOf(player, game)).to.deep.equal([{ resource: 'Iron', turn }]);
+    expect(ranOutOf(enemy, game)).to.deep.equal([]);
+    expect(
+      holdingsOf(player, game).find(({ resource }) => resource === 'Iron')!
+        .ranOut
+    ).to.deep.equal([turn]);
   });
 });
