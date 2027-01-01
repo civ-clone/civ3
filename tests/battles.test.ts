@@ -32,6 +32,16 @@ const give = (unit: Unit, to: Tile, Type: any): void => {
 describe('battles', function (): void {
   this.timeout(20000);
 
+  it('should say that a lost round costs one hit point, for whoever weighs an attack', async (): Promise<void> => {
+    const { game, player, at } = await setUp();
+
+    expect(
+      [Horseman, ModernArmor, Workers].map((UnitType) =>
+        new UnitType(null, player, at(5, 5), game.rules).firepower().value()
+      )
+    ).to.eql([1, 1, 1]);
+  });
+
   it('should let one down to its last hit point get away, on its one chance', (): void => {
     const side = { strength: 1, hitPoints: 3 };
 

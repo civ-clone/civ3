@@ -33,6 +33,9 @@ const getRules = (game) => [
         return unitYield.set(rank_1.rankHitPoints[(0, rank_1.rankOf)(unit, game)] +
             ((_b = (_a = (0, unitTable_1.unitEntry)(unit)) === null || _a === void 0 ? void 0 : _a.extraHitPoints) !== null && _b !== void 0 ? _b : 0));
     })),
+    // A lost round costs a hit point, whoever wins it. `fight` doesn't ask, but whoever weighs an attack beforehand does:
+    //  without it the computer players take every one for hopeless.
+    new Yield_1.Yield('civ3-unit:unit/yield/firepower', new Criterion_1.default((unit, unitYield) => unitYield instanceof Yields_1.Firepower), new Effect_1.default((unit, unitYield) => unitYield.set(1))),
     new CombatResolver_1.default('civ3-unit:unit/combat-resolver/rounds', new Effect_1.default(
     // The moves an attacker has left make no difference to how it fights.
     (attacker, defender, attack, defence, power, random) => {

@@ -1,4 +1,9 @@
-import { Attack, Defence, HitPoints } from '@civ-clone/core-unit/Yields';
+import {
+  Attack,
+  Defence,
+  Firepower,
+  HitPoints,
+} from '@civ-clone/core-unit/Yields';
 import { Conscript, Elite, Veteran } from '../../UnitImprovements';
 import { ArmyUnit } from '../../Units';
 import {
@@ -56,6 +61,16 @@ export const getRules = (
           (unitEntry(unit)?.extraHitPoints ?? 0)
       )
     )
+  ),
+
+  // A lost round costs a hit point, whoever wins it. `fight` doesn't ask, but whoever weighs an attack beforehand does:
+  //  without it the computer players take every one for hopeless.
+  new UnitYield(
+    'civ3-unit:unit/yield/firepower',
+    new Criterion(
+      (unit: Unit, unitYield: Yield): boolean => unitYield instanceof Firepower
+    ),
+    new Effect((unit: Unit, unitYield: Yield): void => unitYield.set(1))
   ),
 
   new CombatResolver(
