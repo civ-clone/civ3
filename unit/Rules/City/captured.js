@@ -5,10 +5,10 @@ const Captured_1 = require("@civ-clone/core-city/Rules/Captured");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const High_1 = require("@civ-clone/core-rule/Priorities/High");
-const revolt_1 = require("../../lib/revolt");
+const Revolt_1 = require("@civ-clone/base-territory/Revolt");
 /** A city that goes over to another civilization takes its garrison with it, and is known to its new owner. */
 const getRules = ({ playerWorlds, units, }) => {
-    const revolted = new Criterion_1.default((city, captor, loser, cause) => (0, revolt_1.isRevolt)(cause));
+    const revolted = new Criterion_1.default((city, captor, loser, cause) => (0, Revolt_1.isRevolt)(cause));
     return [
         new Captured_1.default('civ3-unit:city/captured/garrison-lost', new High_1.default(), revolted, new Effect_1.default((city, captor, loser) => units
             .getByTile(city.tile())

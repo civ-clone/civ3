@@ -225,7 +225,7 @@
     "@civ-clone/base-terrain-yield-food": "^0.1.0",
     "@civ-clone/base-terrain-yield-production": "^0.1.0",
     "@civ-clone/base-terrain-yield-trade": "^0.1.0",
-    "@civ-clone/base-territory": "^0.1.1",
+    "@civ-clone/base-territory": "^0.1.2",
     "@civ-clone/base-tile-improvement-fortress": "^0.1.0",
     "@civ-clone/base-trade-network": "^0.1.0",
     "@civ-clone/base-trade-rate": "^0.1.2",

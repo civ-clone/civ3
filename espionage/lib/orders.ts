@@ -22,7 +22,7 @@ import { Game } from '@civ-clone/core-game';
 import { Gold } from '../../city/Yields';
 import PlantedSpy from '../Records/PlantedSpy';
 import Player from '@civ-clone/core-player/Player';
-import { Revolt } from '../../unit/lib/revolt';
+import { Revolt } from '@civ-clone/base-territory/Revolt';
 import SpiesWatchedFor from '../Records/SpiesWatchedFor';
 import { Writing } from '../../science/Advances';
 import { canGainCity } from '@civ-clone/core-city/lib/canGainCity';

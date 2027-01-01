@@ -14,7 +14,7 @@ const Moved_1 = require("@civ-clone/core-unit/Rules/Moved");
 const Attack_1 = require("@civ-clone/base-unit-action-attack/Attack");
 const CanEnter_1 = require("@civ-clone/core-unit/Rules/CanEnter");
 const Foreigners_1 = require("../../../culture/Foreigners");
-const revolt_1 = require("../../lib/revolt");
+const Revolt_1 = require("@civ-clone/base-territory/Revolt");
 /**
  * Whoever attacks units that can't defend themselves walks in among them and has them: Workers and guns that its player
  *  can use, and Settlers as Workers. They stay what they were, so they work half as fast and cost nothing to keep.
@@ -42,7 +42,7 @@ const getRules = (game) => {
             unit.action(new Actions_1.Move(action.from(), action.to(), unit, game.rules));
             return true;
         })),
-        new Captured_1.default('civ3-unit:city/captured/capture-units', new Priorities_1.High(), new Criterion_1.default((city, captor, loser, cause) => !(0, revolt_1.isRevolt)(cause)), new Effect_1.default((city, captor) => {
+        new Captured_1.default('civ3-unit:city/captured/capture-units', new Priorities_1.High(), new Criterion_1.default((city, captor, loser, cause) => !(0, Revolt_1.isRevolt)(cause)), new Effect_1.default((city, captor) => {
             const by = game.units
                 .getByTile(city.tile())
                 .find((unit) => unit.player() === captor && (0, capture_1.canCapture)(unit));

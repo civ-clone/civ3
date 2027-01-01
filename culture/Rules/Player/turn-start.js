@@ -6,7 +6,7 @@ const standing_1 = require("../../lib/standing");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Foreigners_1 = require("../../Foreigners");
 const Priorities_1 = require("@civ-clone/core-rule/Priorities");
-const revolt_1 = require("../../../unit/lib/revolt");
+const Revolt_1 = require("@civ-clone/base-territory/Revolt");
 const TurnStart_1 = require("@civ-clone/core-player/Rules/TurnStart");
 const relations_1 = require("../../../government/lib/relations");
 const governmentOf_1 = require("../../../government/lib/governmentOf");
@@ -53,7 +53,7 @@ const getRules = (game) => {
                 game.rng() < chance);
         });
         if (rival !== undefined) {
-            city.capture(rival, new revolt_1.Revolt());
+            city.capture(rival, new Revolt_1.Revolt());
         }
     };
     return [

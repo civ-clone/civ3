@@ -1,4 +1,4 @@
-import { isRevolt } from '../../../unit/lib/revolt';
+import { isRevolt } from '@civ-clone/base-territory/Revolt';
 import Action from '@civ-clone/core-unit/Action';
 import Captured from '@civ-clone/core-city/Rules/Captured';
 import City from '@civ-clone/core-city/City';

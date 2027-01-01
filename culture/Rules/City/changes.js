@@ -22,7 +22,7 @@ const CultureStore_1 = require("@civ-clone/base-yield-culture/CultureStore");
 const standing_1 = require("../../lib/standing");
 const Foreigners_1 = require("../../Foreigners");
 const isBarbarian_1 = require("@civ-clone/base-civilization-barbarian/isBarbarian");
-const revolt_1 = require("../../../unit/lib/revolt");
+const Revolt_1 = require("@civ-clone/base-territory/Revolt");
 const TileOwner_1 = require("@civ-clone/core-territory/TileOwner");
 /** What becomes of a city's borders, culture and people as it is founded, taken or lost. */
 const getRules = (game) => {
@@ -61,7 +61,7 @@ const getRules = (game) => {
         })),
         new Captured_1.default('civ3-culture:city/captured/culture', new Priorities_1.High(), new Effect_1.default((city, player, loser, cause) => {
             handOver(city, player, loser);
-            if (!(0, revolt_1.isRevolt)(cause)) {
+            if (!(0, Revolt_1.isRevolt)(cause)) {
                 game
                     .extension(CityHeritage_1.cityHeritages)
                     .forCity(city)
@@ -87,7 +87,7 @@ const getRules = (game) => {
             harder = (0, relations_1.resistanceTo)((0, governmentOf_1.default)(player, game).government, (0, governmentOf_1.default)(loser, game).government);
             theirs.setCitizens(size(city) - others);
             // A city that came over of its own accord has nobody to resist, nor has one taken from or by barbarians.
-            if ((0, revolt_1.isRevolt)(cause) || (0, isBarbarian_1.default)(player) || (0, isBarbarian_1.default)(loser)) {
+            if ((0, Revolt_1.isRevolt)(cause) || (0, isBarbarian_1.default)(player) || (0, isBarbarian_1.default)(loser)) {
                 theirs.setCitizens(0);
                 return;
             }

@@ -12,7 +12,7 @@ import {
 import { atPeace, atWar, haveMet } from '../diplomacy/lib/standing';
 import { declareWar, makePeace } from '../diplomacy/lib/declareWar';
 import BattleFought from '@civ-clone/base-unit-action-attack/Rules/BattleFought';
-import { Revolt } from '../unit/lib/revolt';
+import { Revolt } from '@civ-clone/base-territory/Revolt';
 import Bombard from '../bombard/Bombard';
 import { Contact } from '../diplomacy/Interactions';
 import Detonated from '@civ-clone/base-unit-action-nuclear-attack/Rules/Detonated';

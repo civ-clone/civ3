@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = void 0;
-const revolt_1 = require("../../../unit/lib/revolt");
+const Revolt_1 = require("@civ-clone/base-territory/Revolt");
 const Captured_1 = require("@civ-clone/core-city/Rules/Captured");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const DeclaredWar_1 = require("@civ-clone/base-diplomacy/Rules/DeclaredWar");
@@ -86,7 +86,7 @@ const getRules = (game) => {
             }
         })),
         new Taken_1.default('civ3-war-weariness:unit/taken/points', new Effect_1.default((unit, by) => count(unit.player(), by.player(), points_1.POINTS.helpless))),
-        new Captured_1.default('civ3-war-weariness:city/captured/points', new Priorities_1.High(), new Criterion_1.default((city, player, loser, cause) => !(0, revolt_1.isRevolt)(cause)), new Effect_1.default((city, player, loser) => count(loser, player, game.cityGrowth.getByCity(city).size() > 1
+        new Captured_1.default('civ3-war-weariness:city/captured/points', new Priorities_1.High(), new Criterion_1.default((city, player, loser, cause) => !(0, Revolt_1.isRevolt)(cause)), new Effect_1.default((city, player, loser) => count(loser, player, game.cityGrowth.getByCity(city).size() > 1
             ? points_1.POINTS.cityLost
             : points_1.POINTS.townLost))),
         new Defeated_2.default('civ3-war-weariness:player/defeated/forgotten', new Effect_1.default((player) => {
